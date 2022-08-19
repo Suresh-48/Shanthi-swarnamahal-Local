@@ -17,10 +17,10 @@ import com.reactnativecommunity.netinfo.NetInfoPackage;
 import com.swmansion.gesturehandler.RNGestureHandlerPackage;
 // react-native-reanimated
 import com.swmansion.reanimated.ReanimatedPackage;
+// react-native-safe-area-context
+import com.th3rdwave.safeareacontext.SafeAreaContextPackage;
 // react-native-screens
 import com.swmansion.rnscreens.RNScreensPackage;
-// react-native-vector-icons
-import com.oblador.vectoricons.VectorIconsPackage;
 
 public class PackageList {
   private Application application;
@@ -69,8 +69,8 @@ public class PackageList {
       new NetInfoPackage(),
       new RNGestureHandlerPackage(),
       new ReanimatedPackage(),
-      new RNScreensPackage(),
-      new VectorIconsPackage()
+      new SafeAreaContextPackage(),
+      new RNScreensPackage()
     ));
   }
 }
