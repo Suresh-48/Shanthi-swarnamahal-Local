@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {StyleSheet, View, Image} from 'react-native';
+import Routes from './src/Routes.js';
 
 export default function App(props) {
   const [isVisible, setIsvisible] = useState(true);
@@ -25,6 +26,7 @@ export default function App(props) {
   );
   return (
     <View style={{flex: 1, paddingTop: Platform.OS === 'ios' ? 20 : 0}}>
+      <Routes />
       {isVisible === true ? Splash_Screen : null}
     </View>
   );
