@@ -1,0 +1,117 @@
+import React, {useState, createRef} from 'react';
+import {
+  StyleSheet,
+  TextInput,
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  KeyboardAvoidingView,
+  Image,
+} from 'react-native';
+import {Actions} from 'react-native-router-flux';
+
+export default function ForgotPassword() {
+  return (
+    <View style={styles.mainBody}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{
+          flex: 1,
+        }}>
+        <View>
+          <KeyboardAvoidingView enabled>
+            <Image
+              source={require('../images/ssmLogo.png')}
+              style={styles.imageStyle}
+            />
+            <Text style={styles.label}>Mobile Number</Text>
+            <View style={styles.SectionStyle}>
+              <TextInput
+                style={styles.inputStyle}
+                defaultCode="IN"
+                placeholder="Mobile Number"
+                keyboardType="numeric"
+                maxLength={10}
+              />
+            </View>
+            <Text style={styles.label}>New Password</Text>
+            <View style={styles.SectionStyle}>
+              <TextInput
+                style={styles.inputStyle}
+                placeholder="New Password"
+                secureTextEntry={true}
+              />
+            </View>
+            <Text style={styles.label}>Confirm Password</Text>
+            <View style={styles.SectionStyle}>
+              <TextInput
+                style={styles.inputStyle}
+                placeholder="Confirm Password"
+                secureTextEntry={true}
+              />
+            </View>
+            <View style={styles.SectionStyle}>
+              <TouchableOpacity style={styles.buttonStyle} activeOpacity={0.5}>
+                <Text style={styles.buttonTextStyle}>Reset Password</Text>
+              </TouchableOpacity>
+            </View>
+          </KeyboardAvoidingView>
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  mainBody: {
+    flex: 1,
+  },
+  label: {
+    fontWeight: 'bold',
+    fontSize: 15,
+    paddingLeft: 15,
+    color: '#0D59A9',
+  },
+  SectionStyle: {
+    width: '100%',
+    borderRadius: 10,
+    padding: 15,
+    paddingTop: 5,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+  },
+  buttonStyle: {
+    backgroundColor: '#0D59A9',
+    width: '100%',
+    height: 40,
+    borderRadius: 10,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: 35,
+    marginRight: 35,
+  },
+  buttonTextStyle: {
+    color: '#ffffff',
+    paddingVertical: 10,
+    fontSize: 16,
+  },
+  inputStyle: {
+    borderRadius: 10,
+    borderWidth: 1,
+    width: '100%',
+    margin: '1%',
+    height: 40,
+    padding: 10,
+  },
+
+  imageStyle: {
+    width: '25%',
+    height: '25%',
+    resizeMode: 'contain',
+    marginLeft: '23%',
+    padding: '23%',
+  },
+});
