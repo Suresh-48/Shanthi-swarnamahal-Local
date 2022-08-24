@@ -10,9 +10,10 @@ import {
   Image,
   Animated,
 } from 'react-native';
-import {Actions} from 'react-native-router-flux';
+import {NavigationContainer} from '@react-navigation/native';
+import {createNativeStackNavigator} from '@react-navigation/native-stack';
 
-export default function getStartedScreen() {
+export default function getStartedScreen({navigation}) {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     setTimeout(function () {
@@ -51,7 +52,9 @@ export default function getStartedScreen() {
             <TouchableOpacity
               style={styles.buttonStyle}
               activeOpacity={0.5}
-              onPress={() => Actions.Login()}>
+              onPress={() => {
+                navigation.navigate('Login');
+              }}>
               <Text style={styles.buttonTextStyle}>Get Started</Text>
             </TouchableOpacity>
           </KeyboardAvoidingView>

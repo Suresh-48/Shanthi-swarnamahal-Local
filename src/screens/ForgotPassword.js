@@ -9,7 +9,6 @@ import {
   KeyboardAvoidingView,
   Image,
 } from 'react-native';
-import {Actions} from 'react-native-router-flux';
 
 export default function ForgotPassword() {
   return (
