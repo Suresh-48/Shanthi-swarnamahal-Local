@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Image,
 } from 'react-native';
+import { HelperText } from 'react-native-paper';
 import {Actions} from 'react-native-router-flux';
 
 export default function ForgotPassword() {
@@ -18,13 +19,17 @@ export default function ForgotPassword() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           flex: 1,
+          justifyContent: 'center',
+          alignContent: 'center',
         }}>
         <View>
           <KeyboardAvoidingView enabled>
+            <View style={{paddingBottom:30}}>
             <Image
-              source={require('../images/ssmLogo.png')}
+              source={require('../Images/ssmLogo.png')}
               style={styles.imageStyle}
             />
+            </View>
             <Text style={styles.label}>Mobile Number</Text>
             <View style={styles.SectionStyle}>
               <TextInput
@@ -35,6 +40,13 @@ export default function ForgotPassword() {
                 maxLength={10}
               />
             </View>
+            <HelperText
+              type="error"
+              // visible={errors.remarks}
+              style={styles.errorText}>
+              {/* {touched.remarks && errors.remarks} */}
+            </HelperText>
+
             <Text style={styles.label}>New Password</Text>
             <View style={styles.SectionStyle}>
               <TextInput
@@ -43,6 +55,13 @@ export default function ForgotPassword() {
                 secureTextEntry={true}
               />
             </View>
+            <HelperText
+              type="error"
+              // visible={errors.remarks}
+              style={styles.errorText}>
+              {/* {touched.remarks && errors.remarks} */}
+            </HelperText>
+
             <Text style={styles.label}>Confirm Password</Text>
             <View style={styles.SectionStyle}>
               <TextInput
@@ -51,6 +70,13 @@ export default function ForgotPassword() {
                 secureTextEntry={true}
               />
             </View>
+            <HelperText
+              type="error"
+              // visible={errors.remarks}
+              style={styles.errorText}>
+              {/* {touched.remarks && errors.remarks} */}
+            </HelperText>
+
             <View style={styles.SectionStyle}>
               <TouchableOpacity style={styles.buttonStyle} activeOpacity={0.5}>
                 <Text style={styles.buttonTextStyle}>Reset Password</Text>
@@ -68,30 +94,28 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   label: {
-    fontWeight: 'bold',
+    fontWeight: '500',
     fontSize: 15,
-    paddingLeft: 15,
+    paddingLeft: 20,
     color: '#0D59A9',
   },
   SectionStyle: {
     width: '100%',
-    borderRadius: 10,
-    padding: 15,
-    paddingTop: 5,
-    justifyContent: 'center',
-    alignSelf: 'center',
-    alignItems: 'center',
+    padding: 20,
+    paddingTop: 3,
+    paddingBottom: 0,
+    justifyContent: 'flex-end',
+    alignSelf: 'flex-end',
+    alignItems: 'flex-end',
   },
   buttonStyle: {
     backgroundColor: '#0D59A9',
     width: '100%',
     height: 40,
-    borderRadius: 10,
+    borderRadius: 35,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    marginLeft: 35,
-    marginRight: 35,
   },
   buttonTextStyle: {
     color: '#ffffff',
@@ -99,11 +123,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   inputStyle: {
-    borderRadius: 10,
+    borderRadius: 35,
     borderWidth: 1,
     width: '100%',
-    margin: '1%',
-    height: 40,
+    height: 45,
     padding: 10,
   },
 
@@ -113,5 +136,13 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
     marginLeft: '23%',
     padding: '23%',
+    borderRadius:20
+  },
+  errorText: {
+    fontSize: 12,
+    color: 'red',
+    paddingLeft: 20,
+    paddingTop: 0,
+    paddingBottom: 5,
   },
 });

@@ -18,7 +18,7 @@ export default function App(props) {
     <View style={styles.SplashScreen_RootView}>
       <View style={styles.SplashScreen_ChildView}>
         <Image
-          source={require('./src/images/ssmSplashImage.png')}
+          source={require('./src/Images/ssmSplashImage.png')}
           style={styles.imageStyle}
         />
       </View>

@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import {Actions} from 'react-native-router-flux';
 
-export default function getStartedScreen() {
+export default function GetStartedScreen({navigation}) {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     setTimeout(function () {
@@ -33,14 +33,16 @@ export default function getStartedScreen() {
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
-          flex: 1,
+          flex:1,
           justifyContent: 'center',
-          alignContent: 'center',
+          alignItems:"center",
+          justifyContent:"center",
+          alignSelf:"center"
         }}>
         <View>
           <KeyboardAvoidingView enabled>
             <Image
-              source={require('../images/ssmLogo.png')}
+              source={require('../Images/ssmLogo.png')}
               style={styles.imageStyle}
             />
 
@@ -48,12 +50,14 @@ export default function getStartedScreen() {
               <Text style={styles.label}>Welcome To Shanthi Swarna Mahal.</Text>
             </Animated.View>
 
-            <TouchableOpacity
-              style={styles.buttonStyle}
-              activeOpacity={0.5}
-              onPress={() => Actions.Login()}>
-              <Text style={styles.buttonTextStyle}>Get Started</Text>
-            </TouchableOpacity>
+            <View style={styles.SectionStyle}>
+              <TouchableOpacity
+                style={styles.buttonStyle}
+                activeOpacity={0.5}
+                onPress={() => navigation.navigate("login")}>
+                <Text style={styles.buttonTextStyle}>Get Started</Text>
+              </TouchableOpacity>
+            </View>
           </KeyboardAvoidingView>
         </View>
       </ScrollView>
@@ -74,17 +78,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 30,
   },
-
+  SectionStyle: {
+    width: '100%',
+    padding: 20,
+    paddingTop: 3,
+    paddingBottom: 0,
+    justifyContent: 'flex-end',
+    alignSelf: 'flex-end',
+    alignItems: 'flex-end',
+  },
   buttonStyle: {
     backgroundColor: '#0D59A9',
-    width: '30%',
-    height: 50,
-    borderRadius: 10,
+    width: '100%',
+    height: 40,
+    borderRadius: 35,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingTop: 5,
-    marginLeft: 135,
   },
   buttonTextStyle: {
     color: '#ffffff',
