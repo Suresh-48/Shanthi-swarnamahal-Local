@@ -5,6 +5,8 @@ import getStartedScreen from './screens/getStartedScreen.js';
 import Login from './screens/Login.js';
 import ForgotPassword from './screens/ForgotPassword.js';
 import ProductInward from './screens/ProductInward.js';
+import ProductInwardList from './screens/ProductInwardList.js';
+import ProductInwardDetails from './screens/ProductInwardDetails.js';
 
 const Stack = createNativeStackNavigator();
 
@@ -13,7 +15,21 @@ const Routes = () => {
     <NavigationContainer initialRouteName="Login">
       <Stack.Navigator>
         <Stack.Screen
-          name="Product Inward "
+          name="ProductInwardDetails"
+          component={ProductInwardDetails}
+          options={{
+            title: 'Inward Product Details',
+          }}
+        />
+        <Stack.Screen
+          name="ProductInwardList"
+          component={ProductInwardList}
+          options={{
+            title: 'Product Inward List',
+          }}
+        />
+        <Stack.Screen
+          name="ProductInward"
           component={ProductInward}
           options={{
             title: 'Create New Inward',
