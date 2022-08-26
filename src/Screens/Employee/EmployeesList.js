@@ -13,7 +13,7 @@ import {
 import {Appbar, Card} from 'react-native-paper';
 import CancelIcon from 'react-native-vector-icons/Feather';
 
-export default function EmployeeList() {
+export default function EmployeeList({navigation}) {
   const [openModal, setOpenModal] = useState(false);
 
   let arrayCard = [1, 2, 3, 4];
@@ -34,12 +34,12 @@ export default function EmployeeList() {
             {arrayCard.length > 0
               ? arrayCard.map(list => (
                   <Card style={styles.technicianCard}>
-                    <TouchableOpacity style={styles.technicianCardTouchable}>
+                    <TouchableOpacity style={styles.technicianCardTouchable} onPress={()=>navigation.navigate("edit_employee")}>
                       <View style={styles.cardMain}>
                         <View style={styles.imageStyle}>
                           <Image
                             style={styles.cardImage}
-                            source={require('../../Images/demo.png')}
+                            source={require('../../Images/ssmSplashImage.png')}
                           />
                         </View>
                         <View style={styles.cardRight}>

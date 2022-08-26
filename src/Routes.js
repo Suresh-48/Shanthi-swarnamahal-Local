@@ -10,9 +10,10 @@ import ForgotPassword from './Screens/Login/ForgotPassword';
 import GetStartedScreen from './Screens/Login/GetStartedScreen';
 import CreateTechnician from './Screens/Technician/CreateTechnician';
 import EditTechnician from './Screens/Technician/EditTechnician';
-import TechnicianCard from './Screens/Technician/TechniciansList';
+import TechniciansList from './Screens/Technician/TechniciansList';
 import CreateEmployee from './Screens/Employee/CreateEmployee';
-import EmployeeList from './Screens/Employee/EmployeesList';
+import EditEmployee from './Screens/Employee/EditEmployee';
+import EmployeesList from './Screens/Employee/EmployeesList';
 import CustomDrawer from './CustomDrawer';
 import Settings from './Screens/Settings/Index';
 import HomeScreen from './Screens/HomeScreen/Index';
@@ -81,7 +82,7 @@ function DrawerRoot() {
             </View>
           ),
         }}
-        component={EmployeeList}
+        component={EmployeesList}
       />
       <Drawer.Screen
         name="technician_list"
@@ -98,24 +99,24 @@ function DrawerRoot() {
             </View>
           ),
         }}
-        component={TechnicianCard}
+        component={TechniciansList}
       />
       <Drawer.Screen
-        name="products"
+        name="product_inward_list"
         options={{
-          title: 'Products',
+          title: 'Product Inward List',
           headerStyle: {
             backgroundColor: '#0D59A9',
           },
           headerTintColor: '#fff',
-          drawerLabel: 'Products',
+          drawerLabel: 'Inward',
           drawerIcon: ({color}) => (
             <View style={{width: 25}}>
               <IconUser name="toolbox" size={22} color={color} />
             </View>
           ),
         }}
-        component={ProductInward}
+        component={ProductInwardList}
       />
       <Drawer.Screen
         name="settings"
@@ -132,7 +133,7 @@ function DrawerRoot() {
             </View>
           ),
         }}
-        component={ProductInwardList}
+        component={Settings}
       />
     </Drawer.Navigator>
   );
@@ -200,9 +201,33 @@ function Routes() {
           component={EditTechnician}
         />
         <Stack.Screen
-          name="in_ward"
+          name="create_employee"
           options={{
-            title: 'Inward',
+            title: 'Create Employee',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={CreateEmployee}
+        />
+         <Stack.Screen
+          name="edit_employee"
+          options={{
+            title: 'Edit Employee',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={EditEmployee}
+        />
+        <Stack.Screen
+          name="product_inward"
+          options={{
+            title: 'Create Product Inward',
             headerShown: true,
             headerStyle: {
               backgroundColor: '#0D59A9',
@@ -211,18 +236,18 @@ function Routes() {
           }}
           component={ProductInward}
         />
-        {/* <Stack.Screen
-          name="out_ward"
+        <Stack.Screen
+          name="product_inward_details"
           options={{
-            title: 'Outward',
+            title: 'Product Inward Details',
             headerShown: true,
             headerStyle: {
               backgroundColor: '#0D59A9',
             },
             headerTintColor: '#fff',
           }}
-          component={ProductOutward}
-        /> */}
+          component={ProductInwardDetails}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

@@ -37,7 +37,7 @@ export default function GetStartedScreen({navigation}) {
         contentContainerStyle={{
           flex: 1,
         }}>
-        <View>
+        <View style={styles.getMain}>
           <KeyboardAvoidingView enabled>
             <Animated.View style={{opacity: fadeAnim}}>
               <Image
@@ -108,5 +108,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',
+  },
+  getMain: {
+    height: '100%',
+    justifyContent: 'center',
   },
 });
