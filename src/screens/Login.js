@@ -9,9 +9,10 @@ import {
   KeyboardAvoidingView,
   Image,
 } from 'react-native';
-import {Actions} from 'react-native-router-flux';
+import {NavigationContainer} from '@react-navigation/native';
+import {createNativeStackNavigator} from '@react-navigation/native-stack';
 
-export default function Login() {
+export default function Login({navigation}) {
   return (
     <View style={styles.mainBody}>
       <ScrollView
@@ -46,11 +47,16 @@ export default function Login() {
               />
             </View>
             <View style={styles.SectionStyle}>
-              <TouchableOpacity style={styles.buttonStyle} activeOpacity={0.5}>
+              <TouchableOpacity
+                style={styles.buttonStyle}
+                activeOpacity={0.5}
+                onPress={() => {
+                  navigation.navigate('ForgotPassword');
+                }}>
                 <Text style={styles.buttonTextStyle}>Login</Text>
               </TouchableOpacity>
             </View>
-            <TouchableOpacity onPress={() => Actions.ForgotPassword()}>
+            <TouchableOpacity>
               <Text style={styles.registerTextStyle}>Forgot Password ?</Text>
             </TouchableOpacity>
           </KeyboardAvoidingView>
