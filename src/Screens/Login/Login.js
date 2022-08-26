@@ -9,8 +9,7 @@ import {
   KeyboardAvoidingView,
   Image,
 } from 'react-native';
-import {NavigationContainer} from '@react-navigation/native';
-import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
 
 export default function Login({navigation}) {
   return (
@@ -20,12 +19,11 @@ export default function Login({navigation}) {
         contentContainerStyle={{
           flex: 1,
           justifyContent: 'center',
-          alignContent: 'center',
         }}>
         <View>
           <KeyboardAvoidingView enabled>
             <Image
-              source={require('../images/ssmLogo.png')}
+              source={require('../../Images/ssmSplashImage.png')}
               style={styles.imageStyle}
             />
             <Text style={styles.label}>Phone Number</Text>
@@ -38,6 +36,13 @@ export default function Login({navigation}) {
                 maxLength={10}
               />
             </View>
+            <HelperText
+              type="error"
+              // visible={errors.remarks}
+              style={styles.errorText}>
+              {/* {touched.remarks && errors.remarks} */}
+            </HelperText>
+
             <Text style={styles.label}>Password</Text>
             <View style={styles.SectionStyle}>
               <TextInput
@@ -46,17 +51,23 @@ export default function Login({navigation}) {
                 secureTextEntry={true}
               />
             </View>
-            <View style={styles.SectionStyle}>
+            <HelperText
+              type="error"
+              // visible={errors.remarks}
+              style={styles.errorText}>
+              {/* {touched.remarks && errors.remarks} */}
+            </HelperText>
+
+            <View style={styles.createSectionStyle}>
               <TouchableOpacity
                 style={styles.buttonStyle}
                 activeOpacity={0.5}
-                onPress={() => {
-                  navigation.navigate('ForgotPassword');
-                }}>
+                onPress={() => navigation.navigate('drawer_root')}>
                 <Text style={styles.buttonTextStyle}>Login</Text>
               </TouchableOpacity>
             </View>
-            <TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('forgot_password')}>
               <Text style={styles.registerTextStyle}>Forgot Password ?</Text>
             </TouchableOpacity>
           </KeyboardAvoidingView>
@@ -71,42 +82,36 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   label: {
-    fontWeight: 'bold',
+    fontWeight: '500',
     fontSize: 15,
-    paddingLeft: 15,
+    paddingLeft: 20,
     color: '#0D59A9',
   },
   SectionStyle: {
     width: '100%',
-    borderRadius: 10,
-    padding: 15,
-    paddingTop: 5,
-    justifyContent: 'center',
-    alignSelf: 'center',
-    alignItems: 'center',
+    padding: 20,
+    paddingTop: 3,
+    paddingBottom: 0,
   },
   buttonStyle: {
     backgroundColor: '#0D59A9',
     width: '100%',
     height: 40,
-    borderRadius: 10,
+    borderRadius: 5,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    marginLeft: 35,
-    marginRight: 35,
   },
   buttonTextStyle: {
     color: '#ffffff',
-    paddingVertical: 10,
     fontSize: 16,
+    fontWeight: 'bold',
   },
   inputStyle: {
-    borderRadius: 10,
+    borderRadius: 5,
     borderWidth: 1,
     width: '100%',
-    margin: '1%',
-    height: 40,
+    height: 45,
     padding: 10,
   },
   registerTextStyle: {
@@ -117,11 +122,29 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     padding: 10,
   },
-
+  createSectionStyle: {
+    width: '100%',
+    borderRadius: 15,
+    padding: 20,
+    paddingTop: 0,
+    paddingBottom: 10,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+  },
   imageStyle: {
-    width: '30%',
-    height: '30%',
-    resizeMode: 'contain',
-    marginLeft: '33%',
+    height: 160,
+    width: 160,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
+  },
+  errorText: {
+    fontSize: 12,
+    color: 'red',
+    paddingLeft: 20,
+    paddingTop: 0,
+    paddingBottom: 5,
   },
 });
