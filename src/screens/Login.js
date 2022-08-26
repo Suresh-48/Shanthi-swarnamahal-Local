@@ -10,7 +10,6 @@ import {
   Image,
 } from 'react-native';
 import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
-// import {Actions} from 'react-native-router-flux';
 
 export default function Login({navigation}) {
   return (
@@ -20,12 +19,11 @@ export default function Login({navigation}) {
         contentContainerStyle={{
           flex: 1,
           justifyContent: 'center',
-          alignContent: 'center',
         }}>
         <View>
           <KeyboardAvoidingView enabled>
             <Image
-              source={require('../Images/ssmLogo.png')}
+              source={require('../Images/ssmSplashImage.png')}
               style={styles.imageStyle}
             />
             <Text style={styles.label}>Phone Number</Text>
@@ -102,18 +100,18 @@ const styles = StyleSheet.create({
     backgroundColor: '#0D59A9',
     width: '100%',
     height: 40,
-    borderRadius: 35,
+    borderRadius: 5,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
   },
   buttonTextStyle: {
     color: '#ffffff',
-    paddingVertical: 10,
     fontSize: 16,
+    fontWeight: 'bold',
   },
   inputStyle: {
-    borderRadius: 35,
+    borderRadius: 5,
     borderWidth: 1,
     width: '100%',
     height: 45,
@@ -138,11 +136,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   imageStyle: {
-    width: '30%',
-    height: '30%',
-    resizeMode: 'contain',
-    marginLeft: '33%',
-    borderRadius:20
+    height: 160,
+    width: 160,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
   },
   errorText: {
     fontSize: 12,

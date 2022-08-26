@@ -13,7 +13,7 @@ import {
 import {Appbar, Card} from 'react-native-paper';
 import CancelIcon from 'react-native-vector-icons/Feather';
 
-export default function UserList() {
+export default function EmployeeList() {
   const [openModal, setOpenModal] = useState(false);
 
   let arrayCard = [1, 2, 3, 4];
@@ -21,13 +21,6 @@ export default function UserList() {
 
   return (
     <View style={{flex: 1}}>
-      {/* <Appbar.Header style={{backgroundColor: '#0D59A9'}}>
-        <Appbar.BackAction onPress={() => {}} />
-        <Appbar.Content
-          style={{flex: 1, display: 'flex', justifyContent: 'center'}}
-          title="Users List"
-        />
-      </Appbar.Header> */}
       <ScrollView keyboardShouldPersistTaps="handled">
         <View style={{paddingBottom: 20}}>
           <KeyboardAvoidingView enabled>
@@ -68,7 +61,7 @@ export default function UserList() {
                           <Text
                             style={styles.technicianDetails}
                             numberOfLines={1}>
-                            5 year Experiance
+                            5 years Experience
                           </Text>
                         </View>
                       </View>
@@ -97,23 +90,21 @@ export default function UserList() {
                 <TouchableOpacity
                   style={[styles.button, styles.modalCloseButton]}
                   onPress={() => setOpenModal(false)}>
-                  <Text style={styles.createButtonText}>
-                    Create Super Admin
-                  </Text>
+                  <Text style={styles.createButtonText}>Super Admin</Text>
                 </TouchableOpacity>
               </View>
               <View style={styles.modalButtonOne}>
                 <TouchableOpacity
                   style={[styles.button, styles.modalCloseButton]}
                   onPress={() => setOpenModal(false)}>
-                  <Text style={styles.createButtonText}>Create Admin</Text>
+                  <Text style={styles.createButtonText}> Admin</Text>
                 </TouchableOpacity>
               </View>
               <View style={styles.modalButtonOne}>
                 <TouchableOpacity
                   style={[styles.button, styles.modalCloseButton]}
                   onPress={() => setOpenModal(false)}>
-                  <Text style={styles.createButtonText}>Create Employee</Text>
+                  <Text style={styles.createButtonText}> Employee</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -127,8 +118,9 @@ const styles = StyleSheet.create({
   editSectionStyle: {
     width: '70%',
     borderRadius: 10,
-    padding: 15,
+    padding: 19,
     paddingTop: 10,
+    paddingBottom:2,
     justifyContent: 'center',
     alignSelf: 'flex-end',
     alignItems: 'flex-end',
@@ -137,7 +129,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#0D59A9',
     width: 150,
     height: 40,
-    borderRadius: 35,
+    borderRadius: 5,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
@@ -172,7 +164,7 @@ const styles = StyleSheet.create({
   cardImage: {
     height: '100%',
     width: '100%',
-    borderRadius: 10,
+    borderRadius: 5,
   },
   cardRight: {
     paddingLeft: 15,
@@ -241,7 +233,7 @@ const styles = StyleSheet.create({
     width: 200,
   },
   button: {
-    borderRadius: 20,
+    borderRadius: 5,
     padding: 10,
     elevation: 2,
   },

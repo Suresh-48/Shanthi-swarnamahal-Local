@@ -9,10 +9,9 @@ import {
   KeyboardAvoidingView,
   Image,
 } from 'react-native';
-import { HelperText } from 'react-native-paper';
-import {Actions} from 'react-native-router-flux';
+import {HelperText} from 'react-native-paper';
 
-export default function ForgotPassword() {
+export default function ForgotPassword({navigation}) {
   return (
     <View style={styles.mainBody}>
       <ScrollView
@@ -20,16 +19,13 @@ export default function ForgotPassword() {
         contentContainerStyle={{
           flex: 1,
           justifyContent: 'center',
-          alignContent: 'center',
         }}>
         <View>
           <KeyboardAvoidingView enabled>
-            <View style={{paddingBottom:30}}>
-            <Image
-              source={require('../Images/ssmLogo.png')}
-              style={styles.imageStyle}
-            />
-            </View>
+              <Image
+                source={require('../Images/ssmSplashImage.png')}
+                style={styles.imageStyle}
+              />
             <Text style={styles.label}>Mobile Number</Text>
             <View style={styles.SectionStyle}>
               <TextInput
@@ -112,31 +108,30 @@ const styles = StyleSheet.create({
     backgroundColor: '#0D59A9',
     width: '100%',
     height: 40,
-    borderRadius: 35,
+    borderRadius: 5,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
   },
   buttonTextStyle: {
-    color: '#ffffff',
-    paddingVertical: 10,
+    color: '#fff',
     fontSize: 16,
+    fontWeight: 'bold',
   },
   inputStyle: {
-    borderRadius: 35,
+    borderRadius: 5,
     borderWidth: 1,
     width: '100%',
     height: 45,
     padding: 10,
   },
-
   imageStyle: {
-    width: '25%',
-    height: '25%',
-    resizeMode: 'contain',
-    marginLeft: '23%',
-    padding: '23%',
-    borderRadius:20
+    height: 160,
+    width: 160,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
   },
   errorText: {
     fontSize: 12,

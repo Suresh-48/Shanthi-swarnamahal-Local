@@ -12,8 +12,9 @@ import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
 import {Formik, Form} from 'formik';
 import * as yup from 'yup';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
+import Api from '../Api';
 
-export default function CreateUser() {
+export default function CreateEmployee() {
   const errorHandlingSchema = yup.object().shape({
     name: yup.string().required('Name is required'),
     employeeId: yup.string().required('Employee ID is required'),
@@ -44,7 +45,11 @@ export default function CreateUser() {
   });
 
   const submit = values => {
-    console.log('values', values);
+    Api.post("api/v1/user/create",{
+      name:"dinesh"
+    }).then((res)=>{
+      console.log('res', res)
+    })
   };
 
   return (
@@ -81,13 +86,6 @@ export default function CreateUser() {
           touched,
         }) => (
           <View style={{flex: 1}}>
-            {/* <Appbar.Header style={{backgroundColor: '#0D59A9'}}>
-               <Appbar.BackAction onPress={() => {}} /> 
-              <Appbar.Content
-                style={{flex: 1, display: 'flex', justifyContent: 'center'}}
-                title="User Creation"
-              />
-            </Appbar.Header> */}
             <ScrollView keyboardShouldPersistTaps="handled">
               <View style={{marginTop: 10}}>
                 <KeyboardAvoidingView enabled>
@@ -335,13 +333,14 @@ export default function CreateUser() {
                     {touched.status && errors.status}
                   </HelperText>
 
-                  <Text style={styles.label}>Address</Text>
+                  <Text style={styles.addressLabel}>Address</Text>
                   <View style={styles.SectionStyle}>
                     <Input
                       name="address"
                       onChangeText={handleChange('address')}
                       onBlur={handleBlur('address')}
                       value={values.address}
+                      mode="outlined"
                       multiline
                       numberOfLines={5}
                       underlineColor="transparent"
@@ -349,10 +348,8 @@ export default function CreateUser() {
                       placeholder="Address"
                       placeholderTextColor="gray"
                       theme={{
-                        roundness: 10,
-                        colors: {
-                          primary: null,
-                        },
+                        roundness: 5,
+                        colors: 'black',
                       }}
                     />
                   </View>
@@ -405,6 +402,13 @@ const styles = StyleSheet.create({
     paddingLeft: 20,
     color: '#0D59A9',
   },
+  addressLabel: {
+    fontWeight: '500',
+    fontSize: 15,
+    paddingLeft: 20,
+    color: '#0D59A9',
+    marginBottom: -5,
+  },
   SectionStyle: {
     width: '100%',
     padding: 20,
@@ -424,7 +428,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   inputStyle: {
-    borderRadius: 35,
+    borderRadius: 5,
     borderWidth: 1,
     width: '100%',
     height: 45,
@@ -447,7 +451,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#0D59A9',
     width: '100%',
     height: 40,
-    borderRadius: 35,
+    borderRadius: 5,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
@@ -459,9 +463,6 @@ const styles = StyleSheet.create({
   },
   addressTextInput: {
     width: '100%',
-    alignSelf: 'center',
-    borderWidth: 1,
-    borderRadius: 10,
   },
   createSectionStyle: {
     width: '100%',
@@ -475,7 +476,7 @@ const styles = StyleSheet.create({
   },
   pickerSelectView: {
     width: '89%',
-    borderRadius: 35,
+    borderRadius: 5,
     justifyContent: 'center',
     alignSelf: 'center',
     alignItems: 'center',

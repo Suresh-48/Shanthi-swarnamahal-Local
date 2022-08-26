@@ -13,6 +13,7 @@ import {
   DrawerItemList,
 } from '@react-navigation/drawer';
 import EditIcon from 'react-native-vector-icons/MaterialCommunityIcons';
+import LogoutIcon from 'react-native-vector-icons/FontAwesome';
 import CancelIcon from 'react-native-vector-icons/Feather';
 import {Avatar} from 'react-native-paper';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
@@ -47,16 +48,7 @@ const CustomDrawer = props => {
       <DrawerContentScrollView
         {...props}
         contentContainerStyle={{backgroundColor: '#c8c9ca'}}>
-        <View
-          style={{
-            borderBottomWidth: 1,
-            color: 'black',
-            justifyContent: 'center',
-            alignItems: 'center',
-            alignSelf: 'center',
-            width: '100%',
-            padding: 10,
-          }}>
+        <View style={styles.imageContent}>
           <View
             style={{
               justifyContent: 'center',
@@ -71,81 +63,38 @@ const CustomDrawer = props => {
                   'dhuruvan'.toUpperCase().substring(0, 1) +
                   'vikram'.toUpperCase().substring(0, 1)
                 }
-                style={{
-                  height: 130,
-                  width: 130,
-                  borderRadius: 65,
-                  marginBottom: 10,
-                  borderColor: 'white',
-                  borderWidth: 2,
-                  backgroundColor: '#c8c9ca',
-                }}
+                style={styles.avatarImage}
               />
             ) : (
               <Avatar.Image
                 source={imageuri}
                 size={126}
-                style={{
-                  height: 130,
-                  width: 130,
-                  borderRadius: 65,
-                  marginBottom: 10,
-                  borderColor: 'white',
-                  borderWidth: 2,
-                  backgroundColor: '#c8c9ca',
-                }}
+                style={styles.avatarImage}
               />
             )}
-            <View
-              style={{
-                width: 180,
-                justifyContent: 'center',
-                alignItems: 'center',
-                marginLeft: 70,
-              }}>
+            <View style={styles.iconContent}>
               <EditIcon
                 name="pencil-circle"
                 size={30}
-                style={{
-                  marginTop: -45,
-                  backgroundColor: 'white',
-                  borderRadius: 100,
-                }}
+                style={styles.iconAlign}
                 color="black"
                 onPress={() => {
                   setOpenModal(true);
                 }}
               />
             </View>
-            <Text
-              style={{
-                color: 'black',
-                fontSize: 18,
-                fontFamily: 'Roboto-Medium',
-                fontWeight: 'bold',
-              }}>
-              Dhuruvan Vikram
-            </Text>
+            <Text style={styles.iconText}>Dhuruvan Vikram</Text>
           </View>
         </View>
         <View style={{flex: 1, paddingTop: 10}}>
           <DrawerItemList {...props} />
         </View>
       </DrawerContentScrollView>
-      <View style={{padding: 20, borderTopWidth: 1, borderTopColor: 'black'}}>
+      <View style={styles.logoutContent}>
         <View style={{flexDirection: 'row', alignItems: 'center'}}>
-          <EditIcon name="location-exit" size={22} color="black" />
-          <TouchableOpacity style={{padding: 15}}>
-            <Text
-              style={{
-                fontSize: 16,
-                fontFamily: 'Roboto-Medium',
-                marginLeft: -5,
-                color: 'black',
-                fontWeight: 'bold',
-              }}>
-              Log Out
-            </Text>
+          <TouchableOpacity style={{padding: 16, flexDirection: 'row'}}>
+            <LogoutIcon name="power-off" size={22} color="black" />
+            <Text style={styles.logoutText}>Log Out</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -253,5 +202,53 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     alignSelf: 'flex-end',
     paddingRight: 10,
+  },
+  imageContent: {
+    borderBottomWidth: 0.5,
+    borderBottomColor:"gray",
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
+    width: '100%',
+    padding: 10,
+  },
+  logoutContent: {
+    padding: 20,
+    paddingLeft: 0,
+    borderTopWidth: 0.5,
+    borderTopColor: 'gray',
+  },
+  logoutText: {
+    fontSize: 16,
+    fontFamily: 'Roboto-Medium',
+    color: 'black',
+    fontWeight: 'bold',
+    paddingLeft: 16,
+  },
+  avatarImage: {
+    height: 130,
+    width: 130,
+    borderRadius: 65,
+    marginBottom: 10,
+    borderColor: 'white',
+    borderWidth: 2,
+    backgroundColor: '#c8c9ca',
+  },
+  iconContent: {
+    width: 180,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: 70,
+  },
+  iconAlign: {
+    marginTop: -45,
+    backgroundColor: 'white',
+    borderRadius: 100,
+  },
+  iconText: {
+    color: 'black',
+    fontSize: 18,
+    fontFamily: 'Roboto-Medium',
+    fontWeight: 'bold',
   },
 });

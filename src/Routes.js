@@ -89,20 +89,30 @@ import * as React from 'react';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {createDrawerNavigator} from '@react-navigation/drawer';
+
+//COMPONENTS
 import Login from './screens/Login';
 import ForgotPassword from './screens/ForgotPassword';
 import GetStartedScreen from './screens/GetStartedScreen';
 import CreateTechnician from './Technician/CreateTechnician';
 import EditTechnician from './Technician/EditTechnician';
-import TechnicianCard from './Technician/TechnicianCard';
-import CreateUser from './Users/CreateUser';
-import UserList from './Users/UserList';
+import TechnicianCard from './Technician/TechniciansList';
+import CreateEmployee from './Employee/CreateEmployee';
+import EmployeeList from './Employee/EmployeesList';
 import CustomDrawer from './CustomDrawer';
+import Settings from './screens/Settings';
+import HomeScreen from './HomeScreen/Index';
+
+//ICONS
 import Icon from 'react-native-vector-icons/FontAwesome';
-import IconList from 'react-native-vector-icons/FontAwesome5';
+import IconUser from 'react-native-vector-icons/FontAwesome5';
+import IconTech from 'react-native-vector-icons/MaterialIcons';
 import IconMan from 'react-native-vector-icons/Entypo';
-import EditIcon from 'react-native-vector-icons/MaterialCommunityIcons';
+import IconSettings from 'react-native-vector-icons/Ionicons';
+import IconMat from 'react-native-vector-icons/MaterialCommunityIcons';
 import {View} from 'react-native';
+import Inward from './Products/Inward';
+import Outward from './Products/Outward';
 
 const Drawer = createDrawerNavigator();
 // navigation.openDrawer();
@@ -113,7 +123,7 @@ function DrawerRoot() {
   return (
     <Drawer.Navigator
       drawerContent={props => <CustomDrawer {...props} />}
-      initialRouteName="getStarted"
+      initialRouteName="home_screen"
       screenOptions={{
         drawerActiveBackgroundColor: '#0D59A9',
         drawerActiveTintColor: '#fff',
@@ -126,105 +136,89 @@ function DrawerRoot() {
         },
       }}>
       <Drawer.Screen
-        name="create_technician"
+        name="home_screen"
         options={{
-          title: 'Create Technician',
+          title: 'Home',
           headerStyle: {
             backgroundColor: '#0D59A9',
           },
           headerTintColor: '#fff',
-          headerTitleStyle: {
-            fontWeight: 'bold',
-          },
-
-          drawerLabel: 'Technician',
+          drawerLabel: 'Home',
           drawerIcon: ({color}) => (
             <View style={{width: 25}}>
-              <IconMan name="man" size={22} color={color} />
+              <IconSettings name="home" size={22} color={color} />
             </View>
           ),
         }}
-        component={CreateTechnician}
+        component={HomeScreen}
       />
       <Drawer.Screen
-        name="edit_technician"
+        name="employee"
         options={{
-          title: 'Edit Technician',
+          title: 'Employee List',
           headerStyle: {
             backgroundColor: '#0D59A9',
           },
           headerTintColor: '#fff',
-          headerTitleStyle: {
-            fontWeight: 'bold',
-          },
-          drawerLabel: 'Edit Technician',
+          drawerLabel: 'Employees',
           drawerIcon: ({color}) => (
             <View style={{width: 25}}>
-              <EditIcon name="human-edit" size={22} color={color} />
+              <IconUser name="user-tie" size={22} color={color} />
             </View>
           ),
         }}
-        component={EditTechnician}
+        component={EmployeeList}
       />
       <Drawer.Screen
-        name="technician_card"
+        name="technician_list"
         options={{
           title: 'Technicians List',
           headerStyle: {
             backgroundColor: '#0D59A9',
           },
           headerTintColor: '#fff',
-          headerTitleStyle: {
-            fontWeight: 'bold',
-          },
-          drawerLabel: 'Technicians List',
+          drawerLabel: 'Technicians',
           drawerIcon: ({color}) => (
             <View style={{width: 25}}>
-              <IconList name="clipboard-list" size={22} color={color} />
+              <IconTech name="handyman" size={22} color={color} />
             </View>
           ),
         }}
         component={TechnicianCard}
       />
       <Drawer.Screen
-        name="create_user"
+        name="products"
         options={{
-          title: 'User',
+          title: 'Products',
           headerStyle: {
             backgroundColor: '#0D59A9',
           },
           headerTintColor: '#fff',
-          headerTitleStyle: {
-            fontWeight: 'bold',
-          },
-          drawerLabel: 'User',
+          drawerLabel: 'Products',
           drawerIcon: ({color}) => (
             <View style={{width: 25}}>
-              <Icon name="user" size={22} color={color} />
+              <IconUser name="toolbox" size={22} color={color} />
             </View>
           ),
         }}
-        component={CreateUser}
+        component={Settings}
       />
       <Drawer.Screen
-        name="user_list"
+        name="settings"
         options={{
-          title: 'Users List',
+          title: 'Settings',
           headerStyle: {
             backgroundColor: '#0D59A9',
           },
           headerTintColor: '#fff',
-          headerTitleStyle: {
-            fontWeight: 'bold',
-          },
-          drawerLabel: 'Users List',
+          drawerLabel: 'Settings',
           drawerIcon: ({color}) => (
-            <View style={{width:25}}>
-            <Icon name="users" size={18} color={color} />
+            <View style={{width: 25}}>
+              <IconSettings name="settings" size={22} color={color} />
             </View>
           ),
         }}
-        component={UserList}
+        component={Settings}
       />
     </Drawer.Navigator>
   );
@@ -233,15 +227,88 @@ function DrawerRoot() {
 function Routes() {
   return (
     <NavigationContainer>
-      <Stack.Navigator
-        initialRouteName="drawer_root"
-        screenOptions={{
-          headerShown: false,
-        }}>
-        <Stack.Screen name="get_started" component={GetStartedScreen} />
-        <Stack.Screen name="login" component={Login} />
-        <Stack.Screen name="drawer_root" component={DrawerRoot} />
-        <Stack.Screen name="forgot_password" component={ForgotPassword} />
+      <Stack.Navigator initialRouteName="get_started">
+        <Stack.Screen
+          name="get_started"
+          options={{
+            headerShown: false,
+          }}
+          component={GetStartedScreen}
+        />
+        <Stack.Screen
+          name="login"
+          options={{
+            headerShown: false,
+          }}
+          component={Login}
+        />
+        <Stack.Screen
+          name="drawer_root"
+          options={{
+            headerShown: false,
+          }}
+          component={DrawerRoot}
+        />
+        <Stack.Screen
+          name="forgot_password"
+          options={{
+            title: 'Create Technician',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={ForgotPassword}
+        />
+        <Stack.Screen
+          name="create_technician"
+          options={{
+            title: 'Create Technician',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={CreateTechnician}
+        />
+        <Stack.Screen
+          name="edit_technician"
+          options={{
+            title: 'Edit Technician',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={EditTechnician}
+        />
+        <Stack.Screen
+          name="in_ward"
+          options={{
+            title: 'Inward',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={Inward}
+        />
+        <Stack.Screen
+          name="out_ward"
+          options={{
+            title: 'Outward',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={Outward}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

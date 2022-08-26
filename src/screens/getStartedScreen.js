@@ -14,6 +14,7 @@ import {Actions} from 'react-native-router-flux';
 
 export default function GetStartedScreen({navigation}) {
   const fadeAnim = useRef(new Animated.Value(0)).current;
+
   useEffect(() => {
     setTimeout(function () {
       splash_text();
@@ -33,31 +34,31 @@ export default function GetStartedScreen({navigation}) {
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
-          flex:1,
-          justifyContent: 'center',
-          alignItems:"center",
-          justifyContent:"center",
-          alignSelf:"center"
+          flex: 1,
         }}>
         <View>
           <KeyboardAvoidingView enabled>
-            <Image
-              source={require('../Images/ssmLogo.png')}
-              style={styles.imageStyle}
-            />
-
             <Animated.View style={{opacity: fadeAnim}}>
-              <Text style={styles.label}>Welcome To Shanthi Swarna Mahal.</Text>
-            </Animated.View>
+              <Image
+                source={require('../Images/ssmImg.png')}
+                style={styles.imageStyle}
+              />
 
-            <View style={styles.SectionStyle}>
-              <TouchableOpacity
-                style={styles.buttonStyle}
-                activeOpacity={0.5}
-                onPress={() => navigation.navigate("login")}>
-                <Text style={styles.buttonTextStyle}>Get Started</Text>
-              </TouchableOpacity>
-            </View>
+              <View style={{alignItems: 'center'}}>
+                <Text style={styles.welcomeNotes}>Welcome </Text>
+                <Text style={styles.welcomeNotes}>To</Text>
+                <Text style={styles.welcomeNotes}> Shanthi Swarna Mahal</Text>
+              </View>
+
+              <View style={styles.SectionStyle}>
+                <TouchableOpacity
+                  style={styles.buttonStyle}
+                  activeOpacity={0.5}
+                  onPress={() => navigation.navigate('login')}>
+                  <Text style={styles.buttonTextStyle}>Get Started</Text>
+                </TouchableOpacity>
+              </View>
+            </Animated.View>
           </KeyboardAvoidingView>
         </View>
       </ScrollView>
@@ -69,43 +70,42 @@ const styles = StyleSheet.create({
   mainBody: {
     flex: 1,
   },
-  label: {
+  welcomeNotes: {
+    fontFamily: 'Roboto-Medium',
     fontWeight: 'bold',
-    fontSize: 15,
-    paddingLeft: 25,
+    fontSize: 30,
     color: '#0D59A9',
-    textAlign: 'center',
-    justifyContent: 'center',
-    padding: 30,
   },
   SectionStyle: {
     width: '100%',
     padding: 20,
-    paddingTop: 3,
     paddingBottom: 0,
-    justifyContent: 'flex-end',
-    alignSelf: 'flex-end',
-    alignItems: 'flex-end',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+    height: 250,
   },
   buttonStyle: {
     backgroundColor: '#0D59A9',
     width: '100%',
     height: 40,
-    borderRadius: 35,
+    borderRadius: 5,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
   },
   buttonTextStyle: {
-    color: '#ffffff',
-    paddingVertical: 10,
+    color: '#fff',
     fontSize: 16,
+    fontWeight: 'bold',
   },
 
   imageStyle: {
-    width: '35%',
-    height: '35%',
-    resizeMode: 'contain',
-    marginLeft: '30%',
+    height: 250,
+    width: 250,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
   },
 });
