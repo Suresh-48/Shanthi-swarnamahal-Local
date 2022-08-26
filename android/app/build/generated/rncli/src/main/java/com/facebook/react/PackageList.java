@@ -13,6 +13,7 @@ import java.util.ArrayList;
 
 // @react-native-community/netinfo
 import com.reactnativecommunity.netinfo.NetInfoPackage;
+<<<<<<< HEAD
 // @react-native-picker/picker
 import com.reactnativecommunity.picker.RNCPickerPackage;
 // react-native-gesture-handler
@@ -21,6 +22,10 @@ import com.swmansion.gesturehandler.RNGestureHandlerPackage;
 import com.imagepicker.ImagePickerPackage;
 // react-native-reanimated
 import com.swmansion.reanimated.ReanimatedPackage;
+=======
+// react-native-image-picker
+import com.imagepicker.ImagePickerPackage;
+>>>>>>> 3600e3c4c4b204581769dfa3d161d3122182e5f2
 // react-native-safe-area-context
 import com.th3rdwave.safeareacontext.SafeAreaContextPackage;
 // react-native-screens
@@ -73,10 +78,14 @@ public class PackageList {
     return new ArrayList<>(Arrays.<ReactPackage>asList(
       new MainReactPackage(mConfig),
       new NetInfoPackage(),
+<<<<<<< HEAD
       new RNCPickerPackage(),
       new RNGestureHandlerPackage(),
       new ImagePickerPackage(),
       new ReanimatedPackage(),
+=======
+      new ImagePickerPackage(),
+>>>>>>> 3600e3c4c4b204581769dfa3d161d3122182e5f2
       new SafeAreaContextPackage(),
       new RNScreensPackage(),
       new VectorIconsPackage()

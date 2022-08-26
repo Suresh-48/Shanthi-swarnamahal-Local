@@ -83,7 +83,10 @@ project.ext.react = [
 
 apply from: "../../node_modules/react-native/react.gradle"
 apply from: "../../node_modules/react-native-vector-icons/fonts.gradle"
+<<<<<<< HEAD
 
+=======
+>>>>>>> 3600e3c4c4b204581769dfa3d161d3122182e5f2
 
 /**
  * Set this to true to create two separate APKs instead of one:

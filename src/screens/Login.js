@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
 
-export default function Login({navigation}) {
+export default function Login({navigation}{navigation}) {
   return (
     <View style={styles.mainBody}>
       <ScrollView

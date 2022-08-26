@@ -10,7 +10,8 @@ import {
   Image,
   Animated,
 } from 'react-native';
-import {Actions} from 'react-native-router-flux';
+import {NavigationContainer} from '@react-navigation/native';
+import {createNativeStackNavigator} from '@react-navigation/native-stack';
 
 export default function GetStartedScreen({navigation}) {
   const fadeAnim = useRef(new Animated.Value(0)).current;
