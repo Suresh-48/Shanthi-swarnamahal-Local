@@ -21,7 +21,7 @@ export default function ForgotPassword() {
         <View>
           <KeyboardAvoidingView enabled>
             <Image
-              source={require('../images/ssmLogo.png')}
+              source={require('../Images/ssmLogo.png')}
               style={styles.imageStyle}
             />
             <Text style={styles.label}>Mobile Number</Text>

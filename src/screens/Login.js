@@ -9,10 +9,25 @@ import {
   KeyboardAvoidingView,
   Image,
 } from 'react-native';
+import {Formik} from 'formik';
+import * as yup from 'yup';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import Api from '../Api.js';
 
 export default function Login({navigation}) {
+  const loginSchema = yup.object().shape({
+    phone: yup.string().required('Phone Number Is Required'),
+    password: yup.string().required('Password Is Required'),
+  });
+  const loginSubmit = values => {
+    Api.post('api/v1/user/login', {
+      phone: values.phone,
+      password: values.password,
+    }).then(response => {
+      console.log('response.....', response.data);
+    });
+  };
   return (
     <View style={styles.mainBody}>
       <ScrollView
@@ -22,45 +37,83 @@ export default function Login({navigation}) {
           justifyContent: 'center',
           alignContent: 'center',
         }}>
-        <View>
-          <KeyboardAvoidingView enabled>
-            <Image
-              source={require('../images/ssmLogo.png')}
-              style={styles.imageStyle}
-            />
-            <Text style={styles.label}>Phone Number</Text>
-            <View style={styles.SectionStyle}>
-              <TextInput
-                style={styles.inputStyle}
-                defaultCode="IN"
-                placeholder="Mobile Number"
-                keyboardType="numeric"
-                maxLength={10}
-              />
+        <Formik
+          initialValues={{
+            phone: '',
+            password: '',
+          }}
+          validationSchema={loginSchema}
+          onSubmit={values => loginSubmit(values)}>
+          {({
+            handleChange,
+            handleBlur,
+            handleSubmit,
+            values,
+            errors,
+            isValid,
+            touched,
+          }) => (
+            <View>
+              <KeyboardAvoidingView enabled>
+                <Image
+                  source={require('../Images/ssmLogo.png')}
+                  style={styles.imageStyle}
+                />
+                <Text style={styles.label}>Phone Number</Text>
+                <View style={styles.SectionStyle}>
+                  <TextInput
+                    style={styles.inputStyle}
+                    name="phone"
+                    value={values.phone}
+                    defaultCode="IN"
+                    placeholder="Mobile Number"
+                    keyboardType="numeric"
+                    maxLength={10}
+                    onChangeText={handleChange('phone')}
+                    onBlur={handleBlur('phone')}
+                  />
+                  <Text
+                    type="error"
+                    style={styles.errorText}
+                    visible={errors.phone}>
+                    {touched.phone && errors.phone}
+                  </Text>
+                </View>
+                <Text style={styles.label}>Password</Text>
+                <View style={styles.SectionStyle}>
+                  <TextInput
+                    style={styles.inputStyle}
+                    name="password"
+                    value={values.password}
+                    placeholder="Password"
+                    secureTextEntry={true}
+                    onChangeText={handleChange('password')}
+                    onBlur={handleBlur('password')}
+                  />
+                  <Text
+                    type="error"
+                    style={styles.errorText}
+                    visible={errors.password}>
+                    {touched.password && errors.password}
+                  </Text>
+                </View>
+                <View style={styles.SectionStyle}>
+                  <TouchableOpacity
+                    style={styles.buttonStyle}
+                    activeOpacity={0.5}
+                    onPress={handleSubmit}>
+                    <Text style={styles.buttonTextStyle}>Login</Text>
+                  </TouchableOpacity>
+                </View>
+                <TouchableOpacity>
+                  <Text style={styles.registerTextStyle}>
+                    Forgot Password ?
+                  </Text>
+                </TouchableOpacity>
+              </KeyboardAvoidingView>
             </View>
-            <Text style={styles.label}>Password</Text>
-            <View style={styles.SectionStyle}>
-              <TextInput
-                style={styles.inputStyle}
-                placeholder="Password"
-                secureTextEntry={true}
-              />
-            </View>
-            <View style={styles.SectionStyle}>
-              <TouchableOpacity
-                style={styles.buttonStyle}
-                activeOpacity={0.5}
-                onPress={() => {
-                  navigation.navigate('ForgotPassword');
-                }}>
-                <Text style={styles.buttonTextStyle}>Login</Text>
-              </TouchableOpacity>
-            </View>
-            <TouchableOpacity>
-              <Text style={styles.registerTextStyle}>Forgot Password ?</Text>
-            </TouchableOpacity>
-          </KeyboardAvoidingView>
-        </View>
+          )}
+        </Formik>
       </ScrollView>
     </View>
   );
@@ -82,8 +135,6 @@ const styles = StyleSheet.create({
     padding: 15,
     paddingTop: 5,
     justifyContent: 'center',
-    alignSelf: 'center',
-    alignItems: 'center',
   },
   buttonStyle: {
     backgroundColor: '#0D59A9',
@@ -93,8 +144,6 @@ const styles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    marginLeft: 35,
-    marginRight: 35,
   },
   buttonTextStyle: {
     color: '#ffffff',
@@ -123,5 +172,9 @@ const styles = StyleSheet.create({
     height: '30%',
     resizeMode: 'contain',
     marginLeft: '33%',
+  },
+  errorText: {
+    fontSize: 10,
+    color: 'red',
   },
 });

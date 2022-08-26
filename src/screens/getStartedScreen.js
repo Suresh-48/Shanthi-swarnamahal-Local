@@ -41,7 +41,7 @@ export default function getStartedScreen({navigation}) {
         <View>
           <KeyboardAvoidingView enabled>
             <Image
-              source={require('../images/ssmLogo.png')}
+              source={require('../Images/ssmLogo.png')}
               style={styles.imageStyle}
             />
 
