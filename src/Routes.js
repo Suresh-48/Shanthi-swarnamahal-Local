@@ -2,19 +2,23 @@ import * as React from 'react';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {createDrawerNavigator} from '@react-navigation/drawer';
+import {View} from 'react-native';
 
 //COMPONENTS
-import Login from './screens/Login';
-import ForgotPassword from './screens/ForgotPassword';
-import GetStartedScreen from './screens/GetStartedScreen';
-import CreateTechnician from './Technician/CreateTechnician';
-import EditTechnician from './Technician/EditTechnician';
-import TechnicianCard from './Technician/TechniciansList';
-import CreateEmployee from './Employee/CreateEmployee';
-import EmployeeList from './Employee/EmployeesList';
+import Login from './Screens/Login/Login';
+import ForgotPassword from './Screens/Login/ForgotPassword';
+import GetStartedScreen from './Screens/Login/GetStartedScreen';
+import CreateTechnician from './Screens/Technician/CreateTechnician';
+import EditTechnician from './Screens/Technician/EditTechnician';
+import TechnicianCard from './Screens/Technician/TechniciansList';
+import CreateEmployee from './Screens/Employee/CreateEmployee';
+import EmployeeList from './Screens/Employee/EmployeesList';
 import CustomDrawer from './CustomDrawer';
-import Settings from './screens/Settings';
-import HomeScreen from './HomeScreen/Index';
+import Settings from './Screens/Settings/Index';
+import HomeScreen from './Screens/HomeScreen/Index';
+import ProductInward from './Screens/Inward/ProductInward';
+import ProductInwardList from './Screens/Inward/ProductInwardList.js';
+import ProductInwardDetails from './Screens/Inward/ProductInwardDetails.js';
 
 //ICONS
 import Icon from 'react-native-vector-icons/FontAwesome';
@@ -23,9 +27,6 @@ import IconTech from 'react-native-vector-icons/MaterialIcons';
 import IconMan from 'react-native-vector-icons/Entypo';
 import IconSettings from 'react-native-vector-icons/Ionicons';
 import IconMat from 'react-native-vector-icons/MaterialCommunityIcons';
-import {View} from 'react-native';
-import Inward from './Products/Inward';
-import Outward from './Products/Outward';
 
 const Drawer = createDrawerNavigator();
 // navigation.openDrawer();
@@ -114,7 +115,7 @@ function DrawerRoot() {
             </View>
           ),
         }}
-        component={Settings}
+        component={ProductInward}
       />
       <Drawer.Screen
         name="settings"
@@ -131,7 +132,7 @@ function DrawerRoot() {
             </View>
           ),
         }}
-        component={Settings}
+        component={ProductInwardList}
       />
     </Drawer.Navigator>
   );
@@ -208,9 +209,9 @@ function Routes() {
             },
             headerTintColor: '#fff',
           }}
-          component={Inward}
+          component={ProductInward}
         />
-        <Stack.Screen
+        {/* <Stack.Screen
           name="out_ward"
           options={{
             title: 'Outward',
@@ -220,8 +221,8 @@ function Routes() {
             },
             headerTintColor: '#fff',
           }}
-          component={Outward}
-        />
+          component={ProductOutward}
+        /> */}
       </Stack.Navigator>
     </NavigationContainer>
   );

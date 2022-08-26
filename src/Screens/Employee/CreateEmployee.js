@@ -12,7 +12,7 @@ import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
 import {Formik, Form} from 'formik';
 import * as yup from 'yup';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
-import Api from '../Api';
+import Api from '../../Api';
 
 export default function CreateEmployee() {
   const errorHandlingSchema = yup.object().shape({
@@ -414,9 +414,6 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingTop: 3,
     paddingBottom: 0,
-    justifyContent: 'flex-end',
-    alignSelf: 'flex-end',
-    alignItems: 'flex-end',
   },
   buttonSectionStyle: {
     width: '100%',
@@ -455,6 +452,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
+    marginTop:20
   },
   createButtonText: {
     color: 'white',

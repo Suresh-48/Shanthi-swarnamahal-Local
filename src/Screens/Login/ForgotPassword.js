@@ -23,7 +23,7 @@ export default function ForgotPassword({navigation}) {
         <View>
           <KeyboardAvoidingView enabled>
               <Image
-                source={require('../Images/ssmSplashImage.png')}
+                source={require('../../Images/ssmSplashImage.png')}
                 style={styles.imageStyle}
               />
             <Text style={styles.label}>Mobile Number</Text>
@@ -100,9 +100,6 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingTop: 3,
     paddingBottom: 0,
-    justifyContent: 'flex-end',
-    alignSelf: 'flex-end',
-    alignItems: 'flex-end',
   },
   buttonStyle: {
     backgroundColor: '#0D59A9',

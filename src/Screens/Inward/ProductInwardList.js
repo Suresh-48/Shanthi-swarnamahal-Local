@@ -41,22 +41,20 @@ export default function productInwardList({navigation}) {
             <FlatList
               data={cardList}
               renderItem={({item}) => (
-                <TouchableOpacity
-                  style={{
-                    justifyContent: 'center',
-                    borderRadius: 15,
-                    flex: 1,
-                    alignItems: 'center',
-                    height: 140,
-                    width: 100,
-                    marginTop: 40,
-                    marginLeft: 10,
-                    padding: 10,
-
-                    backgroundColor: randomHex(),
-                  }}>
-                  <Text style={styles.CardText}> {item.key} </Text>
-                </TouchableOpacity>
+                <View style={styles.cardAlign}>
+                  <TouchableOpacity
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      alignContent: 'center',
+                      backgroundColor: randomHex(),
+                      borderRadius: 5,
+                    }}>
+                    <Text style={styles.CardText}> {item.key} </Text>
+                  </TouchableOpacity>
+                </View>
               )}
               numColumns={2}
             />
@@ -76,15 +74,20 @@ const styles = StyleSheet.create({
     flex: 1,
     margin: 10,
   },
-
   CardText: {
     color: '#fff',
-    padding: 10,
+    padding: 5,
     fontSize: 20,
     fontWeight: 'bold',
-    justifyContent: 'center',
   },
-
+  cardAlign: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: 120,
+    margin: 10,
+    borderRadius: 5,
+  },
   skipButton: {
     width: '90%',
     backgroundColor: '#2348AB',

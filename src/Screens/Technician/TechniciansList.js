@@ -35,7 +35,7 @@ export default function TechnicianCard({navigation}) {
                         <View style={styles.imageStyle}>
                           <Image
                             style={styles.cardImage}
-                            source={require('../Images/demo.png')}
+                            source={require('../../Images/demo.png')}
                           />
                         </View>
                         <View style={styles.cardRight}>

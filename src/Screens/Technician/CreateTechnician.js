@@ -15,6 +15,7 @@ import Icon from 'react-native-vector-icons/FontAwesome';
 import {Formik, Form} from 'formik';
 import * as yup from 'yup';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
+import Api from '../../Api';
 
 export default function CreateTechnician({navigation: {goBack}}) {
   const [imageuri, setImageuri] = useState('');
@@ -53,6 +54,19 @@ export default function CreateTechnician({navigation: {goBack}}) {
 
   const submit = values => {
     console.log('values', values);
+    Api.post(`api/v1/user/create`, {
+      firstName: 'Suresh',
+      lastName: 'S',
+      email: 'suresh2@gmail.com',
+      phone: '9994084370',
+      password: 'Sure@123',
+      lastLogin: '2021-11-20T12:05:45',
+      lastLogout: '2021-11-20T12:06:45',
+      sessiionId: 'SUR)9181891',
+      role: 'super-admin',
+    }).then(res => {
+      console.log('res....', res.data);
+    });
   };
 
   return (
@@ -66,7 +80,7 @@ export default function CreateTechnician({navigation: {goBack}}) {
           image: imageuri ? null : '',
           remarks: '',
         }}
-        validationSchema={errorHandlingSchema}
+        // validationSchema={errorHandlingSchema}
         onSubmit={values => {
           submit(values);
         }}>
@@ -143,8 +157,8 @@ export default function CreateTechnician({navigation: {goBack}}) {
                       onValueChange={(itemValue, itemIndex) => {
                         setFieldValue('typeOfService', itemValue);
                       }}
+                      name="service"
                       value={values.typeOfService}
-                      style={{borderRadius: 10}}
                       useNativeAndroidPickerStyle={true}
                     />
                   </View>
@@ -184,8 +198,9 @@ export default function CreateTechnician({navigation: {goBack}}) {
 
                   <Text style={styles.label}>Upload Image</Text>
                   <View style={styles.uploadImage}>
-                    {imageuri == '' ? (
+                    {imageuri === '' ? (
                       <TouchableOpacity
+                        name="image"
                         onPress={() => {
                           imageUpload();
                         }}
@@ -237,7 +252,7 @@ export default function CreateTechnician({navigation: {goBack}}) {
                       </View>
                     )}
                   </View>
-                  {imageuri == '' ? (
+                  {imageuri === '' ? (
                     <HelperText
                       type="error"
                       visible={errors.image}
@@ -268,7 +283,7 @@ export default function CreateTechnician({navigation: {goBack}}) {
                     <TouchableOpacity
                       style={styles.createButton}
                       onPress={handleSubmit}>
-                      <Text style={styles.createButtonText}>Save Changes</Text>
+                      <Text style={styles.createButtonText}>Create</Text>
                     </TouchableOpacity>
                   </View>
                 </KeyboardAvoidingView>
@@ -352,6 +367,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
+    marginTop: 20,
   },
   createButtonText: {
     color: 'white',

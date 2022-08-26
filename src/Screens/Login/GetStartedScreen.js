@@ -41,7 +41,7 @@ export default function GetStartedScreen({navigation}) {
           <KeyboardAvoidingView enabled>
             <Animated.View style={{opacity: fadeAnim}}>
               <Image
-                source={require('../Images/ssmImg.png')}
+                source={require('../../Images/ssmImg.png')}
                 style={styles.imageStyle}
               />
 
