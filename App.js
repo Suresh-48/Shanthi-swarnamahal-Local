@@ -26,8 +26,8 @@ export default function App(props) {
   );
   return (
     <View style={{flex: 1, paddingTop: Platform.OS === 'ios' ? 20 : 0}}>
-      <Routes />
-      {isVisible === true ? Splash_Screen : null}
+      
+      {isVisible === true ? Splash_Screen : <Routes />}
     </View>
   );
 }

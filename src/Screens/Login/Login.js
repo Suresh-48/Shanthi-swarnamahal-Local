@@ -35,7 +35,6 @@ export default function Login({navigation}) {
         contentContainerStyle={{
           flex: 1,
           justifyContent: 'center',
-          alignContent: 'center',
         }}>
         <Formik
           initialValues={{
@@ -124,9 +123,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   label: {
-    fontWeight: 'bold',
+    fontWeight: '500',
     fontSize: 15,
-    paddingLeft: 15,
+    paddingLeft: 20,
     color: '#0D59A9',
   },
   SectionStyle: {
@@ -140,22 +139,21 @@ const styles = StyleSheet.create({
     backgroundColor: '#0D59A9',
     width: '100%',
     height: 40,
-    borderRadius: 10,
+    borderRadius: 5,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
   },
   buttonTextStyle: {
     color: '#ffffff',
-    paddingVertical: 10,
     fontSize: 16,
+    fontWeight: 'bold',
   },
   inputStyle: {
-    borderRadius: 10,
+    borderRadius: 5,
     borderWidth: 1,
     width: '100%',
-    margin: '1%',
-    height: 40,
+    height: 45,
     padding: 10,
   },
   registerTextStyle: {
@@ -166,7 +164,16 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     padding: 10,
   },
-
+  createSectionStyle: {
+    width: '100%',
+    borderRadius: 15,
+    padding: 20,
+    paddingTop: 0,
+    paddingBottom: 10,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+  },
   imageStyle: {
     width: '30%',
     height: '30%',
