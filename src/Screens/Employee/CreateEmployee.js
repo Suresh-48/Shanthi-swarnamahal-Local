@@ -17,39 +17,59 @@ import Api from '../../Api';
 export default function CreateEmployee() {
   const errorHandlingSchema = yup.object().shape({
     name: yup.string().required('Name is required'),
-    employeeId: yup.string().required('Employee ID is required'),
-    phoneNumber: yup
-      .number()
-      .typeError('Enter Valid Number')
-      .required('Phone number is required'),
+    employeeId: yup.string().required('Employee id is required'),
     email: yup
       .string()
       .email('Enter valid Email')
       .required('Email is required'),
-    jobTitle: yup.string().required('Job Title is requird'),
-    role: yup
+    gender: yup
       .string()
-      .typeError('Role is required')
-      .required('Role is required'),
+      .typeError('Gender is required')
+      .required('Gender is required'),
+    phoneNumber: yup
+      .number()
+      .typeError('Enter valid Number')
+      .required('Phone number is required'),
+
+    password: yup
+      .number()
+      .typeError('Enter password')
+      .required('Password is required'),
+    confirmPassword: yup
+      .number()
+      .typeError('Enter confirm Password')
+      .required('Confirm password is required'),
     experience: yup.string().required('Experience is required'),
-    department: yup.string().required('Department is Required'),
-    designation: yup.string().required('Designation'),
+    designation: yup.string().required('Designation is required'),
+    department: yup.string().required('Department is required'),
+    address: yup.string().required('Address is required'),
+    aadhar: yup.string().required('Aadhar card number is required'),
+    panCard: yup.string().required('Pan card number is required'),
     joiningDate: yup.string().required('Joining date is required'),
     resignedDate: yup.string().required('Resigned date is required'),
-    status: yup
-      .string()
-      .typeError('Role is required')
-      .required('Status is required'),
-    address: yup.string().required('Address is required'),
-    document: yup.string().required('Document'),
   });
 
   const submit = values => {
-    Api.post("api/v1/user/create",{
-      name:"dinesh"
-    }).then((res)=>{
-      console.log('res', res)
-    })
+    console.log('values....', values);
+    Api.post('api/v1/user/create', {
+      name: values.name,
+      employeeId: values.employeeId,
+      email: values.email,
+      gender: values.gender,
+      phoneNumber: values.phoneNumber,
+      password: values.password,
+      confirmPassword: values.confirmPassword,
+      experience: values.experience,
+      designation: values.designation,
+      department: values.department,
+      address: values.address,
+      aadhar: values.aadhar,
+      panCard: values.panCard,
+      joiningDate: values.joiningDate,
+      resignedDate: values.resignedDate,
+    }).then(res => {
+      console.log('res', res);
+    });
   };
 
   return (
@@ -58,20 +78,21 @@ export default function CreateEmployee() {
         initialValues={{
           name: '',
           employeeId: '',
-          phoneNumber: '',
           email: '',
-          jobTitle: '',
-          role: '',
+          gender: '',
+          phoneNumber: '',
+          password: '',
+          confirmPassword: '',
           experience: '',
-          department: '',
           designation: '',
+          department: '',
+          address: '',
+          aadhar: '',
+          panCard: '',
           joiningDate: '',
           resignedDate: '',
-          status: '',
-          address: '',
-          document: '',
         }}
-        validationSchema={errorHandlingSchema}
+        // validationSchema={errorHandlingSchema}
         onSubmit={values => {
           submit(values);
         }}>
@@ -125,24 +146,6 @@ export default function CreateEmployee() {
                     {touched.employeeId && errors.employeeId}
                   </HelperText>
 
-                  <Text style={styles.label}>Phone Number</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Phone Number"
-                      name="phoneNumber"
-                      onChangeText={handleChange('phoneNumber')}
-                      onBlur={handleBlur('phoneNumber')}
-                      value={values.phoneNumber}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.phoneNumber}
-                    style={styles.errorText}>
-                    {touched.phoneNumber && errors.phoneNumber}
-                  </HelperText>
-
                   <Text style={styles.label}>Email</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
@@ -161,54 +164,85 @@ export default function CreateEmployee() {
                     {touched.email && errors.email}
                   </HelperText>
 
-                  <Text style={styles.label}>Job Title</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Job Title"
-                      name="jobTitle"
-                      onChangeText={handleChange('jobTitle')}
-                      onBlur={handleBlur('jobTitle')}
-                      value={values.jobTitle}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.jobTitle}
-                    style={styles.errorText}>
-                    {touched.jobTitle && errors.jobTitle}
-                  </HelperText>
-
-                  <Text style={styles.label}>Role</Text>
+                  <Text style={styles.label}>Gender</Text>
                   <View style={styles.pickerSelectView}>
                     <RNPickerSelect
                       placeholder={{
-                        label: 'Choose Role...',
+                        label: 'Choose Gender...',
                         value: null,
                         color: '#9EA0A4',
                       }}
-                      // items={this.state.users.map((user, id) => ({
-                      //   label: user.User[0].firstName,
-                      //   value: user.userId,
-                      //   color: 'black',
-                      // }))}
                       items={[
-                        {label: 'Role 1', value: 'Role1'},
-                        {label: 'Role 2', value: 'Role2'},
-                        {label: 'Role 3', value: 'Role3'},
+                        {label: 'Male', value: 'Male'},
+                        {label: 'Female', value: 'Female'},
                       ]}
                       onValueChange={(itemValue, itemIndex) => {
-                        setFieldValue('role', itemValue);
+                        setFieldValue('gender', itemValue);
                       }}
-                      value={values.role}
+                      name="gender"
+                      value={values.gender}
                       useNativeAndroidPickerStyle={true}
                     />
                   </View>
                   <HelperText
                     type="error"
-                    visible={errors.role}
+                    visible={errors.gender}
                     style={styles.errorText}>
-                    {touched.role && errors.role}
+                    {touched.gender && errors.gender}
+                  </HelperText>
+                  <Text style={styles.label}>Phone Number</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Phone Number"
+                      name="phoneNumber"
+                      onChangeText={handleChange('phoneNumber')}
+                      onBlur={handleBlur('phoneNumber')}
+                      value={values.phoneNumber}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.phoneNumber}
+                    style={styles.errorText}>
+                    {touched.phoneNumber && errors.phoneNumber}
+                  </HelperText>
+
+                  <Text style={styles.label}>Password</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      name="password"
+                      value={values.password}
+                      placeholder="Password"
+                      secureTextEntry={true}
+                      onChangeText={handleChange('password')}
+                      onBlur={handleBlur('password')}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.password}
+                    style={styles.errorText}>
+                    {touched.password && errors.password}
+                  </HelperText>
+                  <Text style={styles.label}>Confirm Password</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      name="confirmPassword"
+                      value={values.confirmPassword}
+                      placeholder="Confirm Password"
+                      secureTextEntry={true}
+                      onChangeText={handleChange('confirmPassword')}
+                      onBlur={handleBlur('confirmPassword')}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.confirmPassword}
+                    style={styles.errorText}>
+                    {touched.confirmPassword && errors.confirmPassword}
                   </HelperText>
 
                   <Text style={styles.label}>Experience</Text>
@@ -229,24 +263,6 @@ export default function CreateEmployee() {
                     {touched.experience && errors.experience}
                   </HelperText>
 
-                  <Text style={styles.label}>Department</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Department"
-                      name="department"
-                      onChangeText={handleChange('department')}
-                      onBlur={handleBlur('department')}
-                      value={values.department}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.department}
-                    style={styles.errorText}>
-                    {touched.department && errors.department}
-                  </HelperText>
-
                   <Text style={styles.label}>Designation</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
@@ -265,6 +281,96 @@ export default function CreateEmployee() {
                     {touched.designation && errors.designation}
                   </HelperText>
 
+                  <Text style={styles.label}>Department</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Department"
+                      name="department"
+                      onChangeText={handleChange('department')}
+                      onBlur={handleBlur('department')}
+                      value={values.department}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.department}
+                    style={styles.errorText}>
+                    {touched.department && errors.department}
+                  </HelperText>
+
+                  <Text style={styles.addressLabel}>Address</Text>
+                  <View style={styles.SectionStyle}>
+                    <Input
+                      name="address"
+                      onChangeText={handleChange('address')}
+                      onBlur={handleBlur('address')}
+                      value={values.address}
+                      mode="outlined"
+                      multiline
+                      numberOfLines={5}
+                      underlineColor="transparent"
+                      style={styles.addressTextInput}
+                      placeholder="Address"
+                      placeholderTextColor="gray"
+                      theme={{
+                        roundness: 5,
+                        colors: 'black',
+                      }}
+                    />
+                  </View>
+                  <Text style={styles.label}>Aadhar Card</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      name="aadhar"
+                      onChangeText={handleChange('aadhar')}
+                      onBlur={handleBlur('aadhar')}
+                      value={values.aadhar}
+                      mode="outlined"
+                      multiline
+                      numberOfLines={5}
+                      underlineColor="transparent"
+                      style={styles.inputStyle}
+                      placeholder="Aadhar Card Number"
+                      placeholderTextColor="gray"
+                      theme={{
+                        roundness: 5,
+                        colors: 'black',
+                      }}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.aadhar}
+                    style={styles.errorText}>
+                    {touched.aadhar && errors.aadhar}
+                  </HelperText>
+                  <Text style={styles.label}>Pan Card</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      name="Pan Card Number"
+                      onChangeText={handleChange('panCard')}
+                      onBlur={handleBlur('panCard')}
+                      value={values.panCard}
+                      mode="outlined"
+                      multiline
+                      numberOfLines={5}
+                      underlineColor="transparent"
+                      style={styles.inputStyle}
+                      placeholder="Pan Card"
+                      placeholderTextColor="gray"
+                      theme={{
+                        roundness: 5,
+                        colors: 'black',
+                      }}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.panCard}
+                    style={styles.errorText}>
+                    {touched.panCard && errors.panCard}
+                  </HelperText>
                   <Text style={styles.label}>Joining Date</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
@@ -299,83 +405,6 @@ export default function CreateEmployee() {
                     visible={errors.resignedDate}
                     style={styles.errorText}>
                     {touched.resignedDate && errors.resignedDate}
-                  </HelperText>
-
-                  <Text style={styles.label}>Status</Text>
-                  <View style={styles.pickerSelectView}>
-                    <RNPickerSelect
-                      placeholder={{
-                        label: 'Choose Status...',
-                        value: null,
-                        color: '#9EA0A4',
-                      }}
-                      // items={this.state.users.map((user, id) => ({
-                      //   label: user.User[0].firstName,
-                      //   value: user.userId,
-                      //   color: 'black',
-                      // }))}
-                      items={[
-                        {label: 'Active', value: 'Active'},
-                        {label: 'InActive', value: 'InActive'},
-                      ]}
-                      onValueChange={(itemValue, itemIndex) => {
-                        setFieldValue('status', itemValue);
-                      }}
-                      name="status"
-                      value={values.status}
-                      useNativeAndroidPickerStyle={true}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.status}
-                    style={styles.errorText}>
-                    {touched.status && errors.status}
-                  </HelperText>
-
-                  <Text style={styles.addressLabel}>Address</Text>
-                  <View style={styles.SectionStyle}>
-                    <Input
-                      name="address"
-                      onChangeText={handleChange('address')}
-                      onBlur={handleBlur('address')}
-                      value={values.address}
-                      mode="outlined"
-                      multiline
-                      numberOfLines={5}
-                      underlineColor="transparent"
-                      style={styles.addressTextInput}
-                      placeholder="Address"
-                      placeholderTextColor="gray"
-                      theme={{
-                        roundness: 5,
-                        colors: 'black',
-                      }}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.address}
-                    style={styles.errorText}>
-                    {touched.address && errors.address}
-                  </HelperText>
-
-                  <Text style={styles.label}>Document</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Document"
-                      name="document"
-                      onChangeText={handleChange('document')}
-                      onBlur={handleBlur('document')}
-                      value={values.document}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.document}
-                    style={styles.errorText}>
-                    {touched.document && errors.document}
                   </HelperText>
 
                   <View style={styles.createSectionStyle}>
@@ -452,7 +481,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop:20
+    marginTop: 20,
   },
   createButtonText: {
     color: 'white',

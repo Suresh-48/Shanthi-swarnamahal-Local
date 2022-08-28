@@ -13,7 +13,7 @@ import {Formik} from 'formik';
 import * as yup from 'yup';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
-import Api from '../Api.js';
+import Api from '../../Api.js';
 
 export default function Login({navigation}) {
   const loginSchema = yup.object().shape({
@@ -55,7 +55,7 @@ export default function Login({navigation}) {
             <View>
               <KeyboardAvoidingView enabled>
                 <Image
-                  source={require('../Images/ssmLogo.png')}
+                  source={require('../../Images/ssmLogo.png')}
                   style={styles.imageStyle}
                 />
                 <Text style={styles.label}>Phone Number</Text>
