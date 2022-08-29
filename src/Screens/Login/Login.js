@@ -28,7 +28,7 @@ export default function Login({navigation}) {
     })
       .then(async response => {
         const data = response.data.status;
-        console.log('response....', response.data);
+
         if (data.status == 'Created') {
           const userId = ['userId', id];
           const name = ['name', name];
@@ -37,7 +37,7 @@ export default function Login({navigation}) {
           const role = ['role', role];
 
           await AsyncStorage.multiSet([userId, name, email, phone, role]);
-          navigation.navigate('create_technician');
+          navigation.navigate('home');
         }
       })
       .catch(error => {
