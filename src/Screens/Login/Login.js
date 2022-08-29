@@ -13,6 +13,7 @@ import {Formik} from 'formik';
 import * as yup from 'yup';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from '../../Api.js';
 
 export default function Login({navigation}) {
@@ -24,9 +25,31 @@ export default function Login({navigation}) {
     Api.post('api/v1/user/login', {
       phone: values.phone,
       password: values.password,
-    }).then(response => {
-      console.log('response.....', response.data);
-    });
+    })
+      .then(async response => {
+        const data = response.data.status;
+
+        if (data.status == 'Created') {
+          const userId = ['userId', id];
+          const name = ['name', name];
+          const email = ['email', email];
+          const phone = ['phone', phone];
+          const role = ['role', role];
+
+          await AsyncStorage.multiSet([userId, name, email, phone, role]);
+          navigation.navigate('home');
+        }
+      })
+      .catch(error => {
+        if (error.response && error.response.status >= 400) {
+          let errorMessage;
+          const errorRequest = error.response.request;
+          if (errorRequest && errorRequest.response) {
+            errorMessage = JSON.parse(errorRequest.response).message;
+          }
+          alert(error.response.data.message);
+        }
+      });
   };
   return (
     <View style={styles.mainBody}>
