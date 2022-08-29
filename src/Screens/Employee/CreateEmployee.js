@@ -50,7 +50,6 @@ export default function CreateEmployee() {
   });
 
   const submit = values => {
-    console.log('values....', values);
     Api.post('api/v1/user/create', {
       name: values.name,
       employeeId: values.employeeId,
@@ -73,7 +72,7 @@ export default function CreateEmployee() {
   };
 
   return (
-    <View style={{flex: 1}}>
+    <View style={styles.mainView}>
       <Formik
         initialValues={{
           name: '',
@@ -108,7 +107,7 @@ export default function CreateEmployee() {
         }) => (
           <View style={{flex: 1}}>
             <ScrollView keyboardShouldPersistTaps="handled">
-              <View style={{marginTop: 10}}>
+              <View style={styles.topStyle}>
                 <KeyboardAvoidingView enabled>
                   <Text style={styles.label}>Name</Text>
                   <View style={styles.SectionStyle}>
@@ -425,12 +424,16 @@ export default function CreateEmployee() {
 }
 
 const styles = StyleSheet.create({
+  mainView:{
+    flex:1
+  },
   label: {
     fontWeight: '500',
     fontSize: 15,
     paddingLeft: 20,
     color: '#0D59A9',
   },
+  topStyle: {marginTop: 10},
   addressLabel: {
     fontWeight: '500',
     fontSize: 15,

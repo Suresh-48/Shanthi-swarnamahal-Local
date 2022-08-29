@@ -16,16 +16,13 @@ export default function ForgotPassword({navigation}) {
     <View style={styles.mainBody}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{
-          flex: 1,
-          justifyContent: 'center',
-        }}>
+        contentContainerStyle={styles.scrollStyle}>
         <View>
           <KeyboardAvoidingView enabled>
-              <Image
-                source={require('../../Images/ssmSplashImage.png')}
-                style={styles.imageStyle}
-              />
+            <Image
+              source={require('../../Images/ssmSplashImage.png')}
+              style={styles.imageStyle}
+            />
             <Text style={styles.label}>Mobile Number</Text>
             <View style={styles.SectionStyle}>
               <TextInput
@@ -94,6 +91,10 @@ const styles = StyleSheet.create({
     fontSize: 15,
     paddingLeft: 20,
     color: '#0D59A9',
+  },
+  scrollStyle: {
+    flex: 1,
+    justifyContent: 'center',
   },
   SectionStyle: {
     width: '100%',

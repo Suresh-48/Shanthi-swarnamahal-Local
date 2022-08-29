@@ -10,8 +10,6 @@ import {
   Image,
   Animated,
 } from 'react-native';
-import {NavigationContainer} from '@react-navigation/native';
-import {createNativeStackNavigator} from '@react-navigation/native-stack';
 
 export default function GetStartedScreen({navigation}) {
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -34,21 +32,21 @@ export default function GetStartedScreen({navigation}) {
     <View style={styles.mainBody}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{
-          flex: 1,
-        }}>
+        contentContainerStyle={styles.scrollStyle}>
         <View style={styles.getMain}>
           <KeyboardAvoidingView enabled>
             <Animated.View style={{opacity: fadeAnim}}>
-              <Image
-                source={require('../../Images/ssmImg.png')}
-                style={styles.imageStyle}
-              />
+              <View style={styles.imageView}>
+                <Image
+                  source={require('../../Images/ssmImg.png')}
+                  style={styles.imageStyle}
+                />
 
-              <View style={{alignItems: 'center'}}>
-                <Text style={styles.welcomeNotes}>Welcome </Text>
-                <Text style={styles.welcomeNotes}>To</Text>
-                <Text style={styles.welcomeNotes}> Shanthi Swarna Mahal</Text>
+                <View style={{alignItems: 'center'}}>
+                  <Text style={styles.welcomeNotes}>Welcome </Text>
+                  <Text style={styles.welcomeNotes}>To</Text>
+                  <Text style={styles.welcomeNotes}> Shanthi Swarna Mahal</Text>
+                </View>
               </View>
 
               <View style={styles.SectionStyle}>
@@ -77,14 +75,21 @@ const styles = StyleSheet.create({
     fontSize: 30,
     color: '#0D59A9',
   },
+  scrollStyle: {
+    flex: 1,
+  },
+  imageView: {
+    height: '60%',
+    flexDirection: 'column',
+    justifyContent: 'flex-end',
+  },
   SectionStyle: {
     width: '100%',
     padding: 20,
-    paddingBottom: 0,
-    justifyContent: 'center',
-    alignSelf: 'center',
-    alignItems: 'center',
-    height: 250,
+    paddingBottom: 40,
+    height: '38%',
+    flexDirection: 'column',
+    justifyContent: 'flex-end',
   },
   buttonStyle: {
     backgroundColor: '#0D59A9',
@@ -102,9 +107,8 @@ const styles = StyleSheet.create({
   },
 
   imageStyle: {
-    height: 250,
+    height: 150,
     width: 250,
-    borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',

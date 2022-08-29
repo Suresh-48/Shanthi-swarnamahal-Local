@@ -55,10 +55,7 @@ export default function Login({navigation}) {
     <View style={styles.mainBody}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{
-          flex: 1,
-          justifyContent: 'center',
-        }}>
+        contentContainerStyle={styles.scrollStyle}>
         <Formik
           initialValues={{
             phone: '',
@@ -77,10 +74,12 @@ export default function Login({navigation}) {
           }) => (
             <View>
               <KeyboardAvoidingView enabled>
-                <Image
-                  source={require('../../Images/ssmLogo.png')}
-                  style={styles.imageStyle}
-                />
+                <View style={styles.cardView}>
+                  <Image
+                    source={require('../../Images/ssmSplashImage.png')}
+                    style={styles.imageStyle}
+                  />
+                </View>
                 <Text style={styles.label}>Phone Number</Text>
                 <View style={styles.SectionStyle}>
                   <TextInput
@@ -123,11 +122,12 @@ export default function Login({navigation}) {
                   <TouchableOpacity
                     style={styles.buttonStyle}
                     activeOpacity={0.5}
-                    onPress={handleSubmit}>
+                    onPress={() => navigation.navigate('drawer_root')}>
                     <Text style={styles.buttonTextStyle}>Login</Text>
                   </TouchableOpacity>
                 </View>
-                <TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => navigation.navigate('forgot_password')}>
                   <Text style={styles.registerTextStyle}>
                     Forgot Password ?
                   </Text>
@@ -150,6 +150,16 @@ const styles = StyleSheet.create({
     fontSize: 15,
     paddingLeft: 20,
     color: '#0D59A9',
+  },
+  cardView: {
+    height: 150,
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+  },
+  scrollStyle: {
+    flex: 1,
+    justifyContent: 'center',
   },
   SectionStyle: {
     width: '100%',
@@ -198,10 +208,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   imageStyle: {
-    width: '30%',
-    height: '30%',
+    width: 300,
+    height: 300,
     resizeMode: 'contain',
-    marginLeft: '33%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
   },
   errorText: {
     fontSize: 10,

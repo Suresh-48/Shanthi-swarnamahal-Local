@@ -11,13 +11,15 @@ import {
 } from 'react-native';
 import {Formik} from 'formik';
 import * as yup from 'yup';
+// import {Icon} from 'react-native-elements';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import ImagePicker from 'react-native-image-picker';
 
-export default function productInward({navigation}) {
+export default function ProductInward({navigation}) {
   const [image, setImage] = useState(null);
   const [imagePath, setImagePath] = useState();
   const [imageType, setImageType] = useState();
+  const [imageuri, setImageuri] = useState('');
 
   const productInwardSchema = yup.object().shape({
     productName: yup.string().required('Product Name Is Required'),
@@ -27,18 +29,21 @@ export default function productInward({navigation}) {
   });
 
   const imageUpload = () => {
-    ImagePicker.showImagePicker(options, response => {
+    let options = {
+      storageOPtions: {
+        path: 'images',
+        mediaType: 'photo',
+      },
+      includeBase64: true,
+    };
+    launchImageLibrary(options, response => {
       if (response.didCancel) {
-        setImage(null);
-        setImagePath(null);
-        setImageType(null);
+        null;
       } else {
-        const image = response.data;
-        const path = response.fileName;
-        const type = response.type;
-        setImage(image);
-        setImagePath(path);
-        setImageType(type);
+        const source = {
+          uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
+        };
+        setImageuri(source);
       }
     });
   };
@@ -46,11 +51,7 @@ export default function productInward({navigation}) {
     <View style={styles.mainBody}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{
-          flex: 1,
-          justifyContent: 'center',
-          alignContent: 'center',
-        }}>
+        contentContainerStyle={styles.scrollStyle}>
         <Formik
           initialValues={{
             productName: '',
@@ -137,79 +138,53 @@ export default function productInward({navigation}) {
                   </Text>
                 </View>
                 <Text style={styles.label}>Upload Product Image</Text>
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    justifyContent: 'space-evenly',
-                    padding: 16,
-                  }}>
-                  {image === null ? (
+                <View style={styles.uploadImage}>
+                  {imageuri === '' ? (
                     <TouchableOpacity
-                      style={styles.uploadButton}
-                      onPress={() => imageUpload()}>
-                      <Icon
-                        name="cloud-upload"
-                        type="font-awesome"
-                        size={40}
-                        style={styles.eventIcon}
-                        color="#0674E3"
-                      />
+                      name="image"
+                      onPress={() => {
+                        imageUpload();
+                      }}
+                      style={styles.eventImage}>
+                      <Icon name="cloud-upload" size={40} color="#0D59A9" />
+                      <Text name="image" style={styles.eventImageText}>
+                        Upload Image
+                      </Text>
                     </TouchableOpacity>
                   ) : (
-                    <View style={styles.eventImageUpdated}>
-                      <Image
-                        source={{
-                          uri: `data:${imageType};base64,` + image,
-                        }}
-                        resizeMode="cover"
-                        style={styles.imagePathView}
-                      />
-                      <View style={styles.eventRemoveImage}>
+                    <View style={styles.imageWidth}>
+                      <TouchableOpacity>
+                        <Image
+                          source={imageuri}
+                          style={styles.uploadImageStyle}
+                        />
+                      </TouchableOpacity>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          justifyContent: 'space-evenly',
+                          padding: 16,
+                        }}>
                         <TouchableOpacity
-                          onPress={() => this.imageUpload()}
-                          style={{
-                            width: '65%',
-                            flexDirection: 'row',
-                            alignSelf: 'center',
-                          }}>
-                          <Icon
-                            name="cloud-upload"
-                            size={20}
-                            type="font-awesome"
-                            style={{alignSelf: 'center', paddingRight: 5}}
-                            color="#0674E3"
-                          />
-                          <Text style={styles.imagePathText}>Upload Image</Text>
+                          style={styles.uploadButton}
+                          onPress={() => imageUpload()}>
+                          <Text style={styles.uploadText}>Upload Image</Text>
                         </TouchableOpacity>
                         <TouchableOpacity
-                          onPress={() => {
-                            setImage(null);
-                          }}
-                          style={{
-                            width: '65%',
-                            flexDirection: 'row',
-                            alignSelf: 'center',
-                          }}>
-                          <Icon
-                            name="circle-with-cross"
-                            type={'entypo'}
-                            size={20}
-                            style={{alignSelf: 'center', paddingRight: 5}}
-                            color="#d9534f"
-                          />
-                          <Text style={styles.imagePathText}>Remove Image</Text>
+                          style={styles.removeButton}
+                          onPress={() => setImageuri('')}>
+                          <Text style={styles.uploadText}>Remove Image</Text>
                         </TouchableOpacity>
                       </View>
                     </View>
                   )}
                 </View>
 
-                <View style={styles.sectionStyle}>
+                <View style={styles.createSectionStyle}>
                   <TouchableOpacity
-                    style={styles.buttonStyle}
-                    activeOpacity={0.5}
+                    style={styles.createButton}
                     onPress={handleSubmit}>
-                    <Text style={styles.buttonTextStyle}>Create Product</Text>
+                    <Text style={styles.createButtonText}>Create</Text>
                   </TouchableOpacity>
                 </View>
               </KeyboardAvoidingView>
@@ -225,27 +200,37 @@ const styles = StyleSheet.create({
   mainBody: {
     flex: 1,
   },
-
+  scrollStyle: {
+    flex: 1,
+    marginTop: 15,
+  },
   label: {
-    fontWeight: 'bold',
+    fontWeight: '500',
     fontSize: 15,
-    paddingLeft: 15,
+    paddingLeft: 20,
     color: '#0D59A9',
   },
+  imageWidth: {width: '100%'},
   sectionStyle: {
     width: '100%',
-    borderRadius: 10,
-    padding: 15,
-    paddingTop: 5,
-    justifyContent: 'center',
+    padding: 20,
+    paddingTop: 3,
+    paddingBottom: 0,
+    justifyContent: 'flex-end',
+    alignSelf: 'flex-end',
+    alignItems: 'flex-end',
   },
   textInputBoxStyle: {
-    borderRadius: 10,
+    borderRadius: 5,
     borderWidth: 1,
     width: '100%',
-    margin: '1%',
-    height: 40,
+    height: 45,
     padding: 10,
+  },
+  uploadText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 13,
   },
   buttonStyle: {
     backgroundColor: '#0D59A9',
@@ -266,15 +251,13 @@ const styles = StyleSheet.create({
     color: 'red',
   },
   uploadButton: {
-    marginTop: 5,
-    width: '80%',
-    height: 120,
-    alignSelf: 'center',
+    width: 100,
+    backgroundColor: 'blue',
+    height: 40,
+    alignItems: 'center',
+    alignContent: 'center',
     justifyContent: 'center',
-    borderRadius: 10,
-    borderColor: 'gray',
-    borderWidth: 1,
-    borderStyle: 'dashed',
+    borderRadius: 5,
   },
   removeButton: {
     width: 100,
@@ -283,10 +266,63 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignContent: 'center',
     justifyContent: 'center',
-    borderRadius: 10,
+    borderRadius: 5,
   },
   imageIcon: {
     alignSelf: 'center',
     paddingBottom: 10,
+  },
+  eventImage: {
+    marginTop: 5,
+    width: '100%',
+    height: 150,
+    alignSelf: 'center',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 5,
+    borderColor: 'gray',
+    borderWidth: 1,
+    borderStyle: 'dashed',
+  },
+  eventImageText: {
+    justifyContent: 'center',
+    alignSelf: 'center',
+    color: 'gray',
+    padding: 10,
+  },
+  uploadImage: {
+    width: '100%',
+    borderRadius: 15,
+    padding: 20,
+    paddingBottom: 0,
+    paddingTop: 0,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+  },
+  createSectionStyle: {
+    width: '100%',
+    borderRadius: 15,
+    padding: 20,
+    paddingTop: 0,
+    paddingBottom: 10,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+  },
+  createButton: {
+    backgroundColor: '#0D59A9',
+    width: '100%',
+    height: 40,
+    borderRadius: 5,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 20,
+  },
+  createButtonText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 15,
   },
 });

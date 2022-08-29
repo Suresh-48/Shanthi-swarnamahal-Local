@@ -28,17 +28,13 @@ export default function ProductInwardList({navigation}) {
     return color;
   };
   return (
-    <View style={{flex: 1}}>
+    <View style={styles.mainBody}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{
-          flex: 1,
-          justifyContent: 'center',
-          alignContent: 'center',
-        }}>
+        contentContainerStyle={styles.scrollStyle}>
         <View style={styles.editSectionStyle}>
           <TouchableOpacity
-            onPress={() => navigation.navigate('product_inward')}
+            onPress={() => navigation.navigate('create_product_inward')}
             style={styles.editButton}>
             <Text style={styles.createButtonText}>Create</Text>
           </TouchableOpacity>
@@ -50,7 +46,9 @@ export default function ProductInwardList({navigation}) {
               renderItem={({item}) => (
                 <View style={styles.cardAlign}>
                   <TouchableOpacity
-                    onPress={() => navigation.navigate('product_inward_details')}
+                    onPress={() =>
+                      navigation.navigate('product_inward_details')
+                    }
                     style={{
                       width: '100%',
                       height: '100%',
@@ -80,7 +78,12 @@ const styles = StyleSheet.create({
   ContainerExplore: {
     flex: 1,
     padding: 10,
-    paddingTop:30
+    paddingTop: 30,
+  },
+  scrollStyle: {
+    flex: 1,
+    justifyContent: 'center',
+    alignContent: 'center',
   },
   CardText: {
     color: '#fff',
@@ -117,7 +120,7 @@ const styles = StyleSheet.create({
     width: '70%',
     borderRadius: 10,
     padding: 19,
-    paddingBottom:2,
+    paddingBottom: 2,
     paddingTop: 10,
     justifyContent: 'center',
     alignSelf: 'flex-end',
