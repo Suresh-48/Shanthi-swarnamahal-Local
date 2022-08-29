@@ -15,6 +15,7 @@ import Icon from 'react-native-vector-icons/FontAwesome';
 import {Formik, Form} from 'formik';
 import * as yup from 'yup';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
+import Api from '../../Api';
 
 export default function EditTechnician({navigation: {goBack}}) {
   const [imageuri, setImageuri] = useState('');
@@ -27,6 +28,7 @@ export default function EditTechnician({navigation: {goBack}}) {
       .required('Phone number is required'),
     address: yup.string().required('Address is required'),
     typeOfService: yup.string().required('Service is required'),
+    gender: yup.string().required('Gender is required'),
     image: imageuri ? null : yup.string().required('Image is required'),
     remarks: yup.string().required('Remarks is required'),
   });
@@ -53,15 +55,27 @@ export default function EditTechnician({navigation: {goBack}}) {
 
   const submit = values => {
     console.log('values', values);
+    Api.put(`api/v1/user/technician/${""}`, {
+      name:"",
+      phone:"",
+      gender:"",
+      typeOfService:"",
+      address:"",
+      billingImage:"",
+      remarks:"",
+    }).then(res => {
+      console.log('res....', res.data);
+    });
   };
 
   return (
-    <View style={styles.maniView}>
+    <View style={styles.mainView}>
       <Formik
         initialValues={{
           technicianName: '',
           phoneNumber: '',
           address: '',
+          gender: '',
           typeOfService: '',
           image: imageuri ? null : '',
           remarks: '',
@@ -80,12 +94,12 @@ export default function EditTechnician({navigation: {goBack}}) {
           setFieldValue,
           touched,
         }) => (
-          <View style={styles.maniView}>
+          <View style={styles.topView}>
             <ScrollView keyboardShouldPersistTaps="handled">
-              <View style={styles.maniViewTop}>
+              <View>
                 <KeyboardAvoidingView enabled>
                   <Text style={styles.label}>Technician Name</Text>
-                  <View style={styles.SectionStyle}>
+                  <View style={styles.sectionStyle}>
                     <TextInput
                       style={styles.inputStyle}
                       placeholder="Technician Name"
@@ -103,7 +117,7 @@ export default function EditTechnician({navigation: {goBack}}) {
                   </HelperText>
 
                   <Text style={styles.label}>Phone Number</Text>
-                  <View style={styles.SectionStyle}>
+                  <View style={styles.sectionStyle}>
                     <TextInput
                       style={styles.inputStyle}
                       placeholder="Phone Number"
@@ -118,6 +132,33 @@ export default function EditTechnician({navigation: {goBack}}) {
                     visible={errors.phoneNumber}
                     style={styles.errorText}>
                     {touched.phoneNumber && errors.phoneNumber}
+                  </HelperText>
+
+                  <Text style={styles.label}>Gender</Text>
+                  <View style={styles.pickerSelectView}>
+                    <RNPickerSelect
+                      placeholder={{
+                        label: 'Choose Gender...',
+                        value: null,
+                        color: '#9EA0A4',
+                      }}
+                      items={[
+                        {label: 'Male', value: 'Male'},
+                        {label: 'Female', value: 'Female'},
+                      ]}
+                      onValueChange={(itemValue, itemIndex) => {
+                        setFieldValue('gender', itemValue);
+                      }}
+                      name="service"
+                      value={values.gender}
+                      useNativeAndroidPickerStyle={true}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.gender}
+                    style={styles.errorText}>
+                    {touched.gender && errors.gender}
                   </HelperText>
 
                   <Text style={styles.label}>Type Of Service</Text>
@@ -143,8 +184,8 @@ export default function EditTechnician({navigation: {goBack}}) {
                       onValueChange={(itemValue, itemIndex) => {
                         setFieldValue('typeOfService', itemValue);
                       }}
+                      name="service"
                       value={values.typeOfService}
-                      style={{borderRadius: 10}}
                       useNativeAndroidPickerStyle={true}
                     />
                   </View>
@@ -156,7 +197,7 @@ export default function EditTechnician({navigation: {goBack}}) {
                   </HelperText>
 
                   <Text style={styles.addressLabel}>Address</Text>
-                  <View style={styles.SectionStyle}>
+                  <View style={styles.sectionStyle}>
                     <Input
                       name="address"
                       onChangeText={handleChange('address')}
@@ -184,8 +225,9 @@ export default function EditTechnician({navigation: {goBack}}) {
 
                   <Text style={styles.label}>Upload Image</Text>
                   <View style={styles.uploadImage}>
-                    {imageuri == '' ? (
+                    {imageuri === '' ? (
                       <TouchableOpacity
+                        name="image"
                         onPress={() => {
                           imageUpload();
                         }}
@@ -203,22 +245,22 @@ export default function EditTechnician({navigation: {goBack}}) {
                             style={styles.uploadImageStyle}
                           />
                         </TouchableOpacity>
-                        <View style={styles.buttonView}>
+                        <View style={styles.imageView}>
                           <TouchableOpacity
                             style={styles.uploadButton}
                             onPress={() => imageUpload()}>
-                            <Text style={styles.uploadText}>Upload Image</Text>
+                            <Text style={styles.imageUpload}>Upload Image</Text>
                           </TouchableOpacity>
                           <TouchableOpacity
                             style={styles.removeButton}
                             onPress={() => setImageuri('')}>
-                            <Text style={styles.uploadText}>Remove Image</Text>
+                            <Text style={styles.imageUpload}>Remove Image</Text>
                           </TouchableOpacity>
                         </View>
                       </View>
                     )}
                   </View>
-                  {imageuri == '' ? (
+                  {imageuri === '' ? (
                     <HelperText
                       type="error"
                       visible={errors.image}
@@ -227,15 +269,24 @@ export default function EditTechnician({navigation: {goBack}}) {
                     </HelperText>
                   ) : null}
 
-                  <Text style={styles.label}>Remarks</Text>
-                  <View style={styles.remarksSectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Remarks"
+                  <Text style={styles.addressLabel}>Remarks</Text>
+                  <View style={styles.sectionStyle}>
+                    <Input
                       name="remarks"
-                      value={values.remarks}
                       onChangeText={handleChange('remarks')}
-                      onBlur={handleBlur}
+                      onBlur={handleBlur('remarks')}
+                      value={values.remarks}
+                      mode="outlined"
+                      multiline
+                      numberOfLines={5}
+                      underlineColor="transparent"
+                      style={styles.addressTextInput}
+                      placeholder="Remarks"
+                      placeholderTextColor="gray"
+                      theme={{
+                        roundness: 5,
+                        colors: 'black',
+                      }}
                     />
                   </View>
                   <HelperText
@@ -249,7 +300,7 @@ export default function EditTechnician({navigation: {goBack}}) {
                     <TouchableOpacity
                       style={styles.createButton}
                       onPress={handleSubmit}>
-                      <Text style={styles.createButtonText}>Save Changes</Text>
+                      <Text style={styles.createButtonText}>Create</Text>
                     </TouchableOpacity>
                   </View>
                 </KeyboardAvoidingView>
@@ -263,20 +314,14 @@ export default function EditTechnician({navigation: {goBack}}) {
 }
 
 const styles = StyleSheet.create({
-  maniView: {flex: 1},
-  maniViewTop: {marginTop: 10},
+  mainView: {flex: 1},
   label: {
     fontWeight: '500',
     fontSize: 15,
     paddingLeft: 20,
     color: '#0D59A9',
   },
-  uploadText: {
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 13,
-  },
-
+  topView: {paddingTop: 10},
   addressLabel: {
     fontWeight: '500',
     fontSize: 15,
@@ -284,20 +329,21 @@ const styles = StyleSheet.create({
     color: '#0D59A9',
     marginBottom: -5,
   },
-  alignWidth: {
-    width: '100%',
+  imageUpload: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 13,
   },
-  buttonView: {
-    flexDirection: 'row',
-    justifyContent: 'space-evenly',
-    padding: 16,
-  },
-  SectionStyle: {
+  sectionStyle: {
     width: '100%',
     padding: 20,
     paddingTop: 3,
     paddingBottom: 0,
+    justifyContent: 'flex-end',
+    alignSelf: 'flex-end',
+    alignItems: 'flex-end',
   },
+  alignWidth: {width: '100%'},
   remarksSectionStyle: {
     width: '100%',
     borderRadius: 15,
@@ -307,6 +353,11 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     alignSelf: 'flex-end',
     alignItems: 'flex-end',
+  },
+  imageView: {
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
+    padding: 16,
   },
   createSectionStyle: {
     width: '100%',

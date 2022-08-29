@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   StyleSheet,
   View,
@@ -10,10 +10,21 @@ import {
   KeyboardAvoidingView,
 } from 'react-native';
 import {Appbar, Card} from 'react-native-paper';
+import Api from '../../Api';
 
 export default function TechnicianList({navigation}) {
   let arrayCard = [1, 2, 3, 4];
   arrayCard.push(arrayCard);
+
+  const getTechniciansData=()=>{
+    Api.get(`api/v1/technician/${""}`).then((res)=>{
+      console.log('res', res)
+    })
+  }
+
+  useEffect(()=>{
+    getTechniciansData();
+  },[])
 
   return (
     <View style={styles.mainView}>

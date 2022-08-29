@@ -45,8 +45,22 @@ export default function EditEmployee() {
   });
 
   const submit = values => {
-    Api.post('api/v1/user/create', {
-      name: 'dinesh',
+    Api.put(`api/v1/employee/create/${''}`, {
+      name: '',
+      employeeId: '',
+      phone: '',
+      email: '',
+      jobTitle: '',
+      role: '',
+      experience: '',
+      department: '',
+      designation: '',
+      joinDate: '',
+      resignDate: '',
+      status: '',
+      address: '',
+      aadharNumber: '',
+      panNumber: '',
     }).then(res => {
       console.log('res', res);
     });
@@ -58,18 +72,19 @@ export default function EditEmployee() {
         initialValues={{
           name: '',
           employeeId: '',
-          phoneNumber: '',
+          phone: '',
           email: '',
           jobTitle: '',
           role: '',
           experience: '',
           department: '',
           designation: '',
-          joiningDate: '',
-          resignedDate: '',
+          joinDate: '',
+          resignDate: '',
           status: '',
           address: '',
-          document: '',
+          aadharNumber: '',
+          panNumber: '',
         }}
         validationSchema={errorHandlingSchema}
         onSubmit={values => {
@@ -85,7 +100,7 @@ export default function EditEmployee() {
           setFieldValue,
           touched,
         }) => (
-          <View >
+          <View>
             <ScrollView keyboardShouldPersistTaps="handled">
               <View style={styles.topStyle}>
                 <KeyboardAvoidingView enabled>

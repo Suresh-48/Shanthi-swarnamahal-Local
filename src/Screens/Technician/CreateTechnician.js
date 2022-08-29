@@ -28,6 +28,7 @@ export default function CreateTechnician({navigation: {goBack}}) {
       .required('Phone number is required'),
     address: yup.string().required('Address is required'),
     typeOfService: yup.string().required('Service is required'),
+    gender: yup.string().required('Gender is required'),
     image: imageuri ? null : yup.string().required('Image is required'),
     remarks: yup.string().required('Remarks is required'),
   });
@@ -54,16 +55,14 @@ export default function CreateTechnician({navigation: {goBack}}) {
 
   const submit = values => {
     console.log('values', values);
-    Api.post(`api/v1/user/create`, {
-      firstName: 'Suresh',
-      lastName: 'S',
-      email: 'suresh2@gmail.com',
-      phone: '9994084370',
-      password: 'Sure@123',
-      lastLogin: '2021-11-20T12:05:45',
-      lastLogout: '2021-11-20T12:06:45',
-      sessiionId: 'SUR)9181891',
-      role: 'super-admin',
+    Api.post(`api/v1/user/technician/create`, {
+      name:"",
+      phone:"",
+      gender:"",
+      typeOfService:"",
+      address:"",
+      billingImage:"",
+      remarks:"",
     }).then(res => {
       console.log('res....', res.data);
     });
@@ -76,11 +75,12 @@ export default function CreateTechnician({navigation: {goBack}}) {
           technicianName: '',
           phoneNumber: '',
           address: '',
+          gender: '',
           typeOfService: '',
           image: imageuri ? null : '',
           remarks: '',
         }}
-        // validationSchema={errorHandlingSchema}
+        validationSchema={errorHandlingSchema}
         onSubmit={values => {
           submit(values);
         }}>
@@ -132,6 +132,33 @@ export default function CreateTechnician({navigation: {goBack}}) {
                     visible={errors.phoneNumber}
                     style={styles.errorText}>
                     {touched.phoneNumber && errors.phoneNumber}
+                  </HelperText>
+
+                  <Text style={styles.label}>Gender</Text>
+                  <View style={styles.pickerSelectView}>
+                    <RNPickerSelect
+                      placeholder={{
+                        label: 'Choose Gender...',
+                        value: null,
+                        color: '#9EA0A4',
+                      }}
+                      items={[
+                        {label: 'Male', value: 'Male'},
+                        {label: 'Female', value: 'Female'},
+                      ]}
+                      onValueChange={(itemValue, itemIndex) => {
+                        setFieldValue('gender', itemValue);
+                      }}
+                      name="service"
+                      value={values.gender}
+                      useNativeAndroidPickerStyle={true}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.gender}
+                    style={styles.errorText}>
+                    {touched.gender && errors.gender}
                   </HelperText>
 
                   <Text style={styles.label}>Type Of Service</Text>
@@ -242,15 +269,24 @@ export default function CreateTechnician({navigation: {goBack}}) {
                     </HelperText>
                   ) : null}
 
-                  <Text style={styles.label}>Remarks</Text>
-                  <View style={styles.remarksSectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Remarks"
+                  <Text style={styles.addressLabel}>Remarks</Text>
+                  <View style={styles.sectionStyle}>
+                    <Input
                       name="remarks"
-                      value={values.remarks}
                       onChangeText={handleChange('remarks')}
-                      onBlur={handleBlur}
+                      onBlur={handleBlur('remarks')}
+                      value={values.remarks}
+                      mode="outlined"
+                      multiline
+                      numberOfLines={5}
+                      underlineColor="transparent"
+                      style={styles.addressTextInput}
+                      placeholder="Remarks"
+                      placeholderTextColor="gray"
+                      theme={{
+                        roundness: 5,
+                        colors: 'black',
+                      }}
                     />
                   </View>
                   <HelperText

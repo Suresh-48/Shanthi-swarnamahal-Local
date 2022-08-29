@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   StyleSheet,
   KeyboardAvoidingView,
@@ -9,10 +9,21 @@ import {
   Image,
 } from 'react-native';
 import {Card} from 'react-native-paper';
+import Api from '../../Api';
 
 export default function EmployeeList({navigation}) {
   let arrayCard = [1, 2, 3, 4];
   arrayCard.push(arrayCard);
+
+  const getEmployeeData=()=>{
+    Api.get(`api/v1/emplpyee/${""}`).then((res)=>{
+      console.log('res', res)
+    })
+  }
+
+  useEffect(()=>{
+    getEmployeeData();
+  })
 
   return (
     <View style={styles.mainView}>
