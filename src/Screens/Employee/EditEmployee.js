@@ -45,15 +45,15 @@ export default function EditEmployee() {
   });
 
   const submit = values => {
-    Api.post("api/v1/user/create",{
-      name:"dinesh"
-    }).then((res)=>{
-      console.log('res', res)
-    })
+    Api.post('api/v1/user/create', {
+      name: 'dinesh',
+    }).then(res => {
+      console.log('res', res);
+    });
   };
 
   return (
-    <View style={{flex: 1}}>
+    <View style={styles.mainView}>
       <Formik
         initialValues={{
           name: '',
@@ -85,9 +85,9 @@ export default function EditEmployee() {
           setFieldValue,
           touched,
         }) => (
-          <View style={{flex: 1}}>
+          <View >
             <ScrollView keyboardShouldPersistTaps="handled">
-              <View style={{marginTop: 10}}>
+              <View style={styles.topStyle}>
                 <KeyboardAvoidingView enabled>
                   <Text style={styles.label}>Name</Text>
                   <View style={styles.SectionStyle}>
@@ -396,12 +396,16 @@ export default function EditEmployee() {
 }
 
 const styles = StyleSheet.create({
+  mainView: {
+    flex: 1,
+  },
   label: {
     fontWeight: '500',
     fontSize: 15,
     paddingLeft: 20,
     color: '#0D59A9',
   },
+  topStyle: {marginTop: 10},
   addressLabel: {
     fontWeight: '500',
     fontSize: 15,
@@ -452,7 +456,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop:20
+    marginTop: 20,
   },
   createButtonText: {
     color: 'white',

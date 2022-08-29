@@ -49,13 +49,7 @@ const CustomDrawer = props => {
         {...props}
         contentContainerStyle={{backgroundColor: '#c8c9ca'}}>
         <View style={styles.imageContent}>
-          <View
-            style={{
-              justifyContent: 'center',
-              alignItems: 'center',
-              alignSelf: 'center',
-              width: '100%',
-            }}>
+          <View style={styles.viewSec}>
             {imageuri === '' ? (
               <Avatar.Text
                 size={126}
@@ -86,13 +80,13 @@ const CustomDrawer = props => {
             <Text style={styles.iconText}>Dhuruvan Vikram</Text>
           </View>
         </View>
-        <View style={{flex: 1, paddingTop: 10}}>
+        <View style={styles.drawerItemStyle}>
           <DrawerItemList {...props} />
         </View>
       </DrawerContentScrollView>
       <View style={styles.logoutContent}>
-        <View style={{flexDirection: 'row', alignItems: 'center'}}>
-          <TouchableOpacity style={{padding: 16, flexDirection: 'row'}}>
+        <View style={styles.logOutStyle}>
+          <TouchableOpacity style={styles.logOutButton}>
             <LogoutIcon name="power-off" size={22} color="black" />
             <Text style={styles.logoutText}>Log Out</Text>
           </TouchableOpacity>
@@ -146,11 +140,20 @@ const CustomDrawer = props => {
 export default CustomDrawer;
 
 const styles = StyleSheet.create({
+  drawerItemStyle: {flex: 1, paddingTop: 10},
   centeredView: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
+  viewSec: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
+    width: '100%',
+  },
+  logOutButton: {padding: 16, flexDirection: 'row'},
+  logOutStyle: {flexDirection: 'row', alignItems: 'center'},
   modalView: {
     width: 250,
     height: 250,
@@ -205,7 +208,7 @@ const styles = StyleSheet.create({
   },
   imageContent: {
     borderBottomWidth: 0.5,
-    borderBottomColor:"gray",
+    borderBottomColor: 'gray',
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',

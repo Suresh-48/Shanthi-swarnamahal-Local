@@ -2,7 +2,7 @@ import * as React from 'react';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {createDrawerNavigator} from '@react-navigation/drawer';
-import {View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 
 //COMPONENTS
 import Login from './Screens/Login/Login';
@@ -20,6 +20,7 @@ import HomeScreen from './Screens/HomeScreen/Index';
 import ProductInward from './Screens/Inward/ProductInward';
 import ProductInwardList from './Screens/Inward/ProductInwardList.js';
 import ProductInwardDetails from './Screens/Inward/ProductInwardDetails.js';
+import UserCreation from './Screens/UserCreation';
 
 //ICONS
 import Icon from 'react-native-vector-icons/FontAwesome';
@@ -60,7 +61,7 @@ function DrawerRoot() {
           headerTintColor: '#fff',
           drawerLabel: 'Home',
           drawerIcon: ({color}) => (
-            <View style={{width: 25}}>
+            <View style={styles.iconWidth}>
               <IconSettings name="home" size={22} color={color} />
             </View>
           ),
@@ -68,7 +69,7 @@ function DrawerRoot() {
         component={HomeScreen}
       />
       <Drawer.Screen
-        name="employee"
+        name="employee_list"
         options={{
           title: 'Employee List',
           headerStyle: {
@@ -77,7 +78,7 @@ function DrawerRoot() {
           headerTintColor: '#fff',
           drawerLabel: 'Employees',
           drawerIcon: ({color}) => (
-            <View style={{width: 25}}>
+            <View style={styles.iconWidth}>
               <IconUser name="user-tie" size={22} color={color} />
             </View>
           ),
@@ -94,7 +95,7 @@ function DrawerRoot() {
           headerTintColor: '#fff',
           drawerLabel: 'Technicians',
           drawerIcon: ({color}) => (
-            <View style={{width: 25}}>
+            <View style={styles.iconWidth}>
               <IconTech name="handyman" size={22} color={color} />
             </View>
           ),
@@ -111,12 +112,29 @@ function DrawerRoot() {
           headerTintColor: '#fff',
           drawerLabel: 'Inward',
           drawerIcon: ({color}) => (
-            <View style={{width: 25}}>
+            <View style={styles.iconWidth}>
               <IconUser name="toolbox" size={22} color={color} />
             </View>
           ),
         }}
         component={ProductInwardList}
+      />
+      <Drawer.Screen
+        name="user_creation"
+        options={{
+          title: 'User Creation',
+          headerStyle: {
+            backgroundColor: '#0D59A9',
+          },
+          headerTintColor: '#fff',
+          drawerLabel: 'User Creation',
+          drawerIcon: ({color}) => (
+            <View style={styles.iconWidth}>
+              <IconUser name="user-plus" size={20} color={color} />
+            </View>
+          ),
+        }}
+        component={UserCreation}
       />
       <Drawer.Screen
         name="settings"
@@ -128,7 +146,7 @@ function DrawerRoot() {
           headerTintColor: '#fff',
           drawerLabel: 'Settings',
           drawerIcon: ({color}) => (
-            <View style={{width: 25}}>
+            <View style={styles.iconWidth}>
               <IconSettings name="settings" size={22} color={color} />
             </View>
           ),
@@ -167,7 +185,7 @@ function Routes() {
         <Stack.Screen
           name="forgot_password"
           options={{
-            title: 'Create Technician',
+            title: 'Forgot Password',
             headerShown: true,
             headerStyle: {
               backgroundColor: '#0D59A9',
@@ -212,7 +230,7 @@ function Routes() {
           }}
           component={CreateEmployee}
         />
-         <Stack.Screen
+        <Stack.Screen
           name="edit_employee"
           options={{
             title: 'Edit Employee',
@@ -225,9 +243,9 @@ function Routes() {
           component={EditEmployee}
         />
         <Stack.Screen
-          name="product_inward"
+          name="create_product_inward"
           options={{
-            title: 'Create Product Inward',
+            title: 'Create Inward Product',
             headerShown: true,
             headerStyle: {
               backgroundColor: '#0D59A9',
@@ -254,3 +272,7 @@ function Routes() {
 }
 
 export default Routes;
+
+const styles = StyleSheet.create({
+  iconWidth: {width: 25},
+});

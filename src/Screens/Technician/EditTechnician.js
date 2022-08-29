@@ -16,7 +16,7 @@ import {Formik, Form} from 'formik';
 import * as yup from 'yup';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 
-export default function CreateTechnician({navigation: {goBack}}) {
+export default function EditTechnician({navigation: {goBack}}) {
   const [imageuri, setImageuri] = useState('');
 
   const errorHandlingSchema = yup.object().shape({
@@ -56,7 +56,7 @@ export default function CreateTechnician({navigation: {goBack}}) {
   };
 
   return (
-    <View style={{flex: 1}}>
+    <View style={styles.maniView}>
       <Formik
         initialValues={{
           technicianName: '',
@@ -80,9 +80,9 @@ export default function CreateTechnician({navigation: {goBack}}) {
           setFieldValue,
           touched,
         }) => (
-          <View style={{flex: 1}}>
+          <View style={styles.maniView}>
             <ScrollView keyboardShouldPersistTaps="handled">
-              <View style={{marginTop: 10}}>
+              <View style={styles.maniViewTop}>
                 <KeyboardAvoidingView enabled>
                   <Text style={styles.label}>Technician Name</Text>
                   <View style={styles.SectionStyle}>
@@ -196,42 +196,23 @@ export default function CreateTechnician({navigation: {goBack}}) {
                         </Text>
                       </TouchableOpacity>
                     ) : (
-                      <View style={{width: '100%'}}>
+                      <View style={styles.alignWidth}>
                         <TouchableOpacity>
                           <Image
                             source={imageuri}
                             style={styles.uploadImageStyle}
                           />
                         </TouchableOpacity>
-                        <View
-                          style={{
-                            flexDirection: 'row',
-                            justifyContent: 'space-evenly',
-                            padding: 16,
-                          }}>
+                        <View style={styles.buttonView}>
                           <TouchableOpacity
                             style={styles.uploadButton}
                             onPress={() => imageUpload()}>
-                            <Text
-                              style={{
-                                color: 'white',
-                                fontWeight: 'bold',
-                                fontSize: 13,
-                              }}>
-                              Upload Image
-                            </Text>
+                            <Text style={styles.uploadText}>Upload Image</Text>
                           </TouchableOpacity>
                           <TouchableOpacity
                             style={styles.removeButton}
                             onPress={() => setImageuri('')}>
-                            <Text
-                              style={{
-                                color: 'white',
-                                fontWeight: 'bold',
-                                fontSize: 13,
-                              }}>
-                              Remove Image
-                            </Text>
+                            <Text style={styles.uploadText}>Remove Image</Text>
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -282,18 +263,34 @@ export default function CreateTechnician({navigation: {goBack}}) {
 }
 
 const styles = StyleSheet.create({
+  maniView: {flex: 1},
+  maniViewTop: {marginTop: 10},
   label: {
     fontWeight: '500',
     fontSize: 15,
     paddingLeft: 20,
     color: '#0D59A9',
   },
+  uploadText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 13,
+  },
+
   addressLabel: {
     fontWeight: '500',
     fontSize: 15,
     paddingLeft: 20,
     color: '#0D59A9',
     marginBottom: -5,
+  },
+  alignWidth: {
+    width: '100%',
+  },
+  buttonView: {
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
+    padding: 16,
   },
   SectionStyle: {
     width: '100%',

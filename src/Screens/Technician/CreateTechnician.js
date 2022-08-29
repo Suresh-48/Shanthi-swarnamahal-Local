@@ -70,7 +70,7 @@ export default function CreateTechnician({navigation: {goBack}}) {
   };
 
   return (
-    <View style={{flex: 1}}>
+    <View style={styles.mainView}>
       <Formik
         initialValues={{
           technicianName: '',
@@ -94,12 +94,12 @@ export default function CreateTechnician({navigation: {goBack}}) {
           setFieldValue,
           touched,
         }) => (
-          <View style={{flex: 1}}>
+          <View style={styles.topView}>
             <ScrollView keyboardShouldPersistTaps="handled">
-              <View style={{marginTop: 10}}>
+              <View>
                 <KeyboardAvoidingView enabled>
                   <Text style={styles.label}>Technician Name</Text>
-                  <View style={styles.SectionStyle}>
+                  <View style={styles.sectionStyle}>
                     <TextInput
                       style={styles.inputStyle}
                       placeholder="Technician Name"
@@ -117,7 +117,7 @@ export default function CreateTechnician({navigation: {goBack}}) {
                   </HelperText>
 
                   <Text style={styles.label}>Phone Number</Text>
-                  <View style={styles.SectionStyle}>
+                  <View style={styles.sectionStyle}>
                     <TextInput
                       style={styles.inputStyle}
                       placeholder="Phone Number"
@@ -170,7 +170,7 @@ export default function CreateTechnician({navigation: {goBack}}) {
                   </HelperText>
 
                   <Text style={styles.addressLabel}>Address</Text>
-                  <View style={styles.SectionStyle}>
+                  <View style={styles.sectionStyle}>
                     <Input
                       name="address"
                       onChangeText={handleChange('address')}
@@ -211,42 +211,23 @@ export default function CreateTechnician({navigation: {goBack}}) {
                         </Text>
                       </TouchableOpacity>
                     ) : (
-                      <View style={{width: '100%'}}>
+                      <View style={styles.alignWidth}>
                         <TouchableOpacity>
                           <Image
                             source={imageuri}
                             style={styles.uploadImageStyle}
                           />
                         </TouchableOpacity>
-                        <View
-                          style={{
-                            flexDirection: 'row',
-                            justifyContent: 'space-evenly',
-                            padding: 16,
-                          }}>
+                        <View style={styles.imageView}>
                           <TouchableOpacity
                             style={styles.uploadButton}
                             onPress={() => imageUpload()}>
-                            <Text
-                              style={{
-                                color: 'white',
-                                fontWeight: 'bold',
-                                fontSize: 13,
-                              }}>
-                              Upload Image
-                            </Text>
+                            <Text style={styles.imageUpload}>Upload Image</Text>
                           </TouchableOpacity>
                           <TouchableOpacity
                             style={styles.removeButton}
                             onPress={() => setImageuri('')}>
-                            <Text
-                              style={{
-                                color: 'white',
-                                fontWeight: 'bold',
-                                fontSize: 13,
-                              }}>
-                              Remove Image
-                            </Text>
+                            <Text style={styles.imageUpload}>Remove Image</Text>
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -297,12 +278,14 @@ export default function CreateTechnician({navigation: {goBack}}) {
 }
 
 const styles = StyleSheet.create({
+  mainView: {flex: 1},
   label: {
     fontWeight: '500',
     fontSize: 15,
     paddingLeft: 20,
     color: '#0D59A9',
   },
+  topView: {paddingTop: 10},
   addressLabel: {
     fontWeight: '500',
     fontSize: 15,
@@ -310,7 +293,12 @@ const styles = StyleSheet.create({
     color: '#0D59A9',
     marginBottom: -5,
   },
-  SectionStyle: {
+  imageUpload: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 13,
+  },
+  sectionStyle: {
     width: '100%',
     padding: 20,
     paddingTop: 3,
@@ -319,6 +307,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
     alignItems: 'flex-end',
   },
+  alignWidth: {width: '100%'},
   remarksSectionStyle: {
     width: '100%',
     borderRadius: 15,
@@ -328,6 +317,11 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     alignSelf: 'flex-end',
     alignItems: 'flex-end',
+  },
+  imageView: {
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
+    padding: 16,
   },
   createSectionStyle: {
     width: '100%',

@@ -6,9 +6,7 @@ export default function ProductInwardDetails({navigation}) {
     <View style={styles.mainBody}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{
-          flex: 1,
-        }}>
+        contentContainerStyle={styles.mainBody}>
         <View style={styles.imageContentMain}>
           <View style={styles.imageContentSec}>
             <Image

@@ -11,26 +11,28 @@ import {
 } from 'react-native';
 import {Appbar, Card} from 'react-native-paper';
 
-export default function TechnicianCard({navigation}) {
+export default function TechnicianList({navigation}) {
   let arrayCard = [1, 2, 3, 4];
   arrayCard.push(arrayCard);
 
   return (
-    <View style={{flex: 1}}>
+    <View style={styles.mainView}>
       <ScrollView keyboardShouldPersistTaps="handled">
-        <View style={{paddingBottom: 20}}>
+        <View style={styles.viewBottom}>
           <KeyboardAvoidingView enabled>
             <View style={styles.editSectionStyle}>
               <TouchableOpacity
-                onPress={() => navigation.navigate("create_technician")}
+                onPress={() => navigation.navigate('create_technician')}
                 style={styles.editButton}>
                 <Text style={styles.createButtonText}>Create</Text>
               </TouchableOpacity>
             </View>
             {arrayCard.length > 0
               ? arrayCard.map(list => (
-                  <Card style={styles.technicianCard} >
-                    <TouchableOpacity style={styles.technicianCardTouchable} onPress={()=>navigation.navigate("edit_technician")}>
+                  <Card style={styles.technicianCard}>
+                    <TouchableOpacity
+                      style={styles.technicianCardTouchable}
+                      onPress={() => navigation.navigate('edit_technician')}>
                       <View style={styles.cardMain}>
                         <View style={styles.imageStyle}>
                           <Image
@@ -76,32 +78,32 @@ export default function TechnicianCard({navigation}) {
   );
 }
 const styles = StyleSheet.create({
+  mainView: {flex: 1},
   technicianCard: {
     borderRadius: 10,
     elevation: 10,
     width: '90%',
-    height: 190,
     alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 10,
   },
+  viewBottom: {paddingBottom: 20},
   technicianCardTouchable: {
-    height: 190,
+    height: 150,
     borderRadius: 10,
-    width: '90%',
     alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
   },
   cardMain: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
   },
   cardImage: {
-    height: 158,
-    width: 170,
+    height: 120,
+    width: 140,
     borderRadius: 5,
+    backgroundColor: 'green',
   },
   cardRight: {
     paddingLeft: 20,
@@ -112,25 +114,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   technicianDetails: {
-    paddingTop: 9,
-    paddingBottom: 8,
     width: '100%',
     fontSize: 15,
     color: 'black',
+    padding: 4,
+    paddingLeft: 0,
   },
   imageStyle: {
-    alignSelf: 'center',
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: 155,
+    height: 123,
   },
   empName: {
     flexDirection: 'row',
     width: '100%',
     alignSelf: 'flex-start',
-    alignItems: 'flex-start',
-    justifyContent: 'flex-start',
-    paddingLeft: 55,
-    paddingTop: 3,
+    paddingLeft: 25,
   },
   empText: {
     fontWeight: 'bold',
@@ -139,14 +137,14 @@ const styles = StyleSheet.create({
   },
   empNameText: {
     fontSize: 15,
-    paddingLeft: 17,
+    paddingLeft: 31,
     color: 'black',
   },
   editSectionStyle: {
     width: '70%',
     borderRadius: 10,
     padding: 19,
-    paddingBottom:2,
+    paddingBottom: 2,
     paddingTop: 10,
     justifyContent: 'center',
     alignSelf: 'flex-end',
