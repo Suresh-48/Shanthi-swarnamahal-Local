@@ -9,21 +9,31 @@ import {
   Image,
 } from 'react-native';
 import {Card} from 'react-native-paper';
+import {useIsFocused} from '@react-navigation/native';
 import Api from '../../Api';
 
 export default function EmployeeList({navigation}) {
+  const [employeeData, setEmployeeData] = useState('');
+
+  const isFocused = useIsFocused();
+
+  console.log('employeeData.length', employeeData?.length);
+
   let arrayCard = [1, 2, 3, 4];
   arrayCard.push(arrayCard);
 
-  const getEmployeeData=()=>{
-    Api.get(`api/v1/emplpyee/${""}`).then((res)=>{
-      console.log('res', res)
-    })
-  }
+  const getEmployeeData = () => {
+    Api.get(`api/v1/user`).then(res => {
+      const EmployeeData = res?.data?.data?.data;
+      setEmployeeData(EmployeeData);
+    });
+  };
 
-  useEffect(()=>{
+  useEffect(() => {
+    if(isFocused){
     getEmployeeData();
-  })
+    }
+  }, [isFocused]);
 
   return (
     <View style={styles.mainView}>
@@ -37,12 +47,15 @@ export default function EmployeeList({navigation}) {
                 <Text style={styles.createButtonText}>Create</Text>
               </TouchableOpacity>
             </View>
-            {arrayCard.length > 0
-              ? arrayCard.map(list => (
+            {employeeData.length > 0
+              ? employeeData.map(list => (
                   <Card style={styles.technicianCard}>
+                    {console.log('list', list)}
                     <TouchableOpacity
                       style={styles.technicianCardTouchable}
-                      onPress={() => navigation.navigate('edit_employee')}>
+                      onPress={() => navigation.navigate('edit_employee',{
+                        employeeDetails:list
+                      })}>
                       <View style={styles.cardMain}>
                         <View style={styles.cardSecView}>
                           <View style={styles.imageStyle}>
@@ -56,22 +69,22 @@ export default function EmployeeList({navigation}) {
                           <Text
                             style={styles.technicianDetails}
                             numberOfLines={1}>
-                            Dhuruvan Raj
+                            {list.name}
                           </Text>
                           <Text
                             style={styles.technicianDetails}
                             numberOfLines={1}>
-                            9876543210
+                           {list.phone}
                           </Text>
                           <Text
                             style={styles.technicianDetails}
                             numberOfLines={1}>
-                            Electrician
+                            {list.department}
                           </Text>
                           <Text
                             style={styles.technicianDetails}
                             numberOfLines={1}>
-                            5 years Experience
+                            {list.experience}
                           </Text>
                         </View>
                       </View>
