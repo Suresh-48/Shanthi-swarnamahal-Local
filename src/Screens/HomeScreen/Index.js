@@ -115,16 +115,12 @@ const styles = StyleSheet.create({
   },
   centeredView: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   pageContent: {
     flexDirection: 'row',
     width: '100%',
     height: 210,
     justifyContent: 'space-between',
-    alignContent: 'center',
-    alignSelf: 'center',
     padding: 18,
   },
   imageStyleOne: {
@@ -161,9 +157,6 @@ const styles = StyleSheet.create({
   mainViewSec: {
     width: '100%',
     height: '100%',
-    justifyContent: 'center',
-    alignContent: 'center',
-    alignSelf: 'center',
   },
   pageCenter: {
     flexDirection: 'row',

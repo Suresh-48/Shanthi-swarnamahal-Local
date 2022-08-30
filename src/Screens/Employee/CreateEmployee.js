@@ -14,7 +14,7 @@ import * as yup from 'yup';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import Api from '../../Api';
 
-export default function CreateEmployee() {
+export default function CreateEmployee({navigation}) {
   const errorHandlingSchema = yup.object().shape({
     name: yup.string().required('Name is required'),
     employeeId: yup.string().required('Employee id is required'),
@@ -32,13 +32,21 @@ export default function CreateEmployee() {
       .required('Phone number is required'),
 
     password: yup
-      .number()
-      .typeError('Enter password')
-      .required('Password is required'),
+      .string()
+      .matches(
+        '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&])',
+        'Password Should contain Uppercase, Lowercase, Numbers and Special Characters',
+      )
+      .min(8, 'Password Required Minimum 8 characters')
+      .required('Password Is Required'),
     confirmPassword: yup
-      .number()
-      .typeError('Enter confirm Password')
-      .required('Confirm password is required'),
+      .string()
+      .oneOf([yup.ref('password'), null], 'Passwords must match')
+      .matches(
+        '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&])',
+        'Confirm Password Should contain Uppercase, Lowercase, Numbers and Special Characters',
+      )
+      .required('Confirm Password Is Required'),
     experience: yup.string().required('Experience is required'),
     designation: yup.string().required('Designation is required'),
     department: yup.string().required('Department is required'),
@@ -46,10 +54,10 @@ export default function CreateEmployee() {
     aadhar: yup.string().required('Aadhar card number is required'),
     panCard: yup.string().required('Pan card number is required'),
     joiningDate: yup.string().required('Joining date is required'),
-    resignedDate: yup.string().required('Resigned date is required'),
+    // resignedDate: yup.string().required('Resigned date is required'),
   });
 
-  const submit = values => {
+  const submit = (values, {resetForm}) => {
     Api.post('api/v1/user/create', {
       name: values.name,
       employeeId: values.employeeId,
@@ -65,9 +73,16 @@ export default function CreateEmployee() {
       aadhar: values.aadhar,
       panCard: values.panCard,
       joiningDate: values.joiningDate,
-      resignedDate: values.resignedDate,
+      // resignedDate: values.resignedDate,
     }).then(res => {
-      console.log('res', res);
+      const data = res?.data;
+      console.log('res.data', res.data);
+      if (data?.status == 'Created') {
+        navigation.navigate('employee_list');
+        resetForm({values: ''});
+      } else {
+        alert(data.message);
+      }
     });
   };
 
@@ -89,11 +104,11 @@ export default function CreateEmployee() {
           aadhar: '',
           panCard: '',
           joiningDate: '',
-          resignedDate: '',
+          // resignedDate: '',
         }}
-        // validationSchema={errorHandlingSchema}
-        onSubmit={values => {
-          submit(values);
+        validationSchema={errorHandlingSchema}
+        onSubmit={(values, {resetForm}) => {
+          submit(values, {resetForm});
         }}>
         {({
           handleChange,
@@ -318,6 +333,13 @@ export default function CreateEmployee() {
                       }}
                     />
                   </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.address}
+                    style={styles.errorText}>
+                    {touched.address && errors.address}
+                  </HelperText>
+
                   <Text style={styles.label}>Aadhar Card</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
@@ -388,7 +410,7 @@ export default function CreateEmployee() {
                     {touched.joiningDate && errors.joiningDate}
                   </HelperText>
 
-                  <Text style={styles.label}>Resigned Date</Text>
+                  {/* <Text style={styles.label}>Resigned Date</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
                       style={styles.inputStyle}
@@ -404,7 +426,7 @@ export default function CreateEmployee() {
                     visible={errors.resignedDate}
                     style={styles.errorText}>
                     {touched.resignedDate && errors.resignedDate}
-                  </HelperText>
+                  </HelperText> */}
 
                   <View style={styles.createSectionStyle}>
                     <TouchableOpacity
@@ -424,8 +446,8 @@ export default function CreateEmployee() {
 }
 
 const styles = StyleSheet.create({
-  mainView:{
-    flex:1
+  mainView: {
+    flex: 1,
   },
   label: {
     fontWeight: '500',
