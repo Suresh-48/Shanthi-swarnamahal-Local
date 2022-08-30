@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   },
   cardImage: {
     height: 120,
-    width: 140,
+    width: 155,
     borderRadius: 5,
     backgroundColor: 'green',
   },
@@ -132,14 +132,14 @@ const styles = StyleSheet.create({
     paddingLeft: 0,
   },
   imageStyle: {
-    width: 155,
+    width: 168,
     height: 123,
   },
   empName: {
     flexDirection: 'row',
     width: '100%',
     alignSelf: 'flex-start',
-    paddingLeft: 25,
+    paddingLeft: 37,
   },
   empText: {
     fontWeight: 'bold',
