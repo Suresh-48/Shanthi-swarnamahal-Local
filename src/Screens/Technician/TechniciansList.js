@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   StyleSheet,
   View,
@@ -9,22 +9,27 @@ import {
   ScrollView,
   KeyboardAvoidingView,
 } from 'react-native';
-import {Appbar, Card} from 'react-native-paper';
+import {Card} from 'react-native-paper';
+import {useIsFocused} from '@react-navigation/native';
 import Api from '../../Api';
 
 export default function TechnicianList({navigation}) {
-  let arrayCard = [1, 2, 3, 4];
-  arrayCard.push(arrayCard);
+  const [technicianData, setTechnicianData] = useState([]);
 
-  const getTechniciansData=()=>{
-    Api.get(`api/v1/technician/${""}`).then((res)=>{
-      console.log('res', res)
-    })
-  }
+  const isFocused = useIsFocused();
 
-  useEffect(()=>{
-    getTechniciansData();
-  },[])
+  const getTechniciansData = () => {
+    Api.get(`api/v1/technician`).then(res => {
+      const data = res?.data?.data?.data;
+      setTechnicianData(data);
+    });
+  };
+
+  useEffect(() => {
+    if (isFocused) {
+      getTechniciansData();
+    }
+  }, [isFocused]);
 
   return (
     <View style={styles.mainView}>
@@ -38,12 +43,16 @@ export default function TechnicianList({navigation}) {
                 <Text style={styles.createButtonText}>Create</Text>
               </TouchableOpacity>
             </View>
-            {arrayCard.length > 0
-              ? arrayCard.map(list => (
+            {technicianData?.length > 0
+              ? technicianData?.map(list => (
                   <Card style={styles.technicianCard}>
                     <TouchableOpacity
                       style={styles.technicianCardTouchable}
-                      onPress={() => navigation.navigate('edit_technician')}>
+                      onPress={() =>
+                        navigation.navigate('edit_technician', {
+                          techData: list,
+                        })
+                      }>
                       <View style={styles.cardMain}>
                         <View style={styles.imageStyle}>
                           <Image
@@ -55,28 +64,28 @@ export default function TechnicianList({navigation}) {
                           <Text
                             style={styles.technicianDetails}
                             numberOfLines={1}>
-                            Sarath Kumar
+                            {list?.name}
                           </Text>
                           <Text
                             style={styles.technicianDetails}
                             numberOfLines={1}>
-                            Electrician
+                            {list?.typeOfService}
                           </Text>
                           <Text
                             style={styles.technicianDetails}
                             numberOfLines={1}>
-                            9876543210
+                            {list?.phone}
                           </Text>
                           <Text
                             style={styles.technicianDetails}
                             numberOfLines={1}>
-                            Remarks
+                            {list?.remarks}
                           </Text>
                         </View>
                       </View>
                       <View style={styles.empName}>
                         <Text style={styles.empText}>Employee Name : </Text>
-                        <Text style={styles.empNameText}>Yashik Amir</Text>
+                        <Text style={styles.empNameText}>Balachandran</Text>
                       </View>
                     </TouchableOpacity>
                   </Card>

@@ -21,23 +21,24 @@ export default function Login({navigation}) {
     phone: yup.string().required('Phone Number Is Required'),
     password: yup.string().required('Password Is Required'),
   });
+
   const loginSubmit = values => {
     Api.post('api/v1/user/login', {
       phone: values.phone,
       password: values.password,
     })
       .then(async response => {
-        const data = response.data.status;
+        const data = response?.data;
 
         if (data.status == 'Created') {
-          const userId = ['userId', id];
-          const name = ['name', name];
-          const email = ['email', email];
-          const phone = ['phone', phone];
-          const role = ['role', role];
+          const userId = ['userId', data?.user?.id];
+          const name = ['name', data?.user?.name];
+          const email = ['email', data?.user?.email];
+          const phone = ['phone', data?.user?.phone];
+          const role = ['role', data?.user?.role];
 
           await AsyncStorage.multiSet([userId, name, email, phone, role]);
-          navigation.navigate('home');
+          navigation.navigate('drawer_root');
         }
       })
       .catch(error => {
@@ -122,7 +123,7 @@ export default function Login({navigation}) {
                   <TouchableOpacity
                     style={styles.buttonStyle}
                     activeOpacity={0.5}
-                    onPress={() => navigation.navigate('drawer_root')}>
+                    onPress={handleSubmit}>
                     <Text style={styles.buttonTextStyle}>Login</Text>
                   </TouchableOpacity>
                 </View>
