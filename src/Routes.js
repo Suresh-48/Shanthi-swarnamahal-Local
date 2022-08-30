@@ -219,6 +219,18 @@ function Routes() {
           component={EditTechnician}
         />
         <Stack.Screen
+          name="technician_list"
+          options={{
+            title: 'Technician List',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={TechniciansList}
+        />
+        <Stack.Screen
           name="create_employee"
           options={{
             title: 'Create Employee',

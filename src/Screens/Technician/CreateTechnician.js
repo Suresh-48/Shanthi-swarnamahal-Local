@@ -15,20 +15,22 @@ import Icon from 'react-native-vector-icons/FontAwesome';
 import {Formik, Form} from 'formik';
 import * as yup from 'yup';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
+import {NavigationContainer} from '@react-navigation/native';
+import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import Api from '../../Api';
 
-export default function CreateTechnician({navigation: {goBack}}) {
+export default function CreateTechnician({navigation}) {
   const [imageuri, setImageuri] = useState('');
 
   const errorHandlingSchema = yup.object().shape({
-    technicianName: yup.string().required('Technician name is required'),
-    phoneNumber: yup
+    name: yup.string().required('Technician name is required'),
+    phone: yup
       .number()
       .typeError('Enter Valid Number')
       .required('Phone number is required'),
+    gender: yup.string().required('Gender is required'),
     address: yup.string().required('Address is required'),
     typeOfService: yup.string().required('Service is required'),
-    gender: yup.string().required('Gender is required'),
     image: imageuri ? null : yup.string().required('Image is required'),
     remarks: yup.string().required('Remarks is required'),
   });
@@ -54,17 +56,21 @@ export default function CreateTechnician({navigation: {goBack}}) {
   };
 
   const submit = values => {
-    console.log('values', values);
-    Api.post(`api/v1/user/technician/create`, {
-      name:"",
-      phone:"",
-      gender:"",
-      typeOfService:"",
-      address:"",
-      billingImage:"",
-      remarks:"",
-    }).then(res => {
-      console.log('res....', res.data);
+    Api.post(`api/v1/technician/create`, {
+      name: values.name,
+      phone: values.phone,
+      gender: values.gender,
+      typeOfService: values.typeOfService,
+      address: values.address,
+      billingImage: '',
+      remarks: values.remarks,
+    }).then(response => {
+      const data = response?.data;
+      if (data.status == 'Created') {
+        navigation.navigate('technician_list');
+      } else {
+        alert(data.message);
+      }
     });
   };
 
@@ -72,11 +78,11 @@ export default function CreateTechnician({navigation: {goBack}}) {
     <View style={styles.mainView}>
       <Formik
         initialValues={{
-          technicianName: '',
-          phoneNumber: '',
-          address: '',
+          name: '',
+          phone: '',
           gender: '',
           typeOfService: '',
+          address: '',
           image: imageuri ? null : '',
           remarks: '',
         }}
@@ -103,17 +109,17 @@ export default function CreateTechnician({navigation: {goBack}}) {
                     <TextInput
                       style={styles.inputStyle}
                       placeholder="Technician Name"
-                      name="technicianName"
-                      onChangeText={handleChange('technicianName')}
-                      onBlur={handleBlur('technicianName')}
-                      value={values.technicianName}
+                      name="name"
+                      onChangeText={handleChange('name')}
+                      onBlur={handleBlur('name')}
+                      value={values.name}
                     />
                   </View>
                   <HelperText
                     type="error"
-                    visible={errors.technicianName}
+                    visible={errors.name}
                     style={styles.errorText}>
-                    {touched.technicianName && errors.technicianName}
+                    {touched.name && errors.name}
                   </HelperText>
 
                   <Text style={styles.label}>Phone Number</Text>
@@ -121,17 +127,17 @@ export default function CreateTechnician({navigation: {goBack}}) {
                     <TextInput
                       style={styles.inputStyle}
                       placeholder="Phone Number"
-                      name="phoneNumber"
-                      onChangeText={handleChange('phoneNumber')}
-                      onBlur={handleBlur('phoneNumber')}
-                      value={values.phoneNumber}
+                      name="phone"
+                      onChangeText={handleChange('phone')}
+                      onBlur={handleBlur('phone')}
+                      value={values.phone}
                     />
                   </View>
                   <HelperText
                     type="error"
-                    visible={errors.phoneNumber}
+                    visible={errors.phone}
                     style={styles.errorText}>
-                    {touched.phoneNumber && errors.phoneNumber}
+                    {touched.phone && errors.phone}
                   </HelperText>
 
                   <Text style={styles.label}>Gender</Text>
@@ -169,17 +175,12 @@ export default function CreateTechnician({navigation: {goBack}}) {
                         value: null,
                         color: '#9EA0A4',
                       }}
-                      // items={this.state.users.map((user, id) => ({
-                      //   label: user.User[0].firstName,
-                      //   value: user.userId,
-                      //   color: 'black',
-                      // }))}
                       items={[
-                        {label: 'A', value: 'A'},
-                        {label: 'B', value: 'B'},
-                        {label: 'C', value: 'C'},
-                        {label: 'D', value: 'D'},
-                        {label: 'E', value: 'E'},
+                        {label: 'Service A', value: 'Service A'},
+                        {label: 'Service B', value: 'Service B'},
+                        {label: 'Service C', value: 'Service C'},
+                        {label: 'Service D', value: 'Service D'},
+                        {label: 'Service E', value: 'Service E'},
                       ]}
                       onValueChange={(itemValue, itemIndex) => {
                         setFieldValue('typeOfService', itemValue);
