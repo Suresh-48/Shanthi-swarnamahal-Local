@@ -47,16 +47,15 @@ export default function EditEmployee(props) {
       )
       .min(8, 'Password Required Minimum 8 characters')
       .required('Password Is Required'),
-    // confirmPassword: yup
-    //   .string()
-    //   .oneOf([yup.ref('password'), null], 'Passwords must match')
-    //   .matches(
-    //     '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&])',
-    //     'Confirm Password Should contain Uppercase, Lowercase, Numbers and Special Characters',
-    //   )
-    //   .required('Confirm Password Is Required'),
-    experience: yup.string().required('Experience is required'),
-    designation: yup.string().required('Designation is required'),
+    confirmPassword: yup
+      .string()
+      .oneOf([yup.ref('password'), null], 'Passwords must match')
+      .matches(
+        '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&])',
+        'Confirm Password Should contain Uppercase, Lowercase, Numbers and Special Characters',
+      )
+      .required('Confirm Password Is Required'),
+    jobTitle: yup.string().required('Job Title is required'),
     department: yup.string().required('Department is required'),
     address: yup.string().required('Address is required'),
     aadhar: yup.string().required('Aadhar card number is required'),
@@ -74,9 +73,8 @@ export default function EditEmployee(props) {
       gender: values.gender,
       phone: values.phoneNumber,
       password: values.password,
-      // confirmPassword: values.confirmPassword,
-      experience: values.experience,
-      designation: values.designation,
+      confirmPassword: values.confirmPassword,
+      jobTitle: values.jobTitle,
       department: values.department,
       address: values.address,
       aadharCard: values.aadhar,
@@ -98,9 +96,8 @@ export default function EditEmployee(props) {
           gender: employeeDetails.gender,
           phoneNumber: employeeDetails.phone,
           password: employeeDetails.password,
-          // confirmPassword: employeeDetails.confirmPassword,
-          experience: employeeDetails.experience,
-          designation: employeeDetails.designation,
+          confirmPassword: employeeDetails.confirmPassword,
+          jobTitle: employeeDetails.jobTitle,
           department: employeeDetails.department,
           address: employeeDetails.address,
           aadhar: employeeDetails.aadharCard,
@@ -243,7 +240,7 @@ export default function EditEmployee(props) {
                     {touched.password && errors.password}
                   </HelperText>
 
-                  {/* <Text style={styles.label}>Confirm Password</Text>
+                  <Text style={styles.label}>Confirm Password</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
                       style={styles.inputStyle}
@@ -260,42 +257,24 @@ export default function EditEmployee(props) {
                     visible={errors.confirmPassword}
                     style={styles.errorText}>
                     {touched.confirmPassword && errors.confirmPassword}
-                  </HelperText> */}
-
-                  <Text style={styles.label}>Experience</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Experience"
-                      name="experience"
-                      onChangeText={handleChange('experience')}
-                      onBlur={handleBlur('experience')}
-                      value={values.experience}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.experience}
-                    style={styles.errorText}>
-                    {touched.experience && errors.experience}
                   </HelperText>
 
-                  <Text style={styles.label}>Designation</Text>
+                  <Text style={styles.label}>Job Title</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
                       style={styles.inputStyle}
-                      placeholder="Designation"
-                      name="designation"
-                      onChangeText={handleChange('designation')}
-                      onBlur={handleBlur('designation')}
-                      value={values.designation}
+                      placeholder="Job Title"
+                      name="jobTitle"
+                      onChangeText={handleChange('jobTitle')}
+                      onBlur={handleBlur('jobTitle')}
+                      value={values.jobTitle}
                     />
                   </View>
                   <HelperText
                     type="error"
-                    visible={errors.designation}
+                    visible={errors.jobTitle}
                     style={styles.errorText}>
-                    {touched.designation && errors.designation}
+                    {touched.jobTitle && errors.jobTitle}
                   </HelperText>
 
                   <Text style={styles.label}>Department</Text>

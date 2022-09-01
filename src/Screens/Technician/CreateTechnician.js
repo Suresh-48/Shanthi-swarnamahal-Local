@@ -9,14 +9,11 @@ import {
   KeyboardAvoidingView,
   Image,
 } from 'react-native';
-import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
-import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
+import {TextInput as Input, HelperText} from 'react-native-paper';
+import RNPickerSelect from 'react-native-picker-select';
 import Icon from 'react-native-vector-icons/FontAwesome';
-import {Formik, Form} from 'formik';
+import {Formik} from 'formik';
 import * as yup from 'yup';
-import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
-import {NavigationContainer} from '@react-navigation/native';
-import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import Api from '../../Api';
 
 export default function CreateTechnician({navigation}) {

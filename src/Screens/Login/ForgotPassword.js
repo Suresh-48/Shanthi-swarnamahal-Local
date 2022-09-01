@@ -85,6 +85,7 @@ export default function ForgotPassword({navigation}) {
 const styles = StyleSheet.create({
   mainBody: {
     flex: 1,
+    backgroundColor:"white"
   },
   label: {
     fontWeight: '500',
