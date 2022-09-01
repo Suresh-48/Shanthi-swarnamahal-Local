@@ -180,13 +180,12 @@ export default function EditEmployee(props) {
                   <Text style={styles.label}>Gender</Text>
                   <View style={styles.pickerSelectView}>
                     <RNPickerSelect
-                      placeholder={{
-                        label: 'Choose Gender...',
-                        value: null,
-                        color: '#9EA0A4',
-                      }}
+                     placeholder={{
+                      label: 'Male',
+                      value: 'Male',
+                    }}
+                    style={{placeholder: {color: 'black'}}}
                       items={[
-                        {label: 'Male', value: 'Male'},
                         {label: 'Female', value: 'Female'},
                       ]}
                       onValueChange={(itemValue, itemIndex) => {

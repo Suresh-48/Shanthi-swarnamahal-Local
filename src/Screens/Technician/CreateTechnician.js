@@ -141,14 +141,11 @@ export default function CreateTechnician({navigation}) {
                   <View style={styles.pickerSelectView}>
                     <RNPickerSelect
                       placeholder={{
-                        label: 'Choose Gender...',
-                        value: null,
-                        color: '#9EA0A4',
+                        label: 'Male',
+                        value: 'Male',
                       }}
-                      items={[
-                        {label: 'Male', value: 'Male'},
-                        {label: 'Female', value: 'Female'},
-                      ]}
+                      style={{placeholder: {color: 'black'}}}
+                      items={[{label: 'Female', value: 'Female'}]}
                       onValueChange={(itemValue, itemIndex) => {
                         setFieldValue('gender', itemValue);
                       }}
