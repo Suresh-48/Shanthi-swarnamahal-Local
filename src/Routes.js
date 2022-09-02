@@ -13,7 +13,6 @@ import CreateTechnician from './Screens/Technician/CreateTechnician';
 import EditTechnician from './Screens/Technician/EditTechnician';
 import TechniciansList from './Screens/Technician/TechniciansList';
 import CreateEmployee from './Screens/Employee/CreateEmployee';
-import EditEmployee from './Screens/Employee/EditEmployee';
 import EmployeesList from './Screens/Employee/EmployeesList';
 import CustomDrawer from './CustomDrawer';
 import Settings from './Screens/Settings/Index';
@@ -25,23 +24,19 @@ import UserCreation from './Screens/UserCreation';
 import EmployeeGeneral from './Screens/Employee/EditEmployee/EmployeeGeneral';
 
 //ICONS
-import Icon from 'react-native-vector-icons/FontAwesome';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 import IconTech from 'react-native-vector-icons/MaterialIcons';
-import IconMan from 'react-native-vector-icons/Entypo';
 import IconSettings from 'react-native-vector-icons/Ionicons';
-import IconMat from 'react-native-vector-icons/MaterialCommunityIcons';
 import EmployeeAttachment from './Screens/Employee/EditEmployee/EmployeeAttachment';
 import EmployeeBankDetails from './Screens/Employee/EditEmployee/EmployeeBankDetails';
 
 const Drawer = createDrawerNavigator();
-// navigation.openDrawer();
 
 const Stack = createNativeStackNavigator();
 
 const Tab = createMaterialTopTabNavigator();
 
-function EditEmployeeTabRoot() {
+function EditEmployeeTabRoot(props) {
   return (
     <Tab.Navigator
       initialRouteName="edit_employee"
@@ -57,24 +52,24 @@ function EditEmployeeTabRoot() {
         name="employee_general"
         options={{
           title: 'General',
-        }}
-        component={EmployeeGeneral}
-      />
+        }}>
+        {() => <EmployeeGeneral {...props} />}
+      </Tab.Screen>
 
       <Tab.Screen
         name="employee_bank_details"
         options={{
           title: 'Bank Details',
-        }}
-        component={EmployeeBankDetails}
-      />
+        }}>
+        {() => <EmployeeBankDetails {...props} />}
+      </Tab.Screen>
       <Tab.Screen
         name="employee_attachment"
         options={{
           title: 'Attachments',
-        }}
-        component={EmployeeAttachment}
-      />
+        }}>
+        {() => <EmployeeAttachment {...props} />}
+      </Tab.Screen>
     </Tab.Navigator>
   );
 }
@@ -204,7 +199,7 @@ function DrawerRoot() {
 function Routes() {
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="drawer_root">
+      <Stack.Navigator initialRouteName="get_started">
         <Stack.Screen
           name="get_started"
           options={{
@@ -286,18 +281,6 @@ function Routes() {
           }}
           component={CreateEmployee}
         />
-        {/* <Stack.Screen
-          name="edit_employee"
-          options={{
-            title: 'Edit Employee',
-            headerShown: true,
-            headerStyle: {
-              backgroundColor: '#0D59A9',
-            },
-            headerTintColor: '#fff',
-          }}
-          component={EditEmployee}
-        /> */}
         <Stack.Screen
           name="create_product_inward"
           options={{

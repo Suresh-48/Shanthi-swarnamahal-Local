@@ -101,13 +101,14 @@ export default function CreateEmployee({navigation}) {
     }).then(res => {
       const data = res?.data;
       const employeeId = res?.data?.user?.id;
-      Api.put('api/v1/user/image/upload', {
-        employeeId: employeeId,
-        image: imageuri,
-      }).then(res => {});
+      // Api.put('api/v1/user/image/upload', {
+      //   employeeId: employeeId,
+      //   image: imageuri,
+      // }).then(res => {});
       if (data?.status == 'Created') {
         navigation.navigate('employee_list');
         resetForm({values: ''});
+        alert(data.message);
       } else {
         alert(data.message);
       }
@@ -134,7 +135,7 @@ export default function CreateEmployee({navigation}) {
           joiningDate: '',
           // resignedDate: '',
         }}
-        // validationSchema={errorHandlingSchema}
+        validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
           submit(values, {resetForm});
         }}>

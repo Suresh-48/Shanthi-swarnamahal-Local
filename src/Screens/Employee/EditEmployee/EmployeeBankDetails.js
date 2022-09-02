@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   StyleSheet,
   Text,
@@ -6,117 +6,228 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   TextInput,
-  TouchableOpacity
+  TouchableOpacity,
 } from 'react-native';
 import {TextInput as Input, HelperText} from 'react-native-paper';
+import {Formik} from 'formik';
+import * as yup from 'yup';
+import Api from '../../../Api';
 
-export default function EmployeeBankDetails() {
+export default function EmployeeBankDetails(props) {
+  const [employeeId, setEmployeeId] = useState(
+    props?.route?.params?.employeeDetails?.id,
+  );
+
+  const [userBankDetails, setUserBankDetails] = useState();
+
+  const errorHandlingSchema = yup.object().shape({
+    bankName: yup.string().required('bank Name is required'),
+    accountName: yup.string().required('Account Name is required'),
+    accountNumber: yup.string().required('Account Number is required'),
+    accountType: yup.string().required('Account Type is required'),
+    ifsc: yup.string().required('IFSC is required'),
+    branchName: yup.string().required('Branch Name is required'),
+  });
+
+  const getUserBankDetails = () => {
+    Api.get(`api/v1/user/${employeeId}`).then(res => {
+      const userBankDetails = res?.data?.userData?.bankId;
+      setUserBankDetails(userBankDetails);
+    });
+  };
+
+  const submitUserBankDetails = values => {
+    Api.post('api/v1/employee/bank/create', {
+      bankName: values.bankName,
+      accountName: values.accountName,
+      accountNumber: values.accountNumber,
+      accountType: values.accountType,
+      ifscCode: values.ifsc,
+      branchName: values.branchName,
+      userId: employeeId,
+    }).then(res => {
+      getUserBankDetails();
+    });
+  };
+
+  const updateUserBankDetails = values => {
+    const userBankDetailId = userBankDetails._id;
+
+    Api.put(`api/v1/employee/bank/${userBankDetailId}`, {
+      bankName: values.bankName,
+      accountName: values.accountName,
+      accountNumber: values.accountNumber,
+      accountType: values.accountType,
+      ifscCode: values.ifsc,
+      branchName: values.branchName,
+    }).then(res => {
+      getUserBankDetails();
+    });
+  };
+
+  useEffect(() => {
+    getUserBankDetails();
+  }, []);
+
   return (
     <View style={{flex: 1}}>
-      <ScrollView keyboardShouldPersistTaps="handled">
-        <View style={styles.topView}>
-          <KeyboardAvoidingView enabled>
-            <Text style={styles.label}>Bank Name</Text>
-            <View style={styles.sectionStyle}>
-              <TextInput
-                style={styles.inputStyle}
-                placeholder="Bank Name"
-                name="bankName"
-                // onChangeText={handleChange('bankName')}
-                // onBlur={handleBlur('bankName')}
-                // value={values.bankName}
-              />
-            </View>
-            <HelperText
-              type="error"
-              // visible={errors.bankName}
-              style={styles.errorText}>
-              {/* {touched.bankName && errors.bankName} */}
-            </HelperText>
+      <Formik
+        enableReinitialize={true}
+        initialValues={{
+          bankName: userBankDetails?.bankName ? userBankDetails?.bankName : '',
+          accountName: userBankDetails?.accountName
+            ? userBankDetails?.accountName
+            : '',
+          accountNumber: userBankDetails?.accountNumber
+            ? userBankDetails?.accountNumber
+            : '',
+          accountType: userBankDetails?.accountType
+            ? userBankDetails?.accountType
+            : '',
+          ifsc: userBankDetails?.ifscCode ? userBankDetails?.ifscCode : '',
+          branchName: userBankDetails?.branchName
+            ? userBankDetails?.branchName
+            : '',
+        }}
+        validationSchema={errorHandlingSchema}
+        onSubmit={values => {
+          userBankDetails?._id === undefined || null
+            ? submitUserBankDetails(values)
+            : updateUserBankDetails(values);
+        }}>
+        {({
+          handleChange,
+          handleBlur,
+          handleSubmit,
+          values,
+          errors,
+          isValid,
+          setFieldValue,
+          touched,
+        }) => (
+          <ScrollView keyboardShouldPersistTaps="handled">
+            <View style={styles.topView}>
+              <KeyboardAvoidingView enabled>
+                <Text style={styles.label}>Bank Name</Text>
+                <View style={styles.sectionStyle}>
+                  <TextInput
+                    style={styles.inputStyle}
+                    placeholder="Bank Name"
+                    name="bankName"
+                    onChangeText={handleChange('bankName')}
+                    onBlur={handleBlur('bankName')}
+                    value={values.bankName}
+                  />
+                </View>
+                <HelperText
+                  type="error"
+                  visible={errors.bankName}
+                  style={styles.errorText}>
+                  {touched.bankName && errors.bankName}
+                </HelperText>
 
-            <Text style={styles.label}>Account Number</Text>
-            <View style={styles.sectionStyle}>
-              <TextInput
-                style={styles.inputStyle}
-                placeholder="Account Number"
-                name="accountNumber"
-                // onChangeText={handleChange('accountNumber')}
-                // onBlur={handleBlur('accountNumber')}
-                // value={values.accountNumber}
-              />
-            </View>
-            <HelperText
-              type="error"
-              // visible={errors.accountNumber}
-              style={styles.errorText}>
-              {/* {touched.accountNumber && errors.accountNumber} */}
-            </HelperText>
+                <Text style={styles.label}>Account Name</Text>
+                <View style={styles.sectionStyle}>
+                  <TextInput
+                    style={styles.inputStyle}
+                    placeholder="Account Name"
+                    name="accountName"
+                    onChangeText={handleChange('accountName')}
+                    onBlur={handleBlur('accountName')}
+                    value={values.accountName}
+                  />
+                </View>
+                <HelperText
+                  type="error"
+                  visible={errors.accountName}
+                  style={styles.errorText}>
+                  {touched.accountName && errors.accountName}
+                </HelperText>
 
-            <Text style={styles.label}>Account Type</Text>
-            <View style={styles.sectionStyle}>
-              <TextInput
-                style={styles.inputStyle}
-                placeholder="Account Type"
-                name="accountType"
-                // onChangeText={handleChange('accountType')}
-                // onBlur={handleBlur('accountType')}
-                // value={values.accountType}
-              />
-            </View>
-            <HelperText
-              type="error"
-              // visible={errors.accountType}
-              style={styles.errorText}>
-              {/* {touched.accountType && errors.accountType} */}
-            </HelperText>
+                <Text style={styles.label}>Account Number</Text>
+                <View style={styles.sectionStyle}>
+                  <TextInput
+                    style={styles.inputStyle}
+                    placeholder="Account Number"
+                    name="accountNumber"
+                    onChangeText={handleChange('accountNumber')}
+                    onBlur={handleBlur('accountNumber')}
+                    value={values.accountNumber}
+                  />
+                </View>
+                <HelperText
+                  type="error"
+                  visible={errors.accountNumber}
+                  style={styles.errorText}>
+                  {touched.accountNumber && errors.accountNumber}
+                </HelperText>
 
-            <Text style={styles.label}>IFSC</Text>
-            <View style={styles.sectionStyle}>
-              <TextInput
-                style={styles.inputStyle}
-                placeholder="IFSC"
-                name="ifsc"
-                // onChangeText={handleChange('ifsc')}
-                // onBlur={handleBlur('ifsc')}
-                // value={values.ifsc}
-              />
-            </View>
-            <HelperText
-              type="error"
-              // visible={errors.ifsc}
-              style={styles.errorText}>
-              {/* {touched.ifsc && errors.ifsc} */}
-            </HelperText>
+                <Text style={styles.label}>Account Type</Text>
+                <View style={styles.sectionStyle}>
+                  <TextInput
+                    style={styles.inputStyle}
+                    placeholder="Account Type"
+                    name="accountType"
+                    onChangeText={handleChange('accountType')}
+                    onBlur={handleBlur('accountType')}
+                    value={values.accountType}
+                  />
+                </View>
+                <HelperText
+                  type="error"
+                  visible={errors.accountType}
+                  style={styles.errorText}>
+                  {touched.accountType && errors.accountType}
+                </HelperText>
 
-            <Text style={styles.label}>Branch Name</Text>
-            <View style={styles.sectionStyle}>
-              <TextInput
-                style={styles.inputStyle}
-                placeholder="Branch Name"
-                name="branchName"
-                // onChangeText={handleChange('branchName')}
-                // onBlur={handleBlur('branchName')}
-                // value={values.branchName}
-              />
-            </View>
-            <HelperText
-              type="error"
-              // visible={errors.branchName}
-              style={styles.errorText}>
-              {/* {touched.branchName && errors.branchName} */}
-            </HelperText>
+                <Text style={styles.label}>IFSC</Text>
+                <View style={styles.sectionStyle}>
+                  <TextInput
+                    style={styles.inputStyle}
+                    placeholder="IFSC"
+                    name="ifsc"
+                    onChangeText={handleChange('ifsc')}
+                    onBlur={handleBlur('ifsc')}
+                    value={values.ifsc}
+                  />
+                </View>
+                <HelperText
+                  type="error"
+                  visible={errors.ifsc}
+                  style={styles.errorText}>
+                  {touched.ifsc && errors.ifsc}
+                </HelperText>
 
-            <View style={styles.createSectionStyle}>
-              <TouchableOpacity
-                style={styles.createButton}
-                // onPress={handleSubmit}
-                >
-                <Text style={styles.createButtonText}>Save Changes</Text>
-              </TouchableOpacity>
+                <Text style={styles.label}>Branch Name</Text>
+                <View style={styles.sectionStyle}>
+                  <TextInput
+                    style={styles.inputStyle}
+                    placeholder="Branch Name"
+                    name="branchName"
+                    onChangeText={handleChange('branchName')}
+                    onBlur={handleBlur('branchName')}
+                    value={values.branchName}
+                  />
+                </View>
+                <HelperText
+                  type="error"
+                  visible={errors.branchName}
+                  style={styles.errorText}>
+                  {touched.branchName && errors.branchName}
+                </HelperText>
+
+                <View style={styles.createSectionStyle}>
+                  <TouchableOpacity
+                    style={styles.createButton}
+                    onPress={handleSubmit}>
+                    <Text style={styles.createButtonText}>Save Changes</Text>
+                  </TouchableOpacity>
+                </View>
+              </KeyboardAvoidingView>
             </View>
-          </KeyboardAvoidingView>
-        </View>
-      </ScrollView>
+          </ScrollView>
+        )}
+      </Formik>
     </View>
   );
 }
@@ -171,7 +282,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 20,
+    marginTop: 10,
   },
   createButtonText: {
     color: 'white',

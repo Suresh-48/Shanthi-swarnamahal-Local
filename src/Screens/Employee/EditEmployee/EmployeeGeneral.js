@@ -115,20 +115,20 @@ export default function EmployeeGeneral(props) {
     <View style={styles.mainView}>
       <Formik
         initialValues={{
-          name: "",
-          employeeId: '',
-          email:'' ,
-          gender: '',
-          phoneNumber: '',
-          password: 'ord',
-          confirmPassword: 'rmPassword',
-          jobTitle: 'tle',
-          department: 'tment',
-          address: 'ss',
-          image: imageuri ? null : '',
-          aadhar: 'rCard',
-          panCard: 'rd',
-          joiningDate: 'ngDate',
+          name: employeeDetails.name,
+          employeeId: employeeDetails.empId,
+          email: employeeDetails.email,
+          gender: employeeDetails.gender,
+          phoneNumber: employeeDetails.phone,
+          password: employeeDetails.password,
+          confirmPassword: employeeDetails.confirmPassword,
+          jobTitle: employeeDetails.jobTitle,
+          department: employeeDetails.department,
+          address: employeeDetails.address,
+          image: imageuri ? null : employeeDetails.imageuri ? employeeDetails.imageuri :'',
+          aadhar: employeeDetails.aadharCard,
+          panCard: employeeDetails.panCard,
+          joiningDate: employeeDetails.joiningDate,
           // resignedDate: employeeDetails.resignedDate,
         }}
         validationSchema={errorHandlingSchema}
@@ -145,7 +145,7 @@ export default function EmployeeGeneral(props) {
           setFieldValue,
           touched,
         }) => (
-          <View style={{flex: 1}}>
+          <View style={{}}>
             <ScrollView keyboardShouldPersistTaps="handled">
               <View style={styles.topStyle}>
                 <KeyboardAvoidingView enabled>
@@ -483,7 +483,7 @@ export default function EmployeeGeneral(props) {
                     <TouchableOpacity
                       style={styles.createButton}
                       onPress={handleSubmit}>
-                      <Text style={styles.createButtonText}>Create</Text>
+                      <Text style={styles.createButtonText}>Save Changes</Text>
                     </TouchableOpacity>
                   </View>
                 </KeyboardAvoidingView>

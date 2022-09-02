@@ -36,24 +36,26 @@ export default function EmployeeList({navigation}) {
   return (
     <View style={styles.mainView}>
       <View style={styles.bottomStyle}>
-        <KeyboardAvoidingView enabled>
-          <View style={styles.editSectionStyle}>
-            <TouchableOpacity
-              onPress={() => navigation.navigate('create_employee')}
-              style={styles.editButton}>
-              <Text style={styles.createButtonText}>Create</Text>
-            </TouchableOpacity>
-          </View>
+        <View style={styles.editSectionStyle}>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('create_employee')}
+            style={styles.editButton}>
+            <Text style={styles.createButtonText}>Create</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.contentView}>
           <ScrollView keyboardShouldPersistTaps="handled">
             {employeeData.length > 0
               ? employeeData.map(list => (
                   <Card style={styles.technicianCard}>
                     <TouchableOpacity
                       style={styles.technicianCardTouchable}
-                      onPress={() =>
+                      onPress={() =>{
                         navigation.navigate('edit_employee_tab_root', {
                           employeeDetails: list,
                         })
+                      }
                       }>
                       <View style={styles.cardMain}>
                         <View style={styles.cardSecView}>
@@ -92,22 +94,22 @@ export default function EmployeeList({navigation}) {
                 ))
               : null}
           </ScrollView>
-        </KeyboardAvoidingView>
+        </View>
       </View>
     </View>
   );
 }
 const styles = StyleSheet.create({
   mainView: {
-    flex: 1,
+    height: '100%',
+    backgroundColor: '#fff',
   },
-  bottomStyle: {paddingBottom: 20},
+  bottomStyle: {marginBottom: 10},
   cardSecView: {
     width: 140,
     borderRadius: 5,
   },
   editSectionStyle: {
-    width: '70%',
     borderRadius: 10,
     padding: 20,
     paddingBottom: 10,
@@ -115,7 +117,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignSelf: 'flex-end',
     alignItems: 'flex-end',
+    height: '8%',
   },
+  contentView: {height: '92%'},
   editButton: {
     backgroundColor: '#0D59A9',
     width: 150,
