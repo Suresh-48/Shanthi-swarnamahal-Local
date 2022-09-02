@@ -47,8 +47,7 @@ export default function CreateEmployee({navigation}) {
         'Confirm Password Should contain Uppercase, Lowercase, Numbers and Special Characters',
       )
       .required('Confirm Password Is Required'),
-    experience: yup.string().required('Experience is required'),
-    designation: yup.string().required('Designation is required'),
+    jobTitle: yup.string().required('Job Title is required'),
     department: yup.string().required('Department is required'),
     address: yup.string().required('Address is required'),
     aadhar: yup.string().required('Aadhar card number is required'),
@@ -66,8 +65,7 @@ export default function CreateEmployee({navigation}) {
       phoneNumber: values.phoneNumber,
       password: values.password,
       confirmPassword: values.confirmPassword,
-      experience: values.experience,
-      designation: values.designation,
+      jobTitle: values.jobTitle,
       department: values.department,
       address: values.address,
       aadhar: values.aadhar,
@@ -97,8 +95,7 @@ export default function CreateEmployee({navigation}) {
           phoneNumber: '',
           password: '',
           confirmPassword: '',
-          experience: '',
-          designation: '',
+          jobTitle: '',
           department: '',
           address: '',
           aadhar: '',
@@ -182,12 +179,11 @@ export default function CreateEmployee({navigation}) {
                   <View style={styles.pickerSelectView}>
                     <RNPickerSelect
                       placeholder={{
-                        label: 'Choose Gender...',
-                        value: null,
-                        color: '#9EA0A4',
+                        label: 'Male',
+                        value: 'Male',
                       }}
+                      style={{placeholder: {color: 'black'}}}
                       items={[
-                        {label: 'Male', value: 'Male'},
                         {label: 'Female', value: 'Female'},
                       ]}
                       onValueChange={(itemValue, itemIndex) => {
@@ -259,40 +255,22 @@ export default function CreateEmployee({navigation}) {
                     {touched.confirmPassword && errors.confirmPassword}
                   </HelperText>
 
-                  <Text style={styles.label}>Experience</Text>
+                  <Text style={styles.label}>Job Title</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
                       style={styles.inputStyle}
-                      placeholder="Experience"
-                      name="experience"
-                      onChangeText={handleChange('experience')}
-                      onBlur={handleBlur('experience')}
-                      value={values.experience}
+                      placeholder="Job Title"
+                      name="jobTitle"
+                      onChangeText={handleChange('jobTitle')}
+                      onBlur={handleBlur('jobTitle')}
+                      value={values.jobTitle}
                     />
                   </View>
                   <HelperText
                     type="error"
-                    visible={errors.experience}
+                    visible={errors.jobTitle}
                     style={styles.errorText}>
-                    {touched.experience && errors.experience}
-                  </HelperText>
-
-                  <Text style={styles.label}>Designation</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Designation"
-                      name="designation"
-                      onChangeText={handleChange('designation')}
-                      onBlur={handleBlur('designation')}
-                      value={values.designation}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.designation}
-                    style={styles.errorText}>
-                    {touched.designation && errors.designation}
+                    {touched.jobTitle && errors.jobTitle}
                   </HelperText>
 
                   <Text style={styles.label}>Department</Text>

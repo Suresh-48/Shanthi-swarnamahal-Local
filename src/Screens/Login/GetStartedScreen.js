@@ -68,6 +68,7 @@ export default function GetStartedScreen({navigation}) {
 const styles = StyleSheet.create({
   mainBody: {
     flex: 1,
+    backgroundColor:"white"
   },
   welcomeNotes: {
     fontFamily: 'Roboto-Medium',

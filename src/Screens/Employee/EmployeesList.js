@@ -84,7 +84,7 @@ export default function EmployeeList({navigation}) {
                           <Text
                             style={styles.technicianDetails}
                             numberOfLines={1}>
-                            {list.experience}
+                            {list.jobTitle}
                           </Text>
                         </View>
                       </View>

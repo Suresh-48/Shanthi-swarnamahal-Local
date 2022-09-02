@@ -9,12 +9,12 @@ import {
   KeyboardAvoidingView,
   Image,
 } from 'react-native';
-import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
+import {TextInput as Input, HelperText} from 'react-native-paper';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import Icon from 'react-native-vector-icons/FontAwesome';
-import {Formik, Form} from 'formik';
+import {Formik} from 'formik';
 import * as yup from 'yup';
-import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
+import {launchImageLibrary} from 'react-native-image-picker';
 import Api from '../../Api';
 
 export default function EditTechnician(props) {
@@ -87,7 +87,7 @@ export default function EditTechnician(props) {
           image: imageuri ? null : '',
           remarks: technicianData.remarks,
         }}
-        //validationSchema={errorHandlingSchema}
+        validationSchema={errorHandlingSchema}
         onSubmit={values => {
           submit(values);
         }}>
@@ -145,12 +145,11 @@ export default function EditTechnician(props) {
                   <View style={styles.pickerSelectView}>
                     <RNPickerSelect
                       placeholder={{
-                        label: 'Choose Gender...',
-                        value: null,
-                        color: '#9EA0A4',
+                        label: 'Male',
+                        value: 'Male',
                       }}
+                      style={{placeholder: {color: 'black'}}}
                       items={[
-                        {label: 'Male', value: 'Male'},
                         {label: 'Female', value: 'Female'},
                       ]}
                       onValueChange={(itemValue, itemIndex) => {

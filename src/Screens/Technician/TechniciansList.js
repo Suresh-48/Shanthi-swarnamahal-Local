@@ -5,7 +5,6 @@ import {
   Text,
   TouchableOpacity,
   Image,
-  ImageBackground,
   ScrollView,
   KeyboardAvoidingView,
 } from 'react-native';
