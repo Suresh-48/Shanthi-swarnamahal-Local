@@ -120,8 +120,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: '100%',
     height: 210,
-    justifyContent: 'space-between',
-    padding: 18,
+    justifyContent: 'space-evenly',
   },
   imageStyleOne: {
     width: 100,
@@ -162,7 +161,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: '100%',
     height: 250,
-    padding: 15,
+    padding: 30,
     paddingTop: 0,
   },
   modalView: {

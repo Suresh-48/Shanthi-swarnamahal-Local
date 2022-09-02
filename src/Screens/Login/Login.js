@@ -88,7 +88,7 @@ export default function Login({navigation}) {
                     name="phone"
                     value={values.phone}
                     defaultCode="IN"
-                    placeholder="Mobile Number"
+                    placeholder="Phone Number"
                     keyboardType="numeric"
                     maxLength={10}
                     onChangeText={handleChange('phone')}
@@ -145,6 +145,7 @@ export default function Login({navigation}) {
 const styles = StyleSheet.create({
   mainBody: {
     flex: 1,
+    backgroundColor:"white"
   },
   label: {
     fontWeight: '500',
@@ -164,10 +165,9 @@ const styles = StyleSheet.create({
   },
   SectionStyle: {
     width: '100%',
-    borderRadius: 10,
-    padding: 15,
-    paddingTop: 5,
-    justifyContent: 'center',
+    padding: 20,
+    paddingTop: 3,
+    paddingBottom: 0,
   },
   buttonStyle: {
     backgroundColor: '#0D59A9',
@@ -177,6 +177,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
+    marginTop:10
   },
   buttonTextStyle: {
     color: '#ffffff',
