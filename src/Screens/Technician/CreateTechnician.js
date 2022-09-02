@@ -18,6 +18,7 @@ import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import Api from '../../Api';
+import {launchImageLibrary} from 'react-native-image-picker';
 
 export default function CreateTechnician({navigation}) {
   const [imageuri, setImageuri] = useState('');
@@ -62,10 +63,15 @@ export default function CreateTechnician({navigation}) {
       gender: values.gender,
       typeOfService: values.typeOfService,
       address: values.address,
-      billingImage: '',
       remarks: values.remarks,
     }).then(response => {
       const data = response?.data;
+      const technicianId = res?.data?.user?.id;
+      Api.put('api/v1/technician/image/upload', {
+        technicianId: technicianId,
+        image: imageuri,
+      }).then(res => {});
+
       if (data.status == 'Created') {
         navigation.navigate('technician_list');
       } else {
@@ -80,7 +86,7 @@ export default function CreateTechnician({navigation}) {
         initialValues={{
           name: '',
           phone: '',
-          gender: '',
+          gender: "Male",
           typeOfService: '',
           address: '',
           image: imageuri ? null : '',

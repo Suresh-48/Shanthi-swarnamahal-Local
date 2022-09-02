@@ -33,16 +33,16 @@ export default function TechnicianList({navigation}) {
 
   return (
     <View style={styles.mainView}>
-      <ScrollView keyboardShouldPersistTaps="handled">
-        <View style={styles.viewBottom}>
-          <KeyboardAvoidingView enabled>
-            <View style={styles.editSectionStyle}>
-              <TouchableOpacity
-                onPress={() => navigation.navigate('create_technician')}
-                style={styles.editButton}>
-                <Text style={styles.createButtonText}>Create</Text>
-              </TouchableOpacity>
-            </View>
+      <View style={styles.viewBottom}>
+        <KeyboardAvoidingView enabled>
+          <View style={styles.editSectionStyle}>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('create_technician')}
+              style={styles.editButton}>
+              <Text style={styles.createButtonText}>Create</Text>
+            </TouchableOpacity>
+          </View>
+          <ScrollView keyboardShouldPersistTaps="handled">
             {technicianData?.length > 0
               ? technicianData?.map(list => (
                   <Card style={styles.technicianCard}>
@@ -91,9 +91,9 @@ export default function TechnicianList({navigation}) {
                   </Card>
                 ))
               : null}
-          </KeyboardAvoidingView>
-        </View>
-      </ScrollView>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </View>
     </View>
   );
 }
@@ -163,8 +163,8 @@ const styles = StyleSheet.create({
   editSectionStyle: {
     width: '70%',
     borderRadius: 10,
-    padding: 19,
-    paddingBottom: 2,
+    padding: 20,
+    paddingBottom: 10,
     paddingTop: 10,
     justifyContent: 'center',
     alignSelf: 'flex-end',

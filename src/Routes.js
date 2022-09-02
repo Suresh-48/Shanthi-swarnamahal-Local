@@ -3,6 +3,7 @@ import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {createDrawerNavigator} from '@react-navigation/drawer';
 import {StyleSheet, View} from 'react-native';
+import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
 
 //COMPONENTS
 import Login from './Screens/Login/Login';
@@ -21,6 +22,7 @@ import ProductInward from './Screens/Inward/ProductInward';
 import ProductInwardList from './Screens/Inward/ProductInwardList.js';
 import ProductInwardDetails from './Screens/Inward/ProductInwardDetails.js';
 import UserCreation from './Screens/UserCreation';
+import EmployeeGeneral from './Screens/Employee/EditEmployee/EmployeeGeneral';
 
 //ICONS
 import Icon from 'react-native-vector-icons/FontAwesome';
@@ -29,11 +31,53 @@ import IconTech from 'react-native-vector-icons/MaterialIcons';
 import IconMan from 'react-native-vector-icons/Entypo';
 import IconSettings from 'react-native-vector-icons/Ionicons';
 import IconMat from 'react-native-vector-icons/MaterialCommunityIcons';
+import EmployeeAttachment from './Screens/Employee/EditEmployee/EmployeeAttachment';
+import EmployeeBankDetails from './Screens/Employee/EditEmployee/EmployeeBankDetails';
 
 const Drawer = createDrawerNavigator();
 // navigation.openDrawer();
 
 const Stack = createNativeStackNavigator();
+
+const Tab = createMaterialTopTabNavigator();
+
+function EditEmployeeTabRoot() {
+  return (
+    <Tab.Navigator
+      initialRouteName="edit_employee"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="employee_general"
+        options={{
+          title: 'General',
+        }}
+        component={EmployeeGeneral}
+      />
+
+      <Tab.Screen
+        name="employee_bank_details"
+        options={{
+          title: 'Bank Details',
+        }}
+        component={EmployeeBankDetails}
+      />
+      <Tab.Screen
+        name="employee_attachment"
+        options={{
+          title: 'Attachments',
+        }}
+        component={EmployeeAttachment}
+      />
+    </Tab.Navigator>
+  );
+}
 
 function DrawerRoot() {
   return (
@@ -113,7 +157,7 @@ function DrawerRoot() {
           drawerLabel: 'Inward',
           drawerIcon: ({color}) => (
             <View style={styles.iconWidth}>
-              <IconUser name="toolbox" size={22} color={color} />
+              <IconUser name="box" size={20} color={color} />
             </View>
           ),
         }}
@@ -160,7 +204,7 @@ function DrawerRoot() {
 function Routes() {
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="get_started">
+      <Stack.Navigator initialRouteName="drawer_root">
         <Stack.Screen
           name="get_started"
           options={{
@@ -242,7 +286,7 @@ function Routes() {
           }}
           component={CreateEmployee}
         />
-        <Stack.Screen
+        {/* <Stack.Screen
           name="edit_employee"
           options={{
             title: 'Edit Employee',
@@ -253,7 +297,7 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={EditEmployee}
-        />
+        /> */}
         <Stack.Screen
           name="create_product_inward"
           options={{
@@ -277,6 +321,18 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={ProductInwardDetails}
+        />
+        <Stack.Screen
+          name="edit_employee_tab_root"
+          options={{
+            title: 'Edit Employee Details',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={EditEmployeeTabRoot}
         />
       </Stack.Navigator>
     </NavigationContainer>
