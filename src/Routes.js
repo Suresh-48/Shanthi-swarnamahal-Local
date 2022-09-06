@@ -28,6 +28,7 @@ import IconUser from 'react-native-vector-icons/FontAwesome5';
 import IconTech from 'react-native-vector-icons/MaterialIcons';
 import IconSettings from 'react-native-vector-icons/Ionicons';
 import EmployeeAttachment from './Screens/Employee/EditEmployee/EmployeeAttachment';
+import TechnicianAttachment from './Screens/Technician/TechnicianAttachment';
 import EmployeeBankDetails from './Screens/Employee/EditEmployee/EmployeeBankDetails';
 
 const Drawer = createDrawerNavigator();
@@ -199,7 +200,7 @@ function DrawerRoot() {
 function Routes() {
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="get_started">
+      <Stack.Navigator initialRouteName="drawer_root">
         <Stack.Screen
           name="get_started"
           options={{
@@ -268,6 +269,18 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={TechniciansList}
+        />
+        <Stack.Screen
+          name="technician_Attachment"
+          options={{
+            title: 'Technician Attachment',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={TechnicianAttachment}
         />
         <Stack.Screen
           name="create_employee"

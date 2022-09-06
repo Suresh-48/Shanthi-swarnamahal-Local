@@ -149,9 +149,7 @@ export default function EditTechnician(props) {
                         value: 'Male',
                       }}
                       style={{placeholder: {color: 'black'}}}
-                      items={[
-                        {label: 'Female', value: 'Female'},
-                      ]}
+                      items={[{label: 'Female', value: 'Female'}]}
                       onValueChange={(itemValue, itemIndex) => {
                         setFieldValue('gender', itemValue);
                       }}
@@ -297,6 +295,18 @@ export default function EditTechnician(props) {
                     {touched.remarks && errors.remarks}
                   </HelperText>
 
+                  <View>
+                    <TouchableOpacity
+                      style={styles.attachmentButton}
+                      onPress={() =>
+                        props.navigation.navigate('technician_Attachment', {
+                          techData: technicianData,
+                        })
+                      }>
+                      <Text style={styles.createButtonText}>Attachments</Text>
+                    </TouchableOpacity>
+                  </View>
+
                   <View style={styles.createSectionStyle}>
                     <TouchableOpacity
                       style={styles.createButton}
@@ -398,6 +408,18 @@ const styles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
+    marginTop: 20,
+  },
+  attachmentButton: {
+    backgroundColor: '#0D59A9',
+    width: '25%',
+    height: 40,
+    borderRadius: 3,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'flex-end',
+    marginRight: 10,
     marginTop: 20,
   },
   createButtonText: {
