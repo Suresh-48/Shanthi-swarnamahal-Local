@@ -7,14 +7,18 @@ import {
   View,
   TouchableOpacity,
   TextInput,
+  Image,
 } from 'react-native';
 import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
 import {Formik, Form} from 'formik';
 import * as yup from 'yup';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
-import Api from '../../Api';
+import {launchImageLibrary} from 'react-native-image-picker';
+import Icon from 'react-native-vector-icons/FontAwesome';
+import Api from '../../../Api';
 
-export default function EditEmployee(props) {
+export default function EmployeeGeneral(props) {
+  const [imageuri, setImageuri] = useState('');
   const [employeeDetails, setEmployeeDetails] = useState(
     props?.route?.params?.employeeDetails,
   );
@@ -58,11 +62,32 @@ export default function EditEmployee(props) {
     jobTitle: yup.string().required('Job Title is required'),
     department: yup.string().required('Department is required'),
     address: yup.string().required('Address is required'),
+    image: imageuri ? null : yup.string().required('Image is required'),
     aadhar: yup.string().required('Aadhar card number is required'),
     panCard: yup.string().required('Pan card number is required'),
     joiningDate: yup.string().required('Joining date is required'),
     // resignedDate: yup.string().required('Resigned date is required'),
   });
+
+  const imageUpload = () => {
+    let options = {
+      storageOPtions: {
+        path: 'images',
+        mediaType: 'photo',
+      },
+      includeBase64: true,
+    };
+    launchImageLibrary(options, response => {
+      if (response.didCancel) {
+        null;
+      } else {
+        const source = {
+          uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
+        };
+        setImageuri(source);
+      }
+    });
+  };
 
   const submit = values => {
     const userId = employeeId;
@@ -82,7 +107,7 @@ export default function EditEmployee(props) {
       joiningDate: values.joiningDate,
       // resignedDate: values.resignedDate,
     }).then(res => {
-      props.navigation.navigate("employee_list")
+      props.navigation.navigate('employee_list');
     });
   };
 
@@ -100,6 +125,7 @@ export default function EditEmployee(props) {
           jobTitle: employeeDetails.jobTitle,
           department: employeeDetails.department,
           address: employeeDetails.address,
+          image: imageuri ? null : employeeDetails.imageuri ? employeeDetails.imageuri :'',
           aadhar: employeeDetails.aadharCard,
           panCard: employeeDetails.panCard,
           joiningDate: employeeDetails.joiningDate,
@@ -119,7 +145,7 @@ export default function EditEmployee(props) {
           setFieldValue,
           touched,
         }) => (
-          <View style={{flex: 1}}>
+          <View style={{}}>
             <ScrollView keyboardShouldPersistTaps="handled">
               <View style={styles.topStyle}>
                 <KeyboardAvoidingView enabled>
@@ -180,14 +206,12 @@ export default function EditEmployee(props) {
                   <Text style={styles.label}>Gender</Text>
                   <View style={styles.pickerSelectView}>
                     <RNPickerSelect
-                     placeholder={{
-                      label: 'Male',
-                      value: 'Male',
-                    }}
-                    style={{placeholder: {color: 'black'}}}
-                      items={[
-                        {label: 'Female', value: 'Female'},
-                      ]}
+                      placeholder={{
+                        label: 'Male',
+                        value: 'Male',
+                      }}
+                      style={{placeholder: {color: 'black'}}}
+                      items={[{label: 'Female', value: 'Female'}]}
                       onValueChange={(itemValue, itemIndex) => {
                         setFieldValue('gender', itemValue);
                       }}
@@ -321,6 +345,52 @@ export default function EditEmployee(props) {
                     {touched.address && errors.address}
                   </HelperText>
 
+                  <Text style={styles.label}>Upload Image</Text>
+                  <View style={styles.uploadImage}>
+                    {imageuri === '' ? (
+                      <TouchableOpacity
+                        name="image"
+                        onPress={() => {
+                          imageUpload();
+                        }}
+                        style={styles.eventImage}>
+                        <Icon name="cloud-upload" size={40} color="#0D59A9" />
+                        <Text name="image" style={styles.eventImageText}>
+                          Upload Image
+                        </Text>
+                      </TouchableOpacity>
+                    ) : (
+                      <View style={styles.alignWidth}>
+                        <TouchableOpacity>
+                          <Image
+                            source={imageuri}
+                            style={styles.uploadImageStyle}
+                          />
+                        </TouchableOpacity>
+                        <View style={styles.imageView}>
+                          <TouchableOpacity
+                            style={styles.uploadButton}
+                            onPress={() => imageUpload()}>
+                            <Text style={styles.imageUpload}>Upload Image</Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            style={styles.removeButton}
+                            onPress={() => setImageuri('')}>
+                            <Text style={styles.imageUpload}>Remove Image</Text>
+                          </TouchableOpacity>
+                        </View>
+                      </View>
+                    )}
+                  </View>
+                  {imageuri === '' ? (
+                    <HelperText
+                      type="error"
+                      visible={errors.image}
+                      style={styles.errorText}>
+                      {touched.image && errors.image}
+                    </HelperText>
+                  ) : null}
+
                   <Text style={styles.label}>Aadhar Card</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
@@ -413,7 +483,7 @@ export default function EditEmployee(props) {
                     <TouchableOpacity
                       style={styles.createButton}
                       onPress={handleSubmit}>
-                      <Text style={styles.createButtonText}>Create</Text>
+                      <Text style={styles.createButtonText}>Save Changes</Text>
                     </TouchableOpacity>
                   </View>
                 </KeyboardAvoidingView>
@@ -523,5 +593,84 @@ const styles = StyleSheet.create({
     paddingLeft: 20,
     paddingTop: 0,
     paddingBottom: 5,
+  },
+  uploadImage: {
+    width: '100%',
+    borderRadius: 15,
+    padding: 20,
+    paddingBottom: 0,
+    paddingTop: 0,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+  },
+  uploadImageStyle: {
+    width: '100%',
+    padding: 15,
+    height: 200,
+    borderRadius: 10,
+  },
+  eventImage: {
+    marginTop: 5,
+    width: '100%',
+    height: 150,
+    alignSelf: 'center',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 5,
+    borderColor: 'gray',
+    borderWidth: 1,
+    borderStyle: 'dashed',
+  },
+  eventImageText: {
+    justifyContent: 'center',
+    alignSelf: 'center',
+    color: 'gray',
+    padding: 10,
+  },
+  alignWidth: {width: '100%'},
+  remarksSectionStyle: {
+    width: '100%',
+    borderRadius: 15,
+    padding: 20,
+    paddingTop: 5,
+    paddingBottom: 0,
+    justifyContent: 'flex-end',
+    alignSelf: 'flex-end',
+    alignItems: 'flex-end',
+  },
+  uploadImageStyle: {
+    width: '100%',
+    padding: 15,
+    height: 200,
+    borderRadius: 10,
+  },
+  imageView: {
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
+    padding: 16,
+  },
+  uploadButton: {
+    width: 100,
+    backgroundColor: 'blue',
+    height: 40,
+    alignItems: 'center',
+    alignContent: 'center',
+    justifyContent: 'center',
+    borderRadius: 5,
+  },
+  removeButton: {
+    width: 100,
+    backgroundColor: 'red',
+    height: 40,
+    alignItems: 'center',
+    alignContent: 'center',
+    justifyContent: 'center',
+    borderRadius: 5,
+  },
+  imageUpload: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 13,
   },
 });

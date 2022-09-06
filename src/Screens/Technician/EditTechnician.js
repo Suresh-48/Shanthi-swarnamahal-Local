@@ -79,13 +79,13 @@ export default function EditTechnician(props) {
     <View style={styles.mainView}>
       <Formik
         initialValues={{
-          name: technicianData.name,
-          phone: technicianData.phone,
-          address: technicianData.address,
-          gender: technicianData.gender,
-          typeOfService: technicianData.typeOfService,
+          name: 'name',
+          phone: 'phone',
+          address: 'address',
+          gender: 'gender',
+          typeOfService: 'typeOfService',
           image: imageuri ? null : '',
-          remarks: technicianData.remarks,
+          remarks: 'remarks',
         }}
         validationSchema={errorHandlingSchema}
         onSubmit={values => {

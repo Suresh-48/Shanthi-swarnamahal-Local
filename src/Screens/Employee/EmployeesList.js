@@ -17,8 +17,6 @@ export default function EmployeeList({navigation}) {
 
   const isFocused = useIsFocused();
 
-  console.log('employeeData.length', employeeData?.length);
-
   let arrayCard = [1, 2, 3, 4];
   arrayCard.push(arrayCard);
 
@@ -30,32 +28,35 @@ export default function EmployeeList({navigation}) {
   };
 
   useEffect(() => {
-    if(isFocused){
-    getEmployeeData();
+    if (isFocused) {
+      getEmployeeData();
     }
   }, [isFocused]);
 
   return (
     <View style={styles.mainView}>
-      <ScrollView keyboardShouldPersistTaps="handled">
-        <View style={styles.bottomStyle}>
-          <KeyboardAvoidingView enabled>
-            <View style={styles.editSectionStyle}>
-              <TouchableOpacity
-                onPress={() => navigation.navigate('create_employee')}
-                style={styles.editButton}>
-                <Text style={styles.createButtonText}>Create</Text>
-              </TouchableOpacity>
-            </View>
+      <View style={styles.bottomStyle}>
+        <View style={styles.editSectionStyle}>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('create_employee')}
+            style={styles.editButton}>
+            <Text style={styles.createButtonText}>Create</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.contentView}>
+          <ScrollView keyboardShouldPersistTaps="handled">
             {employeeData.length > 0
               ? employeeData.map(list => (
                   <Card style={styles.technicianCard}>
-                    {console.log('list', list)}
                     <TouchableOpacity
                       style={styles.technicianCardTouchable}
-                      onPress={() => navigation.navigate('edit_employee',{
-                        employeeDetails:list
-                      })}>
+                      onPress={() =>{
+                        navigation.navigate('edit_employee_tab_root', {
+                          employeeDetails: list,
+                        })
+                      }
+                      }>
                       <View style={styles.cardMain}>
                         <View style={styles.cardSecView}>
                           <View style={styles.imageStyle}>
@@ -74,7 +75,7 @@ export default function EmployeeList({navigation}) {
                           <Text
                             style={styles.technicianDetails}
                             numberOfLines={1}>
-                           {list.phone}
+                            {list.phone}
                           </Text>
                           <Text
                             style={styles.technicianDetails}
@@ -92,32 +93,33 @@ export default function EmployeeList({navigation}) {
                   </Card>
                 ))
               : null}
-          </KeyboardAvoidingView>
+          </ScrollView>
         </View>
-      </ScrollView>
+      </View>
     </View>
   );
 }
 const styles = StyleSheet.create({
   mainView: {
-    flex: 1,
+    height: '100%',
+    backgroundColor: '#fff',
   },
-  bottomStyle: {paddingBottom: 20},
+  bottomStyle: {marginBottom: 10},
   cardSecView: {
-    backgroundColor: 'green',
     width: 140,
-    borderRadius: 10,
+    borderRadius: 5,
   },
   editSectionStyle: {
-    width: '70%',
     borderRadius: 10,
-    padding: 19,
+    padding: 20,
+    paddingBottom: 10,
     paddingTop: 10,
-    paddingBottom: 2,
     justifyContent: 'center',
     alignSelf: 'flex-end',
     alignItems: 'flex-end',
+    height: '8%',
   },
+  contentView: {height: '92%'},
   editButton: {
     backgroundColor: '#0D59A9',
     width: 150,
