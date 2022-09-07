@@ -1,0 +1,125 @@
+import moment from 'moment';
+import React, {useEffect, useState} from 'react';
+import {
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import {Card} from 'react-native-paper';
+import Api from '../../Api';
+import {useIsFocused} from '@react-navigation/native';
+
+export default function Attendance({navigation}) {
+  const [attendanceData, setAttendanceData] = useState([]);
+
+  const isFocused = useIsFocused();
+
+  const getUserAttendance = () => {
+    Api.get('api/v1/attendance/all').then(res => {
+      const data = res?.data?.data?.data;
+      setAttendanceData(data);
+    });
+  };
+
+  useEffect(() => {
+    if (isFocused) {
+      getUserAttendance();
+    }
+  }, [isFocused]);
+
+  return (
+    <View style={{flex: 1}}>
+      <View style={{flex: 1, marginBottom: 10}}>
+        <View style={styles.editSectionStyle}>
+          <TouchableOpacity
+            style={styles.editButton}
+            onPress={() => navigation.navigate('create_attendance')}>
+            <Text style={styles.createButtonText}>+Add Attendance</Text>
+          </TouchableOpacity>
+        </View>
+        <ScrollView keyboardShouldPersistTaps="handled">
+          {attendanceData.length > 0
+            ? attendanceData.map(list => (
+                <Card style={styles.technicianCard}>
+                  <TouchableOpacity style={styles.technicianCardTouchable}>
+                    <View style={{flexDirection: 'row'}}>
+                      <View>
+                        <Image
+                          source={require('../../Images/demo.png')}
+                          style={{height: 80, width: 80, borderRadius: 100}}
+                        />
+                      </View>
+                      <View
+                        style={{
+                          width: 200,
+                          alignSelf: 'center',
+                          paddingLeft: 30,
+                        }}>
+                        <Text style={{color: 'black', padding: 5}}>
+                          {list?.user}
+                        </Text>
+                        <Text style={{color: 'black', padding: 5}}>
+                          {moment(list.date).format('DD MMM YYYY')}
+                        </Text>
+                      </View>
+                    </View>
+                    <View style={{padding: 10, flexDirection: 'row'}}>
+                      <Text style={{color: 'black', fontWeight: 'bold'}}>
+                        Time :{' '}
+                      </Text>
+                      <Text style={{color: 'black', paddingLeft: 10}}>
+                        {moment(list.loginTime).format('hh:mm A')}  - {' '}
+                        {moment(list.logoutTime).format('hh:mm A')}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                </Card>
+              ))
+            : null}
+        </ScrollView>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  technicianCard: {
+    borderRadius: 10,
+    elevation: 10,
+    width: '80%',
+    alignSelf: 'center',
+    marginTop: 10,
+    height: 150,
+  },
+  technicianCardTouchable: {
+    borderRadius: 10,
+    padding: 20,
+  },
+  editSectionStyle: {
+    width: '70%',
+    borderRadius: 10,
+    padding: 40,
+    paddingTop: 10,
+    paddingBottom: 10,
+    justifyContent: 'center',
+    alignSelf: 'flex-end',
+    alignItems: 'flex-end',
+  },
+  editButton: {
+    backgroundColor: '#0D59A9',
+    width: 150,
+    height: 40,
+    borderRadius: 5,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  createButtonText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 15,
+  },
+});
