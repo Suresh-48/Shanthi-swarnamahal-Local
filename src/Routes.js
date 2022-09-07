@@ -10,7 +10,7 @@ import Login from './Screens/Login/Login';
 import ForgotPassword from './Screens/Login/ForgotPassword';
 import GetStartedScreen from './Screens/Login/GetStartedScreen';
 import CreateTechnician from './Screens/Technician/CreateTechnician';
-import EditTechnician from './Screens/Technician/EditTechnician';
+import TechnicianGeneral from './Screens/Technician/EditTechnician/TechnicianGenral';
 import TechniciansList from './Screens/Technician/TechniciansList';
 import CreateEmployee from './Screens/Employee/CreateEmployee';
 import EmployeesList from './Screens/Employee/EmployeesList';
@@ -28,6 +28,7 @@ import IconUser from 'react-native-vector-icons/FontAwesome5';
 import IconTech from 'react-native-vector-icons/MaterialIcons';
 import IconSettings from 'react-native-vector-icons/Ionicons';
 import EmployeeAttachment from './Screens/Employee/EditEmployee/EmployeeAttachment';
+import TechnicianAttachment from './Screens/Technician/EditTechnician/TechnicianAttachment';
 import EmployeeBankDetails from './Screens/Employee/EditEmployee/EmployeeBankDetails';
 
 const Drawer = createDrawerNavigator();
@@ -69,6 +70,36 @@ function EditEmployeeTabRoot(props) {
           title: 'Attachments',
         }}>
         {() => <EmployeeAttachment {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
+function EditTechnicianTabRoot(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="edit_technician"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="technician_general"
+        options={{
+          title: 'General',
+        }}>
+        {() => <TechnicianGeneral {...props} />}
+      </Tab.Screen>
+
+      <Tab.Screen
+        name="technician_attachment"
+        options={{
+          title: 'Attachments',
+        }}>
+        {() => <TechnicianAttachment {...props} />}
       </Tab.Screen>
     </Tab.Navigator>
   );
@@ -199,7 +230,7 @@ function DrawerRoot() {
 function Routes() {
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="get_started">
+      <Stack.Navigator initialRouteName="drawer_root">
         <Stack.Screen
           name="get_started"
           options={{
@@ -245,18 +276,7 @@ function Routes() {
           }}
           component={CreateTechnician}
         />
-        <Stack.Screen
-          name="edit_technician"
-          options={{
-            title: 'Edit Technician',
-            headerShown: true,
-            headerStyle: {
-              backgroundColor: '#0D59A9',
-            },
-            headerTintColor: '#fff',
-          }}
-          component={EditTechnician}
-        />
+
         <Stack.Screen
           name="technician_list"
           options={{
@@ -269,6 +289,7 @@ function Routes() {
           }}
           component={TechniciansList}
         />
+
         <Stack.Screen
           name="create_employee"
           options={{
@@ -316,6 +337,18 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={EditEmployeeTabRoot}
+        />
+        <Stack.Screen
+          name="edit_technician_tab_root"
+          options={{
+            title: 'Edit Technician Details',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={EditTechnicianTabRoot}
         />
       </Stack.Navigator>
     </NavigationContainer>
