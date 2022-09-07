@@ -15,7 +15,7 @@ import Icon from 'react-native-vector-icons/FontAwesome';
 import {Formik} from 'formik';
 import * as yup from 'yup';
 import {launchImageLibrary} from 'react-native-image-picker';
-import Api from '../../Api';
+import Api from '../../../Api';
 
 export default function EditTechnician(props) {
   const [imageuri, setImageuri] = useState('');

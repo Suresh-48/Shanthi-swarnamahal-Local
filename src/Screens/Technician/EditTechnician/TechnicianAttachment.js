@@ -12,7 +12,7 @@ import {Formik} from 'formik';
 import {launchImageLibrary} from 'react-native-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Card} from 'react-native-paper';
-import Api from '../../Api';
+import Api from '../../../Api';
 
 export default function TechnicianAttachment(props) {
   const [imageUrl, setImageUrl] = useState();
@@ -50,14 +50,19 @@ export default function TechnicianAttachment(props) {
         };
         setImageUrl(source);
         setImageName(response.assets[0].fileName);
+        Api.post('/api/v1/technician/attachment/upload', {
+          name: response.assets[0].fileName,
+          image: source,
+          userId: technicianId,
+        }).then(res => {
+          getKycDocument();
+        });
       }
     });
-
-    Api.post('/api/v1/technician/attachment/upload', {
-      name: imageName,
-      image: imageUrl,
-      userId: technicianId,
-    }).then(res => {
+  };
+  //delete image
+  const deleteImage = imageId => {
+    Api.delete(`api/v1/technician/attachment/${imageId}`).then(res => {
       getKycDocument();
     });
   };
@@ -65,7 +70,7 @@ export default function TechnicianAttachment(props) {
     <View style={styles.mainBody}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        style={{height: '80%', flex: 1, marginTop: 10}}>
+        style={{height: '90%', flex: 1, marginTop: 10}}>
         {attchtmentData.length > 0
           ? attchtmentData.map(list => (
               <>
@@ -75,9 +80,16 @@ export default function TechnicianAttachment(props) {
                     style={styles.imageView}
                   />
                 </View>
-                <Text name="image" style={styles.imageNameText}>
-                  {list.name}
-                </Text>
+                <View style={styles.imageNameAndRemoveButton}>
+                  <Text name="image" style={styles.imageNameText}>
+                    {list.name}
+                  </Text>
+                  <TouchableOpacity
+                    style={styles.removeButton}
+                    onPress={() => deleteImage(list.id)}>
+                    <Text style={styles.removeButtonText}>Remove</Text>
+                  </TouchableOpacity>
+                </View>
               </>
             ))
           : null}
@@ -122,8 +134,9 @@ const styles = StyleSheet.create({
 
   sectionStyle: {
     width: '100%',
-    height: '20%',
+    height: '10%',
     padding: 30,
+    marginBottom: 30,
   },
   imageCard: {
     elevation: 5,
@@ -133,11 +146,32 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginTop: 20,
   },
-
+  imageNameAndRemoveButton: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginLeft: 27,
+    marginRight: 28,
+    marginTop: 10,
+  },
   imageNameText: {
     fontWeight: '500',
     fontSize: 15,
-    textAlign: 'center',
+    textAlign: 'left',
     color: '#0D59A9',
+    width: '70%',
+  },
+  removeButton: {
+    width: 100,
+    backgroundColor: '#0D59A9',
+    height: 35,
+    alignItems: 'center',
+    alignContent: 'center',
+    justifyContent: 'center',
+    borderRadius: 5,
+  },
+  removeButtonText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 13,
   },
 });
