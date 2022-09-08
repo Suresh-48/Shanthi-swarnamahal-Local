@@ -51,56 +51,58 @@ export default function TechnicianList({navigation}) {
           </View>
         </View>
 
-        <ScrollView keyboardShouldPersistTaps="handled">
-          {technicianData?.length > 0
-            ? technicianData?.map(list => (
-                <Card style={styles.technicianCard}>
-                  <TouchableOpacity
-                    style={styles.technicianCardTouchable}
-                    onPress={() =>
-                      navigation.navigate('edit_technician_tab_root', {
-                        techData: list,
-                      })
-                    }>
-                    <View style={styles.cardMain}>
-                      <View style={styles.imageStyle}>
-                        <Image
-                          style={styles.cardImage}
-                          source={require('../../Images/demo.png')}
-                        />
+        <View style={styles.containerView}>
+          <ScrollView keyboardShouldPersistTaps="handled">
+            {technicianData?.length > 0
+              ? technicianData?.map(list => (
+                  <Card style={styles.technicianCard}>
+                    <TouchableOpacity
+                      style={styles.technicianCardTouchable}
+                      onPress={() =>
+                        navigation.navigate('edit_technician_tab_root', {
+                          techData: list,
+                        })
+                      }>
+                      <View style={styles.cardMain}>
+                        <View style={styles.imageStyle}>
+                          <Image
+                            style={styles.cardImage}
+                            source={require('../../Images/demo.png')}
+                          />
+                        </View>
+                        <View style={styles.cardRight}>
+                          <Text
+                            style={styles.technicianDetails}
+                            numberOfLines={1}>
+                            {list?.name}
+                          </Text>
+                          <Text
+                            style={styles.technicianDetails}
+                            numberOfLines={1}>
+                            {list?.typeOfService}
+                          </Text>
+                          <Text
+                            style={styles.technicianDetails}
+                            numberOfLines={1}>
+                            {list?.phone}
+                          </Text>
+                          <Text
+                            style={styles.technicianDetails}
+                            numberOfLines={1}>
+                            {list?.remarks}
+                          </Text>
+                        </View>
                       </View>
-                      <View style={styles.cardRight}>
-                        <Text
-                          style={styles.technicianDetails}
-                          numberOfLines={1}>
-                          {list?.name}
-                        </Text>
-                        <Text
-                          style={styles.technicianDetails}
-                          numberOfLines={1}>
-                          {list?.typeOfService}
-                        </Text>
-                        <Text
-                          style={styles.technicianDetails}
-                          numberOfLines={1}>
-                          {list?.phone}
-                        </Text>
-                        <Text
-                          style={styles.technicianDetails}
-                          numberOfLines={1}>
-                          {list?.remarks}
-                        </Text>
+                      <View style={styles.empName}>
+                        <Text style={styles.empText}>Employee Name : </Text>
+                        <Text style={styles.empNameText}>Balachandran</Text>
                       </View>
-                    </View>
-                    <View style={styles.empName}>
-                      <Text style={styles.empText}>Employee Name : </Text>
-                      <Text style={styles.empNameText}>Balachandran</Text>
-                    </View>
-                  </TouchableOpacity>
-                </Card>
-              ))
-            : null}
-        </ScrollView>
+                    </TouchableOpacity>
+                  </Card>
+                ))
+              : null}
+          </ScrollView>
+        </View>
       </View>
     </View>
   );
@@ -116,6 +118,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 10,
   },
+  containerView: {height: '88'},
   viewBottom: {paddingBottom: 20},
   technicianCardTouchable: {
     height: 150,

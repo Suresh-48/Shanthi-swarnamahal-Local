@@ -16,9 +16,14 @@ import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import Api from '../../Api';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import {launchImageLibrary} from 'react-native-image-picker';
+import IconCalendar from 'react-native-vector-icons/FontAwesome';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import moment from 'moment';
 
 export default function CreateEmployee({navigation}) {
   const [imageuri, setImageuri] = useState('');
+  const [joiningDate, setJoiningDate] = useState('');
+  const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
 
   const errorHandlingSchema = yup.object().shape({
     name: yup.string().required('Name is required'),
@@ -61,6 +66,20 @@ export default function CreateEmployee({navigation}) {
     joiningDate: yup.string().required('Joining date is required'),
     // resignedDate: yup.string().required('Resigned date is required'),
   });
+
+  //Date
+  const showDatePicker = () => {
+    setDatePickerVisibility(true);
+  };
+
+  const hideDatePicker = () => {
+    setDatePickerVisibility(false);
+  };
+
+  const handleDateConfirm = date => {
+    setJoiningDate(date);
+    hideDatePicker();
+  };
 
   const imageUpload = () => {
     let options = {
@@ -215,9 +234,7 @@ export default function CreateEmployee({navigation}) {
                         value: 'Male',
                       }}
                       style={{placeholder: {color: 'black'}}}
-                      items={[
-                        {label: 'Female', value: 'Female'},
-                      ]}
+                      items={[{label: 'Female', value: 'Female'}]}
                       onValueChange={(itemValue, itemIndex) => {
                         setFieldValue('gender', itemValue);
                       }}
@@ -448,20 +465,41 @@ export default function CreateEmployee({navigation}) {
                     style={styles.errorText}>
                     {touched.panCard && errors.panCard}
                   </HelperText>
+
                   <Text style={styles.label}>Joining Date</Text>
                   <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Joining Date"
-                      name="joiningDate"
-                      onChangeText={handleChange('joiningDate')}
-                      onBlur={handleBlur('joiningDate')}
-                      value={values.joiningDate}
-                    />
+                    <TouchableOpacity
+                      style={styles.dateInputStyle}
+                      onPress={showDatePicker}>
+                      <IconCalendar name="calendar" size={22} color="#0D59A9" />
+                      <Text
+                        style={
+                          !joiningDate
+                            ? {paddingLeft: 10, color: 'gray', fontSize: 15}
+                            : {
+                                paddingLeft: 10,
+                                color: 'black',
+                                fontSize: 15,
+                              }
+                        }>
+                        {` ${
+                          joiningDate
+                            ? moment(joiningDate).format('DD MMM YYYY')
+                            : 'Select date'
+                        }`}
+                      </Text>
+                      <DateTimePickerModal
+                        isVisible={isDatePickerVisible}
+                        mode="date"
+                        onConfirm={handleDateConfirm}
+                        onCancel={hideDatePicker}
+                        value={(values.joiningDate = joiningDate)}
+                      />
+                    </TouchableOpacity>
                   </View>
                   <HelperText
                     type="error"
-                    visible={errors.joiningDate}
+                    visible={!joiningDate ? errors.joiningDate : null}
                     style={styles.errorText}>
                     {touched.joiningDate && errors.joiningDate}
                   </HelperText>
@@ -540,6 +578,15 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 45,
     padding: 10,
+    flexDirection: 'row',
+  },
+  dateInputStyle: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    flexDirection: 'row',
   },
   editButton: {
     backgroundColor: '#0D59A9',

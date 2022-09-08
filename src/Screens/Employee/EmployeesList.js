@@ -54,6 +54,7 @@ export default function EmployeeList({navigation}) {
           </View>
         </View>
 
+        <View style={styles.containerView}>
           <ScrollView keyboardShouldPersistTaps="handled">
             {employeeData.length > 0
               ? employeeData.map(list => (
@@ -102,6 +103,7 @@ export default function EmployeeList({navigation}) {
                 ))
               : null}
           </ScrollView>
+        </View>
       </View>
     </View>
   );
@@ -120,6 +122,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     marginRight: 15,
   },
+  containerView: {height: '88%'},
   editButton: {
     backgroundColor: '#0D59A9',
     width: 90,
