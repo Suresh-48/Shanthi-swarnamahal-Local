@@ -19,7 +19,7 @@ export default function Attendance({navigation}) {
 
   const getUserAttendance = () => {
     Api.get('api/v1/attendance/all').then(res => {
-      const data = res?.data?.data?.data;
+      const data = res?.data?.attendances;
       setAttendanceData(data);
     });
   };
