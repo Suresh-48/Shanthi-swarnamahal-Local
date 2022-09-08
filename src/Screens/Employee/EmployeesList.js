@@ -17,19 +17,16 @@ export default function EmployeeList({navigation}) {
 
   const isFocused = useIsFocused();
 
-  let arrayCard = [1, 2, 3, 4];
-  arrayCard.push(arrayCard);
-
-  const getEmployeeData = () => {
-    Api.get(`api/v1/user`).then(res => {
-      const EmployeeData = res?.data?.data?.data;
+  const geUserEmployee=()=>{
+    Api.get(`api/v1/user/employee/list`).then((res)=>{
+      const EmployeeData = res?.data?.userData
       setEmployeeData(EmployeeData);
-    });
-  };
+    })
+  }
 
   useEffect(() => {
     if (isFocused) {
-      getEmployeeData();
+      geUserEmployee();
     }
   }, [isFocused]);
 

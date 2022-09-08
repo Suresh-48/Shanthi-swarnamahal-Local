@@ -37,7 +37,7 @@ export default function Login({navigation}) {
           const phone = ['phone', data?.user?.phone];
           const role = ['role', data?.user?.role];
 
-          await AsyncStorage.multiSet([userId, name, email, phone, role]);
+          // await AsyncStorage.multiSet([userId, name, email, phone, role]);
           navigation.navigate('drawer_root');
         }
       })
