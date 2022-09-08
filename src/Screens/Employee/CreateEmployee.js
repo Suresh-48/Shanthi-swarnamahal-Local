@@ -88,7 +88,7 @@ export default function CreateEmployee({navigation}) {
       employeeId: values.employeeId,
       email: values.email,
       gender: values.gender,
-      phoneNumber: values.phoneNumber,
+      phone: values.phoneNumber,
       password: values.password,
       confirmPassword: values.confirmPassword,
       jobTitle: values.jobTitle,

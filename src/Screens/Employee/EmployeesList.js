@@ -1,16 +1,17 @@
 import React, {useEffect, useState} from 'react';
 import {
   StyleSheet,
-  KeyboardAvoidingView,
   ScrollView,
   Text,
   View,
   TouchableOpacity,
   Image,
+  TextInput,
 } from 'react-native';
 import {Card} from 'react-native-paper';
 import {useIsFocused} from '@react-navigation/native';
 import Api from '../../Api';
+import IconUser from 'react-native-vector-icons/FontAwesome5';
 
 export default function EmployeeList({navigation}) {
   const [employeeData, setEmployeeData] = useState('');
@@ -36,27 +37,34 @@ export default function EmployeeList({navigation}) {
   return (
     <View style={styles.mainView}>
       <View style={styles.bottomStyle}>
-        <View style={styles.editSectionStyle}>
-          <TouchableOpacity
-            onPress={() => navigation.navigate('create_employee')}
-            style={styles.editButton}>
-            <Text style={styles.createButtonText}>Create</Text>
-          </TouchableOpacity>
+        <View style={styles.topMain}>
+          <View style={styles.topSec}>
+            <IconUser name="search" size={18} color={'#0D59A9'} />
+            <TextInput
+              placeholder="Search Employee..."
+              style={styles.searchStyle}
+            />
+          </View>
+          <View style={styles.editSectionStyle}>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('create_employee')}
+              style={styles.editButton}>
+              <Text style={styles.createButtonText}>Create</Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
-        <View style={styles.contentView}>
           <ScrollView keyboardShouldPersistTaps="handled">
             {employeeData.length > 0
               ? employeeData.map(list => (
                   <Card style={styles.technicianCard}>
                     <TouchableOpacity
                       style={styles.technicianCardTouchable}
-                      onPress={() =>{
+                      onPress={() => {
                         navigation.navigate('edit_employee_tab_root', {
                           employeeDetails: list,
-                        })
-                      }
-                      }>
+                        });
+                      }}>
                       <View style={styles.cardMain}>
                         <View style={styles.cardSecView}>
                           <View style={styles.imageStyle}>
@@ -94,7 +102,6 @@ export default function EmployeeList({navigation}) {
                 ))
               : null}
           </ScrollView>
-        </View>
       </View>
     </View>
   );
@@ -110,19 +117,12 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   editSectionStyle: {
-    borderRadius: 10,
-    padding: 20,
-    paddingBottom: 10,
-    paddingTop: 10,
-    justifyContent: 'center',
-    alignSelf: 'flex-end',
-    alignItems: 'flex-end',
-    height: '8%',
+    borderRadius: 5,
+    marginRight: 15,
   },
-  contentView: {height: '92%'},
   editButton: {
     backgroundColor: '#0D59A9',
-    width: 150,
+    width: 90,
     height: 40,
     borderRadius: 5,
     display: 'flex',
@@ -193,4 +193,24 @@ const styles = StyleSheet.create({
     fontSize: 15,
     paddingLeft: 9,
   },
+  topMain: {
+    height: 80,
+    alignItems: 'center',
+    alignSelf: 'center',
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  topSec: {
+    backgroundColor: 'white',
+    width: '55%',
+    height: 40,
+    marginLeft: 15,
+    borderRadius: 5,
+    elevation: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: 10,
+  },
+  searchStyle: {paddingLeft: 10},
 });
