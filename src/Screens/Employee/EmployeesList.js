@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   Image,
   TextInput,
+  ActivityIndicator,
 } from 'react-native';
 import {Card} from 'react-native-paper';
 import {useIsFocused} from '@react-navigation/native';
@@ -14,17 +15,28 @@ import Api from '../../Api';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 
 export default function EmployeeList({navigation}) {
-  const [employeeData, setEmployeeData] = useState('');
+  const [employeeData, setEmployeeData] = useState([]);
+  const [searchValue, setSearchValue] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
 
   const isFocused = useIsFocused();
-
-  let arrayCard = [1, 2, 3, 4];
-  arrayCard.push(arrayCard);
 
   const getEmployeeData = () => {
     Api.get(`api/v1/user`).then(res => {
       const EmployeeData = res?.data?.data?.data;
       setEmployeeData(EmployeeData);
+      setIsLoading(false);
+    });
+  };
+
+  const userSearchData = values => {
+    Api.get('api/v1/user/search', {
+      params: {
+        text: values,
+      },
+    }).then(res => {
+      const EmployeeData = res?.data?.searchData;
+      setEmployeeData(...EmployeeData);
     });
   };
 
@@ -36,80 +48,91 @@ export default function EmployeeList({navigation}) {
 
   return (
     <View style={styles.mainView}>
-      <View style={styles.bottomStyle}>
-        <View style={styles.topMain}>
-          <View style={styles.topSec}>
-            <IconUser name="search" size={18} color={'#0D59A9'} />
-            <TextInput
-              placeholder="Search Employee..."
-              style={styles.searchStyle}
-            />
+      {isLoading ? (
+        <ActivityIndicator size={38} color={'#0D59A9'} />
+      ) : (
+        <View style={styles.bottomStyle}>
+          <View style={styles.topMain}>
+            <View style={styles.topSec}>
+              <IconUser name="search" size={18} color={'#0D59A9'} />
+              <TextInput
+                placeholder="Search Employee..."
+                onChangeText={values => {
+                  userSearchData(values);
+                  setSearchValue(values);
+                }}
+                value={searchValue}
+                style={{width: 170}}
+              />
+            </View>
+            <View style={styles.editSectionStyle}>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('create_employee')}
+                style={styles.editButton}>
+                <Text style={styles.createButtonText}>Create</Text>
+              </TouchableOpacity>
+            </View>
           </View>
-          <View style={styles.editSectionStyle}>
-            <TouchableOpacity
-              onPress={() => navigation.navigate('create_employee')}
-              style={styles.editButton}>
-              <Text style={styles.createButtonText}>Create</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
 
-        <View style={styles.containerView}>
-          <ScrollView keyboardShouldPersistTaps="handled">
-            {employeeData.length > 0
-              ? employeeData.map(list => (
-                  <Card style={styles.technicianCard}>
-                    <TouchableOpacity
-                      style={styles.technicianCardTouchable}
-                      onPress={() => {
-                        navigation.navigate('edit_employee_tab_root', {
-                          employeeDetails: list,
-                        });
-                      }}>
-                      <View style={styles.cardMain}>
-                        <View style={styles.cardSecView}>
-                          <View style={styles.imageStyle}>
-                            <Image
-                              style={styles.cardImage}
-                              source={require('../../Images/demo.png')}
-                            />
+          <View style={styles.containerView}>
+            <ScrollView keyboardShouldPersistTaps="handled">
+              {employeeData.length > 0
+                ? employeeData.map(list => (
+                    <Card style={styles.technicianCard}>
+                      <TouchableOpacity
+                        style={styles.technicianCardTouchable}
+                        onPress={() => {
+                          navigation.navigate('edit_employee_tab_root', {
+                            employeeDetails: list,
+                          });
+                        }}>
+                        <View style={styles.cardMain}>
+                          <View style={styles.cardSecView}>
+                            <View style={styles.imageStyle}>
+                              <Image
+                                style={styles.cardImage}
+                                source={require('../../Images/demo.png')}
+                              />
+                            </View>
+                          </View>
+                          <View style={styles.cardRight}>
+                            <Text
+                              style={styles.technicianDetails}
+                              numberOfLines={1}>
+                              {list.name}
+                            </Text>
+                            <Text
+                              style={styles.technicianDetails}
+                              numberOfLines={1}>
+                              {list.phone}
+                            </Text>
+                            <Text
+                              style={styles.technicianDetails}
+                              numberOfLines={1}>
+                              {list.department}
+                            </Text>
+                            <Text
+                              style={styles.technicianDetails}
+                              numberOfLines={1}>
+                              {list.jobTitle}
+                            </Text>
                           </View>
                         </View>
-                        <View style={styles.cardRight}>
-                          <Text
-                            style={styles.technicianDetails}
-                            numberOfLines={1}>
-                            {list.name}
-                          </Text>
-                          <Text
-                            style={styles.technicianDetails}
-                            numberOfLines={1}>
-                            {list.phone}
-                          </Text>
-                          <Text
-                            style={styles.technicianDetails}
-                            numberOfLines={1}>
-                            {list.department}
-                          </Text>
-                          <Text
-                            style={styles.technicianDetails}
-                            numberOfLines={1}>
-                            {list.jobTitle}
-                          </Text>
-                        </View>
-                      </View>
-                    </TouchableOpacity>
-                  </Card>
-                ))
-              : null}
-          </ScrollView>
+                      </TouchableOpacity>
+                    </Card>
+                  ))
+                : null}
+            </ScrollView>
+          </View>
         </View>
-      </View>
+      )}
     </View>
   );
 }
 const styles = StyleSheet.create({
   mainView: {
+    flex:1,
+    justifyContent:"center",
     height: '100%',
     backgroundColor: '#fff',
   },
@@ -120,7 +143,6 @@ const styles = StyleSheet.create({
   },
   editSectionStyle: {
     borderRadius: 5,
-    marginRight: 15,
   },
   containerView: {height: '88%'},
   editButton: {
@@ -197,6 +219,8 @@ const styles = StyleSheet.create({
     paddingLeft: 9,
   },
   topMain: {
+    paddingLeft: 20,
+    paddingRight: 20,
     height: 80,
     alignItems: 'center',
     alignSelf: 'center',
@@ -206,14 +230,12 @@ const styles = StyleSheet.create({
   },
   topSec: {
     backgroundColor: 'white',
-    width: '55%',
+    width: '60%',
     height: 40,
-    marginLeft: 15,
     borderRadius: 5,
     elevation: 8,
     flexDirection: 'row',
     alignItems: 'center',
     paddingLeft: 10,
   },
-  searchStyle: {paddingLeft: 10},
 });
