@@ -21,19 +21,18 @@ import ProductInward from './Screens/Inward/ProductInward';
 import ProductInwardList from './Screens/Inward/ProductInwardList.js';
 import ProductInwardDetails from './Screens/Inward/ProductInwardDetails.js';
 import UserCreation from './Screens/UserCreation';
-import Attendance from './Screens/Attendance';
 import EmployeeGeneral from './Screens/Employee/EditEmployee/EmployeeGeneral';
 import EmployeeAttachment from './Screens/Employee/EditEmployee/EmployeeAttachment';
 import EmployeeBankDetails from './Screens/Employee/EditEmployee/EmployeeBankDetails';
+import Attendance from './Screens/Attendance/AttendanceList';
 import CreateAttendance from './Screens/Attendance/CreateAttendance';
+import TechnicianAttachment from './Screens/Technician/EditTechnician/TechnicianAttachment';
 
 //ICONS
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 import IconTech from 'react-native-vector-icons/MaterialIcons';
 import IconSettings from 'react-native-vector-icons/Ionicons';
-import EmployeeAttachment from './Screens/Employee/EditEmployee/EmployeeAttachment';
-import TechnicianAttachment from './Screens/Technician/EditTechnician/TechnicianAttachment';
-import EmployeeBankDetails from './Screens/Employee/EditEmployee/EmployeeBankDetails';
+import EditAttendance from './Screens/Attendance/EditAttendance';
 
 const Drawer = createDrawerNavigator();
 
@@ -193,7 +192,7 @@ function DrawerRoot() {
         }}
         component={ProductInwardList}
       />
-      <Drawer.Screen
+      {/* <Drawer.Screen
         name="user_creation"
         options={{
           title: 'User Creation',
@@ -209,7 +208,7 @@ function DrawerRoot() {
           ),
         }}
         component={UserCreation}
-      />
+      /> */}
       <Drawer.Screen
         name="attendance"
         options={{
@@ -370,6 +369,18 @@ function Routes() {
             headerTintColor: '#fff',
           }}
             component={CreateAttendance}
+            />
+            <Stack.Screen
+          name="edit_attendance"
+          options={{
+            title: 'Edit Attendance',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+            component={EditAttendance}
             />
       </Stack.Navigator>
     </NavigationContainer>

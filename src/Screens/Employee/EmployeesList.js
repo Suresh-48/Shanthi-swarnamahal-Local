@@ -1,125 +1,158 @@
 import React, {useEffect, useState} from 'react';
 import {
   StyleSheet,
-  KeyboardAvoidingView,
   ScrollView,
   Text,
   View,
   TouchableOpacity,
   Image,
+  TextInput,
+  ActivityIndicator,
 } from 'react-native';
 import {Card} from 'react-native-paper';
 import {useIsFocused} from '@react-navigation/native';
 import Api from '../../Api';
+import IconUser from 'react-native-vector-icons/FontAwesome5';
 
 export default function EmployeeList({navigation}) {
-  const [employeeData, setEmployeeData] = useState('');
+  const [employeeData, setEmployeeData] = useState([]);
+  const [searchValue, setSearchValue] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
 
   const isFocused = useIsFocused();
 
-  const geUserEmployee=()=>{
-    Api.get(`api/v1/user/employee/list`).then((res)=>{
-      const EmployeeData = res?.data?.userData
+  const getEmployeeData = () => {
+    Api.get(`api/v1/user/employee/list`, {
+      params: {
+        role: 'employee',
+      },
+    }).then(res => {
+      const EmployeeData = res?.data?.userData;
       setEmployeeData(EmployeeData);
-    })
-  }
+      setIsLoading(false);
+    });
+  };
+
+  const userSearchData = values => {
+    Api.get('api/v1/user/search', {
+      params: {
+        text: values,
+        role: 'employee',
+      },
+    }).then(res => {
+      const EmployeeData = res?.data?.searchData;
+      setEmployeeData(...EmployeeData);
+    });
+  };
 
   useEffect(() => {
     if (isFocused) {
-      geUserEmployee();
+      getEmployeeData();
     }
   }, [isFocused]);
 
   return (
     <View style={styles.mainView}>
-      <View style={styles.bottomStyle}>
-        <View style={styles.editSectionStyle}>
-          <TouchableOpacity
-            onPress={() => navigation.navigate('create_employee')}
-            style={styles.editButton}>
-            <Text style={styles.createButtonText}>Create</Text>
-          </TouchableOpacity>
-        </View>
+      {isLoading ? (
+        <ActivityIndicator size={38} color={'#0D59A9'} />
+      ) : (
+        <View style={styles.bottomStyle}>
+          <View style={styles.topMain}>
+            <View style={styles.editSectionStyle}>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('create_employee')}
+                style={styles.editButton}>
+                <Text style={styles.createButtonText}>Create</Text>
+              </TouchableOpacity>
+            </View>
+            <View style={styles.topSec}>
+              <IconUser name="search" size={18} color={'#0D59A9'} />
+              <TextInput
+                placeholder="Search Employee..."
+                onChangeText={values => {
+                  userSearchData(values);
+                  setSearchValue(values);
+                }}
+                value={searchValue}
+                style={styles.textStyle}
+              />
+            </View>
+          </View>
 
-        <View style={styles.contentView}>
-          <ScrollView keyboardShouldPersistTaps="handled">
-            {employeeData.length > 0
-              ? employeeData.map(list => (
-                  <Card style={styles.technicianCard}>
-                    <TouchableOpacity
-                      style={styles.technicianCardTouchable}
-                      onPress={() =>{
-                        navigation.navigate('edit_employee_tab_root', {
-                          employeeDetails: list,
-                        })
-                      }
-                      }>
-                      <View style={styles.cardMain}>
-                        <View style={styles.cardSecView}>
-                          <View style={styles.imageStyle}>
-                            <Image
-                              style={styles.cardImage}
-                              source={require('../../Images/demo.png')}
-                            />
+          <View style={styles.containerView}>
+            <ScrollView keyboardShouldPersistTaps="handled">
+              {employeeData?.length > 0
+                ? employeeData?.map(list => (
+                    <Card style={styles.technicianCard}>
+                      <TouchableOpacity
+                        style={styles.technicianCardTouchable}
+                        onPress={() => {
+                          navigation.navigate('edit_employee_tab_root', {
+                            employeeDetails: list,
+                          });
+                        }}>
+                        <View style={styles.cardMain}>
+                          <View style={styles.cardSecView}>
+                            <View style={styles.imageStyle}>
+                              <Image
+                                style={styles.cardImage}
+                                source={require('../../Images/demo.png')}
+                              />
+                            </View>
+                          </View>
+                          <View style={styles.cardRight}>
+                            <Text
+                              style={styles.technicianDetails}
+                              numberOfLines={1}>
+                              {list.name}
+                            </Text>
+                            <Text
+                              style={styles.technicianDetails}
+                              numberOfLines={1}>
+                              {list.phone}
+                            </Text>
+                            <Text
+                              style={styles.technicianDetails}
+                              numberOfLines={1}>
+                              {list.department}
+                            </Text>
+                            <Text
+                              style={styles.technicianDetails}
+                              numberOfLines={1}>
+                              {list.jobTitle}
+                            </Text>
                           </View>
                         </View>
-                        <View style={styles.cardRight}>
-                          <Text
-                            style={styles.technicianDetails}
-                            numberOfLines={1}>
-                            {list.name}
-                          </Text>
-                          <Text
-                            style={styles.technicianDetails}
-                            numberOfLines={1}>
-                            {list.phone}
-                          </Text>
-                          <Text
-                            style={styles.technicianDetails}
-                            numberOfLines={1}>
-                            {list.department}
-                          </Text>
-                          <Text
-                            style={styles.technicianDetails}
-                            numberOfLines={1}>
-                            {list.jobTitle}
-                          </Text>
-                        </View>
-                      </View>
-                    </TouchableOpacity>
-                  </Card>
-                ))
-              : null}
-          </ScrollView>
+                      </TouchableOpacity>
+                    </Card>
+                  ))
+                : null}
+            </ScrollView>
+          </View>
         </View>
-      </View>
+      )}
     </View>
   );
 }
 const styles = StyleSheet.create({
   mainView: {
+    flex: 1,
+    justifyContent: 'center',
     height: '100%',
     backgroundColor: '#fff',
   },
-  bottomStyle: {marginBottom: 10},
+  bottomStyle: {marginBottom: 10, flex: 1},
   cardSecView: {
     width: 140,
     borderRadius: 5,
   },
   editSectionStyle: {
-    borderRadius: 10,
-    padding: 20,
-    paddingBottom: 10,
-    paddingTop: 10,
-    justifyContent: 'center',
-    alignSelf: 'flex-end',
-    alignItems: 'flex-end',
-    height: '8%',
+    width: '100%',
+    borderRadius: 5,
   },
-  contentView: {height: '92%'},
+  containerView: {height: '88%',flex:1},
   editButton: {
     backgroundColor: '#0D59A9',
-    width: 150,
     height: 40,
     borderRadius: 5,
     display: 'flex',
@@ -129,7 +162,7 @@ const styles = StyleSheet.create({
   createButtonText: {
     color: 'white',
     fontWeight: 'bold',
-    fontSize: 15,
+    fontSize: 18,
   },
   technicianCard: {
     borderRadius: 10,
@@ -189,5 +222,28 @@ const styles = StyleSheet.create({
   empNameText: {
     fontSize: 15,
     paddingLeft: 9,
+  },
+  textStyle: {
+    width: '90%',
+    paddingLeft: 15,
+  },
+  topMain: {
+    padding: 20,
+    paddingTop: 15,
+    height: 120,
+    alignItems: 'center',
+    alignSelf: 'center',
+    width: '100%',
+  },
+  topSec: {
+    backgroundColor: 'white',
+    width: '100%',
+    height: 40,
+    borderRadius: 5,
+    elevation: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: 15,
+    margin: 15,
   },
 });

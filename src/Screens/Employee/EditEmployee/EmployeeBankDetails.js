@@ -47,6 +47,7 @@ export default function EmployeeBankDetails(props) {
       userId: employeeId,
     }).then(res => {
       getUserBankDetails();
+      alert(res?.data?.message)
     });
   };
 
@@ -62,6 +63,7 @@ export default function EmployeeBankDetails(props) {
       branchName: values.branchName,
     }).then(res => {
       getUserBankDetails();
+      alert(res?.data?.message)
     });
   };
 

@@ -115,6 +115,8 @@ const styles = StyleSheet.create({
   },
   centeredView: {
     flex: 1,
+    alignItems:"center",
+    justifyContent:"center"
   },
   pageContent: {
     flexDirection: 'row',
