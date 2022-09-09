@@ -42,7 +42,7 @@ export default function EmployeeList({navigation}) {
 
   useEffect(() => {
     if (isFocused) {
-      getEmployeeData();
+        getEmployeeData();
     }
   }, [isFocused]);
 

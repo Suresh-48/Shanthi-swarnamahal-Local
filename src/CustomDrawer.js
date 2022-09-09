@@ -45,41 +45,41 @@ const CustomDrawer = props => {
 
   return (
     <View style={{flex: 1, backgroundColor: '#c8c9ca'}}>
+      <View style={styles.imageContent}>
+        <View style={styles.viewSec}>
+          {imageuri === '' ? (
+            <Avatar.Text
+              size={126}
+              label={
+                'dhuruvan'.toUpperCase().substring(0, 1) +
+                'vikram'.toUpperCase().substring(0, 1)
+              }
+              style={styles.avatarImage}
+            />
+          ) : (
+            <Avatar.Image
+              source={imageuri}
+              size={126}
+              style={styles.avatarImage}
+            />
+          )}
+          <View style={styles.iconContent}>
+            <EditIcon
+              name="pencil-circle"
+              size={30}
+              style={styles.iconAlign}
+              color="black"
+              onPress={() => {
+                setOpenModal(true);
+              }}
+            />
+          </View>
+          <Text style={styles.iconText}>Dhuruvan Vikram</Text>
+        </View>
+      </View>
       <DrawerContentScrollView
         {...props}
         contentContainerStyle={{backgroundColor: '#c8c9ca'}}>
-        <View style={styles.imageContent}>
-          <View style={styles.viewSec}>
-            {imageuri === '' ? (
-              <Avatar.Text
-                size={126}
-                label={
-                  'dhuruvan'.toUpperCase().substring(0, 1) +
-                  'vikram'.toUpperCase().substring(0, 1)
-                }
-                style={styles.avatarImage}
-              />
-            ) : (
-              <Avatar.Image
-                source={imageuri}
-                size={126}
-                style={styles.avatarImage}
-              />
-            )}
-            <View style={styles.iconContent}>
-              <EditIcon
-                name="pencil-circle"
-                size={30}
-                style={styles.iconAlign}
-                color="black"
-                onPress={() => {
-                  setOpenModal(true);
-                }}
-              />
-            </View>
-            <Text style={styles.iconText}>Dhuruvan Vikram</Text>
-          </View>
-        </View>
         <View style={styles.drawerItemStyle}>
           <DrawerItemList {...props} />
         </View>
