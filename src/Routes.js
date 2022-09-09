@@ -21,7 +21,11 @@ import ProductInward from './Screens/Inward/ProductInward';
 import ProductInwardList from './Screens/Inward/ProductInwardList.js';
 import ProductInwardDetails from './Screens/Inward/ProductInwardDetails.js';
 import UserCreation from './Screens/UserCreation';
+import Attendance from './Screens/Attendance';
 import EmployeeGeneral from './Screens/Employee/EditEmployee/EmployeeGeneral';
+import EmployeeAttachment from './Screens/Employee/EditEmployee/EmployeeAttachment';
+import EmployeeBankDetails from './Screens/Employee/EditEmployee/EmployeeBankDetails';
+import CreateAttendance from './Screens/Attendance/CreateAttendance';
 
 //ICONS
 import IconUser from 'react-native-vector-icons/FontAwesome5';
@@ -207,6 +211,23 @@ function DrawerRoot() {
         component={UserCreation}
       />
       <Drawer.Screen
+        name="attendance"
+        options={{
+          title: 'Attendance',
+          headerStyle: {
+            backgroundColor: '#0D59A9',
+          },
+          headerTintColor: '#fff',
+          drawerLabel: 'Attendance',
+          drawerIcon: ({color}) => (
+            <View style={styles.iconWidth}>
+              <IconUser name="clipboard-list" size={22} color={color} />
+            </View>
+          ),
+        }}
+        component={Attendance}
+      />
+      <Drawer.Screen
         name="settings"
         options={{
           title: 'Settings',
@@ -339,17 +360,17 @@ function Routes() {
           component={EditEmployeeTabRoot}
         />
         <Stack.Screen
-          name="edit_technician_tab_root"
+          name="create_attendance"
           options={{
-            title: 'Edit Technician Details',
+            title: 'Create Attendance',
             headerShown: true,
             headerStyle: {
               backgroundColor: '#0D59A9',
             },
             headerTintColor: '#fff',
           }}
-          component={EditTechnicianTabRoot}
-        />
+            component={CreateAttendance}
+            />
       </Stack.Navigator>
     </NavigationContainer>
   );
