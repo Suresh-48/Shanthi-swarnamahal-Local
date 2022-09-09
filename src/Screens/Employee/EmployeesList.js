@@ -22,8 +22,12 @@ export default function EmployeeList({navigation}) {
   const isFocused = useIsFocused();
 
   const getEmployeeData = () => {
-    Api.get(`api/v1/user`).then(res => {
-      const EmployeeData = res?.data?.data?.data;
+    Api.get(`api/v1/user/employee/list`, {
+      params: {
+        role: 'employee',
+      },
+    }).then(res => {
+      const EmployeeData = res?.data?.userData;
       setEmployeeData(EmployeeData);
       setIsLoading(false);
     });
@@ -33,6 +37,7 @@ export default function EmployeeList({navigation}) {
     Api.get('api/v1/user/search', {
       params: {
         text: values,
+        role: 'employee',
       },
     }).then(res => {
       const EmployeeData = res?.data?.searchData;
@@ -42,7 +47,7 @@ export default function EmployeeList({navigation}) {
 
   useEffect(() => {
     if (isFocused) {
-        getEmployeeData();
+      getEmployeeData();
     }
   }, [isFocused]);
 
@@ -53,6 +58,13 @@ export default function EmployeeList({navigation}) {
       ) : (
         <View style={styles.bottomStyle}>
           <View style={styles.topMain}>
+            <View style={styles.editSectionStyle}>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('create_employee')}
+                style={styles.editButton}>
+                <Text style={styles.createButtonText}>Create</Text>
+              </TouchableOpacity>
+            </View>
             <View style={styles.topSec}>
               <IconUser name="search" size={18} color={'#0D59A9'} />
               <TextInput
@@ -65,19 +77,12 @@ export default function EmployeeList({navigation}) {
                 style={styles.textStyle}
               />
             </View>
-            <View style={styles.editSectionStyle}>
-              <TouchableOpacity
-                onPress={() => navigation.navigate('create_employee')}
-                style={styles.editButton}>
-                <Text style={styles.createButtonText}>Create</Text>
-              </TouchableOpacity>
-            </View>
           </View>
 
           <View style={styles.containerView}>
             <ScrollView keyboardShouldPersistTaps="handled">
-              {employeeData.length > 0
-                ? employeeData.map(list => (
+              {employeeData?.length > 0
+                ? employeeData?.map(list => (
                     <Card style={styles.technicianCard}>
                       <TouchableOpacity
                         style={styles.technicianCardTouchable}
@@ -136,18 +141,18 @@ const styles = StyleSheet.create({
     height: '100%',
     backgroundColor: '#fff',
   },
-  bottomStyle: {marginBottom: 10,flex:1},
+  bottomStyle: {marginBottom: 10, flex: 1},
   cardSecView: {
     width: 140,
     borderRadius: 5,
   },
   editSectionStyle: {
+    width: '100%',
     borderRadius: 5,
   },
-  containerView: {height: '88%'},
+  containerView: {height: '88%',flex:1},
   editButton: {
     backgroundColor: '#0D59A9',
-    width: 90,
     height: 40,
     borderRadius: 5,
     display: 'flex',
@@ -157,7 +162,7 @@ const styles = StyleSheet.create({
   createButtonText: {
     color: 'white',
     fontWeight: 'bold',
-    fontSize: 15,
+    fontSize: 18,
   },
   technicianCard: {
     borderRadius: 10,
@@ -219,27 +224,26 @@ const styles = StyleSheet.create({
     paddingLeft: 9,
   },
   textStyle: {
-    width: 170,
-    paddingLeft: 10,
+    width: '90%',
+    paddingLeft: 15,
   },
   topMain: {
-    paddingLeft: 20,
-    paddingRight: 20,
-    height: 80,
+    padding: 20,
+    paddingTop: 15,
+    height: 120,
     alignItems: 'center',
     alignSelf: 'center',
     width: '100%',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
   },
   topSec: {
     backgroundColor: 'white',
-    width: '60%',
+    width: '100%',
     height: 40,
     borderRadius: 5,
     elevation: 8,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingLeft: 10,
+    paddingLeft: 15,
+    margin: 15,
   },
 });

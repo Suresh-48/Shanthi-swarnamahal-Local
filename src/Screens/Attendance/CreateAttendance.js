@@ -88,7 +88,7 @@ export default function CreateAttendance({navigation}) {
 
   const submitAttendance = (values, {resetForm}) => {
     Api.post('api/v1/attendance/create', {
-      user: values.user,
+      userId: values.user,
       date: values.selectedDate,
       loginTime: values.selectedLoginTime,
       logoutTime: values.selectedLogoutTime,
@@ -99,14 +99,19 @@ export default function CreateAttendance({navigation}) {
       setSelectedLogoutTime('');
       if (res?.data?.status == 'Created') {
         navigation.navigate('attendance');
+        alert(res.data.message);
       } else {
-        alert(data.message);
+        alert(res.data.message);
       }
     });
   };
 
   const geUserEmployee = () => {
-    Api.get(`api/v1/user/employee/list`).then(res => {
+    Api.get(`api/v1/user/employee/list`, {
+      params: {
+        role: 'employee',
+      },
+    }).then(res => {
       const EmployeeData = res?.data?.userData;
       setEmployeeData(EmployeeData);
     });
@@ -151,12 +156,11 @@ export default function CreateAttendance({navigation}) {
                       placeholder={{
                         label: 'Select User',
                         value: null,
-                        color: 'gray',
                       }}
-                      style={{placeholder: {color: 'black'}}}
+                      style={{placeholder: {color: 'gray'}}}
                       items={employeeData.map(list => ({
                         label: list.name,
-                        value: list.name,
+                        value: list.id,
                       }))}
                       onValueChange={(itemValue, itemIndex) => {
                         setFieldValue('user', itemValue);

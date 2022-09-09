@@ -54,6 +54,13 @@ export default function TechnicianList({navigation}) {
       ) : (
         <View style={styles.viewBottom}>
           <View style={styles.topMain}>
+            <View style={styles.editSectionStyle}>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('create_technician')}
+                style={styles.editButton}>
+                <Text style={styles.createButtonText}>Create</Text>
+              </TouchableOpacity>
+            </View>
             <View style={styles.topSec}>
               <IconUser name="search" size={18} color={'#0D59A9'} />
               <TextInput
@@ -65,13 +72,6 @@ export default function TechnicianList({navigation}) {
                 value={searchValue}
                 style={styles.textStyle}
               />
-            </View>
-            <View style={styles.editSectionStyle}>
-              <TouchableOpacity
-                onPress={() => navigation.navigate('create_technician')}
-                style={styles.editButton}>
-                <Text style={styles.createButtonText}>Create</Text>
-              </TouchableOpacity>
             </View>
           </View>
 
@@ -148,8 +148,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 10,
   },
-  containerView: {height: '88%'},
-  viewBottom: {paddingBottom: 10,flex:1},
+  containerView: {height: '88%',flex:1},
+  viewBottom: {paddingBottom: 10, flex: 1},
   technicianCardTouchable: {
     height: 150,
     borderRadius: 10,
@@ -201,11 +201,11 @@ const styles = StyleSheet.create({
     color: 'black',
   },
   editSectionStyle: {
+    width: '100%',
     borderRadius: 5,
   },
   editButton: {
     backgroundColor: '#0D59A9',
-    width: 90,
     height: 40,
     borderRadius: 5,
     display: 'flex',
@@ -217,28 +217,27 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 15,
   },
-  textStyle:{
-    width:170,
-    paddingLeft:10
+  textStyle: {
+    width: '90%',
+    paddingLeft: 15,
   },
   topMain: {
-    paddingLeft: 20,
-    paddingRight: 20,
-    height: 80,
+    padding: 20,
+    paddingTop: 15,
+    height: 120,
     alignItems: 'center',
     alignSelf: 'center',
     width: '100%',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
   },
   topSec: {
     backgroundColor: 'white',
-    width: '60%',
+    width: '100%',
     height: 40,
     borderRadius: 5,
     elevation: 8,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingLeft: 10,
+    paddingLeft: 15,
+    margin: 15,
   },
 });

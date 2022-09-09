@@ -7,13 +7,15 @@ import {
   Text,
   TouchableOpacity,
   View,
+  ActivityIndicator,
 } from 'react-native';
 import {Card} from 'react-native-paper';
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
 
-export default function Attendance({navigation}) {
+export default function AttendanceList({navigation}) {
   const [attendanceData, setAttendanceData] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   const isFocused = useIsFocused();
 
@@ -21,6 +23,7 @@ export default function Attendance({navigation}) {
     Api.get('api/v1/attendance/all').then(res => {
       const data = res?.data?.attendances;
       setAttendanceData(data);
+      setIsLoading(false);
     });
   };
 
@@ -31,7 +34,10 @@ export default function Attendance({navigation}) {
   }, [isFocused]);
 
   return (
-    <View style={{flex: 1}}>
+    <View style={styles.mainView}>
+      {isLoading ? (
+        <ActivityIndicator size={38} color={'#0D59A9'} />
+      ) : (
       <View style={{flex: 1, marginBottom: 10}}>
         <View style={styles.editSectionStyle}>
           <TouchableOpacity
@@ -44,7 +50,13 @@ export default function Attendance({navigation}) {
           {attendanceData.length > 0
             ? attendanceData.map(list => (
                 <Card style={styles.technicianCard}>
-                  <TouchableOpacity style={styles.technicianCardTouchable}>
+                  <TouchableOpacity
+                    style={styles.technicianCardTouchable}
+                    onPress={() =>
+                      navigation.navigate('edit_attendance', {
+                        attendanceDetails: list,
+                      })
+                    }>
                     <View style={{flexDirection: 'row'}}>
                       <View>
                         <Image
@@ -59,7 +71,7 @@ export default function Attendance({navigation}) {
                           paddingLeft: 30,
                         }}>
                         <Text style={{color: 'black', padding: 5}}>
-                          {list?.user}
+                          {list?.userId?.name}
                         </Text>
                         <Text style={{color: 'black', padding: 5}}>
                           {moment(list.date).format('DD MMM YYYY')}
@@ -71,7 +83,7 @@ export default function Attendance({navigation}) {
                         Time :{' '}
                       </Text>
                       <Text style={{color: 'black', paddingLeft: 10}}>
-                        {moment(list.loginTime).format('hh:mm A')}  - {' '}
+                        {moment(list.loginTime).format('hh:mm A')} -{' '}
                         {moment(list.logoutTime).format('hh:mm A')}
                       </Text>
                     </View>
@@ -81,11 +93,16 @@ export default function Attendance({navigation}) {
             : null}
         </ScrollView>
       </View>
+       )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  mainView:{
+    flex:1,
+    justifyContent:"center"
+  },
   technicianCard: {
     borderRadius: 10,
     elevation: 10,

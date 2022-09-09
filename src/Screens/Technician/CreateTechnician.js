@@ -53,7 +53,7 @@ export default function CreateTechnician({navigation}) {
     });
   };
 
-  const submit = values => {
+  const submit = (values, {resetForm}) => {
     Api.post(`api/v1/technician/create`, {
       name: values.name,
       phone: values.phone,
@@ -63,14 +63,16 @@ export default function CreateTechnician({navigation}) {
       remarks: values.remarks,
     }).then(response => {
       const data = response?.data;
-      const technicianId = res?.data?.user?.id;
-      Api.put('api/v1/technician/image/upload', {
-        technicianId: technicianId,
-        image: imageuri,
-      }).then(res => {});
+      const technicianId = response?.data?.user?.id;
+      // Api.put('api/v1/technician/image/upload', {
+      //   technicianId: technicianId,
+      //   image: imageuri,
+      // }).then(res => {});
 
       if (data.status == 'Created') {
         navigation.navigate('technician_list');
+        resetForm({values: ''});
+        alert(data.message);
       } else {
         alert(data.message);
       }
@@ -83,15 +85,15 @@ export default function CreateTechnician({navigation}) {
         initialValues={{
           name: '',
           phone: '',
-          gender: "Male",
+          gender: 'Male',
           typeOfService: '',
           address: '',
           image: imageuri ? null : '',
           remarks: '',
         }}
         validationSchema={errorHandlingSchema}
-        onSubmit={values => {
-          submit(values);
+        onSubmit={(values,{resetForm}) => {
+          submit(values,{resetForm});
         }}>
         {({
           handleChange,

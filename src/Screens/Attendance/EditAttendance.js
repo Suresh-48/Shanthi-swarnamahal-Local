@@ -1,0 +1,361 @@
+import {Formik} from 'formik';
+import React, {useEffect, useState} from 'react';
+import {
+  KeyboardAvoidingView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
+import Api from '../../Api';
+import * as yup from 'yup';
+import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
+import IconCalendar from 'react-native-vector-icons/FontAwesome';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import moment from 'moment';
+
+export default function EditAttendance(props) {
+  const [attendanceDetails, setAttendanceDetails] = useState(
+    props?.route?.params?.attendanceDetails,
+  );
+
+  const [selectedDate, setSelectedDate] = useState();
+  const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+  const [selectedLoginTime, setSelectedLoginTime] = useState();
+  const [isLoginTimePickerVisible, setLoginTimePickerVisibility] =
+    useState(false);
+  const [selectedLogoutTime, setSelectedLogoutTime] = useState();
+  const [isLogoutTimePickerVisible, setLogoutTimePickerVisibility] =
+    useState(false);
+  const [employeeData, setEmployeeData] = useState([]);
+
+  //Date
+  const showDatePicker = () => {
+    setDatePickerVisibility(true);
+  };
+
+  const hideDatePicker = () => {
+    setDatePickerVisibility(false);
+  };
+
+  const handleDateConfirm = date => {
+    setSelectedDate(date);
+    hideDatePicker();
+  };
+
+  //Login Time
+  const showLoginTimePicker = () => {
+    setLoginTimePickerVisibility(true);
+  };
+
+  const hideLoginTimePicker = () => {
+    setLoginTimePickerVisibility(false);
+  };
+
+  const handleLoginTimeConfirm = time => {
+    setSelectedLoginTime(time);
+    hideLoginTimePicker();
+  };
+
+  //Logout Time
+  const showLogoutTimePicker = () => {
+    setLogoutTimePickerVisibility(true);
+  };
+
+  const hideLogoutTimePicker = () => {
+    setLogoutTimePickerVisibility(false);
+  };
+
+  const handleLogoutTimeConfirm = time => {
+    setSelectedLogoutTime(time);
+    hideLogoutTimePicker();
+  };
+
+  const errorHandlingSchema = yup.object().shape({
+    user: yup
+      .string()
+      .typeError('User is required')
+      .required('User is required'),
+    selectedDate: yup.string().required('Date is required'),
+    selectedLoginTime: yup.string().required('Login time is required'),
+    selectedLogoutTime: yup.string().required('Logout time is required'),
+  });
+
+  const submitAttendance = values => {
+    const userAttendanceId = attendanceDetails?.id;
+    Api.put('api/v1/attendance/update', {
+      id: userAttendanceId,
+      date: selectedDate,
+      loginTime: selectedLoginTime,
+      logoutTime: selectedLogoutTime,
+    }).then(res => {
+      alert(res?.data?.message)
+    });
+  };
+
+  return (
+    <View style={styles.mainView}>
+      <Formik
+        initialValues={{
+          user: attendanceDetails?.userId?.name
+            ? attendanceDetails?.userId?.name
+            : '',
+          selectedDate: attendanceDetails?.date ? attendanceDetails?.date : '',
+          selectedLoginTime: attendanceDetails?.loginTime
+            ? attendanceDetails?.loginTime
+            : '',
+          selectedLogoutTime: attendanceDetails.logoutTime
+            ? attendanceDetails.logoutTime
+            : '',
+        }}
+        enableReinitialize={true}
+        validationSchema={errorHandlingSchema}
+        onSubmit={(values, {resetForm}) => {
+          submitAttendance(values, {resetForm});
+        }}>
+        {({
+          handleChange,
+          handleBlur,
+          handleSubmit,
+          values,
+          errors,
+          isValid,
+          setFieldValue,
+          touched,
+        }) => (
+          <View style={{flex: 1}}>
+            <ScrollView keyboardShouldPersistTaps="handled">
+              <View style={styles.topStyle}>
+                <KeyboardAvoidingView enabled>
+                  <Text style={styles.label}>Gender</Text>
+                  <View style={styles.pickerSelectView}>
+                    <RNPickerSelect
+                      disabled={true}
+                      placeholder={{
+                        label: values.user,
+                        value: null,
+                      }}
+                      style={{placeholder: {color: 'gray'}}}
+                      items={employeeData.map(list => ({
+                        label: list.name,
+                        value: list.id,
+                      }))}
+                      onValueChange={(itemValue, itemIndex) => {
+                        setFieldValue('user', itemValue);
+                      }}
+                      name="user"
+                      value={values.user}
+                      useNativeAndroidPickerStyle={true}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.user}
+                    style={styles.errorText}>
+                    {touched.user && errors.user}
+                  </HelperText>
+
+                  <Text style={styles.label}>Date</Text>
+                  <View style={styles.SectionStyle}>
+                    <TouchableOpacity
+                      style={styles.inputStyle}
+                      onPress={showDatePicker}>
+                      <IconCalendar name="calendar" size={22} color="#0D59A9" />
+                      <Text
+                        style={
+                          !selectedDate
+                            ? {paddingLeft: 10, color: 'black', fontSize: 15}
+                            : {
+                                paddingLeft: 10,
+                                color: 'black',
+                                fontSize: 15,
+                              }
+                        }>
+                        {` ${
+                          selectedDate
+                            ? moment(selectedDate).format('DD MMM YYYY')
+                            : values.selectedDate
+                            ? moment(values.selectedDate).format('DD MMM YYYY')
+                            : 'Select date'
+                        }`}
+                      </Text>
+                      <DateTimePickerModal
+                        isVisible={isDatePickerVisible}
+                        mode="date"
+                        onConfirm={handleDateConfirm}
+                        onCancel={hideDatePicker}
+                        value={values.selectedDate}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={!selectedDate ? errors.selectedDate : null}
+                    style={styles.errorText}>
+                    {touched.selectedDate && errors.selectedDate}
+                  </HelperText>
+
+                  <Text style={styles.label}>Login Time</Text>
+                  <View style={styles.SectionStyle}>
+                    <TouchableOpacity
+                      style={styles.inputStyle}
+                      onPress={showLoginTimePicker}>
+                      <IconCalendar name="clock-o" size={22} color="#0D59A9" />
+                      <Text
+                        style={
+                          !selectedLoginTime
+                            ? {paddingLeft: 10, color: 'black', fontSize: 15}
+                            : {
+                                paddingLeft: 10,
+                                color: 'black',
+                                fontSize: 15,
+                              }
+                        }>
+                        {` ${
+                          selectedLoginTime
+                            ? moment(selectedLoginTime).format('hh:mm A')
+                            : values.selectedLoginTime
+                            ? moment(values.selectedLoginTime).format('hh:mm A')
+                            : 'Select Login Time'
+                        }`}
+                      </Text>
+                      <DateTimePickerModal
+                        isVisible={isLoginTimePickerVisible}
+                        mode="time"
+                        onConfirm={handleLoginTimeConfirm}
+                        onCancel={hideLoginTimePicker}
+                        value={values.selectedLoginTime}
+                      />
+                    </TouchableOpacity>
+                  </View>
+
+                  <HelperText
+                    type="error"
+                    visible={
+                      !selectedLoginTime ? errors.selectedLoginTime : null
+                    }
+                    style={styles.errorText}>
+                    {touched.selectedLoginTime && errors.selectedLoginTime}
+                  </HelperText>
+
+                  <Text style={styles.label}>Logout Time</Text>
+                  <View style={styles.SectionStyle}>
+                    <TouchableOpacity
+                      style={styles.inputStyle}
+                      onPress={showLogoutTimePicker}>
+                      <IconCalendar name="clock-o" size={22} color="#0D59A9" />
+                      <Text
+                        style={
+                          !selectedLogoutTime
+                            ? {paddingLeft: 10, color: 'black', fontSize: 15}
+                            : {
+                                paddingLeft: 10,
+                                color: 'black',
+                                fontSize: 15,
+                              }
+                        }>
+                        {` ${
+                          selectedLogoutTime
+                            ? moment(selectedLogoutTime).format('hh:mm A')
+                            : values.selectedLogoutTime
+                            ? moment(values.selectedLogoutTime).format(
+                                'hh:mm A',
+                              )
+                            : 'Select Logout Time'
+                        }`}
+                      </Text>
+                      <DateTimePickerModal
+                        isVisible={isLogoutTimePickerVisible}
+                        mode="time"
+                        onConfirm={handleLogoutTimeConfirm}
+                        onCancel={hideLogoutTimePicker}
+                        value={values.selectedLogoutTime}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={
+                      !selectedLogoutTime ? errors.selectedLogoutTime : null
+                    }
+                    style={styles.errorText}>
+                    {touched.selectedLogoutTime && errors.selectedLogoutTime}
+                  </HelperText>
+
+                  <View style={styles.SectionStyle}>
+                    <TouchableOpacity
+                      style={styles.createButton}
+                      onPress={handleSubmit}>
+                      <Text style={styles.createButtonText}>Save Changes</Text>
+                    </TouchableOpacity>
+                  </View>
+                </KeyboardAvoidingView>
+              </View>
+            </ScrollView>
+          </View>
+        )}
+      </Formik>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  mainView: {
+    flex: 1,
+  },
+  label: {
+    fontWeight: '500',
+    fontSize: 15,
+    paddingLeft: 20,
+    color: '#0D59A9',
+  },
+  topStyle: {marginTop: 20},
+  errorText: {
+    fontSize: 12,
+    color: 'red',
+    paddingLeft: 20,
+    paddingTop: 0,
+    paddingBottom: 5,
+  },
+  pickerSelectView: {
+    width: '89%',
+    borderRadius: 5,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    height: 45,
+    marginTop: 2,
+  },
+  SectionStyle: {
+    width: '100%',
+    padding: 20,
+    paddingTop: 3,
+    paddingBottom: 0,
+  },
+  inputStyle: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    flexDirection: 'row',
+  },
+  createButton: {
+    backgroundColor: '#0D59A9',
+    width: '100%',
+    height: 40,
+    borderRadius: 5,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 20,
+  },
+  createButtonText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 15,
+  },
+});

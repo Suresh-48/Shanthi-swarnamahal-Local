@@ -476,7 +476,7 @@ export default function EmployeeGeneral(props) {
                       <Text
                         style={
                           !joiningDate
-                            ? {paddingLeft: 10, color: 'gray', fontSize: 15}
+                            ? {paddingLeft: 10, color: 'black', fontSize: 15}
                             : {
                                 paddingLeft: 10,
                                 color: 'black',
@@ -486,6 +486,10 @@ export default function EmployeeGeneral(props) {
                         {` ${
                           joiningDate
                             ? moment(joiningDate).format('DD MMM YYYY')
+                            : employeeDetails.joiningDate
+                            ? moment(employeeDetails.joiningDate).format(
+                                'DD MMM YYYY',
+                              )
                             : 'Select date'
                         }`}
                       </Text>
@@ -494,7 +498,7 @@ export default function EmployeeGeneral(props) {
                         mode="date"
                         onConfirm={handleDateConfirm}
                         onCancel={hideDatePicker}
-                        value={(values.joiningDate = joiningDate)}
+                        value={values.joiningDate }
                       />
                     </TouchableOpacity>
                   </View>
