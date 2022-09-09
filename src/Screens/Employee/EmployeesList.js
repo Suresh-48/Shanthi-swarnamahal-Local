@@ -62,7 +62,7 @@ export default function EmployeeList({navigation}) {
                   setSearchValue(values);
                 }}
                 value={searchValue}
-                style={{width: 170}}
+                style={styles.textStyle}
               />
             </View>
             <View style={styles.editSectionStyle}>
@@ -131,12 +131,12 @@ export default function EmployeeList({navigation}) {
 }
 const styles = StyleSheet.create({
   mainView: {
-    flex:1,
-    justifyContent:"center",
+    flex: 1,
+    justifyContent: 'center',
     height: '100%',
     backgroundColor: '#fff',
   },
-  bottomStyle: {marginBottom: 10},
+  bottomStyle: {marginBottom: 10,flex:1},
   cardSecView: {
     width: 140,
     borderRadius: 5,
@@ -217,6 +217,10 @@ const styles = StyleSheet.create({
   empNameText: {
     fontSize: 15,
     paddingLeft: 9,
+  },
+  textStyle: {
+    width: 170,
+    paddingLeft: 10,
   },
   topMain: {
     paddingLeft: 20,

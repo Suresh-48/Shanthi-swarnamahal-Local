@@ -63,7 +63,7 @@ export default function TechnicianList({navigation}) {
                   setSearchValue(values);
                 }}
                 value={searchValue}
-                style={{width: 170}}
+                style={styles.textStyle}
               />
             </View>
             <View style={styles.editSectionStyle}>
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   containerView: {height: '88%'},
-  viewBottom: {paddingBottom: 20},
+  viewBottom: {paddingBottom: 10,flex:1},
   technicianCardTouchable: {
     height: 150,
     borderRadius: 10,
@@ -164,7 +164,6 @@ const styles = StyleSheet.create({
     height: 120,
     width: 155,
     borderRadius: 5,
-    backgroundColor: 'green',
   },
   cardRight: {
     paddingLeft: 20,
@@ -217,6 +216,10 @@ const styles = StyleSheet.create({
     color: 'white',
     fontWeight: 'bold',
     fontSize: 15,
+  },
+  textStyle:{
+    width:170,
+    paddingLeft:10
   },
   topMain: {
     paddingLeft: 20,
