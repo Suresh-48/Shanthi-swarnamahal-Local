@@ -96,7 +96,11 @@ export default function EmployeeList({navigation}) {
                             <View style={styles.imageStyle}>
                               <Image
                                 style={styles.cardImage}
-                                source={require('../../Images/demo.png')}
+                                source={
+                                  list.imageUrl
+                                    ? {uri: list.imageUrl}
+                                    : require('../../Images/demo.png')
+                                }
                               />
                             </View>
                           </View>
@@ -150,7 +154,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 5,
   },
-  containerView: {height: '88%',flex:1},
+  containerView: {height: '88%', flex: 1},
   editButton: {
     backgroundColor: '#0D59A9',
     width:150,

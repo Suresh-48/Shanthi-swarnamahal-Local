@@ -22,6 +22,8 @@ export default function TechnicianAttachment(props) {
     props?.route?.params?.techData?.id,
   );
 
+  const [imageType, setImageType] = useState('');
+
   useEffect(() => {
     getKycDocument();
   }, []);
@@ -45,14 +47,15 @@ export default function TechnicianAttachment(props) {
       if (response.didCancel) {
         null;
       } else {
-        const source = {
-          uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
-        };
+        const source = response.assets[0].base64;
         setImageUrl(source);
         setImageName(response.assets[0].fileName);
+        setImageType(response.assets[0].type);
+
         Api.post('/api/v1/technician/attachment/upload', {
           name: response.assets[0].fileName,
           image: source,
+          imageType: imageType,
           userId: technicianId,
         }).then(res => {
           getKycDocument();

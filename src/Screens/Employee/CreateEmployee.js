@@ -21,9 +21,10 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 
 export default function CreateEmployee(props) {
-  console.log('props',props?.route?.params?.role )
-  const [role,setRole] = useState(props?.route?.params?.role)
-  const [imageuri, setImageuri] = useState('');
+  const [role,setRole] = useState(props?.route?.params?.role);
+  const [imageUrl, setImageUrl] = useState('');
+  const [imageType, setImageType] = useState('');
+  const [imagePreview, setImagePreview] = useState('');
   const [joiningDate, setJoiningDate] = useState('');
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [passwordShown, setPasswordShown] = useState(false);
@@ -70,7 +71,7 @@ export default function CreateEmployee(props) {
     department: yup.string().required('Department is required'),
     address: yup.string().required('Address is required'),
     aadhar: yup.string().required('Aadhar card number is required'),
-    image: imageuri ? null : yup.string().required('Image is required'),
+    image: imageUrl ? null : yup.string().required('Image is required'),
     panCard: yup.string().required('Pan card number is required'),
     joiningDate: yup.string().required('Joining date is required'),
     // resignedDate: yup.string().required('Resigned date is required'),
@@ -110,10 +111,13 @@ export default function CreateEmployee(props) {
       if (response.didCancel) {
         null;
       } else {
-        const source = {
+        const source = response.assets[0].base64;
+        const imagePreview = {
           uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
         };
-        setImageuri(source);
+        setImagePreview(imagePreview);
+        setImageUrl(source);
+        setImageType(response.assets[0].type);
       }
     });
   };
@@ -138,10 +142,11 @@ export default function CreateEmployee(props) {
     }).then(res => {
       const data = res?.data;
       const employeeId = res?.data?.user?.id;
-      // Api.put('api/v1/user/image/upload', {
-      //   employeeId: employeeId,
-      //   image: imageuri,
-      // }).then(res => {});
+      Api.put('api/v1/user/image/upload', {
+        employeeId: employeeId,
+        image: imageUrl,
+        imageType: imageType,
+      });
       if (data?.status == 'Created') {
         props.navigation.navigate('employee_list');
         resetForm({values: ''});
@@ -166,13 +171,13 @@ export default function CreateEmployee(props) {
           jobTitle: '',
           department: '',
           address: '',
-          image: imageuri ? null : '',
+          image: imageUrl ? null : '',
           aadhar: '',
           panCard: '',
           joiningDate: '',
           // resignedDate: '',
         }}
-        validationSchema={errorHandlingSchema}
+          validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
           submit(values, {resetForm});
         }}>
@@ -400,7 +405,7 @@ export default function CreateEmployee(props) {
 
                   <Text style={styles.label}>Upload Image</Text>
                   <View style={styles.uploadImage}>
-                    {imageuri === '' ? (
+                    {imageUrl === '' ? (
                       <TouchableOpacity
                         name="image"
                         onPress={() => {
@@ -416,7 +421,7 @@ export default function CreateEmployee(props) {
                       <View style={styles.alignWidth}>
                         <TouchableOpacity>
                           <Image
-                            source={imageuri}
+                            source={imagePreview}
                             style={styles.uploadImageStyle}
                           />
                         </TouchableOpacity>
@@ -428,14 +433,14 @@ export default function CreateEmployee(props) {
                           </TouchableOpacity>
                           <TouchableOpacity
                             style={styles.removeButton}
-                            onPress={() => setImageuri('')}>
+                            onPress={() => setImageUrl('')}>
                             <Text style={styles.imageUpload}>Remove Image</Text>
                           </TouchableOpacity>
                         </View>
                       </View>
                     )}
                   </View>
-                  {imageuri === '' ? (
+                  {imageUrl === '' ? (
                     <HelperText
                       type="error"
                       visible={errors.image}

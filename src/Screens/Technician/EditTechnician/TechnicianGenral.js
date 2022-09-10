@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   StyleSheet,
   TextInput,
@@ -20,7 +20,9 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 
 export default function EditTechnician(props) {
-  const [imageuri, setImageuri] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
+  const [imageType, setImageType] = useState('');
+  const [imagePreview, setImagePreview] = useState('');
   const [technicianData, setTechnicianData] = useState(
     props?.route?.params?.techData,
   );
@@ -44,12 +46,12 @@ export default function EditTechnician(props) {
       .max(10, 'Enter valid phone number'),
     // address: yup.string().required('Address is required'),
     typeOfService: yup.string().required('Service is required'),
-    image: imageuri ? null : yup.string().required('Image is required'),
+    image: imageUrl ? null : yup.string().required('Image is required'),
     remarks: yup.string().required('Remarks is required'),
     nextDueDate: yup.string().required('Next due date is required'),
     warrenty: yup.string().required('Warrenty is required'),
   });
-
+  
   //Date
   const showDatePicker = () => {
     setDatePickerVisibility(true);
@@ -62,6 +64,18 @@ export default function EditTechnician(props) {
   const handleDateConfirm = date => {
     setNextDueDate(date);
     hideDatePicker();
+    };
+
+  useEffect(() => {
+    getTechniciansData();
+  }, []);
+
+  const getTechniciansData = () => {
+    Api.get(`api/v1/technician/${technicianId}`).then(res => {
+      const data = res.data.data.getOne;
+      setTechnicianData(data);
+      setImageUrl(data.imageUrl);
+    });
   };
 
   const imageUpload = () => {
@@ -76,10 +90,13 @@ export default function EditTechnician(props) {
       if (response.didCancel) {
         null;
       } else {
-        const source = {
+        const source = response.assets[0].base64;
+        const imagePreview = {
           uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
         };
-        setImageuri(source);
+        setImagePreview(imagePreview);
+        setImageUrl(source);
+        setImageType(response.assets[0].type);
       }
     });
   };
@@ -97,6 +114,11 @@ export default function EditTechnician(props) {
       billingImage: '',
       remarks: values.remarks,
     }).then(res => {
+      Api.put('api/v1/technician/image/upload', {
+        technicianId: technicianId,
+        image: imageUrl,
+        imageType: imageType,
+      });
       alert(res?.data?.message);
     });
   };
@@ -105,15 +127,15 @@ export default function EditTechnician(props) {
     <View style={styles.mainView}>
       <Formik
         initialValues={{
-          agencyName: technicianData.agencyName,
-          name: technicianData.name,
-          phone: technicianData.phone,
-          // address: technicianData.address,
-          typeOfService: technicianData.typeOfService,
-          nextDueDate: technicianData.nextDueDate,
-          warrenty:technicianData.warrenty,
-          image: imageuri ? null : '',
-          remarks: technicianData.remarks,
+          agencyName: technicianData?.agencyName,
+          name: technicianData?.name,
+          phone: technicianData?.phone,
+          // address: technicianData?.address,
+          typeOfService: technicianData?.typeOfService,
+          nextDueDate: technicianData?.nextDueDate,
+          warrenty:technicianData?.warrenty,
+          image: technicianData?.imageUrl,
+          remarks: technicianData?.remarks,
         }}
         validationSchema={errorHandlingSchema}
         onSubmit={values => {
@@ -291,8 +313,9 @@ export default function EditTechnician(props) {
                   </HelperText> */}
 
                   <Text style={styles.label}>Upload Image</Text>
+
                   <View style={styles.uploadImage}>
-                    {imageuri === '' ? (
+                    {imageUrl === '' || imageUrl === undefined ? (
                       <TouchableOpacity
                         name="image"
                         onPress={() => {
@@ -308,7 +331,9 @@ export default function EditTechnician(props) {
                       <View style={styles.alignWidth}>
                         <TouchableOpacity>
                           <Image
-                            source={imageuri}
+                            source={
+                              imagePreview ? imagePreview : {uri: imageUrl}
+                            }
                             style={styles.uploadImageStyle}
                           />
                         </TouchableOpacity>
@@ -320,14 +345,14 @@ export default function EditTechnician(props) {
                           </TouchableOpacity>
                           <TouchableOpacity
                             style={styles.removeButton}
-                            onPress={() => setImageuri('')}>
+                            onPress={() => setImageUrl('')}>
                             <Text style={styles.imageUpload}>Remove Image</Text>
                           </TouchableOpacity>
                         </View>
                       </View>
                     )}
                   </View>
-                  {imageuri === '' ? (
+                  {imageUrl === '' ? (
                     <HelperText
                       type="error"
                       visible={errors.image}
