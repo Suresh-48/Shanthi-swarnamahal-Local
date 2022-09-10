@@ -86,7 +86,9 @@ const CustomDrawer = props => {
       </DrawerContentScrollView>
       <View style={styles.logoutContent}>
         <View style={styles.logOutStyle}>
-          <TouchableOpacity style={styles.logOutButton}>
+          <TouchableOpacity
+            style={styles.logOutButton}
+            onPress={() => props.navigation.navigate('login')}>
             <LogoutIcon name="power-off" size={22} color="black" />
             <Text style={styles.logoutText}>Log Out</Text>
           </TouchableOpacity>

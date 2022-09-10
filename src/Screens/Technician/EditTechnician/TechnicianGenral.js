@@ -16,6 +16,8 @@ import {Formik} from 'formik';
 import * as yup from 'yup';
 import {launchImageLibrary} from 'react-native-image-picker';
 import Api from '../../../Api';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import moment from 'moment';
 
 export default function EditTechnician(props) {
   const [imageuri, setImageuri] = useState('');
@@ -25,19 +27,42 @@ export default function EditTechnician(props) {
   const [technicianId, setTechnicianId] = useState(
     props?.route?.params?.techData.id,
   );
+  const [nextDueDate, setNextDueDate] = useState('');
+  const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+
+  const phoneRegExp =
+    /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
 
   const errorHandlingSchema = yup.object().shape({
+    agencyName: yup.string().required('Agency name is required'),
     name: yup.string().required('Technician name is required'),
     phone: yup
-      .number()
-      .typeError('Enter Valid Number')
-      .required('Phone number is required'),
-    address: yup.string().required('Address is required'),
+      .string()
+      .required('Phone Number is required')
+      .matches(phoneRegExp, 'Phone number is not valid')
+      .min(10, 'Enter valid phone number')
+      .max(10, 'Enter valid phone number'),
+    // address: yup.string().required('Address is required'),
     typeOfService: yup.string().required('Service is required'),
-    gender: yup.string().required('Gender is required'),
     image: imageuri ? null : yup.string().required('Image is required'),
     remarks: yup.string().required('Remarks is required'),
+    nextDueDate: yup.string().required('Next due date is required'),
+    warrenty: yup.string().required('Warrenty is required'),
   });
+
+  //Date
+  const showDatePicker = () => {
+    setDatePickerVisibility(true);
+  };
+
+  const hideDatePicker = () => {
+    setDatePickerVisibility(false);
+  };
+
+  const handleDateConfirm = date => {
+    setNextDueDate(date);
+    hideDatePicker();
+  };
 
   const imageUpload = () => {
     let options = {
@@ -61,17 +86,18 @@ export default function EditTechnician(props) {
 
   const submit = values => {
     const userId = technicianId;
-
     Api.put(`api/v1/technician/${userId}`, {
+      agencyName: values.agencyName,
       name: values.name,
       phone: values.phone,
-      gender: values.gender,
       typeOfService: values.typeOfService,
-      address: values.address,
+      nextDueDate: values.nextDueDate,
+      warrenty: values.warrenty,
+      // address: values.address,
       billingImage: '',
       remarks: values.remarks,
     }).then(res => {
-      props.navigation.navigate('technician_list');
+      alert(res?.data?.message);
     });
   };
 
@@ -79,13 +105,15 @@ export default function EditTechnician(props) {
     <View style={styles.mainView}>
       <Formik
         initialValues={{
-          name: 'name',
-          phone: 'phone',
-          address: 'address',
-          gender: 'gender',
-          typeOfService: 'typeOfService',
+          agencyName: technicianData.agencyName,
+          name: technicianData.name,
+          phone: technicianData.phone,
+          // address: technicianData.address,
+          typeOfService: technicianData.typeOfService,
+          nextDueDate: technicianData.nextDueDate,
+          warrenty:technicianData.warrenty,
           image: imageuri ? null : '',
-          remarks: 'remarks',
+          remarks: technicianData.remarks,
         }}
         validationSchema={errorHandlingSchema}
         onSubmit={values => {
@@ -105,6 +133,24 @@ export default function EditTechnician(props) {
             <ScrollView keyboardShouldPersistTaps="handled">
               <View>
                 <KeyboardAvoidingView enabled>
+                  <Text style={styles.label}>Agency Name</Text>
+                  <View style={styles.sectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Agency Name"
+                      name="agencyName"
+                      onChangeText={handleChange('agencyName')}
+                      onBlur={handleBlur('agencyName')}
+                      value={values.agencyName}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.agencyName}
+                    style={styles.errorText}>
+                    {touched.agencyName && errors.agencyName}
+                  </HelperText>
+
                   <Text style={styles.label}>Technician Name</Text>
                   <View style={styles.sectionStyle}>
                     <TextInput
@@ -141,51 +187,15 @@ export default function EditTechnician(props) {
                     {touched.phone && errors.phone}
                   </HelperText>
 
-                  <Text style={styles.label}>Gender</Text>
-                  <View style={styles.pickerSelectView}>
-                    <RNPickerSelect
-                      placeholder={{
-                        label: 'Male',
-                        value: 'Male',
-                      }}
-                      style={{placeholder: {color: 'black'}}}
-                      items={[{label: 'Female', value: 'Female'}]}
-                      onValueChange={(itemValue, itemIndex) => {
-                        setFieldValue('gender', itemValue);
-                      }}
-                      name="gender"
-                      value={values.gender}
-                      useNativeAndroidPickerStyle={true}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.gender}
-                    style={styles.errorText}>
-                    {touched.gender && errors.gender}
-                  </HelperText>
-
                   <Text style={styles.label}>Type Of Service</Text>
-                  <View style={styles.pickerSelectView}>
-                    <RNPickerSelect
-                      placeholder={{
-                        label: 'Choose Service...',
-                        value: null,
-                        color: '#9EA0A4',
-                      }}
-                      items={[
-                        {label: 'Service A', value: 'Service A'},
-                        {label: 'Service B', value: 'Service B'},
-                        {label: 'Service C', value: 'Service C'},
-                        {label: 'Service D', value: 'Service D'},
-                        {label: 'Service E', value: 'Service E'},
-                      ]}
-                      onValueChange={(itemValue, itemIndex) => {
-                        setFieldValue('typeOfService', itemValue);
-                      }}
+                  <View style={styles.sectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Type Of Service"
                       name="typeOfService"
+                      onChangeText={handleChange('typeOfService')}
+                      onBlur={handleBlur('typeOfService')}
                       value={values.typeOfService}
-                      useNativeAndroidPickerStyle={true}
                     />
                   </View>
                   <HelperText
@@ -195,7 +205,65 @@ export default function EditTechnician(props) {
                     {touched.typeOfService && errors.typeOfService}
                   </HelperText>
 
-                  <Text style={styles.addressLabel}>Address</Text>
+                  <Text style={styles.label}>Next Due Date</Text>
+                  <View style={styles.dateSectionStyle}>
+                    <TouchableOpacity
+                      style={styles.dateInputStyle}
+                      onPress={showDatePicker}>
+                      <Icon name="calendar" size={22} color="#0D59A9" />
+                      <Text
+                        style={
+                          !nextDueDate
+                            ? {paddingLeft: 10, color: 'gray', fontSize: 15}
+                            : {
+                                paddingLeft: 10,
+                                color: 'black',
+                                fontSize: 15,
+                              }
+                        }>
+                        {` ${
+                          nextDueDate
+                            ? moment(nextDueDate).format('DD MMM YYYY')
+                            : values.nextDueDate
+                            ? moment(values.nextDueDate).format('DD MMM YYYY')
+                            : 'Select date'
+                        }`}
+                      </Text>
+                      <DateTimePickerModal
+                        isVisible={isDatePickerVisible}
+                        mode="date"
+                        onConfirm={handleDateConfirm}
+                        onCancel={hideDatePicker}
+                        value={values.nextDueDate}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={!nextDueDate ? errors.nextDueDate : null}
+                    style={styles.errorText}>
+                    {touched.nextDueDate && errors.nextDueDate}
+                  </HelperText>
+
+                  <Text style={styles.label}>warrenty/Insurence</Text>
+                  <View style={styles.sectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="warrenty/Insurence"
+                      name="warrenty"
+                      onChangeText={handleChange('warrenty')}
+                      onBlur={handleBlur('warrenty')}
+                      value={values.warrenty}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.warrenty}
+                    style={styles.errorText}>
+                    {touched.warrenty && errors.warrenty}
+                  </HelperText>
+
+                  {/* <Text style={styles.addressLabel}>Address</Text>
                   <View style={styles.sectionStyle}>
                     <Input
                       name="address"
@@ -220,7 +288,7 @@ export default function EditTechnician(props) {
                     visible={errors.address}
                     style={styles.errorText}>
                     {touched.address && errors.address}
-                  </HelperText>
+                  </HelperText> */}
 
                   <Text style={styles.label}>Upload Image</Text>
                   <View style={styles.uploadImage}>
@@ -295,23 +363,11 @@ export default function EditTechnician(props) {
                     {touched.remarks && errors.remarks}
                   </HelperText>
 
-                  <View>
-                    <TouchableOpacity
-                      style={styles.attachmentButton}
-                      onPress={() =>
-                        props.navigation.navigate('technician_Attachment', {
-                          techData: technicianData,
-                        })
-                      }>
-                      <Text style={styles.createButtonText}>Attachments</Text>
-                    </TouchableOpacity>
-                  </View>
-
                   <View style={styles.createSectionStyle}>
                     <TouchableOpacity
                       style={styles.createButton}
                       onPress={handleSubmit}>
-                      <Text style={styles.createButtonText}>Create</Text>
+                      <Text style={styles.createButtonText}>Save Changes</Text>
                     </TouchableOpacity>
                   </View>
                 </KeyboardAvoidingView>
@@ -354,6 +410,20 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
     alignItems: 'flex-end',
   },
+  dateSectionStyle: {
+    width: '100%',
+    padding: 20,
+    paddingTop: 3,
+    paddingBottom: 0,
+  },
+  dateInputStyle: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    flexDirection: 'row',
+  },
   alignWidth: {width: '100%'},
   remarksSectionStyle: {
     width: '100%',
@@ -390,16 +460,6 @@ const styles = StyleSheet.create({
   addressTextInput: {
     width: '100%',
   },
-  pickerSelectView: {
-    width: '89%',
-    borderRadius: 5,
-    justifyContent: 'center',
-    alignSelf: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    height: 45,
-    marginTop: 2,
-  },
   createButton: {
     backgroundColor: '#0D59A9',
     width: '100%',
@@ -408,18 +468,6 @@ const styles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 20,
-  },
-  attachmentButton: {
-    backgroundColor: '#0D59A9',
-    width: '25%',
-    height: 40,
-    borderRadius: 3,
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    alignSelf: 'flex-end',
-    marginRight: 10,
     marginTop: 20,
   },
   createButtonText: {

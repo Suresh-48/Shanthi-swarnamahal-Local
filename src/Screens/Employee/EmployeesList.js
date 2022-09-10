@@ -153,11 +153,13 @@ const styles = StyleSheet.create({
   containerView: {height: '88%',flex:1},
   editButton: {
     backgroundColor: '#0D59A9',
+    width:150,
     height: 40,
     borderRadius: 5,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
+    alignSelf:"flex-end"
   },
   createButtonText: {
     color: 'white',

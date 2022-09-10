@@ -1,15 +1,22 @@
 import React from 'react';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 
+import {SUPER_ADMIN, ADMIN, EMPLOYEE} from '../Constants/role';
+
 export default function UserCreation({navigation}) {
   return (
     <View style={styles.mainView}>
+      {console.log('adminnn', ADMIN)}
       <View style={styles.mainViewSec}>
         <View style={styles.viewContent}>
           <View style={styles.editSectionStyle}>
             <TouchableOpacity
               style={styles.editButton}
-              onPress={() => navigation.navigate('super_admin_create')}>
+              onPress={() =>
+                navigation.navigate('create_employee', {
+                  role: SUPER_ADMIN,
+                })
+              }>
               <Text style={styles.createButtonText}>Create Super Admin</Text>
             </TouchableOpacity>
           </View>
@@ -17,7 +24,11 @@ export default function UserCreation({navigation}) {
           <View style={styles.editSectionStyle}>
             <TouchableOpacity
               style={styles.editButton}
-              onPress={() => navigation.navigate('admin_create')}>
+              onPress={() =>
+                navigation.navigate('create_employee', {
+                  role: ADMIN,
+                })
+              }>
               <Text style={styles.createButtonText}>Create Admin</Text>
             </TouchableOpacity>
           </View>
@@ -25,7 +36,11 @@ export default function UserCreation({navigation}) {
           <View style={styles.editSectionStyle}>
             <TouchableOpacity
               style={styles.editButton}
-              onPress={() => navigation.navigate('create_employee')}>
+              onPress={() =>
+                navigation.navigate('create_employee', {
+                  role: EMPLOYEE,
+                })
+              }>
               <Text style={styles.createButtonText}>Create Employee</Text>
             </TouchableOpacity>
           </View>
@@ -54,8 +69,8 @@ const styles = StyleSheet.create({
   },
   viewContent: {
     backgroundColor: 'white',
-    width: 300,
-    height: 300,
+    width: '95%',
+    height: 400,
     alignItems: 'center',
     alignSelf: 'center',
     justifyContent: 'center',

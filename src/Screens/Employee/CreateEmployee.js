@@ -16,14 +16,21 @@ import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import Api from '../../Api';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import {launchImageLibrary} from 'react-native-image-picker';
-import IconCalendar from 'react-native-vector-icons/FontAwesome';
+import EyeIcon from 'react-native-vector-icons/FontAwesome5';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 
-export default function CreateEmployee({navigation}) {
+export default function CreateEmployee(props) {
+  console.log('props',props?.route?.params?.role )
+  const [role,setRole] = useState(props?.route?.params?.role)
   const [imageuri, setImageuri] = useState('');
   const [joiningDate, setJoiningDate] = useState('');
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+  const [passwordShown, setPasswordShown] = useState(false);
+  const [confirmPasswordShown, setConfirmPasswordShown] = useState(false);
+
+  const phoneRegExp =
+    /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
 
   const errorHandlingSchema = yup.object().shape({
     name: yup.string().required('Name is required'),
@@ -37,9 +44,11 @@ export default function CreateEmployee({navigation}) {
       .typeError('Gender is required')
       .required('Gender is required'),
     phoneNumber: yup
-      .number()
-      .typeError('Enter valid Number')
-      .required('Phone number is required'),
+      .string()
+      .required('Phone Number is required')
+      .matches(phoneRegExp, 'Phone number is not valid')
+      .min(10, 'Enter valid phone number')
+      .max(10, 'Enter valid phone number'),
 
     password: yup
       .string()
@@ -66,6 +75,14 @@ export default function CreateEmployee({navigation}) {
     joiningDate: yup.string().required('Joining date is required'),
     // resignedDate: yup.string().required('Resigned date is required'),
   });
+
+  const passwordVisibility = () => {
+    setPasswordShown(!passwordShown);
+  };
+
+  const confirmPasswordVisibility = () => {
+    setConfirmPasswordShown(!confirmPasswordShown);
+  };
 
   //Date
   const showDatePicker = () => {
@@ -103,6 +120,7 @@ export default function CreateEmployee({navigation}) {
 
   const submit = (values, {resetForm}) => {
     Api.post('api/v1/user/create', {
+      role:role,
       name: values.name,
       employeeId: values.employeeId,
       email: values.email,
@@ -125,7 +143,7 @@ export default function CreateEmployee({navigation}) {
       //   image: imageuri,
       // }).then(res => {});
       if (data?.status == 'Created') {
-        navigation.navigate('employee_list');
+        props.navigation.navigate('employee_list');
         resetForm({values: ''});
         alert(data.message);
       } else {
@@ -268,15 +286,21 @@ export default function CreateEmployee({navigation}) {
                   </HelperText>
 
                   <Text style={styles.label}>Password</Text>
-                  <View style={styles.SectionStyle}>
+                  <View style={styles.passwordSection}>
                     <TextInput
-                      style={styles.inputStyle}
+                      style={styles.passwordText}
                       name="password"
                       value={values.password}
                       placeholder="Password"
-                      secureTextEntry={true}
+                      secureTextEntry={passwordShown ? false : true}
                       onChangeText={handleChange('password')}
                       onBlur={handleBlur('password')}
+                    />
+                    <EyeIcon
+                      name={passwordShown ? 'eye-slash' : 'eye'}
+                      size={22}
+                      color={'black'}
+                      onPress={() => passwordVisibility()}
                     />
                   </View>
                   <HelperText
@@ -285,16 +309,23 @@ export default function CreateEmployee({navigation}) {
                     style={styles.errorText}>
                     {touched.password && errors.password}
                   </HelperText>
+
                   <Text style={styles.label}>Confirm Password</Text>
-                  <View style={styles.SectionStyle}>
+                  <View style={styles.passwordSection}>
                     <TextInput
-                      style={styles.inputStyle}
+                      style={styles.passwordText}
                       name="confirmPassword"
                       value={values.confirmPassword}
                       placeholder="Confirm Password"
-                      secureTextEntry={true}
+                      secureTextEntry={confirmPasswordShown ? false : true}
                       onChangeText={handleChange('confirmPassword')}
                       onBlur={handleBlur('confirmPassword')}
+                    />
+                    <EyeIcon
+                      name={confirmPasswordShown ? 'eye-slash' : 'eye'}
+                      size={22}
+                      color={'black'}
+                      onPress={() => confirmPasswordVisibility()}
                     />
                   </View>
                   <HelperText
@@ -471,7 +502,7 @@ export default function CreateEmployee({navigation}) {
                     <TouchableOpacity
                       style={styles.dateInputStyle}
                       onPress={showDatePicker}>
-                      <IconCalendar name="calendar" size={22} color="#0D59A9" />
+                      <Icon name="calendar" size={22} color="#0D59A9" />
                       <Text
                         style={
                           !joiningDate
@@ -556,6 +587,20 @@ const styles = StyleSheet.create({
     paddingLeft: 20,
     color: '#0D59A9',
     marginBottom: -5,
+  },
+  passwordText: {width: 280},
+  passwordSection: {
+    borderWidth: 1,
+    borderColor: 'black',
+    height: 45,
+    width: '90%',
+    borderRadius: 5,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    alignSelf: 'center',
+    paddingLeft: 8,
+    paddingRight: 15,
   },
   SectionStyle: {
     width: '100%',

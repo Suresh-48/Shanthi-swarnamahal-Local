@@ -13,12 +13,21 @@ import {HelperText} from 'react-native-paper';
 import Api from '../../Api';
 import {Formik, Form} from 'formik';
 import * as yup from 'yup';
+import EyeIcon from 'react-native-vector-icons/FontAwesome5';
 
 export default function ForgotPassword({navigation}) {
+  const [newPasswordShown, setNewPasswordShown] = useState(false);
+  const [confirmPasswordShown, setConfirmPasswordShown] = useState(false);
+
   const errorHandlingSchema = yup.object().shape({
     phoneNumber: yup
       .number()
-      .typeError('Enter Valid Number')
+      .typeError('Enter valid number')
+      .test(
+        'len',
+        'Enter valid number',
+        val => val && val.toString().length === 10,
+      )
       .required('Phone number is required'),
     newPassword: yup
       .string()
@@ -37,6 +46,14 @@ export default function ForgotPassword({navigation}) {
       )
       .required('Confirm Password Is Required'),
   });
+
+  const newPasswordVisibility = () => {
+    setNewPasswordShown(!newPasswordShown);
+  };
+
+  const confirmPasswordVisibility = () => {
+    setConfirmPasswordShown(!confirmPasswordShown);
+  };
 
   const submit = values => {
     console.log('values', values);
@@ -84,6 +101,7 @@ export default function ForgotPassword({navigation}) {
                     name="phoneNumber"
                     keyboardType="numeric"
                     maxLength={10}
+                    value={values.phoneNumber}
                   />
                 </View>
                 <HelperText
@@ -94,14 +112,21 @@ export default function ForgotPassword({navigation}) {
                 </HelperText>
 
                 <Text style={styles.label}>New Password</Text>
-                <View style={styles.SectionStyle}>
+                <View style={styles.passwordSection}>
                   <TextInput
-                    style={styles.inputStyle}
+                    style={styles.passwordText}
+                    name="newPassword"
+                    value={values.newPassword}
                     placeholder="New Password"
-                    secureTextEntry={true}
+                    secureTextEntry={newPasswordShown ? false : true}
                     onChangeText={handleChange('newPassword')}
                     onBlur={handleBlur('newPassword')}
-                    name="newPassword"
+                  />
+                  <EyeIcon
+                    name={newPasswordShown ? 'eye-slash' : 'eye'}
+                    size={22}
+                    color={'black'}
+                    onPress={() => newPasswordVisibility()}
                   />
                 </View>
                 <HelperText
@@ -112,14 +137,21 @@ export default function ForgotPassword({navigation}) {
                 </HelperText>
 
                 <Text style={styles.label}>Confirm Password</Text>
-                <View style={styles.SectionStyle}>
+                <View style={styles.passwordSection}>
                   <TextInput
-                    style={styles.inputStyle}
+                    style={styles.passwordText}
+                    name="confirmPassword"
+                    value={values.confirmPassword}
                     placeholder="Confirm Password"
-                    secureTextEntry={true}
+                    secureTextEntry={confirmPasswordShown ? false : true}
                     onChangeText={handleChange('confirmPassword')}
                     onBlur={handleBlur('confirmPassword')}
-                    name="confirmPassword"
+                  />
+                  <EyeIcon
+                    name={confirmPasswordShown ? 'eye-slash' : 'eye'}
+                    size={22}
+                    color={'black'}
+                    onPress={() => confirmPasswordVisibility()}
                   />
                 </View>
                 <HelperText
@@ -202,5 +234,19 @@ const styles = StyleSheet.create({
     paddingLeft: 20,
     paddingTop: 0,
     paddingBottom: 5,
+  },
+  passwordText: {width: 280},
+  passwordSection: {
+    borderWidth: 1,
+    borderColor: 'black',
+    height: 45,
+    width: '90%',
+    borderRadius: 5,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    alignSelf: 'center',
+    paddingLeft: 8,
+    paddingRight: 15,
   },
 });

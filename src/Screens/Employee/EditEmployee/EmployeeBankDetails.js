@@ -12,6 +12,7 @@ import {TextInput as Input, HelperText} from 'react-native-paper';
 import {Formik} from 'formik';
 import * as yup from 'yup';
 import Api from '../../../Api';
+import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 
 export default function EmployeeBankDetails(props) {
   const [employeeId, setEmployeeId] = useState(
@@ -23,7 +24,10 @@ export default function EmployeeBankDetails(props) {
   const errorHandlingSchema = yup.object().shape({
     bankName: yup.string().required('bank Name is required'),
     accountName: yup.string().required('Account Name is required'),
-    accountNumber: yup.string().required('Account Number is required'),
+    accountNumber: yup
+      .number()
+      .typeError('Enter valid Account Number')
+      .required('Account Number is required'),
     accountType: yup.string().required('Account Type is required'),
     ifsc: yup.string().required('IFSC is required'),
     branchName: yup.string().required('Branch Name is required'),
@@ -47,7 +51,7 @@ export default function EmployeeBankDetails(props) {
       userId: employeeId,
     }).then(res => {
       getUserBankDetails();
-      alert(res?.data?.message)
+      alert(res?.data?.message);
     });
   };
 
@@ -63,7 +67,7 @@ export default function EmployeeBankDetails(props) {
       branchName: values.branchName,
     }).then(res => {
       getUserBankDetails();
-      alert(res?.data?.message)
+      alert(res?.data?.message);
     });
   };
 
@@ -165,14 +169,23 @@ export default function EmployeeBankDetails(props) {
                 </HelperText>
 
                 <Text style={styles.label}>Account Type</Text>
-                <View style={styles.sectionStyle}>
-                  <TextInput
-                    style={styles.inputStyle}
-                    placeholder="Account Type"
+                <View style={styles.pickerSelectView}>
+                  <RNPickerSelect
+                    placeholder={{
+                      label: 'Select Account Type...',
+                      value: null,
+                    }}
+                    style={{placeholder: {color: 'gray'}}}
+                    items={[
+                      {label: 'Savings', value: 'Savings'},
+                      {label: 'Current', value: 'Current'},
+                    ]}
+                    onValueChange={(itemValue, itemIndex) => {
+                      setFieldValue('accountType', itemValue);
+                    }}
                     name="accountType"
-                    onChangeText={handleChange('accountType')}
-                    onBlur={handleBlur('accountType')}
                     value={values.accountType}
+                    useNativeAndroidPickerStyle={true}
                   />
                 </View>
                 <HelperText
@@ -222,7 +235,11 @@ export default function EmployeeBankDetails(props) {
                   <TouchableOpacity
                     style={styles.createButton}
                     onPress={handleSubmit}>
-                    <Text style={styles.createButtonText}>Save Changes</Text>
+                    <Text style={styles.createButtonText}>
+                      {userBankDetails?._id === undefined || null
+                        ? 'Create'
+                        : 'Save Changes'}
+                    </Text>
                   </TouchableOpacity>
                 </View>
               </KeyboardAvoidingView>
@@ -290,5 +307,15 @@ const styles = StyleSheet.create({
     color: 'white',
     fontWeight: 'bold',
     fontSize: 15,
+  },
+  pickerSelectView: {
+    width: '89%',
+    borderRadius: 5,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    height: 45,
+    marginTop: 2,
   },
 });

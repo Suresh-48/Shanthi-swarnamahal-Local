@@ -1,9 +1,10 @@
-import * as React from 'react';
+import React, {useState, useEffect} from 'react';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {createDrawerNavigator} from '@react-navigation/drawer';
 import {StyleSheet, View} from 'react-native';
 import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 //COMPONENTS
 import Login from './Screens/Login/Login';
@@ -39,6 +40,9 @@ const Drawer = createDrawerNavigator();
 const Stack = createNativeStackNavigator();
 
 const Tab = createMaterialTopTabNavigator();
+
+
+
 
 function EditEmployeeTabRoot(props) {
   return (
@@ -176,6 +180,23 @@ function DrawerRoot() {
         component={TechniciansList}
       />
       <Drawer.Screen
+        name="attendance"
+        options={{
+          title: 'Attendance',
+          headerStyle: {
+            backgroundColor: '#0D59A9',
+          },
+          headerTintColor: '#fff',
+          drawerLabel: 'Attendance',
+          drawerIcon: ({color}) => (
+            <View style={styles.iconWidth}>
+              <IconUser name="clipboard-list" size={22} color={color} />
+            </View>
+          ),
+        }}
+        component={Attendance}
+      />
+      <Drawer.Screen
         name="product_inward_list"
         options={{
           title: 'Product Inward List',
@@ -192,7 +213,7 @@ function DrawerRoot() {
         }}
         component={ProductInwardList}
       />
-      {/* <Drawer.Screen
+      <Drawer.Screen
         name="user_creation"
         options={{
           title: 'User Creation',
@@ -208,23 +229,6 @@ function DrawerRoot() {
           ),
         }}
         component={UserCreation}
-      /> */}
-      <Drawer.Screen
-        name="attendance"
-        options={{
-          title: 'Attendance',
-          headerStyle: {
-            backgroundColor: '#0D59A9',
-          },
-          headerTintColor: '#fff',
-          drawerLabel: 'Attendance',
-          drawerIcon: ({color}) => (
-            <View style={styles.iconWidth}>
-              <IconUser name="clipboard-list" size={22} color={color} />
-            </View>
-          ),
-        }}
-        component={Attendance}
       />
       <Drawer.Screen
         name="settings"
@@ -250,7 +254,7 @@ function DrawerRoot() {
 function Routes() {
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="drawer_root">
+      <Stack.Navigator initialRouteName="get_started">
         <Stack.Screen
           name="get_started"
           options={{
@@ -359,6 +363,18 @@ function Routes() {
           component={EditEmployeeTabRoot}
         />
         <Stack.Screen
+          name="edit_technician_tab_root"
+          options={{
+            title: 'Edit Technician Details',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={EditTechnicianTabRoot}
+        />
+        <Stack.Screen
           name="create_attendance"
           options={{
             title: 'Create Attendance',
@@ -368,9 +384,9 @@ function Routes() {
             },
             headerTintColor: '#fff',
           }}
-            component={CreateAttendance}
-            />
-            <Stack.Screen
+          component={CreateAttendance}
+        />
+        <Stack.Screen
           name="edit_attendance"
           options={{
             title: 'Edit Attendance',
@@ -380,8 +396,8 @@ function Routes() {
             },
             headerTintColor: '#fff',
           }}
-            component={EditAttendance}
-            />
+          component={EditAttendance}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

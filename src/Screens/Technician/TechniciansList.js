@@ -82,11 +82,11 @@ export default function TechnicianList({navigation}) {
                     <Card style={styles.technicianCard}>
                       <TouchableOpacity
                         style={styles.technicianCardTouchable}
-                        onPress={() =>
+                        onPress={() => {
                           navigation.navigate('edit_technician_tab_root', {
                             techData: list,
-                          })
-                        }>
+                          });
+                        }}>
                         <View style={styles.cardMain}>
                           <View style={styles.imageStyle}>
                             <Image
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 10,
   },
-  containerView: {height: '88%',flex:1},
+  containerView: {height: '88%', flex: 1},
   viewBottom: {paddingBottom: 10, flex: 1},
   technicianCardTouchable: {
     height: 150,
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
     paddingLeft: 0,
   },
   imageStyle: {
-    width: 168,
+    width: 172,
     height: 123,
   },
   empName: {
@@ -189,6 +189,7 @@ const styles = StyleSheet.create({
     width: '100%',
     alignSelf: 'flex-start',
     paddingLeft: 37,
+    paddingBottom: 2,
   },
   empText: {
     fontWeight: 'bold',
@@ -206,11 +207,13 @@ const styles = StyleSheet.create({
   },
   editButton: {
     backgroundColor: '#0D59A9',
+    width:150,
     height: 40,
     borderRadius: 5,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
+    alignSelf:"flex-end"
   },
   createButtonText: {
     color: 'white',

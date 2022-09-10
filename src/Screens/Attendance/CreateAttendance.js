@@ -150,7 +150,7 @@ export default function CreateAttendance({navigation}) {
             <ScrollView keyboardShouldPersistTaps="handled">
               <View style={styles.topStyle}>
                 <KeyboardAvoidingView enabled>
-                  <Text style={styles.label}>Gender</Text>
+                  <Text style={styles.label}>User</Text>
                   <View style={styles.pickerSelectView}>
                     <RNPickerSelect
                       placeholder={{

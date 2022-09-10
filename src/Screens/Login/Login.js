@@ -11,16 +11,39 @@ import {
 } from 'react-native';
 import {Formik} from 'formik';
 import * as yup from 'yup';
+import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from '../../Api.js';
+import EyeIcon from 'react-native-vector-icons/FontAwesome5';
 
 export default function Login({navigation}) {
+  const [passwordShown, setPasswordShown] = useState(false);
+
+  const phoneRegExp =
+    /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
+
   const loginSchema = yup.object().shape({
-    phone: yup.string().required('Phone Number Is Required'),
-    password: yup.string().required('Password Is Required'),
+    phone: yup
+      .string()
+      .required('Phone Number is required')
+      .matches(phoneRegExp, 'Phone number is not valid')
+      .min(10, 'Enter valid phone number')
+      .max(10, 'Enter valid phone number'),
+    password: yup
+      .string()
+      .matches(
+        '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&])',
+        'Password Should contain Uppercase, Lowercase, Numbers and Special Characters',
+      )
+      .min(8, 'Password Required Minimum 8 characters')
+      .required('Password Is Required'),
   });
+
+  const passwordVisibility = () => {
+    setPasswordShown(!passwordShown);
+  };
 
   const loginSubmit = values => {
     Api.post('api/v1/user/login', {
@@ -29,6 +52,7 @@ export default function Login({navigation}) {
     })
       .then(async response => {
         const data = response?.data;
+        console.log('response.data', response.data)
 
         if (data.status == 'Created') {
           const userId = ['userId', data?.user?.id];
@@ -94,31 +118,39 @@ export default function Login({navigation}) {
                     onChangeText={handleChange('phone')}
                     onBlur={handleBlur('phone')}
                   />
-                  <Text
-                    type="error"
-                    style={styles.errorText}
-                    visible={errors.phone}>
-                    {touched.phone && errors.phone}
-                  </Text>
                 </View>
+                <HelperText
+                  type="error"
+                  style={styles.errorText}
+                  visible={errors.phone}>
+                  {touched.phone && errors.phone}
+                </HelperText>
+
                 <Text style={styles.label}>Password</Text>
-                <View style={styles.SectionStyle}>
+                <View style={styles.passwordSection}>
                   <TextInput
-                    style={styles.inputStyle}
+                    style={styles.passwordText}
                     name="password"
                     value={values.password}
                     placeholder="Password"
-                    secureTextEntry={true}
+                    secureTextEntry={passwordShown ? false : true}
                     onChangeText={handleChange('password')}
                     onBlur={handleBlur('password')}
                   />
-                  <Text
-                    type="error"
-                    style={styles.errorText}
-                    visible={errors.password}>
-                    {touched.password && errors.password}
-                  </Text>
+                  <EyeIcon
+                    name={passwordShown ? 'eye-slash' : 'eye'}
+                    size={22}
+                    color={'black'}
+                    onPress={() => passwordVisibility()}
+                  />
                 </View>
+                <HelperText
+                  type="error"
+                  visible={errors.password}
+                  style={styles.errorText}>
+                  {touched.password && errors.password}
+                </HelperText>
+
                 <View style={styles.SectionStyle}>
                   <TouchableOpacity
                     style={styles.buttonStyle}
@@ -145,13 +177,27 @@ export default function Login({navigation}) {
 const styles = StyleSheet.create({
   mainBody: {
     flex: 1,
-    backgroundColor:"white"
+    backgroundColor: 'white',
   },
   label: {
     fontWeight: '500',
     fontSize: 15,
     paddingLeft: 20,
     color: '#0D59A9',
+  },
+  passwordText: {width: 280},
+  passwordSection: {
+    borderWidth: 1,
+    borderColor: 'black',
+    height: 45,
+    width: '90%',
+    borderRadius: 5,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    alignSelf: 'center',
+    paddingLeft: 8,
+    paddingRight: 15,
   },
   cardView: {
     height: 150,
@@ -177,7 +223,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop:10
+    marginTop: 10,
   },
   buttonTextStyle: {
     color: '#ffffff',
@@ -218,7 +264,10 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   errorText: {
-    fontSize: 10,
+    fontSize: 12,
     color: 'red',
+    paddingLeft: 20,
+    paddingTop: 0,
+    paddingBottom: 5,
   },
 });
