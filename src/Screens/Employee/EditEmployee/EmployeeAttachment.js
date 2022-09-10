@@ -22,6 +22,8 @@ export default function EmployeeAttachment(props) {
     props?.route?.params.employeeDetails?.id,
   );
 
+  const [imageType, setImageType] = useState('');
+
   useEffect(() => {
     getKycDocument();
   }, []);
@@ -45,15 +47,16 @@ export default function EmployeeAttachment(props) {
       if (response.didCancel) {
         null;
       } else {
-        const source = {
-          uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
-        };
+        const source = response.assets[0].base64;
+
         setImageUrl(source);
         setImageName(response.assets[0].fileName);
+        setImageType(response.assets[0].type);
 
         Api.post('/api/v1/employee/attachment/upload', {
           name: response.assets[0].fileName,
           image: source,
+          imageType: imageType,
           userId: employeeId,
         }).then(res => {
           getKycDocument();

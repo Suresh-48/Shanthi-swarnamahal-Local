@@ -91,7 +91,11 @@ export default function TechnicianList({navigation}) {
                           <View style={styles.imageStyle}>
                             <Image
                               style={styles.cardImage}
-                              source={require('../../Images/demo.png')}
+                              source={
+                                list.imageUrl
+                                  ? {uri: list.imageUrl}
+                                  : require('../../Images/demo.png')
+                              }
                             />
                           </View>
                           <View style={styles.cardRight}>
@@ -148,7 +152,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 10,
   },
-  containerView: {height: '88%',flex:1},
+  containerView: {height: '88%', flex: 1},
   viewBottom: {paddingBottom: 10, flex: 1},
   technicianCardTouchable: {
     height: 150,

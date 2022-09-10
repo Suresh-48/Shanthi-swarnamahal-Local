@@ -21,9 +21,11 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 
 export default function CreateEmployee({navigation}) {
-  const [imageuri, setImageuri] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
   const [joiningDate, setJoiningDate] = useState('');
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+  const [imageType, setImageType] = useState('');
+  const [imagePreview, setImagePreview] = useState('');
 
   const errorHandlingSchema = yup.object().shape({
     name: yup.string().required('Name is required'),
@@ -61,7 +63,7 @@ export default function CreateEmployee({navigation}) {
     department: yup.string().required('Department is required'),
     address: yup.string().required('Address is required'),
     aadhar: yup.string().required('Aadhar card number is required'),
-    image: imageuri ? null : yup.string().required('Image is required'),
+    image: imageUrl ? null : yup.string().required('Image is required'),
     panCard: yup.string().required('Pan card number is required'),
     joiningDate: yup.string().required('Joining date is required'),
     // resignedDate: yup.string().required('Resigned date is required'),
@@ -93,10 +95,13 @@ export default function CreateEmployee({navigation}) {
       if (response.didCancel) {
         null;
       } else {
-        const source = {
+        const source = response.assets[0].base64;
+        const imagePreview = {
           uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
         };
-        setImageuri(source);
+        setImagePreview(imagePreview);
+        setImageUrl(source);
+        setImageType(response.assets[0].type);
       }
     });
   };
@@ -120,10 +125,11 @@ export default function CreateEmployee({navigation}) {
     }).then(res => {
       const data = res?.data;
       const employeeId = res?.data?.user?.id;
-      // Api.put('api/v1/user/image/upload', {
-      //   employeeId: employeeId,
-      //   image: imageuri,
-      // }).then(res => {});
+      Api.put('api/v1/user/image/upload', {
+        employeeId: employeeId,
+        image: imageUrl,
+        imageType: imageType,
+      });
       if (data?.status == 'Created') {
         navigation.navigate('employee_list');
         resetForm({values: ''});
@@ -148,13 +154,13 @@ export default function CreateEmployee({navigation}) {
           jobTitle: '',
           department: '',
           address: '',
-          image: imageuri ? null : '',
+          image: imageUrl ? null : '',
           aadhar: '',
           panCard: '',
           joiningDate: '',
           // resignedDate: '',
         }}
-        validationSchema={errorHandlingSchema}
+        //  validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
           submit(values, {resetForm});
         }}>
@@ -369,7 +375,7 @@ export default function CreateEmployee({navigation}) {
 
                   <Text style={styles.label}>Upload Image</Text>
                   <View style={styles.uploadImage}>
-                    {imageuri === '' ? (
+                    {imageUrl === '' ? (
                       <TouchableOpacity
                         name="image"
                         onPress={() => {
@@ -385,7 +391,7 @@ export default function CreateEmployee({navigation}) {
                       <View style={styles.alignWidth}>
                         <TouchableOpacity>
                           <Image
-                            source={imageuri}
+                            source={imagePreview}
                             style={styles.uploadImageStyle}
                           />
                         </TouchableOpacity>
@@ -397,14 +403,14 @@ export default function CreateEmployee({navigation}) {
                           </TouchableOpacity>
                           <TouchableOpacity
                             style={styles.removeButton}
-                            onPress={() => setImageuri('')}>
+                            onPress={() => setImageUrl('')}>
                             <Text style={styles.imageUpload}>Remove Image</Text>
                           </TouchableOpacity>
                         </View>
                       </View>
                     )}
                   </View>
-                  {imageuri === '' ? (
+                  {imageUrl === '' ? (
                     <HelperText
                       type="error"
                       visible={errors.image}

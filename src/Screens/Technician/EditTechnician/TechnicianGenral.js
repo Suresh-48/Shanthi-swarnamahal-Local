@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   StyleSheet,
   TextInput,
@@ -18,7 +18,9 @@ import {launchImageLibrary} from 'react-native-image-picker';
 import Api from '../../../Api';
 
 export default function EditTechnician(props) {
-  const [imageuri, setImageuri] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
+  const [imageType, setImageType] = useState('');
+  const [imagePreview, setImagePreview] = useState('');
   const [technicianData, setTechnicianData] = useState(
     props?.route?.params?.techData,
   );
@@ -35,9 +37,21 @@ export default function EditTechnician(props) {
     address: yup.string().required('Address is required'),
     typeOfService: yup.string().required('Service is required'),
     gender: yup.string().required('Gender is required'),
-    image: imageuri ? null : yup.string().required('Image is required'),
+    image: imageUrl ? null : yup.string().required('Image is required'),
     remarks: yup.string().required('Remarks is required'),
   });
+
+  useEffect(() => {
+    getTechniciansData();
+  }, []);
+
+  const getTechniciansData = () => {
+    Api.get(`api/v1/technician/${technicianId}`).then(res => {
+      const data = res.data.data.getOne;
+      setTechnicianData(data);
+      setImageUrl(data.imageUrl);
+    });
+  };
 
   const imageUpload = () => {
     let options = {
@@ -51,10 +65,13 @@ export default function EditTechnician(props) {
       if (response.didCancel) {
         null;
       } else {
-        const source = {
+        const source = response.assets[0].base64;
+        const imagePreview = {
           uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
         };
-        setImageuri(source);
+        setImagePreview(imagePreview);
+        setImageUrl(source);
+        setImageType(response.assets[0].type);
       }
     });
   };
@@ -71,6 +88,11 @@ export default function EditTechnician(props) {
       billingImage: '',
       remarks: values.remarks,
     }).then(res => {
+      Api.put('api/v1/technician/image/upload', {
+        technicianId: technicianId,
+        image: imageUrl,
+        imageType: imageType,
+      });
       props.navigation.navigate('technician_list');
     });
   };
@@ -79,13 +101,13 @@ export default function EditTechnician(props) {
     <View style={styles.mainView}>
       <Formik
         initialValues={{
-          name: 'name',
-          phone: 'phone',
-          address: 'address',
-          gender: 'gender',
-          typeOfService: 'typeOfService',
-          image: imageuri ? null : '',
-          remarks: 'remarks',
+          name: technicianData?.name,
+          phone: technicianData?.phone,
+          address: technicianData?.address,
+          gender: technicianData?.gender,
+          typeOfService: technicianData?.typeOfService,
+          image: technicianData?.imageUrl,
+          remarks: technicianData?.remarks,
         }}
         validationSchema={errorHandlingSchema}
         onSubmit={values => {
@@ -223,8 +245,9 @@ export default function EditTechnician(props) {
                   </HelperText>
 
                   <Text style={styles.label}>Upload Image</Text>
+
                   <View style={styles.uploadImage}>
-                    {imageuri === '' ? (
+                    {imageUrl === '' || imageUrl === undefined ? (
                       <TouchableOpacity
                         name="image"
                         onPress={() => {
@@ -240,7 +263,9 @@ export default function EditTechnician(props) {
                       <View style={styles.alignWidth}>
                         <TouchableOpacity>
                           <Image
-                            source={imageuri}
+                            source={
+                              imagePreview ? imagePreview : {uri: imageUrl}
+                            }
                             style={styles.uploadImageStyle}
                           />
                         </TouchableOpacity>
@@ -252,14 +277,14 @@ export default function EditTechnician(props) {
                           </TouchableOpacity>
                           <TouchableOpacity
                             style={styles.removeButton}
-                            onPress={() => setImageuri('')}>
+                            onPress={() => setImageUrl('')}>
                             <Text style={styles.imageUpload}>Remove Image</Text>
                           </TouchableOpacity>
                         </View>
                       </View>
                     )}
                   </View>
-                  {imageuri === '' ? (
+                  {imageUrl === '' ? (
                     <HelperText
                       type="error"
                       visible={errors.image}
@@ -294,18 +319,6 @@ export default function EditTechnician(props) {
                     style={styles.errorText}>
                     {touched.remarks && errors.remarks}
                   </HelperText>
-
-                  <View>
-                    <TouchableOpacity
-                      style={styles.attachmentButton}
-                      onPress={() =>
-                        props.navigation.navigate('technician_Attachment', {
-                          techData: technicianData,
-                        })
-                      }>
-                      <Text style={styles.createButtonText}>Attachments</Text>
-                    </TouchableOpacity>
-                  </View>
 
                   <View style={styles.createSectionStyle}>
                     <TouchableOpacity
@@ -410,18 +423,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 20,
   },
-  attachmentButton: {
-    backgroundColor: '#0D59A9',
-    width: '25%',
-    height: 40,
-    borderRadius: 3,
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    alignSelf: 'flex-end',
-    marginRight: 10,
-    marginTop: 20,
-  },
+
   createButtonText: {
     color: 'white',
     fontWeight: 'bold',

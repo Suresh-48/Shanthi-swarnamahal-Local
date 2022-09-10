@@ -21,7 +21,6 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 
 export default function EmployeeGeneral(props) {
-  const [imageuri, setImageuri] = useState('');
   const [joiningDate, setJoiningDate] = useState('');
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [employeeDetails, setEmployeeDetails] = useState(
@@ -31,6 +30,11 @@ export default function EmployeeGeneral(props) {
   const [employeeId, setEmployeeId] = useState(
     props?.route?.params?.employeeDetails.id,
   );
+  const [imageUrl, setImageUrl] = useState(
+    props?.route?.params?.employeeDetails.imageUrl,
+  );
+  const [imageType, setImageType] = useState('');
+  const [imagePreview, setImagePreview] = useState('');
 
   const errorHandlingSchema = yup.object().shape({
     name: yup.string().required('Name is required'),
@@ -67,7 +71,7 @@ export default function EmployeeGeneral(props) {
     jobTitle: yup.string().required('Job Title is required'),
     department: yup.string().required('Department is required'),
     address: yup.string().required('Address is required'),
-    image: imageuri ? null : yup.string().required('Image is required'),
+    image: imageUrl ? null : yup.string().required('Image is required'),
     aadhar: yup.string().required('Aadhar card number is required'),
     panCard: yup.string().required('Pan card number is required'),
     joiningDate: yup.string().required('Joining date is required'),
@@ -100,10 +104,13 @@ export default function EmployeeGeneral(props) {
       if (response.didCancel) {
         null;
       } else {
-        const source = {
+        const source = response.assets[0].base64;
+        const imagePreview = {
           uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
         };
-        setImageuri(source);
+        setImagePreview(imagePreview);
+        setImageUrl(source);
+        setImageType(response.assets[0].type);
       }
     });
   };
@@ -144,11 +151,7 @@ export default function EmployeeGeneral(props) {
           jobTitle: employeeDetails.jobTitle,
           department: employeeDetails.department,
           address: employeeDetails.address,
-          image: imageuri
-            ? null
-            : employeeDetails.imageuri
-            ? employeeDetails.imageuri
-            : '',
+          image: employeeDetails.imageUrl ? employeeDetails.imageUrl : '',
           aadhar: employeeDetails.aadharCard,
           panCard: employeeDetails.panCard,
           joiningDate: employeeDetails.joiningDate,
@@ -370,7 +373,7 @@ export default function EmployeeGeneral(props) {
 
                   <Text style={styles.label}>Upload Image</Text>
                   <View style={styles.uploadImage}>
-                    {imageuri === '' ? (
+                    {imageUrl === '' ? (
                       <TouchableOpacity
                         name="image"
                         onPress={() => {
@@ -386,7 +389,9 @@ export default function EmployeeGeneral(props) {
                       <View style={styles.alignWidth}>
                         <TouchableOpacity>
                           <Image
-                            source={imageuri}
+                            source={
+                              imagePreview ? imagePreview : {uri: imageUrl}
+                            }
                             style={styles.uploadImageStyle}
                           />
                         </TouchableOpacity>
@@ -398,14 +403,14 @@ export default function EmployeeGeneral(props) {
                           </TouchableOpacity>
                           <TouchableOpacity
                             style={styles.removeButton}
-                            onPress={() => setImageuri('')}>
+                            onPress={() => setImageUrl('')}>
                             <Text style={styles.imageUpload}>Remove Image</Text>
                           </TouchableOpacity>
                         </View>
                       </View>
                     )}
                   </View>
-                  {imageuri === '' ? (
+                  {imageUrl === '' ? (
                     <HelperText
                       type="error"
                       visible={errors.image}
@@ -498,7 +503,7 @@ export default function EmployeeGeneral(props) {
                         mode="date"
                         onConfirm={handleDateConfirm}
                         onCancel={hideDatePicker}
-                        value={values.joiningDate }
+                        value={values.joiningDate}
                       />
                     </TouchableOpacity>
                   </View>
