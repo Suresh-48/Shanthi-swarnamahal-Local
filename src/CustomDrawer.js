@@ -64,6 +64,7 @@ const CustomDrawer = props => {
 
   const getUserData = async () => {
     const userId = await AsyncStorage.getItem('userId');
+
     Api.get(`api/v1/user/${userId}`).then(res => {
       setUserId(res.data.userData.id);
       setImageUrl(res.data.userData.imageUrl);
@@ -117,7 +118,10 @@ const CustomDrawer = props => {
         <View style={styles.logOutStyle}>
           <TouchableOpacity
             style={styles.logOutButton}
-            onPress={() => props.navigation.navigate('login')}>
+            onPress={async () => {
+              props.navigation.navigate('login');
+              await AsyncStorage.clear();
+            }}>
             <LogoutIcon name="power-off" size={22} color="black" />
             <Text style={styles.logoutText}>Log Out</Text>
           </TouchableOpacity>

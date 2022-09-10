@@ -52,7 +52,6 @@ export default function Login({navigation}) {
     })
       .then(async response => {
         const data = response?.data;
-        console.log('response.data', response.data)
 
         if (data.status == 'Created') {
           const userId = ['userId', data?.user?.id];
@@ -61,8 +60,8 @@ export default function Login({navigation}) {
           const phone = ['phone', data?.user?.phone];
           const role = ['role', data?.user?.role];
 
-          // await AsyncStorage.multiSet([userId, name, email, phone, role]);
-          navigation.navigate('drawer_root');
+          await AsyncStorage.multiSet([userId, name, email, phone, role]);
+          navigation.navigate('drawer_root', {role: data?.user?.role});
         }
       })
       .catch(error => {

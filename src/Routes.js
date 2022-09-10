@@ -4,7 +4,6 @@ import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {createDrawerNavigator} from '@react-navigation/drawer';
 import {StyleSheet, View} from 'react-native';
 import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
 //COMPONENTS
 import Login from './Screens/Login/Login';
@@ -35,14 +34,13 @@ import IconTech from 'react-native-vector-icons/MaterialIcons';
 import IconSettings from 'react-native-vector-icons/Ionicons';
 import EditAttendance from './Screens/Attendance/EditAttendance';
 
+import {SUPER_ADMIN, ADMIN, EMPLOYEE, TECHNICIAN} from './Constants/role';
+
 const Drawer = createDrawerNavigator();
 
 const Stack = createNativeStackNavigator();
 
 const Tab = createMaterialTopTabNavigator();
-
-
-
 
 function EditEmployeeTabRoot(props) {
   return (
@@ -112,8 +110,76 @@ function EditTechnicianTabRoot(props) {
   );
 }
 
-function DrawerRoot() {
-  return (
+function DrawerRoot(props) {
+  const userRole = props?.route?.params?.role;
+
+  return userRole === EMPLOYEE ? (
+    <Drawer.Navigator
+      drawerContent={props => <CustomDrawer {...props} />}
+      initialRouteName="home_screen"
+      screenOptions={{
+        drawerActiveBackgroundColor: '#0D59A9',
+        drawerActiveTintColor: '#fff',
+        drawerInactiveTintColor: 'black',
+        drawerLabelStyle: {
+          marginLeft: -20,
+          fontFamily: 'Roboto-Medium',
+          fontSize: 16,
+          fontWeight: '600',
+        },
+      }}>
+      <Drawer.Screen
+        name="employee_list"
+        options={{
+          title: 'Employee List',
+          headerStyle: {
+            backgroundColor: '#0D59A9',
+          },
+          headerTintColor: '#fff',
+          drawerLabel: 'Employees',
+          drawerIcon: ({color}) => (
+            <View style={styles.iconWidth}>
+              <IconUser name="user-tie" size={22} color={color} />
+            </View>
+          ),
+        }}
+        component={EmployeesList}
+      />
+    </Drawer.Navigator>
+  ) : userRole === TECHNICIAN ? (
+    <Drawer.Navigator
+      drawerContent={props => <CustomDrawer {...props} />}
+      initialRouteName="home_screen"
+      screenOptions={{
+        drawerActiveBackgroundColor: '#0D59A9',
+        drawerActiveTintColor: '#fff',
+        drawerInactiveTintColor: 'black',
+        drawerLabelStyle: {
+          marginLeft: -20,
+          fontFamily: 'Roboto-Medium',
+          fontSize: 16,
+          fontWeight: '600',
+        },
+      }}>
+      <Drawer.Screen
+        name="technician_list"
+        options={{
+          title: 'Technicians List',
+          headerStyle: {
+            backgroundColor: '#0D59A9',
+          },
+          headerTintColor: '#fff',
+          drawerLabel: 'Technicians',
+          drawerIcon: ({color}) => (
+            <View style={styles.iconWidth}>
+              <IconTech name="handyman" size={22} color={color} />
+            </View>
+          ),
+        }}
+        component={TechniciansList}
+      />
+    </Drawer.Navigator>
+  ) : (
     <Drawer.Navigator
       drawerContent={props => <CustomDrawer {...props} />}
       initialRouteName="home_screen"
