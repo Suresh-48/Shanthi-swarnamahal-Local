@@ -6,7 +6,6 @@ import {SUPER_ADMIN, ADMIN, EMPLOYEE} from '../Constants/role';
 export default function UserCreation({navigation}) {
   return (
     <View style={styles.mainView}>
-      {console.log('adminnn', ADMIN)}
       <View style={styles.mainViewSec}>
         <View style={styles.viewContent}>
           <View style={styles.editSectionStyle}>
