@@ -52,11 +52,14 @@ const CustomDrawer = props => {
           employeeId: userId,
           image: imageUrl,
           imageType: imageType,
-        }).then(res => {
-          getKycDocument();
         });
       }
     });
+  };
+  //delete image
+  const deleteImage = () => {
+    Api.delete(`api/v1/user/image/remove/${userId}`);
+    getUserData();
   };
 
   const getUserData = async () => {
@@ -145,6 +148,7 @@ const CustomDrawer = props => {
                 style={[styles.button, styles.modalCloseButton]}
                 onPress={() => {
                   setImageUrl('');
+                  deleteImage();
                   setOpenModal(false);
                 }}>
                 <Text style={styles.createButtonText}>Remove Profile</Text>
