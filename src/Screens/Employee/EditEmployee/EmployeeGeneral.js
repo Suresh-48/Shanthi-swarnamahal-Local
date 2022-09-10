@@ -16,12 +16,13 @@ import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import {launchImageLibrary} from 'react-native-image-picker';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import Api from '../../../Api';
-import IconCalendar from 'react-native-vector-icons/FontAwesome';
+import EyeIcon from 'react-native-vector-icons/FontAwesome5';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 
 export default function EmployeeGeneral(props) {
   const [joiningDate, setJoiningDate] = useState('');
+  const [passwordShown, setPasswordShown] = useState(false);
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [employeeDetails, setEmployeeDetails] = useState(
     props?.route?.params?.employeeDetails,
@@ -36,6 +37,9 @@ export default function EmployeeGeneral(props) {
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
 
+  const phoneRegExp =
+    /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
+
   const errorHandlingSchema = yup.object().shape({
     name: yup.string().required('Name is required'),
     employeeId: yup.string().required('Employee id is required'),
@@ -48,9 +52,11 @@ export default function EmployeeGeneral(props) {
       .typeError('Gender is required')
       .required('Gender is required'),
     phoneNumber: yup
-      .number()
-      .typeError('Enter valid Number')
-      .required('Phone number is required'),
+      .string()
+      .required('Phone Number is required')
+      .matches(phoneRegExp, 'Phone number is not valid')
+      .min(10, 'Enter valid phone number')
+      .max(10, 'Enter valid phone number'),
 
     password: yup
       .string()
@@ -60,23 +66,30 @@ export default function EmployeeGeneral(props) {
       )
       .min(8, 'Password Required Minimum 8 characters')
       .required('Password Is Required'),
-    confirmPassword: yup
-      .string()
-      .oneOf([yup.ref('password'), null], 'Passwords must match')
-      .matches(
-        '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&])',
-        'Confirm Password Should contain Uppercase, Lowercase, Numbers and Special Characters',
-      )
-      .required('Confirm Password Is Required'),
+    // confirmPassword: yup
+    //   .string()
+    //   .oneOf([yup.ref('password'), null], 'Passwords must match')
+    //   .matches(
+    //     '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&])',
+    //     'Confirm Password Should contain Uppercase, Lowercase, Numbers and Special Characters',
+    //   )
+    //   .required('Confirm Password Is Required'),
     jobTitle: yup.string().required('Job Title is required'),
     department: yup.string().required('Department is required'),
     address: yup.string().required('Address is required'),
     image: imageUrl ? null : yup.string().required('Image is required'),
     aadhar: yup.string().required('Aadhar card number is required'),
     panCard: yup.string().required('Pan card number is required'),
-    joiningDate: yup.string().required('Joining date is required'),
+    joiningDate: yup
+      .string()
+      .typeError('Joining date is required')
+      .required('Joining date is required'),
     // resignedDate: yup.string().required('Resigned date is required'),
   });
+
+  const passwordVisibility = () => {
+    setPasswordShown(!passwordShown);
+  };
 
   //Date
   const showDatePicker = () => {
@@ -124,16 +137,16 @@ export default function EmployeeGeneral(props) {
       gender: values.gender,
       phone: values.phoneNumber,
       password: values.password,
-      confirmPassword: values.confirmPassword,
+      // confirmPassword: values.confirmPassword,
       jobTitle: values.jobTitle,
       department: values.department,
       address: values.address,
       aadharCard: values.aadhar,
       panCard: values.panCard,
-      joiningDate: values.joiningDate,
+      joiningDate: joiningDate,
       // resignedDate: values.resignedDate,
     }).then(res => {
-      props.navigation.navigate('employee_list');
+      alert(res?.data?.message);
     });
   };
 
@@ -147,7 +160,7 @@ export default function EmployeeGeneral(props) {
           gender: employeeDetails.gender,
           phoneNumber: employeeDetails.phone,
           password: employeeDetails.password,
-          confirmPassword: employeeDetails.confirmPassword,
+          // confirmPassword: employeeDetails.confirmPassword,
           jobTitle: employeeDetails.jobTitle,
           department: employeeDetails.department,
           address: employeeDetails.address,
@@ -271,15 +284,21 @@ export default function EmployeeGeneral(props) {
                   </HelperText>
 
                   <Text style={styles.label}>Password</Text>
-                  <View style={styles.SectionStyle}>
+                  <View style={styles.passwordSection}>
                     <TextInput
-                      style={styles.inputStyle}
+                      style={styles.passwordText}
                       name="password"
                       value={values.password}
                       placeholder="Password"
-                      secureTextEntry={true}
+                      secureTextEntry={passwordShown ? false : true}
                       onChangeText={handleChange('password')}
                       onBlur={handleBlur('password')}
+                    />
+                    <EyeIcon
+                      name={passwordShown ? 'eye-slash' : 'eye'}
+                      size={22}
+                      color={'black'}
+                      onPress={() => passwordVisibility()}
                     />
                   </View>
                   <HelperText
@@ -289,7 +308,7 @@ export default function EmployeeGeneral(props) {
                     {touched.password && errors.password}
                   </HelperText>
 
-                  <Text style={styles.label}>Confirm Password</Text>
+                  {/* <Text style={styles.label}>Confirm Password</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
                       style={styles.inputStyle}
@@ -306,7 +325,7 @@ export default function EmployeeGeneral(props) {
                     visible={errors.confirmPassword}
                     style={styles.errorText}>
                     {touched.confirmPassword && errors.confirmPassword}
-                  </HelperText>
+                  </HelperText> */}
 
                   <Text style={styles.label}>Job Title</Text>
                   <View style={styles.SectionStyle}>
@@ -477,7 +496,7 @@ export default function EmployeeGeneral(props) {
                     <TouchableOpacity
                       style={styles.dateInputStyle}
                       onPress={showDatePicker}>
-                      <IconCalendar name="calendar" size={22} color="#0D59A9" />
+                      <Icon name="calendar" size={22} color="#0D59A9" />
                       <Text
                         style={
                           !joiningDate
@@ -566,6 +585,20 @@ const styles = StyleSheet.create({
     paddingLeft: 20,
     color: '#0D59A9',
     marginBottom: -5,
+  },
+  passwordText: {width: 280},
+  passwordSection: {
+    borderWidth: 1,
+    borderColor: 'black',
+    height: 45,
+    width: '90%',
+    borderRadius: 5,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    alignSelf: 'center',
+    paddingLeft: 8,
+    paddingRight: 15,
   },
   SectionStyle: {
     width: '100%',

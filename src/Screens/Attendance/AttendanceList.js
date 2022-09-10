@@ -127,12 +127,13 @@ const styles = StyleSheet.create({
   },
   editButton: {
     backgroundColor: '#0D59A9',
-    width: 150,
+    width:150,
     height: 40,
     borderRadius: 5,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
+    alignSelf:"flex-end"
   },
   createButtonText: {
     color: 'white',
