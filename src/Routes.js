@@ -359,6 +359,18 @@ function Routes() {
           component={EditEmployeeTabRoot}
         />
         <Stack.Screen
+          name="edit_technician_tab_root"
+          options={{
+            title: 'Edit Technician Details',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={EditTechnicianTabRoot}
+        />
+        <Stack.Screen
           name="create_attendance"
           options={{
             title: 'Create Attendance',
@@ -368,9 +380,9 @@ function Routes() {
             },
             headerTintColor: '#fff',
           }}
-            component={CreateAttendance}
-            />
-            <Stack.Screen
+          component={CreateAttendance}
+        />
+        <Stack.Screen
           name="edit_attendance"
           options={{
             title: 'Edit Attendance',
@@ -380,8 +392,8 @@ function Routes() {
             },
             headerTintColor: '#fff',
           }}
-            component={EditAttendance}
-            />
+          component={EditAttendance}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

@@ -18,7 +18,9 @@ import Api from '../../Api';
 import {launchImageLibrary} from 'react-native-image-picker';
 
 export default function CreateTechnician({navigation}) {
-  const [imageuri, setImageuri] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
+  const [imageType, setImageType] = useState('');
+  const [imagePreview, setImagePreview] = useState('');
 
   const errorHandlingSchema = yup.object().shape({
     name: yup.string().required('Technician name is required'),
@@ -29,7 +31,7 @@ export default function CreateTechnician({navigation}) {
     gender: yup.string().required('Gender is required'),
     address: yup.string().required('Address is required'),
     typeOfService: yup.string().required('Service is required'),
-    image: imageuri ? null : yup.string().required('Image is required'),
+    image: imageUrl ? null : yup.string().required('Image is required'),
     remarks: yup.string().required('Remarks is required'),
   });
 
@@ -45,10 +47,13 @@ export default function CreateTechnician({navigation}) {
       if (response.didCancel) {
         null;
       } else {
-        const source = {
+        const source = response.assets[0].base64;
+        const imagePreview = {
           uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
         };
-        setImageuri(source);
+        setImagePreview(imagePreview);
+        setImageUrl(source);
+        setImageType(response.assets[0].type);
       }
     });
   };
@@ -63,11 +68,13 @@ export default function CreateTechnician({navigation}) {
       remarks: values.remarks,
     }).then(response => {
       const data = response?.data;
-      const technicianId = response?.data?.user?.id;
-      // Api.put('api/v1/technician/image/upload', {
-      //   technicianId: technicianId,
-      //   image: imageuri,
-      // }).then(res => {});
+      const technicianId = response?.data?.technicianData?.id;
+
+      Api.put('api/v1/technician/image/upload', {
+        technicianId: technicianId,
+        image: imageUrl,
+        imageType: imageType,
+      });
 
       if (data.status == 'Created') {
         navigation.navigate('technician_list');
@@ -88,12 +95,12 @@ export default function CreateTechnician({navigation}) {
           gender: 'Male',
           typeOfService: '',
           address: '',
-          image: imageuri ? null : '',
+          image: imageUrl ? null : '',
           remarks: '',
         }}
         validationSchema={errorHandlingSchema}
-        onSubmit={(values,{resetForm}) => {
-          submit(values,{resetForm});
+        onSubmit={(values, {resetForm}) => {
+          submit(values, {resetForm});
         }}>
         {({
           handleChange,
@@ -228,7 +235,7 @@ export default function CreateTechnician({navigation}) {
 
                   <Text style={styles.label}>Upload Image</Text>
                   <View style={styles.uploadImage}>
-                    {imageuri === '' ? (
+                    {imagePreview === '' ? (
                       <TouchableOpacity
                         name="image"
                         onPress={() => {
@@ -244,7 +251,7 @@ export default function CreateTechnician({navigation}) {
                       <View style={styles.alignWidth}>
                         <TouchableOpacity>
                           <Image
-                            source={imageuri}
+                            source={imagePreview}
                             style={styles.uploadImageStyle}
                           />
                         </TouchableOpacity>
@@ -256,14 +263,14 @@ export default function CreateTechnician({navigation}) {
                           </TouchableOpacity>
                           <TouchableOpacity
                             style={styles.removeButton}
-                            onPress={() => setImageuri('')}>
+                            onPress={() => setImagePreview('')}>
                             <Text style={styles.imageUpload}>Remove Image</Text>
                           </TouchableOpacity>
                         </View>
                       </View>
                     )}
                   </View>
-                  {imageuri === '' ? (
+                  {imagePreview === '' ? (
                     <HelperText
                       type="error"
                       visible={errors.image}

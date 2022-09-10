@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   Image,
   ImageBackground,
@@ -17,10 +17,16 @@ import LogoutIcon from 'react-native-vector-icons/FontAwesome';
 import CancelIcon from 'react-native-vector-icons/Feather';
 import {Avatar} from 'react-native-paper';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import Api from './Api';
 
 const CustomDrawer = props => {
   const [openModal, setOpenModal] = useState(false);
-  const [imageuri, setImageuri] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
+  const [userName, setUserName] = useState('');
+  const [imageType, setImageType] = useState('');
+  const [userId, setUserId] = useState('');
+  const [imagePreview, setImagePreview] = useState('');
 
   const imageUpload = () => {
     let options = {
@@ -34,31 +40,54 @@ const CustomDrawer = props => {
       if (response.didCancel) {
         null;
       } else {
-        const source = {
+        const source = response.assets[0].base64;
+        const imagePreview = {
           uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
         };
-        setImageuri(source);
-        setOpenModal(false);
+        setImagePreview(imagePreview);
+        setImageUrl(source);
+        setImageType(response.assets[0].type);
+
+        Api.put('/api/v1/user/image/upload', {
+          employeeId: userId,
+          image: imageUrl,
+          imageType: imageType,
+        });
       }
     });
   };
+  //delete image
+  const deleteImage = () => {
+    Api.delete(`api/v1/user/image/remove/${userId}`);
+    getUserData();
+  };
+
+  const getUserData = async () => {
+    const userId = await AsyncStorage.getItem('userId');
+    Api.get(`api/v1/user/${userId}`).then(res => {
+      setUserId(res.data.userData.id);
+      setImageUrl(res.data.userData.imageUrl);
+      setUserName(res.data.userData.name);
+    });
+  };
+
+  useEffect(() => {
+    getUserData();
+  }, []);
 
   return (
     <View style={{flex: 1, backgroundColor: '#c8c9ca'}}>
       <View style={styles.imageContent}>
         <View style={styles.viewSec}>
-          {imageuri === '' ? (
+          {imageUrl === '' || imageUrl === undefined ? (
             <Avatar.Text
               size={126}
-              label={
-                'dhuruvan'.toUpperCase().substring(0, 1) +
-                'vikram'.toUpperCase().substring(0, 1)
-              }
+              label={userName.toUpperCase().substring(0, 2)}
               style={styles.avatarImage}
             />
           ) : (
             <Avatar.Image
-              source={imageuri}
+              source={imagePreview ? imagePreview : {uri: imageUrl}}
               size={126}
               style={styles.avatarImage}
             />
@@ -74,7 +103,7 @@ const CustomDrawer = props => {
               }}
             />
           </View>
-          <Text style={styles.iconText}>Dhuruvan Vikram</Text>
+          <Text style={styles.iconText}>{userName}</Text>
         </View>
       </View>
       <DrawerContentScrollView
@@ -118,7 +147,8 @@ const CustomDrawer = props => {
               <TouchableOpacity
                 style={[styles.button, styles.modalCloseButton]}
                 onPress={() => {
-                  setImageuri('');
+                  setImageUrl('');
+                  deleteImage();
                   setOpenModal(false);
                 }}>
                 <Text style={styles.createButtonText}>Remove Profile</Text>
