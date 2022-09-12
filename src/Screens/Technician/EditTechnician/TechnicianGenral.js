@@ -14,15 +14,11 @@ import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import {Formik} from 'formik';
 import * as yup from 'yup';
-import {launchImageLibrary} from 'react-native-image-picker';
 import Api from '../../../Api';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 
 export default function EditTechnician(props) {
-  const [imageUrl, setImageUrl] = useState('');
-  const [imageType, setImageType] = useState('');
-  const [imagePreview, setImagePreview] = useState('');
   const [technicianData, setTechnicianData] = useState(
     props?.route?.params?.techData,
   );
@@ -46,7 +42,6 @@ export default function EditTechnician(props) {
       .max(10, 'Enter valid phone number'),
     // address: yup.string().required('Address is required'),
     typeOfService: yup.string().required('Service is required'),
-    image: imageUrl ? null : yup.string().required('Image is required'),
     remarks: yup.string().required('Remarks is required'),
     nextDueDate: yup.string().required('Next due date is required'),
     warrenty: yup.string().required('Warrenty is required'),
@@ -74,30 +69,6 @@ export default function EditTechnician(props) {
     Api.get(`api/v1/technician/${technicianId}`).then(res => {
       const data = res.data.data.getOne;
       setTechnicianData(data);
-      setImageUrl(data.imageUrl);
-    });
-  };
-
-  const imageUpload = () => {
-    let options = {
-      storageOPtions: {
-        path: 'images',
-        mediaType: 'photo',
-      },
-      includeBase64: true,
-    };
-    launchImageLibrary(options, response => {
-      if (response.didCancel) {
-        null;
-      } else {
-        const source = response.assets[0].base64;
-        const imagePreview = {
-          uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
-        };
-        setImagePreview(imagePreview);
-        setImageUrl(source);
-        setImageType(response.assets[0].type);
-      }
     });
   };
 
@@ -114,11 +85,6 @@ export default function EditTechnician(props) {
       billingImage: '',
       remarks: values.remarks,
     }).then(res => {
-      Api.put('api/v1/technician/image/upload', {
-        technicianId: technicianId,
-        image: imageUrl,
-        imageType: imageType,
-      });
       alert(res?.data?.message);
     });
   };
@@ -134,7 +100,6 @@ export default function EditTechnician(props) {
           typeOfService: technicianData?.typeOfService,
           nextDueDate: technicianData?.nextDueDate,
           warrenty:technicianData?.warrenty,
-          image: technicianData?.imageUrl,
           remarks: technicianData?.remarks,
         }}
         validationSchema={errorHandlingSchema}
@@ -312,55 +277,6 @@ export default function EditTechnician(props) {
                     {touched.address && errors.address}
                   </HelperText> */}
 
-                  <Text style={styles.label}>Upload Image</Text>
-
-                  <View style={styles.uploadImage}>
-                    {imageUrl === '' || imageUrl === undefined ? (
-                      <TouchableOpacity
-                        name="image"
-                        onPress={() => {
-                          imageUpload();
-                        }}
-                        style={styles.eventImage}>
-                        <Icon name="cloud-upload" size={40} color="#0D59A9" />
-                        <Text name="image" style={styles.eventImageText}>
-                          Upload Image
-                        </Text>
-                      </TouchableOpacity>
-                    ) : (
-                      <View style={styles.alignWidth}>
-                        <TouchableOpacity>
-                          <Image
-                            source={
-                              imagePreview ? imagePreview : {uri: imageUrl}
-                            }
-                            style={styles.uploadImageStyle}
-                          />
-                        </TouchableOpacity>
-                        <View style={styles.imageView}>
-                          <TouchableOpacity
-                            style={styles.uploadButton}
-                            onPress={() => imageUpload()}>
-                            <Text style={styles.imageUpload}>Upload Image</Text>
-                          </TouchableOpacity>
-                          <TouchableOpacity
-                            style={styles.removeButton}
-                            onPress={() => setImageUrl('')}>
-                            <Text style={styles.imageUpload}>Remove Image</Text>
-                          </TouchableOpacity>
-                        </View>
-                      </View>
-                    )}
-                  </View>
-                  {imageUrl === '' ? (
-                    <HelperText
-                      type="error"
-                      visible={errors.image}
-                      style={styles.errorText}>
-                      {touched.image && errors.image}
-                    </HelperText>
-                  ) : null}
-
                   <Text style={styles.addressLabel}>Remarks</Text>
                   <View style={styles.sectionStyle}>
                     <Input
@@ -420,11 +336,6 @@ const styles = StyleSheet.create({
     paddingLeft: 20,
     color: '#0D59A9',
     marginBottom: -5,
-  },
-  imageUpload: {
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 13,
   },
   sectionStyle: {
     width: '100%',

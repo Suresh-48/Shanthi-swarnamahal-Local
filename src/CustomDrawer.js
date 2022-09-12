@@ -145,7 +145,10 @@ const CustomDrawer = props => {
             <View style={styles.modalButtonOne}>
               <TouchableOpacity
                 style={[styles.button, styles.modalCloseButton]}
-                onPress={() => imageUpload()}>
+                onPress={() => {
+                  imageUpload();
+                  setOpenModal(false);
+                }}>
                 <Text style={styles.createButtonText}>Choose Profile</Text>
               </TouchableOpacity>
             </View>
