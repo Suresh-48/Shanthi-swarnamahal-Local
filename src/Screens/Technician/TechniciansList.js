@@ -13,7 +13,6 @@ import {Card} from 'react-native-paper';
 import {useIsFocused} from '@react-navigation/native';
 import Api from '../../Api';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
-import {value} from 'deprecated-react-native-prop-types/DeprecatedTextInputPropTypes';
 
 export default function TechnicianList({navigation}) {
   const [technicianData, setTechnicianData] = useState([]);
