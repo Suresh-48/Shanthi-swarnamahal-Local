@@ -61,7 +61,7 @@ export default function AttendanceList({navigation}) {
                     <View style={styles.mainContent}>
                       <View>
                         <Image
-                          source={require('../../Images/demo.png')}
+                          source={require('../../Images/NoImg.png')}
                           style={styles.imageRound}
                         />
                       </View>

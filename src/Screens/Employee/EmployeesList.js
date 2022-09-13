@@ -21,27 +21,16 @@ export default function EmployeeList({navigation}) {
 
   const isFocused = useIsFocused();
 
-  const getEmployeeData = () => {
+  const getEmployeeData = values => {
     Api.get(`api/v1/user/employee/list`, {
       params: {
         role: 'employee',
-      },
-    }).then(res => {
-      const EmployeeData = res?.data?.userData;
-      setEmployeeData(EmployeeData);
-      setIsLoading(false);
-    });
-  };
-
-  const userSearchData = values => {
-    Api.get('api/v1/user/search', {
-      params: {
         text: values,
-        role: 'employee',
       },
     }).then(res => {
-      const EmployeeData = res?.data?.searchData;
-      setEmployeeData(...EmployeeData);
+      const employeeData = res?.data?.userData;
+      setEmployeeData(...employeeData);
+      setIsLoading(false);
     });
   };
 
@@ -49,9 +38,9 @@ export default function EmployeeList({navigation}) {
     if (isFocused) {
       getEmployeeData();
     }
-    return ()=>{
+    return () => {
       setIsLoading(true);
-    }
+    };
   }, [isFocused]);
 
   return (
@@ -73,7 +62,7 @@ export default function EmployeeList({navigation}) {
               <TextInput
                 placeholder="Search Employee..."
                 onChangeText={values => {
-                  userSearchData(values);
+                  getEmployeeData(values);
                   setSearchValue(values);
                 }}
                 value={searchValue}
@@ -83,13 +72,10 @@ export default function EmployeeList({navigation}) {
           </View>
 
           <View style={styles.containerView}>
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              >
+            <ScrollView keyboardShouldPersistTaps="handled">
               {employeeData?.length > 0 ? (
                 employeeData?.map(list => (
                   <Card style={styles.technicianCard}>
-                    {console.log('list', list)}
                     <TouchableOpacity
                       style={styles.technicianCardTouchable}
                       onPress={() => {
@@ -99,16 +85,14 @@ export default function EmployeeList({navigation}) {
                       }}>
                       <View style={styles.cardMain}>
                         <View style={styles.cardSecView}>
-                          <View style={styles.imageStyle}>
+                          <View>
                             <Image
                               style={styles.cardImage}
-                              // source={
-                              //   list.imageUrl
-                              //     ? {uri: list.imageUrl}
-                              //     : require('../../Images/demo.png')
-                              // }
-                              // source={{uri:list?.imageUrl}}
-
+                              source={
+                                list.imageUrl
+                                  ? {uri: list.imageUrl}
+                                  : require('../../Images/NoImg.png')
+                              }
                             />
                           </View>
                         </View>
@@ -167,7 +151,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 5,
   },
-  containerView: { flex: 1},
+  containerView: {flex: 1},
   editButton: {
     backgroundColor: '#0D59A9',
     width: 150,

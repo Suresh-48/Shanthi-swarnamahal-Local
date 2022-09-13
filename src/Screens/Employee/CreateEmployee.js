@@ -21,7 +21,7 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 
 export default function CreateEmployee(props) {
-  const [role,setRole] = useState(props?.route?.params?.role);
+  const [role, setRole] = useState(props?.route?.params?.role);
   const [imageUrl, setImageUrl] = useState('');
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
@@ -124,7 +124,7 @@ export default function CreateEmployee(props) {
 
   const submit = (values, {resetForm}) => {
     Api.post('api/v1/user/create', {
-      role:role,
+      role: role,
       name: values.name,
       employeeId: values.employeeId,
       email: values.email,
@@ -177,7 +177,7 @@ export default function CreateEmployee(props) {
           joiningDate: '',
           // resignedDate: '',
         }}
-          validationSchema={errorHandlingSchema}
+        validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
           submit(values, {resetForm});
         }}>
