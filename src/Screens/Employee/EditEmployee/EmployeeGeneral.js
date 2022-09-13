@@ -123,6 +123,10 @@ export default function EmployeeGeneral(props) {
       }
     });
   };
+  //delete image
+  const deleteImage = () => {
+    Api.delete(`api/v1/user/image/remove/${employeeId}`);
+  };
 
   const submit = values => {
     const userId = employeeId;
@@ -143,6 +147,11 @@ export default function EmployeeGeneral(props) {
       // resignedDate: values.resignedDate,
     }).then(res => {
       alert(res?.data?.message);
+      Api.put('/api/v1/user/image/upload', {
+        employeeId: employeeId,
+        image: imageUrl,
+        imageType: imageType,
+      });
     });
   };
 
@@ -418,7 +427,10 @@ export default function EmployeeGeneral(props) {
                           </TouchableOpacity>
                           <TouchableOpacity
                             style={styles.removeButton}
-                            onPress={() => setImageUrl('')}>
+                            onPress={() => {
+                              setImageUrl('');
+                              deleteImage();
+                            }}>
                             <Text style={styles.imageUpload}>Remove Image</Text>
                           </TouchableOpacity>
                         </View>
