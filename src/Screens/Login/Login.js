@@ -45,7 +45,7 @@ export default function Login({navigation}) {
     setPasswordShown(!passwordShown);
   };
 
-  const loginSubmit = values => {
+  const loginSubmit = (values,{resetForm}) => {
     Api.post('api/v1/user/login', {
       phone: values.phone,
       password: values.password,
@@ -62,6 +62,7 @@ export default function Login({navigation}) {
 
           await AsyncStorage.multiSet([userId, name, email, phone, role]);
           navigation.navigate('drawer_root', {role: data?.user?.role});
+          resetForm({values:''})
         }
       })
       .catch(error => {
@@ -86,7 +87,7 @@ export default function Login({navigation}) {
             password: '',
           }}
           validationSchema={loginSchema}
-          onSubmit={values => loginSubmit(values)}>
+          onSubmit={(values,{resetForm}) => loginSubmit(values,{resetForm})}>
           {({
             handleChange,
             handleBlur,

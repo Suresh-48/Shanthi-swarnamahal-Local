@@ -102,7 +102,7 @@ function EditTechnicianTabRoot(props) {
       <Tab.Screen
         name="technician_attachment"
         options={{
-          title: 'Attachments',
+          title: 'Billings',
         }}>
         {() => <TechnicianAttachment {...props} />}
       </Tab.Screen>

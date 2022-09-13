@@ -61,7 +61,7 @@ export default function AttendanceList({navigation}) {
                       <View>
                         <Image
                           source={require('../../Images/demo.png')}
-                          style={{height: 80, width: 80, borderRadius: 100}}
+                          style={{height: 100, width: 100, borderRadius: 100}}
                         />
                       </View>
                       <View

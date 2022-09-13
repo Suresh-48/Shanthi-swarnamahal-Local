@@ -102,7 +102,7 @@ export default function TechnicianAttachment(props) {
           style={styles.buttonStyle}
           activeOpacity={0.5}
           onPress={() => imageUpload()}>
-          <Text style={styles.buttonTextStyle}>Upload Documents</Text>
+          <Text style={styles.buttonTextStyle}>Upload Billing</Text>
         </TouchableOpacity>
       </View>
     </View>
