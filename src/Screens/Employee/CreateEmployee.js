@@ -177,7 +177,7 @@ export default function CreateEmployee(props) {
           joiningDate: '',
           // resignedDate: '',
         }}
-        //validationSchema={errorHandlingSchema}
+        validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
           submit(values, {resetForm});
         }}>
