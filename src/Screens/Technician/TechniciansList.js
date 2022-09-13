@@ -76,9 +76,7 @@ export default function TechnicianList({navigation}) {
           </View>
 
           <View style={styles.containerView}>
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              contentContainerStyle={{flex: 1}}>
+            <ScrollView keyboardShouldPersistTaps="handled">
               {technicianData?.length > 0 ? (
                 technicianData?.map(list => (
                   <Card style={styles.technicianCard}>
@@ -93,12 +91,11 @@ export default function TechnicianList({navigation}) {
                         <View style={styles.imageStyle}>
                           <Image
                             style={styles.cardImage}
-                            // source={
-                            //   list.imageUrl
-                            //     ? {uri: list.imageUrl}
-                            //     : require('../../Images/demo.png')
-                            // }
-                            source={require('../../Images/NoImg.png')}
+                            source={
+                              list.imageUrl
+                                ? {uri: list.imageUrl}
+                                : require('../../Images/demo.png')
+                            }
                           />
                         </View>
                         <View style={styles.cardRight}>

@@ -49,6 +49,9 @@ export default function EmployeeList({navigation}) {
     if (isFocused) {
       getEmployeeData();
     }
+    return ()=>{
+      setIsLoading(true);
+    }
   }, [isFocused]);
 
   return (
@@ -82,10 +85,11 @@ export default function EmployeeList({navigation}) {
           <View style={styles.containerView}>
             <ScrollView
               keyboardShouldPersistTaps="handled"
-              contentContainerStyle={{flex: 1}}>
+              >
               {employeeData?.length > 0 ? (
                 employeeData?.map(list => (
                   <Card style={styles.technicianCard}>
+                    {console.log('list', list)}
                     <TouchableOpacity
                       style={styles.technicianCardTouchable}
                       onPress={() => {
@@ -98,11 +102,13 @@ export default function EmployeeList({navigation}) {
                           <View style={styles.imageStyle}>
                             <Image
                               style={styles.cardImage}
-                              source={
-                                list.imageUrl
-                                  ? {uri: list.imageUrl}
-                                  : require('../../Images/demo.png')
-                              }
+                              // source={
+                              //   list.imageUrl
+                              //     ? {uri: list.imageUrl}
+                              //     : require('../../Images/demo.png')
+                              // }
+                              // source={{uri:list?.imageUrl}}
+
                             />
                           </View>
                         </View>
@@ -152,7 +158,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#fff',
   },
-  bottomStyle: {marginBottom: 10, flex: 1},
+  bottomStyle: {marginBottom: 5, flex: 1},
   cardSecView: {
     width: 140,
     borderRadius: 5,
@@ -161,7 +167,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 5,
   },
-  containerView: {height: '88%', flex: 1},
+  containerView: { flex: 1},
   editButton: {
     backgroundColor: '#0D59A9',
     width: 150,

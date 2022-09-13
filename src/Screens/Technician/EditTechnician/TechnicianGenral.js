@@ -43,7 +43,6 @@ export default function EditTechnician(props) {
     // address: yup.string().required('Address is required'),
     typeOfService: yup.string().required('Service is required'),
     remarks: yup.string().required('Remarks is required'),
-    nextDueDate: yup.string().required('Next due date is required'),
     warrenty: yup.string().required('Warrenty is required'),
   });
   
@@ -224,12 +223,6 @@ export default function EditTechnician(props) {
                       />
                     </TouchableOpacity>
                   </View>
-                  <HelperText
-                    type="error"
-                    visible={!nextDueDate ? errors.nextDueDate : null}
-                    style={styles.errorText}>
-                    {touched.nextDueDate && errors.nextDueDate}
-                  </HelperText>
 
                   <Text style={styles.label}>warrenty/Insurence</Text>
                   <View style={styles.sectionStyle}>
