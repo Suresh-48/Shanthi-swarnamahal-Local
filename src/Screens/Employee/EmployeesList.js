@@ -80,57 +80,65 @@ export default function EmployeeList({navigation}) {
           </View>
 
           <View style={styles.containerView}>
-            <ScrollView keyboardShouldPersistTaps="handled">
-              {employeeData?.length > 0
-                ? employeeData?.map(list => (
-                    <Card style={styles.technicianCard}>
-                      <TouchableOpacity
-                        style={styles.technicianCardTouchable}
-                        onPress={() => {
-                          navigation.navigate('edit_employee_tab_root', {
-                            employeeDetails: list,
-                          });
-                        }}>
-                        <View style={styles.cardMain}>
-                          <View style={styles.cardSecView}>
-                            <View style={styles.imageStyle}>
-                              <Image
-                                style={styles.cardImage}
-                                source={
-                                  list.imageUrl
-                                    ? {uri: list.imageUrl}
-                                    : require('../../Images/demo.png')
-                                }
-                              />
-                            </View>
-                          </View>
-                          <View style={styles.cardRight}>
-                            <Text
-                              style={styles.technicianDetails}
-                              numberOfLines={1}>
-                              {list.name}
-                            </Text>
-                            <Text
-                              style={styles.technicianDetails}
-                              numberOfLines={1}>
-                              {list.phone}
-                            </Text>
-                            <Text
-                              style={styles.technicianDetails}
-                              numberOfLines={1}>
-                              {list.department}
-                            </Text>
-                            <Text
-                              style={styles.technicianDetails}
-                              numberOfLines={1}>
-                              {list.jobTitle}
-                            </Text>
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{flex: 1}}>
+              {employeeData?.length > 0 ? (
+                employeeData?.map(list => (
+                  <Card style={styles.technicianCard}>
+                    <TouchableOpacity
+                      style={styles.technicianCardTouchable}
+                      onPress={() => {
+                        navigation.navigate('edit_employee_tab_root', {
+                          employeeDetails: list,
+                        });
+                      }}>
+                      <View style={styles.cardMain}>
+                        <View style={styles.cardSecView}>
+                          <View style={styles.imageStyle}>
+                            <Image
+                              style={styles.cardImage}
+                              source={
+                                list.imageUrl
+                                  ? {uri: list.imageUrl}
+                                  : require('../../Images/demo.png')
+                              }
+                            />
                           </View>
                         </View>
-                      </TouchableOpacity>
-                    </Card>
-                  ))
-                : null}
+                        <View style={styles.cardRight}>
+                          <Text
+                            style={styles.technicianDetails}
+                            numberOfLines={1}>
+                            {list.name}
+                          </Text>
+                          <Text
+                            style={styles.technicianDetails}
+                            numberOfLines={1}>
+                            {list.phone}
+                          </Text>
+                          <Text
+                            style={styles.technicianDetails}
+                            numberOfLines={1}>
+                            {list.department}
+                          </Text>
+                          <Text
+                            style={styles.technicianDetails}
+                            numberOfLines={1}>
+                            {list.jobTitle}
+                          </Text>
+                        </View>
+                      </View>
+                    </TouchableOpacity>
+                  </Card>
+                ))
+              ) : (
+                <View style={styles.noContentView}>
+                  <Text style={styles.noCOntentText}>
+                    Employees Yet To Be Created...!
+                  </Text>
+                </View>
+              )}
             </ScrollView>
           </View>
         </View>
@@ -142,7 +150,6 @@ const styles = StyleSheet.create({
   mainView: {
     flex: 1,
     justifyContent: 'center',
-    height: '100%',
     backgroundColor: '#fff',
   },
   bottomStyle: {marginBottom: 10, flex: 1},
@@ -157,13 +164,13 @@ const styles = StyleSheet.create({
   containerView: {height: '88%', flex: 1},
   editButton: {
     backgroundColor: '#0D59A9',
-    width:150,
+    width: 150,
     height: 40,
     borderRadius: 5,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    alignSelf:"flex-end"
+    alignSelf: 'flex-end',
   },
   createButtonText: {
     color: 'white',
@@ -251,5 +258,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingLeft: 15,
     margin: 15,
+  },
+  noCOntentText: {fontSize: 16},
+  noContentView: {
+    flex: 1,
+    width: '100%',
+    alignItems: 'center',
+    alignSelf: 'center',
+    justifyContent: 'center',
   },
 });

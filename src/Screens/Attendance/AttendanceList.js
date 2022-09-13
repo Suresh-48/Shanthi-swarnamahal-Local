@@ -38,17 +38,19 @@ export default function AttendanceList({navigation}) {
       {isLoading ? (
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
-      <View style={{flex: 1, marginBottom: 10}}>
-        <View style={styles.editSectionStyle}>
-          <TouchableOpacity
-            style={styles.editButton}
-            onPress={() => navigation.navigate('create_attendance')}>
-            <Text style={styles.createButtonText}>+Add Attendance</Text>
-          </TouchableOpacity>
-        </View>
-        <ScrollView keyboardShouldPersistTaps="handled">
-          {attendanceData.length > 0
-            ? attendanceData.map(list => (
+        <View style={styles.mainViewTwo}>
+          <View style={styles.editSectionStyle}>
+            <TouchableOpacity
+              style={styles.editButton}
+              onPress={() => navigation.navigate('create_attendance')}>
+              <Text style={styles.createButtonText}>+ Add Attendance</Text>
+            </TouchableOpacity>
+          </View>
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{flex: 1}}>
+            {attendanceData.length > 0 ? (
+              attendanceData.map(list => (
                 <Card style={styles.technicianCard}>
                   <TouchableOpacity
                     style={styles.technicianCardTouchable}
@@ -57,32 +59,25 @@ export default function AttendanceList({navigation}) {
                         attendanceDetails: list,
                       })
                     }>
-                    <View style={{flexDirection: 'row'}}>
+                    <View style={styles.mainContent}>
                       <View>
                         <Image
                           source={require('../../Images/demo.png')}
-                          style={{height: 100, width: 100, borderRadius: 100}}
+                          style={styles.imageRound}
                         />
                       </View>
-                      <View
-                        style={{
-                          width: 200,
-                          alignSelf: 'center',
-                          paddingLeft: 30,
-                        }}>
-                        <Text style={{color: 'black', padding: 5}}>
+                      <View style={styles.contentSection}>
+                        <Text style={styles.contentALign}>
                           {list?.userId?.name}
                         </Text>
-                        <Text style={{color: 'black', padding: 5}}>
+                        <Text style={styles.contentALign}>
                           {moment(list.date).format('DD MMM YYYY')}
                         </Text>
                       </View>
                     </View>
-                    <View style={{padding: 10, flexDirection: 'row'}}>
-                      <Text style={{color: 'black', fontWeight: 'bold'}}>
-                        Time :{' '}
-                      </Text>
-                      <Text style={{color: 'black', paddingLeft: 10}}>
+                    <View style={styles.contentBottom}>
+                      <Text style={styles.contentText}>Time : </Text>
+                      <Text style={styles.contentBottomOne}>
                         {moment(list.loginTime).format('hh:mm A')} -{' '}
                         {moment(list.logoutTime).format('hh:mm A')}
                       </Text>
@@ -90,18 +85,25 @@ export default function AttendanceList({navigation}) {
                   </TouchableOpacity>
                 </Card>
               ))
-            : null}
-        </ScrollView>
-      </View>
-       )}
+            ) : (
+              <View style={styles.noContentView}>
+                <Text style={styles.noCOntentText}>
+                  Attendance Yet To Be Created...!
+                </Text>
+              </View>
+            )}
+          </ScrollView>
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  mainView:{
-    flex:1,
-    justifyContent:"center"
+  mainView: {
+    flex: 1,
+    justifyContent: 'center',
+    backgroundColor: '#fff',
   },
   technicianCard: {
     borderRadius: 10,
@@ -109,12 +111,13 @@ const styles = StyleSheet.create({
     width: '80%',
     alignSelf: 'center',
     marginTop: 10,
-    height: 150,
+    height: 160,
   },
   technicianCardTouchable: {
     borderRadius: 10,
     padding: 20,
   },
+  mainViewTwo: {flex: 1, marginBottom: 10},
   editSectionStyle: {
     width: '70%',
     borderRadius: 10,
@@ -127,17 +130,36 @@ const styles = StyleSheet.create({
   },
   editButton: {
     backgroundColor: '#0D59A9',
-    width:150,
+    width: 150,
     height: 40,
     borderRadius: 5,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    alignSelf:"flex-end"
+    alignSelf: 'flex-end',
   },
   createButtonText: {
     color: 'white',
     fontWeight: 'bold',
     fontSize: 15,
   },
+  noContentView: {
+    flex: 1,
+    width: '100%',
+    alignItems: 'center',
+    alignSelf: 'center',
+    justifyContent: 'center',
+  },
+  contentSection: {
+    width: 200,
+    alignSelf: 'center',
+    paddingLeft: 30,
+  },
+  contentALign: {color: 'black', padding: 5},
+  noCOntentText: {fontSize: 16},
+  contentBottom: {padding: 10, flexDirection: 'row'},
+  contentBottomOne: {color: 'black', paddingLeft: 10},
+  contentText: {color: 'black', fontWeight: 'bold'},
+  mainContent: {flexDirection: 'row'},
+  imageRound: {height: 100, width: 100, borderRadius: 100},
 });
