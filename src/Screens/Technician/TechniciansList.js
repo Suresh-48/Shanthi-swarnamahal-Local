@@ -13,6 +13,7 @@ import {Card} from 'react-native-paper';
 import {useIsFocused} from '@react-navigation/native';
 import Api from '../../Api';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
+import {value} from 'deprecated-react-native-prop-types/DeprecatedTextInputPropTypes';
 
 export default function TechnicianList({navigation}) {
   const [technicianData, setTechnicianData] = useState([]);
@@ -21,21 +22,13 @@ export default function TechnicianList({navigation}) {
 
   const isFocused = useIsFocused();
 
-  const getTechniciansData = () => {
-    Api.get(`api/v1/technician`).then(res => {
-      const data = res?.data?.data?.data;
-      setTechnicianData(data);
-      setIsLoading(false);
-    });
-  };
-
-  const technicianSearchData = values => {
-    Api.get('api/v1/technician/search', {
+  const getTechniciansData = values => {
+    Api.get('api/v1/technician', {
       params: {
         text: values,
       },
     }).then(res => {
-      const data = res?.data?.searchData;
+      const data = res?.data?.technicianData;
       setTechnicianData(...data);
       setIsLoading(false);
     });
@@ -66,7 +59,7 @@ export default function TechnicianList({navigation}) {
               <TextInput
                 placeholder="Search Technician..."
                 onChangeText={values => {
-                  technicianSearchData(values);
+                  getTechniciansData(values);
                   setSearchValue(values);
                 }}
                 value={searchValue}
@@ -94,7 +87,7 @@ export default function TechnicianList({navigation}) {
                             source={
                               list.imageUrl
                                 ? {uri: list.imageUrl}
-                                : require('../../Images/demo.png')
+                                : require('../../Images/NoImg.png')
                             }
                           />
                         </View>
