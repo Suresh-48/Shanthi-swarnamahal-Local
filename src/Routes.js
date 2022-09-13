@@ -146,39 +146,6 @@ function DrawerRoot(props) {
         component={EmployeesList}
       />
     </Drawer.Navigator>
-  ) : userRole === TECHNICIAN ? (
-    <Drawer.Navigator
-      drawerContent={props => <CustomDrawer {...props} />}
-      initialRouteName="home_screen"
-      screenOptions={{
-        drawerActiveBackgroundColor: '#0D59A9',
-        drawerActiveTintColor: '#fff',
-        drawerInactiveTintColor: 'black',
-        drawerLabelStyle: {
-          marginLeft: -20,
-          fontFamily: 'Roboto-Medium',
-          fontSize: 16,
-          fontWeight: '600',
-        },
-      }}>
-      <Drawer.Screen
-        name="technician_list"
-        options={{
-          title: 'Technicians List',
-          headerStyle: {
-            backgroundColor: '#0D59A9',
-          },
-          headerTintColor: '#fff',
-          drawerLabel: 'Technicians',
-          drawerIcon: ({color}) => (
-            <View style={styles.iconWidth}>
-              <IconTech name="handyman" size={22} color={color} />
-            </View>
-          ),
-        }}
-        component={TechniciansList}
-      />
-    </Drawer.Navigator>
   ) : (
     <Drawer.Navigator
       drawerContent={props => <CustomDrawer {...props} />}
