@@ -76,60 +76,68 @@ export default function TechnicianList({navigation}) {
           </View>
 
           <View style={styles.containerView}>
-            <ScrollView keyboardShouldPersistTaps="handled">
-              {technicianData?.length > 0
-                ? technicianData?.map(list => (
-                    <Card style={styles.technicianCard}>
-                      <TouchableOpacity
-                        style={styles.technicianCardTouchable}
-                        onPress={() => {
-                          navigation.navigate('edit_technician_tab_root', {
-                            techData: list,
-                          });
-                        }}>
-                        <View style={styles.cardMain}>
-                          <View style={styles.imageStyle}>
-                            <Image
-                              style={styles.cardImage}
-                              // source={
-                              //   list.imageUrl
-                              //     ? {uri: list.imageUrl}
-                              //     : require('../../Images/demo.png')
-                              // }
-                              source={require('../../Images/NoImg.png')}
-                            />
-                          </View>
-                          <View style={styles.cardRight}>
-                            <Text
-                              style={styles.technicianDetails}
-                              numberOfLines={1}>
-                              {list?.name}
-                            </Text>
-                            <Text
-                              style={styles.technicianDetails}
-                              numberOfLines={1}>
-                              {list?.typeOfService}
-                            </Text>
-                            <Text
-                              style={styles.technicianDetails}
-                              numberOfLines={1}>
-                              {list?.phone}
-                            </Text>
-                            <Text
-                              style={styles.technicianDetails}
-                              numberOfLines={1}>
-                              {list?.remarks}
-                            </Text>
-                          </View>
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{flex: 1}}>
+              {technicianData?.length > 0 ? (
+                technicianData?.map(list => (
+                  <Card style={styles.technicianCard}>
+                    <TouchableOpacity
+                      style={styles.technicianCardTouchable}
+                      onPress={() => {
+                        navigation.navigate('edit_technician_tab_root', {
+                          techData: list,
+                        });
+                      }}>
+                      <View style={styles.cardMain}>
+                        <View style={styles.imageStyle}>
+                          <Image
+                            style={styles.cardImage}
+                            // source={
+                            //   list.imageUrl
+                            //     ? {uri: list.imageUrl}
+                            //     : require('../../Images/demo.png')
+                            // }
+                            source={require('../../Images/NoImg.png')}
+                          />
                         </View>
-                        <View style={styles.empName}>
-                          <Text style={styles.empText}>Employee Name : </Text>
-                          <Text style={styles.empNameText}>Balachandran</Text>
+                        <View style={styles.cardRight}>
+                          <Text
+                            style={styles.technicianDetails}
+                            numberOfLines={1}>
+                            {list?.name}
+                          </Text>
+                          <Text
+                            style={styles.technicianDetails}
+                            numberOfLines={1}>
+                            {list?.typeOfService}
+                          </Text>
+                          <Text
+                            style={styles.technicianDetails}
+                            numberOfLines={1}>
+                            {list?.phone}
+                          </Text>
+                          <Text
+                            style={styles.technicianDetails}
+                            numberOfLines={1}>
+                            {list?.remarks}
+                          </Text>
                         </View>
-                      </TouchableOpacity>
-                    </Card>
-                  ))
-                : null}
+                      </View>
+                      <View style={styles.empName}>
+                        <Text style={styles.empText}>Employee Name : </Text>
+                        <Text style={styles.empNameText}>Balachandran</Text>
+                      </View>
+                    </TouchableOpacity>
+                  </Card>
+                ))
+              ) : (
+                <View style={styles.noContentView}>
+                  <Text style={styles.noCOntentText}>
+                    Technician Yet To Be Created...!
+                  </Text>
+                </View>
+              )}
             </ScrollView>
           </View>
         </View>
@@ -212,13 +220,13 @@ const styles = StyleSheet.create({
   },
   editButton: {
     backgroundColor: '#0D59A9',
-    width:150,
+    width: 150,
     height: 40,
     borderRadius: 5,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    alignSelf:"flex-end"
+    alignSelf: 'flex-end',
   },
   createButtonText: {
     color: 'white',
@@ -247,5 +255,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingLeft: 15,
     margin: 15,
+  },
+  noCOntentText: {fontSize: 16},
+  noContentView: {
+    flex: 1,
+    width: '100%',
+    alignItems: 'center',
+    alignSelf: 'center',
+    justifyContent: 'center',
   },
 });

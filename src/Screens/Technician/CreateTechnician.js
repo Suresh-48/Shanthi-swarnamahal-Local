@@ -10,19 +10,14 @@ import {
   Image,
 } from 'react-native';
 import {TextInput as Input, HelperText} from 'react-native-paper';
-import RNPickerSelect from 'react-native-picker-select';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import {Formik} from 'formik';
 import * as yup from 'yup';
 import Api from '../../Api';
-import {launchImageLibrary} from 'react-native-image-picker';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 
 export default function CreateTechnician({navigation}) {
-   const [imageUrl, setImageUrl] = useState('');
-  const [imageType, setImageType] = useState('');
-  const [imagePreview, setImagePreview] = useState('');
   const [nextDueDate, setNextDueDate] = useState('');
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
 
@@ -40,7 +35,6 @@ export default function CreateTechnician({navigation}) {
       .max(10, 'Enter valid phone number'),
     // address: yup.string().required('Address is required'),
     typeOfService: yup.string().required('Type of service is required'),
-    image: imageUrl ? null : yup.string().required('Image is required'),
     remarks: yup.string().required('Remarks is required'),
     nextDueDate: yup.string().required('Next due date is required'),
     warrenty: yup.string().required('Warrenty is required'),
@@ -60,29 +54,6 @@ export default function CreateTechnician({navigation}) {
     hideDatePicker();
   };
 
-  const imageUpload = () => {
-    let options = {
-      storageOPtions: {
-        path: 'images',
-        mediaType: 'photo',
-      },
-      includeBase64: true,
-    };
-    launchImageLibrary(options, response => {
-      if (response.didCancel) {
-        null;
-      } else {
-        const source = response.assets[0].base64;
-        const imagePreview = {
-          uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
-        };
-        setImagePreview(imagePreview);
-        setImageUrl(source);
-        setImageType(response.assets[0].type);
-      }
-    });
-  };
-
   const submit = (values, {resetForm}) => {
     Api.post(`api/v1/technician/create`, {
       agencyName: values.agencyName,
@@ -95,18 +66,11 @@ export default function CreateTechnician({navigation}) {
       remarks: values.remarks,
     }).then(response => {
       const data = response?.data;
-      const technicianId = response?.data?.technicianData?.id;
-
-      Api.put('api/v1/technician/image/upload', {
-        technicianId: technicianId,
-        image: imageUrl,
-        imageType: imageType,
-      });
+      const technicianId = response?.data?.technicianData?.id;;
 
       if (data.status == 'Created') {
         navigation.navigate('technician_list');
         resetForm({values: ''});
-        setImageuri('');
         setNextDueDate('');
         alert(data.message);
       } else {
@@ -126,7 +90,6 @@ export default function CreateTechnician({navigation}) {
           nextDueDate: '',
           warrenty:'',
           // address: '',
-          image: imageUrl ? null : '',
           remarks: '',
         }}
         validationSchema={errorHandlingSchema}
@@ -302,52 +265,6 @@ export default function CreateTechnician({navigation}) {
                     {touched.address && errors.address}
                   </HelperText> */}
 
-                  <Text style={styles.label}>Upload Image</Text>
-                  <View style={styles.uploadImage}>
-                    {imagePreview === '' ? (
-                      <TouchableOpacity
-                        name="image"
-                        onPress={() => {
-                          imageUpload();
-                        }}
-                        style={styles.eventImage}>
-                        <Icon name="cloud-upload" size={40} color="#0D59A9" />
-                        <Text name="image" style={styles.eventImageText}>
-                          Upload Image
-                        </Text>
-                      </TouchableOpacity>
-                    ) : (
-                      <View style={styles.alignWidth}>
-                        <TouchableOpacity>
-                          <Image
-                            source={imagePreview}
-                            style={styles.uploadImageStyle}
-                          />
-                        </TouchableOpacity>
-                        <View style={styles.imageView}>
-                          <TouchableOpacity
-                            style={styles.uploadButton}
-                            onPress={() => imageUpload()}>
-                            <Text style={styles.imageUpload}>Upload Image</Text>
-                          </TouchableOpacity>
-                          <TouchableOpacity
-                            style={styles.removeButton}
-                            onPress={() => setImagePreview('')}>
-                            <Text style={styles.imageUpload}>Remove Image</Text>
-                          </TouchableOpacity>
-                        </View>
-                      </View>
-                    )}
-                  </View>
-                  {imagePreview === '' ? (
-                    <HelperText
-                      type="error"
-                      visible={errors.image}
-                      style={styles.errorText}>
-                      {touched.image && errors.image}
-                    </HelperText>
-                  ) : null}
-
                   <Text style={styles.addressLabel}>Remarks</Text>
                   <View style={styles.sectionStyle}>
                     <Input
@@ -408,11 +325,6 @@ const styles = StyleSheet.create({
     color: '#0D59A9',
     marginBottom: -5,
   },
-  imageUpload: {
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 13,
-  },
   sectionStyle: {
     width: '100%',
     padding: 20,
@@ -432,11 +344,6 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     alignSelf: 'flex-end',
     alignItems: 'flex-end',
-  },
-  imageView: {
-    flexDirection: 'row',
-    justifyContent: 'space-evenly',
-    padding: 16,
   },
   createSectionStyle: {
     width: '100%',
@@ -480,58 +387,6 @@ const styles = StyleSheet.create({
     color: 'white',
     fontWeight: 'bold',
     fontSize: 15,
-  },
-  eventImage: {
-    marginTop: 5,
-    width: '100%',
-    height: 150,
-    alignSelf: 'center',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: 5,
-    borderColor: 'gray',
-    borderWidth: 1,
-    borderStyle: 'dashed',
-  },
-  eventImageText: {
-    justifyContent: 'center',
-    alignSelf: 'center',
-    color: 'gray',
-    padding: 10,
-  },
-  uploadImage: {
-    width: '100%',
-    borderRadius: 15,
-    padding: 20,
-    paddingBottom: 0,
-    paddingTop: 0,
-    justifyContent: 'center',
-    alignSelf: 'center',
-    alignItems: 'center',
-  },
-  uploadImageStyle: {
-    width: '100%',
-    padding: 15,
-    height: 200,
-    borderRadius: 10,
-  },
-  uploadButton: {
-    width: 100,
-    backgroundColor: 'blue',
-    height: 40,
-    alignItems: 'center',
-    alignContent: 'center',
-    justifyContent: 'center',
-    borderRadius: 5,
-  },
-  removeButton: {
-    width: 100,
-    backgroundColor: 'red',
-    height: 40,
-    alignItems: 'center',
-    alignContent: 'center',
-    justifyContent: 'center',
-    borderRadius: 5,
   },
   errorText: {
     fontSize: 12,
