@@ -73,16 +73,6 @@ export default function EditAttendance(props) {
     hideLogoutTimePicker();
   };
 
-  const errorHandlingSchema = yup.object().shape({
-    user: yup
-      .string()
-      .typeError('User is required')
-      .required('User is required'),
-    selectedDate: yup.string().required('Date is required'),
-    selectedLoginTime: yup.string().required('Login time is required'),
-    selectedLogoutTime: yup.string().required('Logout time is required'),
-  });
-
   const submitAttendance = values => {
     const userAttendanceId = attendanceDetails?.id;
     Api.put('api/v1/attendance/update', {
@@ -111,7 +101,6 @@ export default function EditAttendance(props) {
             : '',
         }}
         enableReinitialize={true}
-        validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
           submitAttendance(values, {resetForm});
         }}>
@@ -129,7 +118,7 @@ export default function EditAttendance(props) {
             <ScrollView keyboardShouldPersistTaps="handled">
               <View style={styles.topStyle}>
                 <KeyboardAvoidingView enabled>
-                  <Text style={styles.label}>Gender</Text>
+                  <Text style={styles.label}>User</Text>
                   <View style={styles.pickerSelectView}>
                     <RNPickerSelect
                       disabled={true}
@@ -150,12 +139,6 @@ export default function EditAttendance(props) {
                       useNativeAndroidPickerStyle={true}
                     />
                   </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.user}
-                    style={styles.errorText}>
-                    {touched.user && errors.user}
-                  </HelperText>
 
                   <Text style={styles.label}>Date</Text>
                   <View style={styles.SectionStyle}>
@@ -190,12 +173,6 @@ export default function EditAttendance(props) {
                       />
                     </TouchableOpacity>
                   </View>
-                  <HelperText
-                    type="error"
-                    visible={!selectedDate ? errors.selectedDate : null}
-                    style={styles.errorText}>
-                    {touched.selectedDate && errors.selectedDate}
-                  </HelperText>
 
                   <Text style={styles.label}>Login Time</Text>
                   <View style={styles.SectionStyle}>
@@ -230,15 +207,6 @@ export default function EditAttendance(props) {
                       />
                     </TouchableOpacity>
                   </View>
-
-                  <HelperText
-                    type="error"
-                    visible={
-                      !selectedLoginTime ? errors.selectedLoginTime : null
-                    }
-                    style={styles.errorText}>
-                    {touched.selectedLoginTime && errors.selectedLoginTime}
-                  </HelperText>
 
                   <Text style={styles.label}>Logout Time</Text>
                   <View style={styles.SectionStyle}>
@@ -275,14 +243,6 @@ export default function EditAttendance(props) {
                       />
                     </TouchableOpacity>
                   </View>
-                  <HelperText
-                    type="error"
-                    visible={
-                      !selectedLogoutTime ? errors.selectedLogoutTime : null
-                    }
-                    style={styles.errorText}>
-                    {touched.selectedLogoutTime && errors.selectedLogoutTime}
-                  </HelperText>
 
                   <View style={styles.SectionStyle}>
                     <TouchableOpacity

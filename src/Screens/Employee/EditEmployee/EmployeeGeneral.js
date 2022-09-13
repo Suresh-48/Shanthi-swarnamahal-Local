@@ -80,10 +80,6 @@ export default function EmployeeGeneral(props) {
     image: imageUrl ? null : yup.string().required('Image is required'),
     aadhar: yup.string().required('Aadhar card number is required'),
     panCard: yup.string().required('Pan card number is required'),
-    joiningDate: yup
-      .string()
-      .typeError('Joining date is required')
-      .required('Joining date is required'),
     // resignedDate: yup.string().required('Resigned date is required'),
   });
 
@@ -526,12 +522,6 @@ export default function EmployeeGeneral(props) {
                       />
                     </TouchableOpacity>
                   </View>
-                  <HelperText
-                    type="error"
-                    visible={!joiningDate ? errors.joiningDate : null}
-                    style={styles.errorText}>
-                    {touched.joiningDate && errors.joiningDate}
-                  </HelperText>
 
                   {/* <Text style={styles.label}>Resigned Date</Text>
                   <View style={styles.SectionStyle}>

@@ -47,8 +47,7 @@ export default function AttendanceList({navigation}) {
             </TouchableOpacity>
           </View>
           <ScrollView
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{flex: 1}}>
+            keyboardShouldPersistTaps="handled">
             {attendanceData.length > 0 ? (
               attendanceData.map(list => (
                 <Card style={styles.technicianCard}>
