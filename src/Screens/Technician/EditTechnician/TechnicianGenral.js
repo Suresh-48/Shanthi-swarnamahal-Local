@@ -163,6 +163,7 @@ export default function EditTechnician(props) {
                       onChangeText={handleChange('phone')}
                       onBlur={handleBlur('phone')}
                       value={values.phone}
+                      keyboardType='numeric'
                     />
                   </View>
                   <HelperText

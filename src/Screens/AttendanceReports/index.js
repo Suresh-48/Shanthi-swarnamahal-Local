@@ -1,0 +1,411 @@
+import React, {useEffect, useState} from 'react';
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import IconUser from 'react-native-vector-icons/FontAwesome';
+import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
+import Api from '../../Api';
+import {Modal} from 'react-native-paper';
+import CancelIcon from 'react-native-vector-icons/Feather';
+import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import moment from 'moment';
+import IconCalendar from 'react-native-vector-icons/FontAwesome';
+import {white} from 'react-native-paper/lib/typescript/styles/colors';
+
+export default function AttendanceReports() {
+  const [data, setData] = useState();
+  const [openModal, setOpenModal] = useState(false);
+  const [filterChange, setFilterChange] = useState(false);
+  const [selectedFromDate, setSelectedFromDate] = useState('');
+  const [isFromDatePickerVisible, setFromDatePickerVisibility] =
+    useState(false);
+  const [selectedToDate, setSelectedToDate] = useState('');
+  const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
+  console.log('data', data);
+
+  const header = ['Emp.ID', 'Name', 'No.of Working Days', 'No.of Leaves'];
+
+  //From Date
+  const showFromDatePicker = () => {
+    setFromDatePickerVisibility(true);
+  };
+
+  const hideFromDatePicker = () => {
+    setFromDatePickerVisibility(false);
+  };
+
+  const handleFromDateConfirm = date => {
+    setSelectedFromDate(date);
+    hideFromDatePicker();
+  };
+
+  //To Date
+  const showToDatePicker = () => {
+    setToDatePickerVisibility(true);
+  };
+
+  const hideToDatePicker = () => {
+    setToDatePickerVisibility(false);
+  };
+
+  const handleToDateConfirm = date => {
+    setSelectedToDate(date);
+    hideToDatePicker();
+  };
+
+  const getEmployeeData = values => {
+    Api.get(`api/v1/user/employee/list`, {
+      params: {
+        role: 'employee',
+        text: values,
+      },
+    }).then(res => {
+      console.log('res...', res.data);
+      const data = res?.data?.userData;
+      setData(...data);
+    });
+  };
+
+  let employeeData = data?.map(list => {
+    return [list.empId, list.name, '-', '-'];
+  });
+
+  useEffect(() => {
+    getEmployeeData();
+  }, []);
+
+  return (
+    <View style={styles.contentMain}>
+      <View style={styles.filterMain}>
+        <View style={styles.topSec}>
+          <TextInput
+            placeholder="Search By Name Or ID"
+            style={styles.textStyle}
+            onChangeText={values => getEmployeeData(values)}
+          />
+        </View>
+        <TouchableOpacity style={styles.filterBtn}>
+          {filterChange ? (
+            <IconUser
+              name="filter"
+              size={28}
+              color={'#0D59A9'}
+              onPress={() => setOpenModal(true)}
+            />
+          ) : (
+            <CancelIcon
+              name="filter"
+              size={25}
+              color={'#0D59A9'}
+              onPress={() => {
+                setFilterChange(true);
+                setOpenModal(true);
+              }}
+            />
+          )}
+        </TouchableOpacity>
+      </View>
+      <View style={styles.container}>
+        <ScrollView keyboardShouldPersistTaps="handled">
+          <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
+            <Row
+              data={header}
+              style={{backgroundColor: 'lightgray'}}
+              height={40}
+              flexArr={[1, 1, 1, 1]}
+              textStyle={{textAlign: 'center', fontSize: 13}}
+            />
+            <TableWrapper
+              style={{
+                flexDirection: 'row',
+              }}>
+              <Rows
+                data={employeeData}
+                flexArr={[1, 1, 1, 1]}
+                textStyle={{
+                  textAlign: 'center',
+                  fontSize: 11,
+                  height: 40,
+                  textAlignVertical: 'center',
+                }}
+              />
+            </TableWrapper>
+          </Table>
+        </ScrollView>
+      </View>
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={openModal}
+        onRequestClose={() => setOpenModal(false)}>
+        <View style={styles.centeredView}>
+          <View style={styles.modalView}>
+            <View style={styles.iconMainStyle}>
+              <View style={styles.filterCenterTextView}>
+                <Text style={styles.filterCenterText}>Apply Filter</Text>
+              </View>
+              <CancelIcon
+                name="x-circle"
+                size={30}
+                style={styles.iconStyle}
+                onPress={() => {
+                  setOpenModal(false);
+                  setFilterChange(false);
+                }}
+              />
+            </View>
+            <View style={{width: '100%', marginTop: 10}}>
+              <Text style={styles.label}>Select User</Text>
+              <View style={styles.pickerSelectView}>
+                <RNPickerSelect
+                  placeholder={{
+                    label: 'Select User',
+                    value: null,
+                  }}
+                  style={{placeholder: {color: 'gray'}}}
+                  items={[
+                    {label: 'Female', value: 'Female'},
+                    {label: 'Female', value: 'Female'},
+                  ]}
+                  onValueChange={(itemValue, itemIndex) => {
+                    console.log('itemValue', itemValue);
+                  }}
+                  name="user"
+                  useNativeAndroidPickerStyle={true}
+                />
+              </View>
+
+              <View style={{width: '100%', marginTop: 10}}>
+                <Text style={styles.label}>From Date</Text>
+                <View style={styles.SectionStyle}>
+                  <TouchableOpacity
+                    style={styles.inputStyle}
+                    onPress={showFromDatePicker}>
+                    <IconCalendar name="calendar" size={22} color="#0D59A9" />
+                    <Text
+                      style={
+                        !selectedFromDate
+                          ? {paddingLeft: 10, color: 'gray', fontSize: 15}
+                          : {
+                              paddingLeft: 10,
+                              color: 'black',
+                              fontSize: 15,
+                            }
+                      }>
+                      {` ${
+                        selectedFromDate
+                          ? moment(selectedFromDate).format('DD MMM YYYY')
+                          : 'Select From date'
+                      }`}
+                    </Text>
+                    <DateTimePickerModal
+                      isVisible={isFromDatePickerVisible}
+                      mode="date"
+                      onConfirm={handleFromDateConfirm}
+                      onCancel={hideFromDatePicker}
+                      // value={(values.selectedFromDate = selecteFromdDate)}
+                    />
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              <View style={{width: '100%', marginTop: 10}}>
+                <Text style={styles.label}>To Date</Text>
+                <View style={styles.SectionStyle}>
+                  <TouchableOpacity
+                    style={styles.inputStyle}
+                    onPress={showToDatePicker}>
+                    <IconCalendar name="calendar" size={22} color="#0D59A9" />
+                    <Text
+                      style={
+                        !selectedToDate
+                          ? {paddingLeft: 10, color: 'gray', fontSize: 15}
+                          : {
+                              paddingLeft: 10,
+                              color: 'black',
+                              fontSize: 15,
+                            }
+                      }>
+                      {` ${
+                        selectedToDate
+                          ? moment(selectedToDate).format('DD MMM YYYY')
+                          : 'Select To date'
+                      }`}
+                    </Text>
+                    <DateTimePickerModal
+                      isVisible={isToDatePickerVisible}
+                      mode="date"
+                      onConfirm={handleToDateConfirm}
+                      onCancel={hideToDatePicker}
+                      // value={(values.selectedToDate = selecteTodDate)}
+                    />
+                  </TouchableOpacity>
+                </View>
+              </View>
+              <View style={styles.modalContent}>
+                <TouchableOpacity
+                  style={styles.cancelBtn}
+                  onPress={() => {
+                    setOpenModal(false);
+                    setFilterChange(false);
+                  }}>
+                  <Text style={styles.cancelText}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.applyBtn}>
+                  <Text style={styles.applyText}>Apply</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  contentMain: {
+    flex: 1,
+    backgroundColor: '#fff',
+  },
+  modalContent: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    padding: 20,
+  },
+  cancelText: {color: 'black', fontSize: 15, fontWeight: 'bold'},
+  applyText: {color: 'white', fontSize: 15, fontWeight: 'bold'},
+  cancelBtn: {
+    backgroundColor: '#E9EAF3',
+    width: 80,
+    height: 45,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 5,
+    marginRight: 10,
+  },
+  applyBtn: {
+    backgroundColor: '#0D59A9',
+    width: 80,
+    height: 45,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 5,
+  },
+  label: {
+    fontWeight: '500',
+    fontSize: 15,
+    paddingLeft: 20,
+    color: '#0D59A9',
+  },
+  pickerSelectView: {
+    width: '89%',
+    borderRadius: 5,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    height: 45,
+    marginTop: 2,
+  },
+  filterMain: {
+    padding: 15,
+    height: 100,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  SectionStyle: {
+    width: '100%',
+    padding: 20,
+    paddingTop: 3,
+    paddingBottom: 0,
+  },
+  inputStyle: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    flexDirection: 'row',
+  },
+  filterBtn: {
+    backgroundColor: 'white',
+    width: 50,
+    height: 40,
+    borderRadius: 5,
+    elevation: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  container: {flex: 1, padding: 16, backgroundColor: '#fff'},
+  wrapper: {
+    flexDirection: 1,
+  },
+  centeredView: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalView: {
+    width: 370,
+    height: 370,
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    paddingTop: 10,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  iconMainStyle: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+    borderBottomWidth: 0.5,
+    borderBottomColor: 'gray',
+    padding: 10,
+    paddingTop: 0,
+  },
+  iconStyle: {
+    backgroundColor: 'gray',
+    borderRadius: 100,
+    color: 'white',
+  },
+  filterCenterTextView: {
+    width: '90%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
+    paddingLeft: 20,
+  },
+  filterCenterText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  topSec: {
+    backgroundColor: 'white',
+    width: '82%',
+    height: 40,
+    borderRadius: 5,
+    elevation: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  textStyle: {
+    width: '90%',
+    paddingLeft: 15,
+  },
+});
