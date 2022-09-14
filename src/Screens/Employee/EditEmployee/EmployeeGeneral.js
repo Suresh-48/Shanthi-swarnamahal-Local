@@ -125,7 +125,10 @@ export default function EmployeeGeneral(props) {
   };
   //delete image
   const deleteImage = () => {
-    Api.delete(`api/v1/user/image/remove/${employeeId}`);
+    Api.delete(`api/v1/user/image/remove/${employeeId}`).then(res => {
+      setImageUrl('');
+      setImageType('');
+    });
   };
 
   const submit = values => {
@@ -312,25 +315,6 @@ export default function EmployeeGeneral(props) {
                     style={styles.errorText}>
                     {touched.password && errors.password}
                   </HelperText>
-
-                  {/* <Text style={styles.label}>Confirm Password</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      name="confirmPassword"
-                      value={values.confirmPassword}
-                      placeholder="Confirm Password"
-                      secureTextEntry={true}
-                      onChangeText={handleChange('confirmPassword')}
-                      onBlur={handleBlur('confirmPassword')}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.confirmPassword}
-                    style={styles.errorText}>
-                    {touched.confirmPassword && errors.confirmPassword}
-                  </HelperText> */}
 
                   <Text style={styles.label}>Job Title</Text>
                   <View style={styles.SectionStyle}>
