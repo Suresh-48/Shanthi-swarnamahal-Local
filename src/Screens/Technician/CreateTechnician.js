@@ -155,6 +155,7 @@ export default function CreateTechnician({navigation}) {
                       onChangeText={handleChange('phone')}
                       onBlur={handleBlur('phone')}
                       value={values.phone}
+                      keyboardType='numeric'
                     />
                   </View>
                   <HelperText

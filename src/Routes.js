@@ -27,12 +27,14 @@ import EmployeeBankDetails from './Screens/Employee/EditEmployee/EmployeeBankDet
 import Attendance from './Screens/Attendance/AttendanceList';
 import CreateAttendance from './Screens/Attendance/CreateAttendance';
 import TechnicianAttachment from './Screens/Technician/EditTechnician/TechnicianAttachment';
+import AttendanceReports from './Screens/AttendanceReports';
 
 //ICONS
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 import IconTech from 'react-native-vector-icons/MaterialIcons';
 import IconSettings from 'react-native-vector-icons/Ionicons';
 import EditAttendance from './Screens/Attendance/EditAttendance';
+import Document from 'react-native-vector-icons/FontAwesome';
 
 import {SUPER_ADMIN, ADMIN, EMPLOYEE, TECHNICIAN} from './Constants/role';
 
@@ -146,10 +148,43 @@ function DrawerRoot(props) {
         component={EmployeesList}
       />
     </Drawer.Navigator>
-  ) : (
+  ) : userRole === TECHNICIAN ? (
     <Drawer.Navigator
       drawerContent={props => <CustomDrawer {...props} />}
       initialRouteName="home_screen"
+      screenOptions={{
+        drawerActiveBackgroundColor: '#0D59A9',
+        drawerActiveTintColor: '#fff',
+        drawerInactiveTintColor: 'black',
+        drawerLabelStyle: {
+          marginLeft: -20,
+          fontFamily: 'Roboto-Medium',
+          fontSize: 16,
+          fontWeight: '600',
+        },
+      }}>
+      <Drawer.Screen
+        name="technician_list"
+        options={{
+          title: 'Technicians List',
+          headerStyle: {
+            backgroundColor: '#0D59A9',
+          },
+          headerTintColor: '#fff',
+          drawerLabel: 'Technicians',
+          drawerIcon: ({color}) => (
+            <View style={styles.iconWidth}>
+              <IconTech name="handyman" size={22} color={color} />
+            </View>
+          ),
+        }}
+        component={TechniciansList}
+      />
+    </Drawer.Navigator>
+  ) : (
+    <Drawer.Navigator
+      drawerContent={props => <CustomDrawer {...props} />}
+      initialRouteName="attendance_reports"
       screenOptions={{
         drawerActiveBackgroundColor: '#0D59A9',
         drawerActiveTintColor: '#fff',
@@ -229,6 +264,23 @@ function DrawerRoot(props) {
         }}
         component={Attendance}
       />
+       <Drawer.Screen
+        name="attendance_reports"
+        options={{
+          title: 'Attendance Reports',
+          headerStyle: {
+            backgroundColor: '#0D59A9',
+          },
+          headerTintColor: '#fff',
+          drawerLabel: 'Attendance Reports',
+          drawerIcon: ({color}) => (
+            <View style={styles.iconWidth}>
+              <Document name="file-text" size={22} color={color} />
+            </View>
+          ),
+        }}
+        component={AttendanceReports}
+      />
       <Drawer.Screen
         name="product_inward_list"
         options={{
@@ -287,7 +339,7 @@ function DrawerRoot(props) {
 function Routes() {
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="get_started">
+      <Stack.Navigator initialRouteName="drawer_root">
         <Stack.Screen
           name="get_started"
           options={{
