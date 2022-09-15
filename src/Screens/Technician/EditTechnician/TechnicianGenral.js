@@ -45,7 +45,7 @@ export default function EditTechnician(props) {
     remarks: yup.string().required('Remarks is required'),
     warrenty: yup.string().required('Warrenty is required'),
   });
-  
+
   //Date
   const showDatePicker = () => {
     setDatePickerVisibility(true);
@@ -58,7 +58,7 @@ export default function EditTechnician(props) {
   const handleDateConfirm = date => {
     setNextDueDate(date);
     hideDatePicker();
-    };
+  };
 
   useEffect(() => {
     getTechniciansData();
@@ -97,7 +97,7 @@ export default function EditTechnician(props) {
           // address: technicianData?.address,
           typeOfService: technicianData?.typeOfService,
           nextDueDate: technicianData?.nextDueDate,
-          warrenty:technicianData?.warrenty,
+          warrenty: technicianData?.warrenty,
           remarks: technicianData?.remarks,
         }}
         validationSchema={errorHandlingSchema}
@@ -163,7 +163,7 @@ export default function EditTechnician(props) {
                       onChangeText={handleChange('phone')}
                       onBlur={handleBlur('phone')}
                       value={values.phone}
-                      keyboardType='numeric'
+                      keyboardType="numeric"
                     />
                   </View>
                   <HelperText
@@ -224,6 +224,12 @@ export default function EditTechnician(props) {
                       />
                     </TouchableOpacity>
                   </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.nextDueDate}
+                    style={styles.errorText}>
+                    {touched.nextDueDate && errors.nextDueDate}
+                  </HelperText>
 
                   <Text style={styles.label}>warrenty/Insurence</Text>
                   <View style={styles.sectionStyle}>

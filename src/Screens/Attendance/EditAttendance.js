@@ -81,7 +81,7 @@ export default function EditAttendance(props) {
       loginTime: selectedLoginTime,
       logoutTime: selectedLogoutTime,
     }).then(res => {
-      alert(res?.data?.message)
+      alert(res?.data?.message);
     });
   };
 
@@ -288,12 +288,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     height: 45,
     marginTop: 2,
+    marginBottom: 20,
   },
   SectionStyle: {
     width: '100%',
     padding: 20,
     paddingTop: 3,
-    paddingBottom: 0,
+    paddingBottom: 20,
   },
   inputStyle: {
     borderRadius: 5,

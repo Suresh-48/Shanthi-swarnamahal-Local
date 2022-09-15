@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
   },
   noCOntentText: {fontSize: 16},
   noContentView: {
-    flex: 1,
+    height: 500,
     width: '100%',
     alignItems: 'center',
     alignSelf: 'center',

@@ -30,7 +30,7 @@ export default function CreateAttendance({navigation}) {
   const [selectedLogoutTime, setSelectedLogoutTime] = useState();
   const [isLogoutTimePickerVisible, setLogoutTimePickerVisibility] =
     useState(false);
-  const [employeeData, setEmployeeData] = useState([]);
+  const [data, setData] = useState();
 
   const isFocused = useIsFocused();
 
@@ -107,13 +107,9 @@ export default function CreateAttendance({navigation}) {
   };
 
   const geUserEmployee = () => {
-    Api.get(`api/v1/user/employee/list`, {
-      params: {
-        role: 'employee',
-      },
-    }).then(res => {
-      const EmployeeData = res?.data?.userData;
-      setEmployeeData(EmployeeData);
+    Api.get(`api/v1/attendance/all`).then(res => {
+      const EmployeeData = res?.data?.data?.attendanceData;
+      setData(EmployeeData);
     });
   };
 
@@ -158,9 +154,9 @@ export default function CreateAttendance({navigation}) {
                         value: null,
                       }}
                       style={{placeholder: {color: 'gray'}}}
-                      items={employeeData.map(list => ({
-                        label: list.name,
-                        value: list.id,
+                      items={data?.map(list => ({
+                        label: list?.userId?.name,
+                        value: list?.userId?._id,
                       }))}
                       onValueChange={(itemValue, itemIndex) => {
                         setFieldValue('user', itemValue);

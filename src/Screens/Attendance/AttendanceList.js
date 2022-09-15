@@ -21,7 +21,7 @@ export default function AttendanceList({navigation}) {
 
   const getUserAttendance = () => {
     Api.get('api/v1/attendance/all').then(res => {
-      const data = res?.data?.attendances;
+      const data = res?.data?.data?.attendanceData;
       setAttendanceData(data);
       setIsLoading(false);
     });
@@ -30,6 +30,9 @@ export default function AttendanceList({navigation}) {
   useEffect(() => {
     if (isFocused) {
       getUserAttendance();
+      return () => {
+        setIsLoading(true);
+      };
     }
   }, [isFocused]);
 
@@ -46,10 +49,9 @@ export default function AttendanceList({navigation}) {
               <Text style={styles.createButtonText}>+ Add Attendance</Text>
             </TouchableOpacity>
           </View>
-          <ScrollView
-            keyboardShouldPersistTaps="handled">
-            {attendanceData.length > 0 ? (
-              attendanceData.map(list => (
+          <ScrollView keyboardShouldPersistTaps="handled">
+            {attendanceData?.length > 0 ? (
+              attendanceData?.map(list => (
                 <Card style={styles.technicianCard}>
                   <TouchableOpacity
                     style={styles.technicianCardTouchable}
@@ -143,7 +145,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   noContentView: {
-    flex: 1,
+    height: 500,
     width: '100%',
     alignItems: 'center',
     alignSelf: 'center',
