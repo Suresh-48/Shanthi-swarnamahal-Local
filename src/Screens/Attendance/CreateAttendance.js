@@ -16,7 +16,6 @@ import Api from '../../Api';
 import * as yup from 'yup';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
-import DatePicker from 'react-native-date-picker';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 import {useIsFocused} from '@react-navigation/native';
@@ -30,7 +29,7 @@ export default function CreateAttendance({navigation}) {
   const [selectedLogoutTime, setSelectedLogoutTime] = useState();
   const [isLogoutTimePickerVisible, setLogoutTimePickerVisibility] =
     useState(false);
-  const [data, setData] = useState();
+  const [data, setData] = useState([]);      
 
   const isFocused = useIsFocused();
 
@@ -106,10 +105,15 @@ export default function CreateAttendance({navigation}) {
     });
   };
 
-  const geUserEmployee = () => {
-    Api.get(`api/v1/attendance/all`).then(res => {
-      const EmployeeData = res?.data?.data?.attendanceData;
-      setData(EmployeeData);
+  const geUserEmployee = (values) => {
+    Api.get(`api/v1/user/employee/list`, {
+          params: {
+            role: 'employee',
+            text: values,
+          },
+    }).then(res => {
+      const employeeData = res?.data?.userData;
+      setData(...employeeData)
     });
   };
 
@@ -155,8 +159,8 @@ export default function CreateAttendance({navigation}) {
                       }}
                       style={{placeholder: {color: 'gray'}}}
                       items={data?.map(list => ({
-                        label: list?.userId?.name,
-                        value: list?.userId?._id,
+                        label: list?.name,
+                        value: list?.id,
                       }))}
                       onValueChange={(itemValue, itemIndex) => {
                         setFieldValue('user', itemValue);

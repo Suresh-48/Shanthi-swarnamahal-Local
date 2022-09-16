@@ -20,8 +20,8 @@ export default function AttendanceList({navigation}) {
   const isFocused = useIsFocused();
 
   const getUserAttendance = () => {
-    Api.get('api/v1/attendance/all').then(res => {
-      const data = res?.data?.data?.attendanceData;
+    Api.get('api/v1/attendance/list').then(res => {
+      const data = res?.data?.userData;
       setAttendanceData(data);
       setIsLoading(false);
     });
@@ -63,7 +63,11 @@ export default function AttendanceList({navigation}) {
                     <View style={styles.mainContent}>
                       <View>
                         <Image
-                          source={require('../../Images/NoImg.png')}
+                          source={
+                            list?.userId?.imageUrl
+                              ? {uri: list?.userId?.imageUrl}
+                              : require('../../Images/NoImg.png')
+                          }
                           style={styles.imageRound}
                         />
                       </View>

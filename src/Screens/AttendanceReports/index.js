@@ -29,8 +29,8 @@ export default function AttendanceReports() {
     useState(false);
   const [selectedToDate, setSelectedToDate] = useState('');
   const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
-  const [workingDays, setWorkingDays]= useState();
-  const [leaveDays, setLeaveDays]= useState();
+  const [workingDays, setWorkingDays] = useState();
+  const [leaveDays, setLeaveDays] = useState();
 
   const header = ['Emp.ID', 'Name', 'No.of Working Days', 'No.of Leaves'];
 
@@ -62,14 +62,12 @@ export default function AttendanceReports() {
     hideToDatePicker();
   };
   const getEmployeeData = values => {
-    console.log('values', values);
-
     Api.get(`api/v1/attendance/all`, {
       params: {
         text: values,
         startDate: values?.selectedFromDate,
         endDate: values?.selectedToDate,
-        userId: values?.id,
+        userId: values?.user,
       },
     }).then(res => {
       const data = res?.data?.data?.attendanceData;
@@ -128,10 +126,15 @@ export default function AttendanceReports() {
           <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
             <Row
               data={header}
-              style={{backgroundColor: 'lightgray'}}
+              style={{backgroundColor: '#0D59A9'}}
               height={40}
               flexArr={[1, 1, 1, 1]}
-              textStyle={{textAlign: 'center', fontSize: 13}}
+              textStyle={{
+                textAlign: 'center',
+                fontSize: 13,
+                color: '#fff',
+                fontWeight: 'bold',
+              }}
             />
             <TableWrapper
               style={{

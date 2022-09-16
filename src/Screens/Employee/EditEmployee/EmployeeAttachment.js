@@ -7,12 +7,18 @@ import {
   TouchableOpacity,
   KeyboardAvoidingView,
   Image,
+  Modal,
+  Platform,
+  PermissionsAndroid,
+  NativeModules
 } from 'react-native';
 import {Formik} from 'formik';
 import {launchImageLibrary} from 'react-native-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Card} from 'react-native-paper';
 import Api from '../../../Api';
+import CancelIcon from 'react-native-vector-icons/Feather';
+import RNFetchBlob from 'rn-fetch-blob';
 
 export default function EmployeeAttachment(props) {
   const [imageUrl, setImageUrl] = useState();
@@ -21,8 +27,66 @@ export default function EmployeeAttachment(props) {
   const [employeeId, setEmployeeId] = useState(
     props?.route?.params.employeeDetails?.id,
   );
-
   const [imageType, setImageType] = useState('');
+  const [openModal, setOpenModal] = useState(false);
+  const [imagePreview, setImagePreview] = useState();
+
+  const checkPermission = async () => {
+    if (Platform === 'ios') {
+      downloadImage();
+    } else {
+      try {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+          {
+            title: 'Storage Permission Required',
+            message: 'App needs access to your storage to download photos',
+          },
+        );
+        if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+          downloadImage('Storage Permission Not Granted');
+        } else {
+          alert();
+        }
+      } catch (error) {
+        console.warn(error);
+      }
+    }
+  };
+
+  const downloadImage = () => {
+    let date = new Date();
+    let image_URL = imagePreview;
+    let ext = getExtension(image_URL);
+    ext = '.' + ext[0];
+
+    //Get Config and fs from RNFetchBlob
+    const {config, fs} = RNFetchBlob;
+    let PictureDir = fs.dirs.PictureDir;
+    let options = {
+      fileCache: true,
+      addAndroidDownloads: {
+        useDownloadManager: true,
+        notification: true,
+        path:
+          PictureDir +
+          '/image_' +
+          Math.floor(date.getTime() + date.getSeconds() / 2) +
+          ext,
+        description: 'Image',
+      },
+    };
+    config(options)
+      .fetch('GET', image_URL)
+      .then(res => {
+        // Showing alert after successful downloading
+        alert('Image Downloaded Successfully.');
+      });
+  };
+
+  const getExtension = filename => {
+    return /[.]/.exec(filename) ? /[^.]+$/.exec(filename) : undefined;
+  };
 
   useEffect(() => {
     getKycDocument();
@@ -79,10 +143,16 @@ export default function EmployeeAttachment(props) {
           ? attchtmentData.map(list => (
               <>
                 <View style={styles.imageCard}>
-                  <Image
-                    source={{uri: list.imageUrl}}
-                    style={styles.imageView}
-                  />
+                  <TouchableOpacity
+                    onPress={() => {
+                      setOpenModal(true);
+                      setImagePreview(list.imageUrl);
+                    }}>
+                    <Image
+                      source={{uri: list.imageUrl}}
+                      style={styles.imageView}
+                    />
+                  </TouchableOpacity>
                 </View>
                 <View style={styles.imageNameAndRemoveButton}>
                   <Text name="image" style={styles.imageNameText}>
@@ -106,6 +176,46 @@ export default function EmployeeAttachment(props) {
           <Text style={styles.buttonTextStyle}>Upload Documents</Text>
         </TouchableOpacity>
       </View>
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={openModal}
+        onRequestClose={() => setOpenModal(false)}>
+        <View style={styles.centeredView}>
+          <View
+            style={{
+              width: '100%',
+              alignItems: 'center',
+              padding: 20,
+            }}>
+            <CancelIcon
+              name="x-circle"
+              size={40}
+              style={styles.iconStyle}
+              onPress={() => setOpenModal(false)}
+            />
+          </View>
+          <View style={styles.modalView}>
+            <Image
+              source={{uri: imagePreview}}
+              style={{
+                width: '100%',
+                height: '100%',
+                borderRadius: 10,
+                resizeMode: 'contain',
+              }}
+            />
+          </View>
+          <View style={styles.sectionStyle}>
+            <TouchableOpacity
+              style={styles.buttonStyle}
+              activeOpacity={0.5}
+              onPress={checkPermission}>
+              <Text style={styles.buttonTextStyle}>Download Image</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -119,6 +229,7 @@ const styles = StyleSheet.create({
   imageView: {
     width: '100%',
     height: '100%',
+    borderRadius: 10,
   },
 
   buttonStyle: {
@@ -184,5 +295,32 @@ const styles = StyleSheet.create({
     color: 'white',
     fontWeight: 'bold',
     fontSize: 13,
+  },
+  centeredView: {
+    flex: 1,
+    alignItems: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
+    justifyContent: 'center',
+  },
+  modalView: {
+    width: 350,
+    height: 410,
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  iconStyle: {
+    backgroundColor: 'gray',
+    borderRadius: 100,
+    color: 'black',
   },
 });
