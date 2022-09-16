@@ -26,7 +26,10 @@ export default function CreateEmployee(props) {
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
   const [joiningDate, setJoiningDate] = useState('');
+  const [relievingDate, setRelievingDate] = useState('');
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+  const [relievingDatePickerVisibility, setRelievingDatePickerVisibility] =
+    useState(false);
   const [passwordShown, setPasswordShown] = useState(false);
   const [confirmPasswordShown, setConfirmPasswordShown] = useState(false);
 
@@ -36,10 +39,6 @@ export default function CreateEmployee(props) {
   const errorHandlingSchema = yup.object().shape({
     name: yup.string().required('Name is required'),
     employeeId: yup.string().required('Employee id is required'),
-    email: yup
-      .string()
-      .email('Enter valid Email')
-      .required('Email is required'),
     gender: yup
       .string()
       .typeError('Gender is required')
@@ -68,13 +67,18 @@ export default function CreateEmployee(props) {
       )
       .required('Confirm Password Is Required'),
     jobTitle: yup.string().required('Job Title is required'),
-    department: yup.string().required('Department is required'),
     address: yup.string().required('Address is required'),
     aadhar: yup.string().required('Aadhar card number is required'),
+    salary: yup.string().required('Salary is required'),
+    bikeDetails: yup.string().required('Bike Details is required'),
     image: imageUrl ? null : yup.string().required('Image is required'),
-    panCard: yup.string().required('Pan card number is required'),
+
     joiningDate: yup.string().required('Joining date is required'),
-    // resignedDate: yup.string().required('Resigned date is required'),
+    active: yup
+      .string()
+      .typeError('Active is required')
+      .required('Active is required'),
+    // relievingDate: yup.string().required('Resigned date is required'),
   });
 
   const passwordVisibility = () => {
@@ -89,14 +93,26 @@ export default function CreateEmployee(props) {
   const showDatePicker = () => {
     setDatePickerVisibility(true);
   };
+  const showRelieveDatePicker = () => {
+    setRelievingDatePickerVisibility(true);
+  };
 
   const hideDatePicker = () => {
     setDatePickerVisibility(false);
   };
 
+  const hideReliveDatePicker = () => {
+    setRelievingDatePickerVisibility(false);
+  };
+
   const handleDateConfirm = date => {
     setJoiningDate(date);
     hideDatePicker();
+  };
+
+  const ReliveDateConfirm = date => {
+    setRelievingDate(date);
+    hideReliveDatePicker();
   };
 
   const imageUpload = () => {
@@ -130,6 +146,7 @@ export default function CreateEmployee(props) {
       email: values.email,
       gender: values.gender,
       phone: values.phoneNumber,
+      alterNativeNumber: values.alterNativeNumber,
       password: values.password,
       confirmPassword: values.confirmPassword,
       jobTitle: values.jobTitle,
@@ -138,7 +155,11 @@ export default function CreateEmployee(props) {
       aadhar: values.aadhar,
       panCard: values.panCard,
       joiningDate: values.joiningDate,
-      // resignedDate: values.resignedDate,
+      relievingDate: values.relievingDate,
+      salary: values.salary,
+      bikeDetails: values.bikeDetails,
+      remarks: values.remarks,
+      active: values.active,
     }).then(res => {
       const data = res?.data;
       const employeeId = res?.data?.user?.id;
@@ -166,6 +187,7 @@ export default function CreateEmployee(props) {
           email: '',
           gender: 'Male',
           phoneNumber: '',
+          alterNativeNumber: '',
           password: '',
           confirmPassword: '',
           jobTitle: '',
@@ -175,7 +197,11 @@ export default function CreateEmployee(props) {
           aadhar: '',
           panCard: '',
           joiningDate: '',
-          // resignedDate: '',
+          relievingDate: '',
+          salary: '',
+          bikeDetails: '',
+          remarks: '',
+          active: '',
         }}
         validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
@@ -242,12 +268,6 @@ export default function CreateEmployee(props) {
                       value={values.email}
                     />
                   </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.email}
-                    style={styles.errorText}>
-                    {touched.email && errors.email}
-                  </HelperText>
 
                   <Text style={styles.label}>Gender</Text>
                   <View style={styles.pickerSelectView}>
@@ -281,7 +301,7 @@ export default function CreateEmployee(props) {
                       onChangeText={handleChange('phoneNumber')}
                       onBlur={handleBlur('phoneNumber')}
                       value={values.phoneNumber}
-                      keyboardType='numeric'
+                      keyboardType="numeric"
                     />
                   </View>
                   <HelperText
@@ -289,6 +309,24 @@ export default function CreateEmployee(props) {
                     visible={errors.phoneNumber}
                     style={styles.errorText}>
                     {touched.phoneNumber && errors.phoneNumber}
+                  </HelperText>
+                  <Text style={styles.label}>Alternative Number</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Alternative Number"
+                      name="alterNativeNumber"
+                      onChangeText={handleChange('alterNativeNumber')}
+                      onBlur={handleBlur('alterNativeNumber')}
+                      value={values.alterNativeNumber}
+                      keyboardType="numeric"
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.alterNativeNumber}
+                    style={styles.errorText}>
+                    {touched.alterNativeNumber && errors.alterNativeNumber}
                   </HelperText>
 
                   <Text style={styles.label}>Password</Text>
@@ -370,12 +408,6 @@ export default function CreateEmployee(props) {
                       value={values.department}
                     />
                   </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.department}
-                    style={styles.errorText}>
-                    {touched.department && errors.department}
-                  </HelperText>
 
                   <Text style={styles.addressLabel}>Address</Text>
                   <View style={styles.SectionStyle}>
@@ -496,11 +528,106 @@ export default function CreateEmployee(props) {
                       }}
                     />
                   </View>
+                  <Text style={styles.label}>Salary</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      name="salary"
+                      onChangeText={handleChange('salary')}
+                      onBlur={handleBlur('salary')}
+                      value={values.salary}
+                      mode="outlined"
+                      numberOfLines={5}
+                      underlineColor="transparent"
+                      style={styles.inputStyle}
+                      placeholder="Enter Salary"
+                      placeholderTextColor="gray"
+                      theme={{
+                        roundness: 5,
+                        colors: 'black',
+                      }}
+                    />
+                  </View>
                   <HelperText
                     type="error"
-                    visible={errors.panCard}
+                    visible={errors.salary}
                     style={styles.errorText}>
-                    {touched.panCard && errors.panCard}
+                    {touched.salary && errors.salary}
+                  </HelperText>
+
+                  <Text style={styles.label}>Bike Details</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      name="bikeDetails"
+                      onChangeText={handleChange('bikeDetails')}
+                      onBlur={handleBlur('bikeDetails')}
+                      value={values.bikeDetails}
+                      mode="outlined"
+                      numberOfLines={5}
+                      underlineColor="transparent"
+                      style={styles.inputStyle}
+                      placeholder="Enter Bike Details"
+                      placeholderTextColor="gray"
+                      theme={{
+                        roundness: 5,
+                        colors: 'black',
+                      }}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.bikeDetails}
+                    style={styles.errorText}>
+                    {touched.bikeDetails && errors.bikeDetails}
+                  </HelperText>
+
+                  <Text style={styles.label}>Remarks</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      name="remarks"
+                      onChangeText={handleChange('remarks')}
+                      onBlur={handleBlur('remarks')}
+                      value={values.remarks}
+                      mode="outlined"
+                      numberOfLines={5}
+                      underlineColor="transparent"
+                      style={styles.inputStyle}
+                      placeholder="Enter remarks"
+                      placeholderTextColor="gray"
+                      theme={{
+                        roundness: 5,
+                        colors: 'black',
+                      }}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.remarks}
+                    style={styles.errorText}>
+                    {touched.remarks && errors.remarks}
+                  </HelperText>
+
+                  <Text style={styles.label}>Active</Text>
+                  <View style={styles.pickerSelectView}>
+                    <RNPickerSelect
+                      placeholder={{
+                        label: 'Yes',
+                        value: 'Yes',
+                      }}
+                      style={{placeholder: {color: 'black'}}}
+                      items={[{label: 'No', value: 'No'}]}
+                      onValueChange={(itemValue, itemIndex) => {
+                        setFieldValue('active', itemValue);
+                      }}
+                      name="active"
+                      value={values.active}
+                      useNativeAndroidPickerStyle={true}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.active}
+                    style={styles.errorText}>
+                    {touched.active && errors.active}
                   </HelperText>
 
                   <Text style={styles.label}>Joining Date</Text>
@@ -541,23 +668,37 @@ export default function CreateEmployee(props) {
                     {touched.joiningDate && errors.joiningDate}
                   </HelperText>
 
-                  {/* <Text style={styles.label}>Resigned Date</Text>
+                  <Text style={styles.label}>Resigned Date</Text>
                   <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Resigned Date"
-                      name="resignedDate"
-                      onChangeText={handleChange('resignedDate')}
-                      onBlur={handleBlur('resignedDate')}
-                      value={values.resignedDate}
-                    />
+                    <TouchableOpacity
+                      style={styles.dateInputStyle}
+                      onPress={showRelieveDatePicker}>
+                      <Icon name="calendar" size={22} color="#0D59A9" />
+                      <Text
+                        style={
+                          !relievingDate
+                            ? {paddingLeft: 10, color: 'gray', fontSize: 15}
+                            : {
+                                paddingLeft: 10,
+                                color: 'black',
+                                fontSize: 15,
+                              }
+                        }>
+                        {` ${
+                          relievingDate
+                            ? moment(relievingDate).format('DD MMM YYYY')
+                            : 'Select date'
+                        }`}
+                      </Text>
+                      <DateTimePickerModal
+                        isVisible={relievingDatePickerVisibility}
+                        mode="date"
+                        onConfirm={ReliveDateConfirm}
+                        onCancel={hideReliveDatePicker}
+                        value={(values.relievingDate = relievingDate)}
+                      />
+                    </TouchableOpacity>
                   </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.resignedDate}
-                    style={styles.errorText}>
-                    {touched.resignedDate && errors.resignedDate}
-                  </HelperText> */}
 
                   <View style={styles.createSectionStyle}>
                     <TouchableOpacity
