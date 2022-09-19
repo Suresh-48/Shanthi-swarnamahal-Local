@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   },
   cardImage: {
     height: 120,
-    width: 156,
+    width: 172,
     borderRadius: 5,
   },
   cardRight: {

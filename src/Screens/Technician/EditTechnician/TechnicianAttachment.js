@@ -200,7 +200,7 @@ export default function TechnicianAttachment(props) {
                 width: '100%',
                 height: '100%',
                 borderRadius: 10,
-                resizeMode:"stretch"
+                resizeMode:"stretch",
               }}
             />
           </View>
@@ -209,7 +209,7 @@ export default function TechnicianAttachment(props) {
               style={styles.buttonStyle}
               activeOpacity={0.5}
               onPress={checkPermission}>
-              <Text style={styles.buttonTextStyle}>Download Image</Text>
+              <Text style={styles.buttonTextStyle}>Download</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -291,8 +291,8 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     backgroundColor: 'gray',
-    opacity: 0.9,
     justifyContent: 'center',
+    opacity:0.9
   },
   modalView: {
     width: 350,

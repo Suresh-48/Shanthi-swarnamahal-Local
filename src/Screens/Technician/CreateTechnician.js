@@ -36,7 +36,6 @@ export default function CreateTechnician({navigation}) {
     // address: yup.string().required('Address is required'),
     typeOfService: yup.string().required('Type of service is required'),
     remarks: yup.string().required('Remarks is required'),
-    nextDueDate: yup.string().required('Next due date is required'),
     warrenty: yup.string().required('Warrenty is required'),
   });
 
@@ -59,6 +58,7 @@ export default function CreateTechnician({navigation}) {
       agencyName: values.agencyName,
       name: values.name,
       phone: values.phone,
+      alternativeNumber:values.alternativeNumber,
       typeOfService: values.typeOfService,
       nextDueDate: values.nextDueDate,
       warrenty:values.warrenty,
@@ -86,6 +86,7 @@ export default function CreateTechnician({navigation}) {
           agencyName: '',
           name: '',
           phone: '',
+          alternativeNumber:'',
           typeOfService: '',
           nextDueDate: '',
           warrenty:'',
@@ -163,6 +164,25 @@ export default function CreateTechnician({navigation}) {
                     visible={errors.phone}
                     style={styles.errorText}>
                     {touched.phone && errors.phone}
+                  </HelperText>
+
+                  <Text style={styles.label}> Alternative Phone Number</Text>
+                  <View style={styles.sectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder=" Alternative Phone Number"
+                      name="alternativeNumber"
+                      onChangeText={handleChange('alternativeNumber')}
+                      onBlur={handleBlur('alternativeNumber')}
+                      value={values.alternativeNumber}
+                      keyboardType='numeric'
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.alternativeNumber}
+                    style={styles.errorText}>
+                    {touched.alternativeNumber && errors.alternativeNumber}
                   </HelperText>
 
                   <Text style={styles.label}>Type Of Service</Text>

@@ -29,7 +29,7 @@ export default function CreateAttendance({navigation}) {
   const [selectedLogoutTime, setSelectedLogoutTime] = useState();
   const [isLogoutTimePickerVisible, setLogoutTimePickerVisibility] =
     useState(false);
-  const [data, setData] = useState([]);      
+  const [data, setData] = useState([]);
 
   const isFocused = useIsFocused();
 
@@ -86,11 +86,12 @@ export default function CreateAttendance({navigation}) {
   });
 
   const submitAttendance = (values, {resetForm}) => {
+    const logoutTime = moment(values.selectedLogoutTime).format('hh:mm A');
     Api.post('api/v1/attendance/create', {
       userId: values.user,
       date: values.selectedDate,
       loginTime: values.selectedLoginTime,
-      logoutTime: values.selectedLogoutTime,
+      logoutTime: logoutTime ,
     }).then(res => {
       resetForm({values: ''});
       setSelectedDate('');
@@ -105,15 +106,15 @@ export default function CreateAttendance({navigation}) {
     });
   };
 
-  const geUserEmployee = (values) => {
+  const geUserEmployee = values => {
     Api.get(`api/v1/user/employee/list`, {
-          params: {
-            role: 'employee',
-            text: values,
-          },
+      params: {
+        role: 'employee',
+        text: values,
+      },
     }).then(res => {
       const employeeData = res?.data?.userData;
-      setData(...employeeData)
+      setData(...employeeData);
     });
   };
 
@@ -129,7 +130,10 @@ export default function CreateAttendance({navigation}) {
         initialValues={{
           user: '',
           selectedDate: '',
-          selectedLoginTime: '',
+          selectedLoginTime:
+            selectedLoginTime === undefined || selectedLoginTime === ''
+              ? '09.00 AM'
+              : '',
           selectedLogoutTime: '',
         }}
         validationSchema={errorHandlingSchema}
@@ -156,6 +160,7 @@ export default function CreateAttendance({navigation}) {
                       placeholder={{
                         label: 'Select User',
                         value: null,
+                        color:'gray'
                       }}
                       style={{placeholder: {color: 'gray'}}}
                       items={data?.map(list => ({
@@ -222,19 +227,15 @@ export default function CreateAttendance({navigation}) {
                       onPress={showLoginTimePicker}>
                       <IconCalendar name="clock-o" size={22} color="#0D59A9" />
                       <Text
-                        style={
-                          !selectedLoginTime
-                            ? {paddingLeft: 10, color: 'gray', fontSize: 15}
-                            : {
-                                paddingLeft: 10,
-                                color: 'black',
-                                fontSize: 15,
-                              }
-                        }>
+                        style={{
+                          paddingLeft: 10,
+                          color: 'black',
+                          fontSize: 15,
+                        }}>
                         {` ${
                           selectedLoginTime
                             ? moment(selectedLoginTime).format('hh:mm A')
-                            : 'Select Login Time'
+                            : '09.00 AM'
                         }`}
                       </Text>
                       <DateTimePickerModal
@@ -242,7 +243,11 @@ export default function CreateAttendance({navigation}) {
                         mode="time"
                         onConfirm={handleLoginTimeConfirm}
                         onCancel={hideLoginTimePicker}
-                        value={(values.selectedLoginTime = selectedLoginTime)}
+                        value={
+                          (values.selectedLoginTime = selectedLoginTime
+                            ? selectedLoginTime
+                            : values.selectedLoginTime)
+                        }
                       />
                     </TouchableOpacity>
                   </View>

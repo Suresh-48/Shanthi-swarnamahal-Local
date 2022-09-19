@@ -83,8 +83,7 @@ export default function AttendanceList({navigation}) {
                     <View style={styles.contentBottom}>
                       <Text style={styles.contentText}>Time : </Text>
                       <Text style={styles.contentBottomOne}>
-                        {moment(list.loginTime).format('hh:mm A')} -{' '}
-                        {moment(list.logoutTime).format('hh:mm A')}
+                        {list.loginTime} - {list.logoutTime}
                       </Text>
                     </View>
                   </TouchableOpacity>

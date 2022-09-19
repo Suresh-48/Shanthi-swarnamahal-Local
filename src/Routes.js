@@ -37,6 +37,9 @@ import EditAttendance from './Screens/Attendance/EditAttendance';
 import Document from 'react-native-vector-icons/FontAwesome';
 
 import {SUPER_ADMIN, ADMIN, EMPLOYEE, TECHNICIAN} from './Constants/role';
+import JewelMaking from './Screens/Aachari/JewelMaking';
+import JewelMakingsList from './Screens/Aachari/JewelMakingsList';
+import JewelMakingEdit from './Screens/Aachari/JewelMakingEdit';
 
 const Drawer = createDrawerNavigator();
 
@@ -214,6 +217,23 @@ function DrawerRoot(props) {
         component={HomeScreen}
       />
       <Drawer.Screen
+        name="jewel_makings_list"
+        options={{
+          title: 'Jewel Makings',
+          headerStyle: {
+            backgroundColor: '#0D59A9',
+          },
+          headerTintColor: '#fff',
+          drawerLabel: 'Jewel Makings',
+          drawerIcon: ({color}) => (
+            <View style={styles.iconWidth}>
+              <IconSettings name="home" size={22} color={color} />
+            </View>
+          ),
+        }}
+        component={JewelMakingsList}
+      />
+      <Drawer.Screen
         name="employee_list"
         options={{
           title: 'Employee List',
@@ -264,7 +284,7 @@ function DrawerRoot(props) {
         }}
         component={Attendance}
       />
-       <Drawer.Screen
+      <Drawer.Screen
         name="attendance_reports"
         options={{
           title: 'Attendance Reports',
@@ -482,6 +502,30 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={EditAttendance}
+        />
+        <Stack.Screen
+          name="jewel_making"
+          options={{
+            title: 'Jewel Making & Repair',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={JewelMaking}
+        />
+         <Stack.Screen
+          name="jewel_making_edit"
+          options={{
+            title: 'Edit Jewel Making',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={JewelMakingEdit}
         />
       </Stack.Navigator>
     </NavigationContainer>

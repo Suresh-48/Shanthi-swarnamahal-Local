@@ -155,7 +155,7 @@ export default function AttendanceReports() {
         </ScrollView>
       </View>
       <Modal
-        animationType="slide"
+        animationType="fade"
         transparent={true}
         visible={openModal}
         onRequestClose={() => setOpenModal(false)}>

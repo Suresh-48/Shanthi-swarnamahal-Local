@@ -1,0 +1,332 @@
+import {Formik} from 'formik';
+import React, {useState} from 'react';
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  TouchableOpacity,
+  KeyboardAvoidingView,
+  ScrollView,
+} from 'react-native';
+import {HelperText} from 'react-native-paper';
+import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
+import IconCalendar from 'react-native-vector-icons/FontAwesome';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import moment from 'moment';
+import * as yup from 'yup';
+import Api from '../../Api';
+
+export default function JewelMakingEdit(props) {
+  const [jewelDetails, setJewelDetails] = useState(
+    props?.route?.params?.jewelDetails,
+  );
+  const [selectedDate, setSelectedDate] = useState('');
+  const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+  const [data, setData] = useState([]);
+
+  //Date
+  const showDatePicker = () => {
+    setDatePickerVisibility(true);
+  };
+
+  const hideDatePicker = () => {
+    setDatePickerVisibility(false);
+  };
+
+  const handleDateConfirm = date => {
+    setSelectedDate(date);
+    hideDatePicker();
+  };
+
+  const errorHandlingSchema = yup.object().shape({
+    jewelModel: yup.string().required('Jewel Modal is required'),
+    aachari: yup
+      .string()
+      .typeError('Aachari is required')
+      .required('Aachari is required'),
+    netAmount: yup.string().required('Net Amount is required'),
+    selectedDate: yup.string().required('Selected Date is required'),
+    typeOfGold: yup.string().required('Type Of Gold is required'),
+    status: yup
+      .string()
+      .typeError('Status is required')
+      .required('Status is required'),
+  });
+
+  const submit = (values, {resetForm}) => {
+    const userId = jewelDetails.id;
+    Api.put('api/v1/jewel/update', {
+      jewelModel: values.jewelModel,
+      userId: userId,
+      netAmount: values.netAmount,
+      typeOfGold: values.typeOfGold,
+      orderedDate: values.selectedDate,
+      status: values.status,
+    }).then((res)=>{
+        alert("Jewel Making Updated Successfully");
+    })
+  };
+
+  return (
+    <View style={styles.mainView}>
+      <Formik
+        initialValues={{
+          jewelModel: jewelDetails.jewelModel,
+          aachari: '',
+          netAmount: jewelDetails.netAmount,
+          selectedDate: jewelDetails.orderedDate,
+          typeOfGold: jewelDetails.typeOfGold,
+          status: jewelDetails.status,
+        }}
+        validationSchema={errorHandlingSchema}
+        onSubmit={(values, {resetForm}) => {
+          submit(values, {resetForm});
+        }}>
+        {({
+          handleChange,
+          handleBlur,
+          handleSubmit,
+          values,
+          errors,
+          isValid,
+          setFieldValue,
+          touched,
+        }) => (
+          <View style={styles.mainViewSec}>
+            <ScrollView keyboardShouldPersistTaps="handled">
+              <View>
+                <KeyboardAvoidingView enabled>
+                  <Text style={styles.label}>Jewel Model</Text>
+                  <View style={styles.sectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Jewel Model"
+                      name="jewelModel"
+                      onChangeText={handleChange('jewelModel')}
+                      onBlur={handleBlur('jewelModel')}
+                      value={values.jewelModel}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.jewelModel}
+                    style={styles.errorText}>
+                    {touched.jewelModel && errors.jewelModel}
+                  </HelperText>
+
+                  <Text style={styles.label}>Aachari</Text>
+                  <View style={styles.pickerSelectView}>
+                    <RNPickerSelect
+                      placeholder={{
+                        label: 'Select Aachari',
+                        value: null,
+                      }}
+                      style={{placeholder: {color: 'gray'}}}
+                      // items={data?.map(list => ({
+                      //   label: list?.name,
+                      //   value: list?.id,
+                      // }))}
+                      items={[{label: 'aachari', value: 'aachari'}]}
+                      onValueChange={(itemValue, itemIndex) => {
+                        setFieldValue('aachari', itemValue);
+                      }}
+                      name="aachari"
+                      value={values.aachari}
+                      useNativeAndroidPickerStyle={true}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.aachari}
+                    style={styles.errorText}>
+                    {touched.aachari && errors.aachari}
+                  </HelperText>
+
+                  <Text style={styles.label}>Net Amount</Text>
+                  <View style={styles.sectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Net Amount"
+                      name="netAmount"
+                      onChangeText={handleChange('netAmount')}
+                      onBlur={handleBlur('netAmount')}
+                      value={values.netAmount}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.netAmount}
+                    style={styles.errorText}>
+                    {touched.netAmount && errors.netAmount}
+                  </HelperText>
+
+                  <Text style={styles.label}>Ordered Or Delivery Date</Text>
+                  <View style={styles.sectionStyle}>
+                    <TouchableOpacity
+                      style={styles.dateInputStyle}
+                      onPress={showDatePicker}>
+                      <IconCalendar name="calendar" size={22} color="#0D59A9" />
+                      <Text
+                        style={
+                          !selectedDate
+                            ? {paddingLeft: 10, color: 'black', fontSize: 15}
+                            : {
+                                paddingLeft: 10,
+                                color: 'black',
+                                fontSize: 15,
+                              }
+                        }>
+                        {` ${
+                          selectedDate
+                            ? moment(selectedDate).format('DD MMM YYYY')
+                            : values.selectedDate
+                            ? moment(values.selectedDate).format('DD MMM YYYY')
+                            : 'Select date'
+                        }`}
+                      </Text>
+                      <DateTimePickerModal
+                        isVisible={isDatePickerVisible}
+                        mode="date"
+                        onConfirm={handleDateConfirm}
+                        onCancel={hideDatePicker}
+                        value={(values.selectedDate = selectedDate)}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={!selectedDate ? errors.selectedDate : null}
+                    style={styles.errorText}>
+                    {touched.selectedDate && errors.selectedDate}
+                  </HelperText>
+
+                  <Text style={styles.label}>Type Of Gold</Text>
+                  <View style={styles.sectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Type Of Gold"
+                      name="typeOfGold"
+                      onChangeText={handleChange('typeOfGold')}
+                      onBlur={handleBlur('typeOfGold')}
+                      value={values.typeOfGold}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.typeOfGold}
+                    style={styles.errorText}>
+                    {touched.typeOfGold && errors.typeOfGold}
+                  </HelperText>
+
+                  <Text style={styles.label}>Status</Text>
+                  <View style={styles.pickerSelectView}>
+                    <RNPickerSelect
+                      placeholder={{
+                        label: 'Select Status',
+                        value: null,
+                        color: 'gray',
+                      }}
+                      style={{placeholder: {color: 'gray'}}}
+                      items={[
+                        {label: 'Open', value: 'Open'},
+                        {label: 'Review', value: 'Review'},
+                      ]}
+                      onValueChange={(itemValue, itemIndex) => {
+                        setFieldValue('status', itemValue);
+                      }}
+                      name="status"
+                      value={values.status}
+                      useNativeAndroidPickerStyle={true}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.status}
+                    style={styles.errorText}>
+                    {touched.status && errors.status}
+                  </HelperText>
+
+                  <View style={styles.sectionStyle}>
+                    <TouchableOpacity
+                      style={styles.createButton}
+                      onPress={handleSubmit}>
+                      <Text style={styles.createButtonText}>Save Changes</Text>
+                    </TouchableOpacity>
+                  </View>
+                </KeyboardAvoidingView>
+              </View>
+            </ScrollView>
+          </View>
+        )}
+      </Formik>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  mainView: {flex: 1},
+  mainViewSec: {paddingTop: 20},
+  label: {
+    fontWeight: '500',
+    fontSize: 15,
+    paddingLeft: 20,
+    color: '#0D59A9',
+  },
+  pickerSelectView: {
+    width: '89%',
+    borderRadius: 5,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    height: 45,
+    marginTop: 2,
+  },
+  sectionStyle: {
+    width: '100%',
+    padding: 20,
+    paddingTop: 3,
+    paddingBottom: 0,
+    justifyContent: 'flex-end',
+    alignSelf: 'flex-end',
+    alignItems: 'flex-end',
+  },
+  inputStyle: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+  },
+  dateInputStyle: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    flexDirection: 'row',
+  },
+  createButton: {
+    backgroundColor: '#0D59A9',
+    width: '100%',
+    height: 40,
+    borderRadius: 5,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 20,
+  },
+  createButtonText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 15,
+  },
+  errorText: {
+    fontSize: 12,
+    color: 'red',
+    paddingLeft: 20,
+    paddingTop: 0,
+    paddingBottom: 5,
+  },
+});

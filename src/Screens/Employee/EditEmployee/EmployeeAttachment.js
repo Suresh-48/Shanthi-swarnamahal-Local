@@ -211,7 +211,7 @@ export default function EmployeeAttachment(props) {
               style={styles.buttonStyle}
               activeOpacity={0.5}
               onPress={checkPermission}>
-              <Text style={styles.buttonTextStyle}>Download Image</Text>
+              <Text style={styles.buttonTextStyle}>Download</Text>
             </TouchableOpacity>
           </View>
         </View>
