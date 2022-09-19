@@ -61,7 +61,7 @@ export default function JewelMakingEdit(props) {
       userId: userId,
       netAmount: values.netAmount,
       typeOfGold: values.typeOfGold,
-      orderedDate: values.selectedDate,
+      deliveryDate: values.selectedDate,
       status: values.status,
     }).then((res)=>{
         alert("Jewel Making Updated Successfully");
@@ -75,7 +75,7 @@ export default function JewelMakingEdit(props) {
           jewelModel: jewelDetails.jewelModel,
           aachari: '',
           netAmount: jewelDetails.netAmount,
-          selectedDate: jewelDetails.orderedDate,
+          selectedDate: jewelDetails.deliveryDate,
           typeOfGold: jewelDetails.typeOfGold,
           status: jewelDetails.status,
         }}

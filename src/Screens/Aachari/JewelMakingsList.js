@@ -83,7 +83,7 @@ export default function JewelMakingsList(props) {
                             {list?.status}
                           </Text>
                           <Text style={styles.cardRightText}>
-                            {moment(list?.orderedDate).format('DD MMM YYYY')}
+                            {moment(list?.deliveryDate).format('DD MMM YYYY')}
                           </Text>
                         </View>
                       </TouchableOpacity>

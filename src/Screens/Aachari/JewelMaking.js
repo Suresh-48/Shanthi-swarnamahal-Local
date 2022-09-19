@@ -57,7 +57,7 @@ export default function JewelMaking(props) {
       userId: values.aachari,
       netAmount: values.netAmount,
       typeOfGold:values.typeOfGold,
-      orderedDate: values.selectedDate,
+      deliveryDate: values.selectedDate,
       status: values.status,
     }).then(res => {
       const data = res?.data?.jewelMakingData;
@@ -162,7 +162,7 @@ export default function JewelMaking(props) {
                     {touched.netAmount && errors.netAmount}
                   </HelperText>
 
-                  <Text style={styles.label}>Ordered Or Delivery Date</Text>
+                  <Text style={styles.label}>Delivery Date</Text>
                   <View style={styles.sectionStyle}>
                     <TouchableOpacity
                       style={styles.dateInputStyle}
