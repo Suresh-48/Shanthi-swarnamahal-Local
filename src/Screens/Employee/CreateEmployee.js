@@ -38,7 +38,6 @@ export default function CreateEmployee(props) {
 
   const errorHandlingSchema = yup.object().shape({
     name: yup.string().required('Name is required'),
-    employeeId: yup.string().required('Employee id is required'),
     gender: yup
       .string()
       .typeError('Gender is required')
@@ -49,6 +48,13 @@ export default function CreateEmployee(props) {
       .matches(phoneRegExp, 'Phone number is not valid')
       .min(10, 'Enter valid phone number')
       .max(10, 'Enter valid phone number'),
+
+    alterNativeNumber: yup
+      .string()
+      .required('Alternative Number is required')
+      .matches(phoneRegExp, 'Alternative number is not valid')
+      .min(10, 'Enter valid Alternative number')
+      .max(10, 'Enter valid Alternative number'),
 
     password: yup
       .string()
@@ -74,10 +80,10 @@ export default function CreateEmployee(props) {
     image: imageUrl ? null : yup.string().required('Image is required'),
 
     joiningDate: yup.string().required('Joining date is required'),
-    active: yup
+    status: yup
       .string()
-      .typeError('Active is required')
-      .required('Active is required'),
+      .typeError('Status is required')
+      .required('Status is required'),
     // relievingDate: yup.string().required('Resigned date is required'),
   });
 
@@ -142,7 +148,6 @@ export default function CreateEmployee(props) {
     Api.post('api/v1/user/create', {
       role: role,
       name: values.name,
-      employeeId: values.employeeId,
       email: values.email,
       gender: values.gender,
       phone: values.phoneNumber,
@@ -159,7 +164,7 @@ export default function CreateEmployee(props) {
       salary: values.salary,
       bikeDetails: values.bikeDetails,
       remarks: values.remarks,
-      active: values.active,
+      status: values.status,
     }).then(res => {
       const data = res?.data;
       const employeeId = res?.data?.user?.id;
@@ -183,7 +188,6 @@ export default function CreateEmployee(props) {
       <Formik
         initialValues={{
           name: '',
-          employeeId: '',
           email: '',
           gender: 'Male',
           phoneNumber: '',
@@ -201,9 +205,9 @@ export default function CreateEmployee(props) {
           salary: '',
           bikeDetails: '',
           remarks: '',
-          active: '',
+          status: true,
         }}
-        validationSchema={errorHandlingSchema}
+        //validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
           submit(values, {resetForm});
         }}>
@@ -237,24 +241,6 @@ export default function CreateEmployee(props) {
                     visible={errors.name}
                     style={styles.errorText}>
                     {touched.name && errors.name}
-                  </HelperText>
-
-                  <Text style={styles.label}>Employee ID</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Employee ID"
-                      name="employeeId"
-                      onChangeText={handleChange('employeeId')}
-                      onBlur={handleBlur('employeeId')}
-                      value={values.employeeId}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.employeeId}
-                    style={styles.errorText}>
-                    {touched.employeeId && errors.employeeId}
                   </HelperText>
 
                   <Text style={styles.label}>Email</Text>
@@ -302,6 +288,7 @@ export default function CreateEmployee(props) {
                       onBlur={handleBlur('phoneNumber')}
                       value={values.phoneNumber}
                       keyboardType="numeric"
+                      maxLength={10}
                     />
                   </View>
                   <HelperText
@@ -310,16 +297,17 @@ export default function CreateEmployee(props) {
                     style={styles.errorText}>
                     {touched.phoneNumber && errors.phoneNumber}
                   </HelperText>
-                  <Text style={styles.label}>Alternative Number</Text>
+                  <Text style={styles.label}>Alternative Phone Number</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
                       style={styles.inputStyle}
-                      placeholder="Alternative Number"
+                      placeholder="Alternative Phone Number"
                       name="alterNativeNumber"
                       onChangeText={handleChange('alterNativeNumber')}
                       onBlur={handleBlur('alterNativeNumber')}
                       value={values.alterNativeNumber}
                       keyboardType="numeric"
+                      maxLength={10}
                     />
                   </View>
                   <HelperText
@@ -606,28 +594,28 @@ export default function CreateEmployee(props) {
                     {touched.remarks && errors.remarks}
                   </HelperText>
 
-                  <Text style={styles.label}>Active</Text>
+                  <Text style={styles.label}>Status</Text>
                   <View style={styles.pickerSelectView}>
                     <RNPickerSelect
                       placeholder={{
-                        label: 'Yes',
-                        value: 'Yes',
+                        label: 'Active',
+                        value: true,
                       }}
                       style={{placeholder: {color: 'black'}}}
-                      items={[{label: 'No', value: 'No'}]}
+                      items={[{label: 'In-Active', value: false}]}
                       onValueChange={(itemValue, itemIndex) => {
                         setFieldValue('active', itemValue);
                       }}
                       name="active"
-                      value={values.active}
+                      value={values.status}
                       useNativeAndroidPickerStyle={true}
                     />
                   </View>
                   <HelperText
                     type="error"
-                    visible={errors.active}
+                    visible={errors.status}
                     style={styles.errorText}>
-                    {touched.active && errors.active}
+                    {touched.status && errors.status}
                   </HelperText>
 
                   <Text style={styles.label}>Joining Date</Text>
