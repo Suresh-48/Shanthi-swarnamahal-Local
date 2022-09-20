@@ -264,6 +264,7 @@ export default function EmployeeGeneral(props) {
                       onChangeText={handleChange('employeeId')}
                       onBlur={handleBlur('employeeId')}
                       value={values.employeeId}
+                      editable={false}
                     />
                   </View>
                   <HelperText
