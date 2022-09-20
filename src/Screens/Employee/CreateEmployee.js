@@ -281,7 +281,7 @@ export default function CreateEmployee(props) {
                       onChangeText={handleChange('phoneNumber')}
                       onBlur={handleBlur('phoneNumber')}
                       value={values.phoneNumber}
-                      keyboardType='numeric'
+                      keyboardType="numeric"
                     />
                   </View>
                   <HelperText

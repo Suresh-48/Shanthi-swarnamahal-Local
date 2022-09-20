@@ -13,6 +13,7 @@ import {Card} from 'react-native-paper';
 import {useIsFocused} from '@react-navigation/native';
 import Api from '../../Api';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
+import {EMPLOYEE} from '../../Constants/role';
 
 export default function EmployeeList({navigation}) {
   const [employeeData, setEmployeeData] = useState([]);
@@ -21,10 +22,12 @@ export default function EmployeeList({navigation}) {
 
   const isFocused = useIsFocused();
 
+  const role = EMPLOYEE;
+
   const getEmployeeData = values => {
     Api.get(`api/v1/user/employee/list`, {
       params: {
-        role: 'employee',
+        role: role,
         text: values,
       },
     }).then(res => {
@@ -52,7 +55,9 @@ export default function EmployeeList({navigation}) {
           <View style={styles.topMain}>
             <View style={styles.editSectionStyle}>
               <TouchableOpacity
-                onPress={() => navigation.navigate('create_employee')}
+                onPress={() => navigation.navigate('create_employee',{
+                  role:role
+                })}
                 style={styles.editButton}>
                 <Text style={styles.createButtonText}>Create</Text>
               </TouchableOpacity>

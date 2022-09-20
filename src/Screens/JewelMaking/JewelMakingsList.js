@@ -42,9 +42,14 @@ export default function JewelMakingsList(props) {
         <View style={styles.mainSec}>
           <View style={styles.editSectionStyle}>
             <TouchableOpacity
+              // onPress={() => props.navigation.navigate('jewel_making')}
+              style={styles.editButton}>
+              <Text style={styles.createButtonText}>Create Repair</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
               onPress={() => props.navigation.navigate('jewel_making')}
               style={styles.editButton}>
-              <Text style={styles.createButtonText}>Create</Text>
+              <Text style={styles.createButtonText}>Create Jewel Making</Text>
             </TouchableOpacity>
           </View>
           <ScrollView keyboardShouldPersistTaps="handled">
@@ -53,13 +58,9 @@ export default function JewelMakingsList(props) {
                   <View style={{alignItems: 'center'}}>
                     <Card style={styles.cardStyle}>
                       <TouchableOpacity
-                        style={{
-                          flexDirection: 'row',
-                          height: '100%',
-                          alignItems: 'center',
-                        }}
+                        style={styles.cardBtn}
                         onPress={() =>
-                          props.navigation.navigate('jewel_making_edit', {
+                          props.navigation.navigate('jewel_making_tab_root', {
                             jewelDetails: list,
                           })
                         }>
@@ -67,10 +68,12 @@ export default function JewelMakingsList(props) {
                           <Text style={styles.cardLeftText}>
                             jewellery Model
                           </Text>
-                          <Text style={styles.cardLeftText}>Status</Text>
+                          <Text style={styles.cardLeftText}>Aachari name</Text>
                           <Text style={styles.cardLeftText}>Delivery Date</Text>
+                          <Text style={styles.cardLeftText}>Status</Text>
                         </View>
                         <View style={{padding: 10}}>
+                          <Text style={styles.colonStyle}> :</Text>
                           <Text style={styles.colonStyle}> :</Text>
                           <Text style={styles.colonStyle}> :</Text>
                           <Text style={styles.colonStyle}> :</Text>
@@ -79,11 +82,12 @@ export default function JewelMakingsList(props) {
                           <Text style={styles.cardRightText} numberOfLines={1}>
                             {list?.jewelModel}
                           </Text>
-                          <Text style={styles.cardRightText}>
-                            {list?.status}
-                          </Text>
+                          <Text style={styles.cardRightText}></Text>
                           <Text style={styles.cardRightText}>
                             {moment(list?.deliveryDate).format('DD MMM YYYY')}
+                          </Text>
+                          <Text style={styles.cardRightText}>
+                            {list?.status}
                           </Text>
                         </View>
                       </TouchableOpacity>
@@ -108,25 +112,32 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     elevation: 10,
     width: '85%',
-    height: 120,
+    height: 140,
     margin: 10,
   },
   cardLeftText: {padding: 7, paddingLeft: 15, fontSize: 14, fontWeight: 'bold'},
   colonStyle: {padding: 7, fontSize: 15, fontWeight: 'bold'},
   cardRightText: {padding: 7, paddingLeft: 10, fontSize: 14},
   editSectionStyle: {
+    flexDirection: 'row',
     width: '85%',
     borderRadius: 5,
-    justifyContent: 'center',
+    justifyContent: 'space-between',
     alignItems: 'center',
     alignSelf: 'center',
     padding: 15,
     paddingRight: 0,
+    paddingLeft: 0,
+  },
+  cardBtn: {
+    flexDirection: 'row',
+    height: '100%',
+    alignItems: 'center',
   },
   createButtonText: {
     color: 'white',
     fontWeight: 'bold',
-    fontSize: 15,
+    fontSize: 14,
   },
   editButton: {
     backgroundColor: '#0D59A9',

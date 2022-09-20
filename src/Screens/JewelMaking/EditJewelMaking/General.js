@@ -15,9 +15,9 @@ import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 import * as yup from 'yup';
-import Api from '../../Api';
+import Api from '../../../Api';
 
-export default function JewelMakingEdit(props) {
+export default function General(props) {
   const [jewelDetails, setJewelDetails] = useState(
     props?.route?.params?.jewelDetails,
   );
@@ -40,12 +40,16 @@ export default function JewelMakingEdit(props) {
   };
 
   const errorHandlingSchema = yup.object().shape({
+    type: yup
+      .string()
+      .typeError('Status is required')
+      .required('Status is required'),
     jewelModel: yup.string().required('Jewel Modal is required'),
     aachari: yup
       .string()
       .typeError('Aachari is required')
       .required('Aachari is required'),
-    netAmount: yup.string().required('Net Amount is required'),
+    netRate: yup.string().required('Net Rate is required'),
     selectedDate: yup.string().required('Selected Date is required'),
     typeOfGold: yup.string().required('Type Of Gold is required'),
     status: yup
@@ -57,24 +61,26 @@ export default function JewelMakingEdit(props) {
   const submit = (values, {resetForm}) => {
     const userId = jewelDetails.id;
     Api.put('api/v1/jewel/update', {
+      type: values.type,
       jewelModel: values.jewelModel,
       userId: userId,
-      netAmount: values.netAmount,
+      netRate: values.netRate,
       typeOfGold: values.typeOfGold,
       deliveryDate: values.selectedDate,
       status: values.status,
-    }).then((res)=>{
-        alert("Jewel Making Updated Successfully");
-    })
+    }).then(res => {
+      alert('Jewel Making Updated Successfully');
+    });
   };
 
   return (
     <View style={styles.mainView}>
       <Formik
         initialValues={{
+          type: jewelDetails.type,
           jewelModel: jewelDetails.jewelModel,
           aachari: '',
-          netAmount: jewelDetails.netAmount,
+          netRate: jewelDetails.netRate,
           selectedDate: jewelDetails.deliveryDate,
           typeOfGold: jewelDetails.typeOfGold,
           status: jewelDetails.status,
@@ -97,6 +103,34 @@ export default function JewelMakingEdit(props) {
             <ScrollView keyboardShouldPersistTaps="handled">
               <View>
                 <KeyboardAvoidingView enabled>
+                  <Text style={styles.label}>Type</Text>
+                  <View style={styles.pickerSelectView}>
+                    <RNPickerSelect
+                      placeholder={{
+                        label: 'Select Type',
+                        value: null,
+                        color: 'gray',
+                      }}
+                      style={{placeholder: {color: 'gray'}}}
+                      items={[
+                        {label: 'Jewel Making', value: 'Jewel Making'},
+                        {label: 'Repiar', value: 'Repiar'},
+                      ]}
+                      onValueChange={(itemValue, itemIndex) => {
+                        setFieldValue('type', itemValue);
+                      }}
+                      name="type"
+                      value={values.type}
+                      useNativeAndroidPickerStyle={true}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.type}
+                    style={styles.errorText}>
+                    {touched.type && errors.type}
+                  </HelperText>
+
                   <Text style={styles.label}>Jewel Model</Text>
                   <View style={styles.sectionStyle}>
                     <TextInput
@@ -115,7 +149,7 @@ export default function JewelMakingEdit(props) {
                     {touched.jewelModel && errors.jewelModel}
                   </HelperText>
 
-                  <Text style={styles.label}>Aachari</Text>
+                  <Text style={styles.label}>Aachari Name</Text>
                   <View style={styles.pickerSelectView}>
                     <RNPickerSelect
                       placeholder={{
@@ -143,22 +177,22 @@ export default function JewelMakingEdit(props) {
                     {touched.aachari && errors.aachari}
                   </HelperText>
 
-                  <Text style={styles.label}>Net Amount</Text>
+                  <Text style={styles.label}>Net Rate</Text>
                   <View style={styles.sectionStyle}>
                     <TextInput
                       style={styles.inputStyle}
-                      placeholder="Net Amount"
-                      name="netAmount"
-                      onChangeText={handleChange('netAmount')}
-                      onBlur={handleBlur('netAmount')}
-                      value={values.netAmount}
+                      placeholder="Net Rate"
+                      name="netRate"
+                      onChangeText={handleChange('netRate')}
+                      onBlur={handleBlur('netRate')}
+                      value={values.netRate}
                     />
                   </View>
                   <HelperText
                     type="error"
-                    visible={errors.netAmount}
+                    visible={errors.netRate}
                     style={styles.errorText}>
-                    {touched.netAmount && errors.netAmount}
+                    {touched.netRate && errors.netRate}
                   </HelperText>
 
                   <Text style={styles.label}>Ordered Or Delivery Date</Text>
@@ -266,7 +300,7 @@ export default function JewelMakingEdit(props) {
 
 const styles = StyleSheet.create({
   mainView: {flex: 1},
-  mainViewSec: {paddingTop: 20},
+  mainViewSec: {paddingTop: 10, paddingBottom: 5},
   label: {
     fontWeight: '500',
     fontSize: 15,
