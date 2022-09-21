@@ -112,8 +112,8 @@ export default function CreateAttendance({navigation}) {
         role: 'employee',
       },
     }).then(res => {
-      const EmployeeData = res?.data?.userData;
-      setEmployeeData(EmployeeData);
+      const employeeData = res?.data?.userData;
+      setEmployeeData(...employeeData);
     });
   };
 
