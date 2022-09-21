@@ -20,8 +20,8 @@ export default function AttendanceList({navigation}) {
   const isFocused = useIsFocused();
 
   const getUserAttendance = () => {
-    Api.get('api/v1/attendance/all').then(res => {
-      const data = res?.data?.attendances;
+    Api.get('api/v1/attendance/list').then(res => {
+      const data = res?.data?.userData;
       setAttendanceData(data);
       setIsLoading(false);
     });
@@ -30,6 +30,9 @@ export default function AttendanceList({navigation}) {
   useEffect(() => {
     if (isFocused) {
       getUserAttendance();
+      return () => {
+        setIsLoading(true);
+      };
     }
   }, [isFocused]);
 
@@ -46,10 +49,9 @@ export default function AttendanceList({navigation}) {
               <Text style={styles.createButtonText}>+ Add Attendance</Text>
             </TouchableOpacity>
           </View>
-          <ScrollView
-            keyboardShouldPersistTaps="handled">
-            {attendanceData.length > 0 ? (
-              attendanceData.map(list => (
+          <ScrollView keyboardShouldPersistTaps="handled">
+            {attendanceData?.length > 0 ? (
+              attendanceData?.map(list => (
                 <Card style={styles.technicianCard}>
                   <TouchableOpacity
                     style={styles.technicianCardTouchable}
@@ -61,7 +63,11 @@ export default function AttendanceList({navigation}) {
                     <View style={styles.mainContent}>
                       <View>
                         <Image
-                          source={require('../../Images/NoImg.png')}
+                          source={
+                            list?.userId?.imageUrl
+                              ? {uri: list?.userId?.imageUrl}
+                              : require('../../Images/NoImg.png')
+                          }
                           style={styles.imageRound}
                         />
                       </View>
@@ -77,8 +83,7 @@ export default function AttendanceList({navigation}) {
                     <View style={styles.contentBottom}>
                       <Text style={styles.contentText}>Time : </Text>
                       <Text style={styles.contentBottomOne}>
-                        {moment(list.loginTime).format('hh:mm A')} -{' '}
-                        {moment(list.logoutTime).format('hh:mm A')}
+                        {list.loginTime} - {list.logoutTime}
                       </Text>
                     </View>
                   </TouchableOpacity>
@@ -143,7 +148,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   noContentView: {
-    flex: 1,
+    height: 500,
     width: '100%',
     alignItems: 'center',
     alignSelf: 'center',

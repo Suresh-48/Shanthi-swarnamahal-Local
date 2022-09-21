@@ -5,3 +5,5 @@ export const ADMIN = 'admin';
 export const EMPLOYEE = 'employee';
 
 export const TECHNICIAN = 'technician';
+
+export const AACHARI = 'aachari';

@@ -45,7 +45,7 @@ export default function EditTechnician(props) {
     remarks: yup.string().required('Remarks is required'),
     warrenty: yup.string().required('Warrenty is required'),
   });
-  
+
   //Date
   const showDatePicker = () => {
     setDatePickerVisibility(true);
@@ -58,7 +58,7 @@ export default function EditTechnician(props) {
   const handleDateConfirm = date => {
     setNextDueDate(date);
     hideDatePicker();
-    };
+  };
 
   useEffect(() => {
     getTechniciansData();
@@ -77,6 +77,7 @@ export default function EditTechnician(props) {
       agencyName: values.agencyName,
       name: values.name,
       phone: values.phone,
+      alternativeNumber:values.alternativeNumber,
       typeOfService: values.typeOfService,
       nextDueDate: values.nextDueDate,
       warrenty: values.warrenty,
@@ -94,10 +95,11 @@ export default function EditTechnician(props) {
           agencyName: technicianData?.agencyName,
           name: technicianData?.name,
           phone: technicianData?.phone,
+          alternativeNumber:technicianData?.alternativeNumber,
           // address: technicianData?.address,
           typeOfService: technicianData?.typeOfService,
           nextDueDate: technicianData?.nextDueDate,
-          warrenty:technicianData?.warrenty,
+          warrenty: technicianData?.warrenty,
           remarks: technicianData?.remarks,
         }}
         validationSchema={errorHandlingSchema}
@@ -163,7 +165,7 @@ export default function EditTechnician(props) {
                       onChangeText={handleChange('phone')}
                       onBlur={handleBlur('phone')}
                       value={values.phone}
-                      keyboardType='numeric'
+                      keyboardType="numeric"
                     />
                   </View>
                   <HelperText
@@ -171,6 +173,25 @@ export default function EditTechnician(props) {
                     visible={errors.phone}
                     style={styles.errorText}>
                     {touched.phone && errors.phone}
+                  </HelperText>
+
+                  <Text style={styles.label}> Alternative Phone Number</Text>
+                  <View style={styles.sectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder=" Alternative Phone Number"
+                      name="alternativeNumber"
+                      onChangeText={handleChange('alternativeNumber')}
+                      onBlur={handleBlur('alternativeNumber')}
+                      value={values.alternativeNumber}
+                      keyboardType='numeric'
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.alternativeNumber}
+                    style={styles.errorText}>
+                    {touched.alternativeNumber && errors.alternativeNumber}
                   </HelperText>
 
                   <Text style={styles.label}>Type Of Service</Text>
@@ -224,6 +245,12 @@ export default function EditTechnician(props) {
                       />
                     </TouchableOpacity>
                   </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.nextDueDate}
+                    style={styles.errorText}>
+                    {touched.nextDueDate && errors.nextDueDate}
+                  </HelperText>
 
                   <Text style={styles.label}>warrenty/Insurence</Text>
                   <View style={styles.sectionStyle}>

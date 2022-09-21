@@ -37,6 +37,9 @@ export default function TechnicianList({navigation}) {
     if (isFocused) {
       getTechniciansData();
     }
+    return () => {
+      setIsLoading(true);
+    };
   }, [isFocused]);
 
   return (
@@ -164,7 +167,7 @@ const styles = StyleSheet.create({
   },
   cardImage: {
     height: 120,
-    width: 155,
+    width: 172,
     borderRadius: 5,
   },
   cardRight: {
@@ -185,6 +188,7 @@ const styles = StyleSheet.create({
   imageStyle: {
     width: 172,
     height: 123,
+    alignItems: 'center',
   },
   empName: {
     flexDirection: 'row',
@@ -247,7 +251,7 @@ const styles = StyleSheet.create({
   },
   noCOntentText: {fontSize: 16},
   noContentView: {
-    flex: 1,
+    height: 500,
     width: '100%',
     alignItems: 'center',
     alignSelf: 'center',

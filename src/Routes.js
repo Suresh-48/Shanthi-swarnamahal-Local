@@ -5,6 +5,13 @@ import {createDrawerNavigator} from '@react-navigation/drawer';
 import {StyleSheet, View} from 'react-native';
 import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
 
+//ICONS
+import IconUser from 'react-native-vector-icons/FontAwesome5';
+import IconTech from 'react-native-vector-icons/MaterialIcons';
+import IconSettings from 'react-native-vector-icons/Ionicons';
+import EditAttendance from './Screens/Attendance/EditAttendance';
+import Document from 'react-native-vector-icons/FontAwesome';
+
 //COMPONENTS
 import Login from './Screens/Login/Login';
 import ForgotPassword from './Screens/Login/ForgotPassword';
@@ -28,15 +35,16 @@ import Attendance from './Screens/Attendance/AttendanceList';
 import CreateAttendance from './Screens/Attendance/CreateAttendance';
 import TechnicianAttachment from './Screens/Technician/EditTechnician/TechnicianAttachment';
 import AttendanceReports from './Screens/AttendanceReports';
-
-//ICONS
-import IconUser from 'react-native-vector-icons/FontAwesome5';
-import IconTech from 'react-native-vector-icons/MaterialIcons';
-import IconSettings from 'react-native-vector-icons/Ionicons';
-import EditAttendance from './Screens/Attendance/EditAttendance';
-import Document from 'react-native-vector-icons/FontAwesome';
-
 import {SUPER_ADMIN, ADMIN, EMPLOYEE, TECHNICIAN} from './Constants/role';
+import JewelMaking from './Screens/JewelMaking/JewelMaking';
+import JewelMakingsList from './Screens/JewelMaking/JewelMakingsList';
+import General from './Screens/JewelMaking/EditJewelMaking/General';
+import RequestedDesign from './Screens/JewelMaking/EditJewelMaking/RequestedDesign';
+import CompletedDesign from './Screens/JewelMaking/EditJewelMaking/CompletedDesign';
+import AachariList from './Screens/Aachari/AachariList';
+import CreateAachari from './Screens/Aachari/CreateAachari';
+import AachariGeneral from './Screens/Aachari/EditAachari/AachariGeneral';
+import AachariBankDetails from './Screens/Aachari/EditAachari/AachariBankDetails';
 
 const Drawer = createDrawerNavigator();
 
@@ -44,10 +52,78 @@ const Stack = createNativeStackNavigator();
 
 const Tab = createMaterialTopTabNavigator();
 
+function AachariTabRoot(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="aachari_general"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 12, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="aachari_general"
+        options={{
+          title: 'General',
+        }}>
+        {() => <AachariGeneral {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="aachari_bank_details"
+        options={{
+          title: 'Bank Details',
+        }}>
+        {() => <AachariBankDetails {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
+
+function JewelMakingTabRoot(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="general"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 12, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="general"
+        options={{
+          title: 'General',
+        }}>
+        {() => <General {...props} />}
+      </Tab.Screen>
+
+      <Tab.Screen
+        name="requested_design"
+        options={{
+          title: 'Requested Design',
+        }}>
+        {() => <RequestedDesign {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="completed_design"
+        options={{
+          title: 'Completed Design',
+        }}>
+        {() => <CompletedDesign {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
+
 function EditEmployeeTabRoot(props) {
   return (
     <Tab.Navigator
-      initialRouteName="edit_employee"
+      initialRouteName="employee_general"
       screenOptions={{
         tabBarLabelStyle: {fontSize: 12, fontWeight: 'bold'},
         tabBarStyle: {backgroundColor: '#0D59A9'},
@@ -214,6 +290,23 @@ function DrawerRoot(props) {
         component={HomeScreen}
       />
       <Drawer.Screen
+        name="jewel_makings_list"
+        options={{
+          title: 'Jewel Makings',
+          headerStyle: {
+            backgroundColor: '#0D59A9',
+          },
+          headerTintColor: '#fff',
+          drawerLabel: 'Jewel Makings',
+          drawerIcon: ({color}) => (
+            <View style={styles.iconWidth}>
+              <IconSettings name="home" size={22} color={color} />
+            </View>
+          ),
+        }}
+        component={JewelMakingsList}
+      />
+      <Drawer.Screen
         name="employee_list"
         options={{
           title: 'Employee List',
@@ -229,6 +322,23 @@ function DrawerRoot(props) {
           ),
         }}
         component={EmployeesList}
+      />
+      <Drawer.Screen
+        name="aachari_list"
+        options={{
+          title: 'Aachari List',
+          headerStyle: {
+            backgroundColor: '#0D59A9',
+          },
+          headerTintColor: '#fff',
+          drawerLabel: 'Aachari',
+          drawerIcon: ({color}) => (
+            <View style={styles.iconWidth}>
+              <IconUser name="user-tie" size={22} color={color} />
+            </View>
+          ),
+        }}
+        component={AachariList}
       />
       <Drawer.Screen
         name="technician_list"
@@ -460,6 +570,18 @@ function Routes() {
           component={EditTechnicianTabRoot}
         />
         <Stack.Screen
+          name="jewel_making_tab_root"
+          options={{
+            title: 'Jewel Making',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={JewelMakingTabRoot}
+        />
+        <Stack.Screen
           name="create_attendance"
           options={{
             title: 'Create Attendance',
@@ -482,6 +604,42 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={EditAttendance}
+        />
+        <Stack.Screen
+          name="jewel_making"
+          options={{
+            title: 'Jewel Making & Repair',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={JewelMaking}
+        />
+        <Stack.Screen
+          name="create_aachari"
+          options={{
+            title: 'Create Aachari',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={CreateAachari}
+        />
+        <Stack.Screen
+          name="aachari_tab_root"
+          options={{
+            title: 'Aachari Edit Details',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={AachariTabRoot}
         />
       </Stack.Navigator>
     </NavigationContainer>
