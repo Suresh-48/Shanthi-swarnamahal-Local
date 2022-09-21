@@ -449,7 +449,7 @@ function DrawerRoot(props) {
 function Routes() {
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="drawer_root">
+      <Stack.Navigator initialRouteName="get_started">
         <Stack.Screen
           name="get_started"
           options={{
