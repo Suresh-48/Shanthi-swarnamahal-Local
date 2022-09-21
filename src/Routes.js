@@ -43,12 +43,44 @@ import RequestedDesign from './Screens/JewelMaking/EditJewelMaking/RequestedDesi
 import CompletedDesign from './Screens/JewelMaking/EditJewelMaking/CompletedDesign';
 import AachariList from './Screens/Aachari/AachariList';
 import CreateAachari from './Screens/Aachari/CreateAachari';
+import AachariGeneral from './Screens/Aachari/EditAachari/AachariGeneral';
+import AachariBankDetails from './Screens/Aachari/EditAachari/AachariBankDetails';
 
 const Drawer = createDrawerNavigator();
 
 const Stack = createNativeStackNavigator();
 
 const Tab = createMaterialTopTabNavigator();
+
+function AachariTabRoot(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="aachari_general"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 12, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="aachari_general"
+        options={{
+          title: 'General',
+        }}>
+        {() => <AachariGeneral {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="aachari_bank_details"
+        options={{
+          title: 'Bank Details',
+        }}>
+        {() => <AachariBankDetails {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
 
 function JewelMakingTabRoot(props) {
   return (
@@ -91,7 +123,7 @@ function JewelMakingTabRoot(props) {
 function EditEmployeeTabRoot(props) {
   return (
     <Tab.Navigator
-      initialRouteName="edit_employee"
+      initialRouteName="employee_general"
       screenOptions={{
         tabBarLabelStyle: {fontSize: 12, fontWeight: 'bold'},
         tabBarStyle: {backgroundColor: '#0D59A9'},
@@ -417,7 +449,7 @@ function DrawerRoot(props) {
 function Routes() {
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="get_started">
+      <Stack.Navigator initialRouteName="drawer_root">
         <Stack.Screen
           name="get_started"
           options={{
@@ -596,6 +628,18 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={CreateAachari}
+        />
+        <Stack.Screen
+          name="aachari_tab_root"
+          options={{
+            title: 'Aachari Edit Details',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={AachariTabRoot}
         />
       </Stack.Navigator>
     </NavigationContainer>

@@ -85,12 +85,11 @@ export default function AachariList({navigation}) {
                   <Card style={styles.technicianCard}>
                     <TouchableOpacity
                       style={styles.technicianCardTouchable}
-                      //   onPress={() => {
-                      //     navigation.navigate('edit_aachari_tab_root', {
-                      //       aachariDetails: list,
-                      //     });
-                      //   }}
-                    >
+                      onPress={() => {
+                        navigation.navigate('aachari_tab_root', {
+                          aachariDetails: list,
+                        });
+                      }}>
                       <View style={styles.cardMain}>
                         <View style={styles.cardSecView}>
                           <View>
