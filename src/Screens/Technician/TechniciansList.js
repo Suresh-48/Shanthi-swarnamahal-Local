@@ -27,6 +27,7 @@ export default function TechnicianList({navigation}) {
         text: values,
       },
     }).then(res => {
+  
       const data = res?.data?.technicianData;
       setTechnicianData(...data);
       setIsLoading(false);
@@ -87,8 +88,8 @@ export default function TechnicianList({navigation}) {
                           <Image
                             style={styles.cardImage}
                             source={
-                              list.imageUrl
-                                ? {uri: list.imageUrl}
+                              list?.technicianAttachmentId?.imageUrl
+                                ? {uri: list?.technicianAttachmentId?.imageUrl}
                                 : require('../../Images/NoImg.png')
                             }
                           />

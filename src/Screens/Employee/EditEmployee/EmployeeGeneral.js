@@ -650,7 +650,7 @@ export default function EmployeeGeneral(props) {
                   </HelperText>
 
                   <Text style={styles.label}>Joining Date</Text>
-                  <View style={styles.SectionStyle}>
+                  <View style={styles.panSectionStyle}>
                     <TouchableOpacity
                       style={styles.dateInputStyle}
                       onPress={showDatePicker}>
@@ -684,6 +684,7 @@ export default function EmployeeGeneral(props) {
                       />
                     </TouchableOpacity>
                   </View>
+
                   <Text style={styles.label}>Resigned Date</Text>
                   <View style={styles.SectionStyle}>
                     <TouchableOpacity
@@ -771,6 +772,12 @@ const styles = StyleSheet.create({
     paddingTop: 3,
     paddingBottom: 0,
   },
+  panSectionStyle: {
+    width: '100%',
+    padding: 20,
+    paddingTop: 3,
+    paddingBottom: 20,
+  },
   buttonSectionStyle: {
     width: '100%',
     borderRadius: 10,
@@ -787,6 +794,7 @@ const styles = StyleSheet.create({
     height: 45,
     padding: 10,
     flexDirection: 'row',
+    color:"black",
   },
   dateInputStyle: {
     borderRadius: 5,

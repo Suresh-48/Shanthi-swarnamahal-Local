@@ -94,6 +94,7 @@ export default function TechnicianAttachment(props) {
   const getKycDocument = async () => {
     Api.get(`api/v1/technician/attachment/${technicianId}`).then(res => {
       setAttachmentData(res.data.data);
+      deleteImage();
     });
   };
 
@@ -110,6 +111,7 @@ export default function TechnicianAttachment(props) {
       if (response.didCancel) {
         null;
       } else {
+        const userId = technicianId;
         const source = response.assets[0].base64;
         setImageUrl(source);
         setImageName(response.assets[0].fileName);
@@ -121,7 +123,11 @@ export default function TechnicianAttachment(props) {
           imageType: imageType,
           userId: technicianId,
         }).then(res => {
+          const technicianAttachmentId = res?.data?.attachmentData?.id;
           getKycDocument();
+          Api.put(`api/v1/technician/${userId}`, {
+            technicianAttachmentId: technicianAttachmentId
+          })
         });
       }
     });

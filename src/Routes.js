@@ -35,7 +35,13 @@ import Attendance from './Screens/Attendance/AttendanceList';
 import CreateAttendance from './Screens/Attendance/CreateAttendance';
 import TechnicianAttachment from './Screens/Technician/EditTechnician/TechnicianAttachment';
 import AttendanceReports from './Screens/AttendanceReports';
-import {SUPER_ADMIN, ADMIN, EMPLOYEE, TECHNICIAN} from './Constants/role';
+import {
+  SUPER_ADMIN,
+  ADMIN,
+  EMPLOYEE,
+  TECHNICIAN,
+  AACHARI,
+} from './Constants/role';
 import JewelMaking from './Screens/JewelMaking/JewelMaking';
 import JewelMakingsList from './Screens/JewelMaking/JewelMakingsList';
 import General from './Screens/JewelMaking/EditJewelMaking/General';
@@ -257,7 +263,7 @@ function DrawerRoot(props) {
         component={TechniciansList}
       />
     </Drawer.Navigator>
-  ) : (
+  ) : userRole === AACHARI ? (
     <Drawer.Navigator
       drawerContent={props => <CustomDrawer {...props} />}
       initialRouteName="home_screen"
@@ -300,11 +306,44 @@ function DrawerRoot(props) {
           drawerLabel: 'Jewel Makings',
           drawerIcon: ({color}) => (
             <View style={styles.iconWidth}>
-              <IconSettings name="home" size={22} color={color} />
+             <Document name="diamond" size={21} color={color} />
             </View>
           ),
         }}
         component={JewelMakingsList}
+      />
+    </Drawer.Navigator>
+  ) : (
+    <Drawer.Navigator
+      drawerContent={props => <CustomDrawer {...props} />}
+      initialRouteName="home_screen"
+      screenOptions={{
+        drawerActiveBackgroundColor: '#0D59A9',
+        drawerActiveTintColor: '#fff',
+        drawerInactiveTintColor: 'black',
+        drawerLabelStyle: {
+          marginLeft: -20,
+          fontFamily: 'Roboto-Medium',
+          fontSize: 16,
+          fontWeight: '600',
+        },
+      }}>
+      <Drawer.Screen
+        name="home_screen"
+        options={{
+          title: 'Home',
+          headerStyle: {
+            backgroundColor: '#0D59A9',
+          },
+          headerTintColor: '#fff',
+          drawerLabel: 'Home',
+          drawerIcon: ({color}) => (
+            <View style={styles.iconWidth}>
+              <IconSettings name="home" size={22} color={color} />
+            </View>
+          ),
+        }}
+        component={HomeScreen}
       />
       <Drawer.Screen
         name="employee_list"
@@ -334,7 +373,7 @@ function DrawerRoot(props) {
           drawerLabel: 'Aachari',
           drawerIcon: ({color}) => (
             <View style={styles.iconWidth}>
-              <IconUser name="user-tie" size={22} color={color} />
+              <IconTech name="engineering" size={26} color={color} />
             </View>
           ),
         }}
@@ -356,6 +395,23 @@ function DrawerRoot(props) {
           ),
         }}
         component={TechniciansList}
+      />
+      <Drawer.Screen
+        name="jewel_makings_list"
+        options={{
+          title: 'Jewel Makings',
+          headerStyle: {
+            backgroundColor: '#0D59A9',
+          },
+          headerTintColor: '#fff',
+          drawerLabel: 'Jewel Makings',
+          drawerIcon: ({color}) => (
+            <View style={styles.iconWidth}>
+              <Document name="diamond" size={21} color={color} />
+            </View>
+          ),
+        }}
+        component={JewelMakingsList}
       />
       <Drawer.Screen
         name="attendance"

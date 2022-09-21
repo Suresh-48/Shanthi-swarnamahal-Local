@@ -80,9 +80,27 @@ export default function AttendanceReports() {
       setSelectedToDate('');
     });
   };
+  const getEmployeeDataSearch = values => {
+    Api.get(`api/v1/attendance/all`, {
+      params: {
+        startDate: values?.selectedFromDate,
+        endDate: values?.selectedToDate,
+        userId: values?.user,
+      },
+    }).then(res => {
+      const data = res?.data?.data?.attendanceData;
+      setData(data);
+      setWorkingDays(res.data.data.workingDays);
+      setLeaveDays(res.data.data.leaveDays);
+      setOpenModal(false);
+      setFilterChange(false);
+      setSelectedFromDate('');
+      setSelectedToDate('');
+    });
+  };
 
   let employeeData = data?.map(list => {
-    return [list?.userId?.empId, list?.userId?.name, workingDays, '-'];
+    return [list?.userId?.empId, list?.userId?.name, workingDays, leaveDays];
   });
 
   const errorHandlingSchema = yup.object().shape({
@@ -167,7 +185,7 @@ export default function AttendanceReports() {
           }}
           validationSchema={errorHandlingSchema}
           onSubmit={(values, {resetForm}) => {
-            getEmployeeData(values, {resetForm});
+            getEmployeeDataSearch(values, {resetForm});
           }}>
           {({
             handleChange,
