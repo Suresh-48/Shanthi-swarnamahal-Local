@@ -94,7 +94,6 @@ export default function TechnicianAttachment(props) {
   const getKycDocument = async () => {
     Api.get(`api/v1/technician/attachment/${technicianId}`).then(res => {
       setAttachmentData(res.data.data);
-      deleteImage();
     });
   };
 
@@ -170,7 +169,19 @@ export default function TechnicianAttachment(props) {
                 </View>
               </>
             ))
-          : null}
+          : (
+            <View
+              style={{
+                flex: 1,
+                alignItems: 'center',
+                justifyContent: 'center',
+                height: 500,
+              }}>
+              <Text style={{fontWeight: 'bold', fontSize: 18}}>
+                Image Documents Yet To Be Created...!
+              </Text>
+            </View>
+          )}
       </ScrollView>
       <View style={styles.sectionStyle}>
         <TouchableOpacity

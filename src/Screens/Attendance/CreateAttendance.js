@@ -19,6 +19,7 @@ import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 import {useIsFocused} from '@react-navigation/native';
+import {EMPLOYEE} from '../../Constants/role';
 
 export default function CreateAttendance({navigation}) {
   const [selectedDate, setSelectedDate] = useState('');
@@ -30,6 +31,8 @@ export default function CreateAttendance({navigation}) {
   const [isLogoutTimePickerVisible, setLogoutTimePickerVisibility] =
     useState(false);
   const [data, setData] = useState([]);
+
+  const role = EMPLOYEE;
 
   const isFocused = useIsFocused();
 
@@ -106,10 +109,10 @@ export default function CreateAttendance({navigation}) {
     });
   };
 
-  const geUserEmployee = values => {
+  const getUserEmployee = values => {
     Api.get(`api/v1/user/employee/list`, {
       params: {
-        role: 'employee',
+        role: role,
         text: values,
       },
     }).then(res => {
@@ -120,7 +123,7 @@ export default function CreateAttendance({navigation}) {
 
   useEffect(() => {
     if (isFocused) {
-      geUserEmployee();
+      getUserEmployee();
     }
   }, [isFocused]);
 

@@ -1,5 +1,5 @@
 import {Formik} from 'formik';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   StyleSheet,
   Text,
@@ -16,11 +16,15 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 import * as yup from 'yup';
 import Api from '../../Api';
+import {AACHARI} from '../../Constants/role'
 
 export default function JewelMaking(props) {
   const [selectedDate, setSelectedDate] = useState('');
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [data, setData] = useState([]);
+  const [aachariData,setAachariData] = useState([]);
+
+  const role = AACHARI;
 
   //Date
   const showDatePicker = () => {
@@ -59,7 +63,7 @@ export default function JewelMaking(props) {
     Api.post('api/v1/jewel/create', {
       type: values.type,
       jewelModel: values.jewelModel,
-      userId: values.aachari,
+      aachariId: values.aachari,
       netRate: values.netRate,
       typeOfGold: values.typeOfGold,
       deliveryDate: values.selectedDate,
@@ -73,6 +77,21 @@ export default function JewelMaking(props) {
       props.navigation.navigate('jewel_makings_list');
     });
   };
+
+  const getUserEmployee = values => {
+    Api.get(`api/v1/user/employee/list`, {
+      params: {
+        role: role,
+      },
+    }).then(res => {
+      const aachariData = res?.data?.userData;
+      setAachariData(...aachariData);
+    });
+  };
+
+  useEffect(()=>{
+    getUserEmployee();
+  },[])
 
   return (
     <View style={styles.mainView}>
@@ -158,11 +177,10 @@ export default function JewelMaking(props) {
                         value: null,
                       }}
                       style={{placeholder: {color: 'gray'}}}
-                      // items={data?.map(list => ({
-                      //   label: list?.name,
-                      //   value: list?.id,
-                      // }))}
-                      items={[{label: 'aachari', value: 'aachari'}]}
+                      items={aachariData?.map(list => ({
+                        label: list?.name,
+                        value: list?.id,
+                      }))}
                       onValueChange={(itemValue, itemIndex) => {
                         setFieldValue('aachari', itemValue);
                       }}

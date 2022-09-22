@@ -166,7 +166,7 @@ function EditEmployeeTabRoot(props) {
 function EditTechnicianTabRoot(props) {
   return (
     <Tab.Navigator
-      initialRouteName="edit_technician"
+      initialRouteName="technician_general"
       screenOptions={{
         tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
         tabBarStyle: {backgroundColor: '#0D59A9'},
@@ -197,7 +197,7 @@ function EditTechnicianTabRoot(props) {
 function DrawerRoot(props) {
   const userRole = props?.route?.params?.role;
 
-  return userRole === EMPLOYEE ? (
+  return userRole === 'employee' ? (
     <Drawer.Navigator
       drawerContent={props => <CustomDrawer {...props} />}
       initialRouteName="home_screen"
@@ -230,7 +230,7 @@ function DrawerRoot(props) {
         component={EmployeesList}
       />
     </Drawer.Navigator>
-  ) : userRole === TECHNICIAN ? (
+  ) : userRole === 'technician' ? (
     <Drawer.Navigator
       drawerContent={props => <CustomDrawer {...props} />}
       initialRouteName="home_screen"
@@ -263,7 +263,7 @@ function DrawerRoot(props) {
         component={TechniciansList}
       />
     </Drawer.Navigator>
-  ) : userRole === AACHARI ? (
+  ) : userRole === 'aachari' ? (
     <Drawer.Navigator
       drawerContent={props => <CustomDrawer {...props} />}
       initialRouteName="home_screen"

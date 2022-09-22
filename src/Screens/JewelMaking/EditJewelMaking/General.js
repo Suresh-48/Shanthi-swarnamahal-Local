@@ -1,5 +1,5 @@
 import {Formik} from 'formik';
-import React, {useState} from 'react';
+import React, {useState, useEffect} from 'react';
 import {
   StyleSheet,
   Text,
@@ -16,6 +16,7 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 import * as yup from 'yup';
 import Api from '../../../Api';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function General(props) {
   const [jewelDetails, setJewelDetails] = useState(
@@ -23,7 +24,8 @@ export default function General(props) {
   );
   const [selectedDate, setSelectedDate] = useState('');
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
-  const [data, setData] = useState([]);
+  const [role, setRole] = useState();
+  const [status, setStatus] = useState('In-progress');
 
   //Date
   const showDatePicker = () => {
@@ -73,13 +75,22 @@ export default function General(props) {
     });
   };
 
+  const getUserRole = async () => {
+    const userRole = await AsyncStorage.getItem('role');
+    setRole(userRole);
+  };
+
+  useEffect(() => {
+    getUserRole();
+  }, []);
+
   return (
     <View style={styles.mainView}>
       <Formik
         initialValues={{
           type: jewelDetails.type,
           jewelModel: jewelDetails.jewelModel,
-          aachari: '',
+          aachari: jewelDetails.aachariId.name,
           netRate: jewelDetails.netRate,
           selectedDate: jewelDetails.deliveryDate,
           typeOfGold: jewelDetails.typeOfGold,
@@ -101,195 +112,263 @@ export default function General(props) {
         }) => (
           <View style={styles.mainViewSec}>
             <ScrollView keyboardShouldPersistTaps="handled">
-              <View>
-                <KeyboardAvoidingView enabled>
-                  <Text style={styles.label}>Type</Text>
-                  <View style={styles.pickerSelectView}>
-                    <RNPickerSelect
-                      placeholder={{
-                        label: 'Select Type',
-                        value: null,
-                        color: 'gray',
-                      }}
-                      style={{placeholder: {color: 'gray'}}}
-                      items={[
-                        {label: 'Jewel Making', value: 'Jewel Making'},
-                        {label: 'Repiar', value: 'Repiar'},
-                      ]}
-                      onValueChange={(itemValue, itemIndex) => {
-                        setFieldValue('type', itemValue);
-                      }}
-                      name="type"
-                      value={values.type}
-                      useNativeAndroidPickerStyle={true}
-                    />
+              {role === 'aachari' ? (
+                <View>
+                  <View style={styles.editSectionStyle}>
+                    <Text style={styles.statusLabel}>Status</Text>
+                    <TouchableOpacity style={styles.editButton}>
+                      <Text style={styles.createButtonText}>Open</Text>
+                    </TouchableOpacity>
                   </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.type}
-                    style={styles.errorText}>
-                    {touched.type && errors.type}
-                  </HelperText>
-
-                  <Text style={styles.label}>Jewel Model</Text>
-                  <View style={styles.sectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Jewel Model"
-                      name="jewelModel"
-                      onChangeText={handleChange('jewelModel')}
-                      onBlur={handleBlur('jewelModel')}
-                      value={values.jewelModel}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.jewelModel}
-                    style={styles.errorText}>
-                    {touched.jewelModel && errors.jewelModel}
-                  </HelperText>
-
-                  <Text style={styles.label}>Aachari Name</Text>
-                  <View style={styles.pickerSelectView}>
-                    <RNPickerSelect
-                      placeholder={{
-                        label: 'Select Aachari',
-                        value: null,
-                      }}
-                      style={{placeholder: {color: 'gray'}}}
-                      // items={data?.map(list => ({
-                      //   label: list?.name,
-                      //   value: list?.id,
-                      // }))}
-                      items={[{label: 'aachari', value: 'aachari'}]}
-                      onValueChange={(itemValue, itemIndex) => {
-                        setFieldValue('aachari', itemValue);
-                      }}
-                      name="aachari"
-                      value={values.aachari}
-                      useNativeAndroidPickerStyle={true}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.aachari}
-                    style={styles.errorText}>
-                    {touched.aachari && errors.aachari}
-                  </HelperText>
-
-                  <Text style={styles.label}>Net Rate</Text>
-                  <View style={styles.sectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Net Rate"
-                      name="netRate"
-                      onChangeText={handleChange('netRate')}
-                      onBlur={handleBlur('netRate')}
-                      value={values.netRate}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.netRate}
-                    style={styles.errorText}>
-                    {touched.netRate && errors.netRate}
-                  </HelperText>
-
-                  <Text style={styles.label}>Ordered Or Delivery Date</Text>
-                  <View style={styles.sectionStyle}>
-                    <TouchableOpacity
-                      style={styles.dateInputStyle}
-                      onPress={showDatePicker}>
-                      <IconCalendar name="calendar" size={22} color="#0D59A9" />
-                      <Text
-                        style={
-                          !selectedDate
-                            ? {paddingLeft: 10, color: 'black', fontSize: 15}
-                            : {
-                                paddingLeft: 10,
-                                color: 'black',
-                                fontSize: 15,
-                              }
-                        }>
-                        {` ${
-                          selectedDate
-                            ? moment(selectedDate).format('DD MMM YYYY')
-                            : values.selectedDate
-                            ? moment(values.selectedDate).format('DD MMM YYYY')
-                            : 'Select date'
-                        }`}
+                  <View style={styles.detailsContent}>
+                    <View>
+                      <Text style={styles.products}>Jewel Model</Text>
+                      <Text style={styles.products}>Name</Text>
+                      <Text style={styles.products}>Net Rate (In grams)</Text>
+                      <Text style={styles.products}>Delivery Date</Text>
+                      <Text style={styles.products}>Type Of Gold</Text>
+                    </View>
+                    <View>
+                      <Text style={styles.contentLabel}>:</Text>
+                      <Text style={styles.contentLabel}>:</Text>
+                      <Text style={styles.contentLabel}>:</Text>
+                      <Text style={styles.contentLabel}>:</Text>
+                      <Text style={styles.contentLabel}>:</Text>
+                    </View>
+                    <View style={{width: '100%'}}>
+                      <Text style={styles.labels} numberOfLines={1}>
+                        {jewelDetails.jewelModel}
                       </Text>
-                      <DateTimePickerModal
-                        isVisible={isDatePickerVisible}
-                        mode="date"
-                        onConfirm={handleDateConfirm}
-                        onCancel={hideDatePicker}
-                        value={(values.selectedDate = selectedDate)}
+                      <Text style={styles.labels}>{jewelDetails.aachariId.name}</Text>
+                      <Text style={styles.labels}>{jewelDetails.netRate}</Text>
+                      <Text style={styles.labels}>{moment(jewelDetails.deliveryDate).format('DD MMM YYYY')}</Text>
+                      <Text style={styles.labels}>{jewelDetails.typeOfGold}</Text>
+                    </View>
+                  </View>
+                  <View style={{paddingTop: 20, height: 100}}>
+                    <Text style={styles.label}>Status Change</Text>
+                    <View style={styles.pickerSelectView}>
+                      <RNPickerSelect
+                        placeholder={{
+                          label: 'In-Progress',
+                          value: 'In-Progress',
+                        }}
+                        style={{placeholder: {color: 'black'}}}
+                        items={[{label: 'Review', value: 'Review'}]}
+                        onValueChange={(itemValue, itemIndex) => {
+                          setStatus(itemValue);
+                        }}
+                        name="gender"
+                        value={status}
+                        useNativeAndroidPickerStyle={true}
                       />
+                    </View>
+                  </View>
+                  <View style={styles.editSectionStyle}>
+                    <TouchableOpacity style={styles.editButton}>
+                      <Text style={styles.createButtonText}>Done</Text>
                     </TouchableOpacity>
                   </View>
-                  <HelperText
-                    type="error"
-                    visible={!selectedDate ? errors.selectedDate : null}
-                    style={styles.errorText}>
-                    {touched.selectedDate && errors.selectedDate}
-                  </HelperText>
+                </View>
+              ) : (
+                <View>
+                  <KeyboardAvoidingView enabled>
+                    <Text style={styles.label}>Type</Text>
+                    <View style={styles.pickerSelectView}>
+                      <RNPickerSelect
+                        placeholder={{
+                          label: 'Select Type',
+                          value: null,
+                          color: 'gray',
+                        }}
+                        style={{placeholder: {color: 'gray'}}}
+                        items={[
+                          {label: 'Jewel Making', value: 'Jewel Making'},
+                          {label: 'Repiar', value: 'Repiar'},
+                        ]}
+                        onValueChange={(itemValue, itemIndex) => {
+                          setFieldValue('type', itemValue);
+                        }}
+                        name="type"
+                        value={values.type}
+                        useNativeAndroidPickerStyle={true}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.type}
+                      style={styles.errorText}>
+                      {touched.type && errors.type}
+                    </HelperText>
 
-                  <Text style={styles.label}>Type Of Gold</Text>
-                  <View style={styles.sectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Type Of Gold"
-                      name="typeOfGold"
-                      onChangeText={handleChange('typeOfGold')}
-                      onBlur={handleBlur('typeOfGold')}
-                      value={values.typeOfGold}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.typeOfGold}
-                    style={styles.errorText}>
-                    {touched.typeOfGold && errors.typeOfGold}
-                  </HelperText>
+                    <Text style={styles.label}>Jewel Model</Text>
+                    <View style={styles.sectionStyle}>
+                      <TextInput
+                        style={styles.inputStyle}
+                        placeholder="Jewel Model"
+                        name="jewelModel"
+                        onChangeText={handleChange('jewelModel')}
+                        onBlur={handleBlur('jewelModel')}
+                        value={values.jewelModel}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.jewelModel}
+                      style={styles.errorText}>
+                      {touched.jewelModel && errors.jewelModel}
+                    </HelperText>
 
-                  <Text style={styles.label}>Status</Text>
-                  <View style={styles.pickerSelectView}>
-                    <RNPickerSelect
-                      placeholder={{
-                        label: 'Select Status',
-                        value: null,
-                        color: 'gray',
-                      }}
-                      style={{placeholder: {color: 'gray'}}}
-                      items={[
-                        {label: 'Open', value: 'Open'},
-                        {label: 'Review', value: 'Review'},
-                      ]}
-                      onValueChange={(itemValue, itemIndex) => {
-                        setFieldValue('status', itemValue);
-                      }}
-                      name="status"
-                      value={values.status}
-                      useNativeAndroidPickerStyle={true}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.status}
-                    style={styles.errorText}>
-                    {touched.status && errors.status}
-                  </HelperText>
+                    <Text style={styles.label}>Aachari Name</Text>
+                    <View style={styles.pickerSelectView}>
+                      <RNPickerSelect
+                        placeholder={{
+                          label: 'Select Aachari',
+                          value: null,
+                        }}
+                        style={{placeholder: {color: 'gray'}}}
+                        // items={data?.map(list => ({
+                        //   label: list?.name,
+                        //   value: list?.id,
+                        // }))}
+                        items={[{label: 'aachari', value: 'aachari'}]}
+                        onValueChange={(itemValue, itemIndex) => {
+                          setFieldValue('aachari', itemValue);
+                        }}
+                        name="aachari"
+                        value={values.aachari}
+                        useNativeAndroidPickerStyle={true}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.aachari}
+                      style={styles.errorText}>
+                      {touched.aachari && errors.aachari}
+                    </HelperText>
 
-                  <View style={styles.sectionStyle}>
-                    <TouchableOpacity
-                      style={styles.createButton}
-                      onPress={handleSubmit}>
-                      <Text style={styles.createButtonText}>Save Changes</Text>
-                    </TouchableOpacity>
-                  </View>
-                </KeyboardAvoidingView>
-              </View>
+                    <Text style={styles.label}>Net Rate</Text>
+                    <View style={styles.sectionStyle}>
+                      <TextInput
+                        style={styles.inputStyle}
+                        placeholder="Net Rate"
+                        name="netRate"
+                        onChangeText={handleChange('netRate')}
+                        onBlur={handleBlur('netRate')}
+                        value={values.netRate}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.netRate}
+                      style={styles.errorText}>
+                      {touched.netRate && errors.netRate}
+                    </HelperText>
+
+                    <Text style={styles.label}>Ordered Or Delivery Date</Text>
+                    <View style={styles.sectionStyle}>
+                      <TouchableOpacity
+                        style={styles.dateInputStyle}
+                        onPress={showDatePicker}>
+                        <IconCalendar
+                          name="calendar"
+                          size={22}
+                          color="#0D59A9"
+                        />
+                        <Text
+                          style={
+                            !selectedDate
+                              ? {paddingLeft: 10, color: 'black', fontSize: 15}
+                              : {
+                                  paddingLeft: 10,
+                                  color: 'black',
+                                  fontSize: 15,
+                                }
+                          }>
+                          {` ${
+                            selectedDate
+                              ? moment(selectedDate).format('DD MMM YYYY')
+                              : values.selectedDate
+                              ? moment(values.selectedDate).format(
+                                  'DD MMM YYYY',
+                                )
+                              : 'Select date'
+                          }`}
+                        </Text>
+                        <DateTimePickerModal
+                          isVisible={isDatePickerVisible}
+                          mode="date"
+                          onConfirm={handleDateConfirm}
+                          onCancel={hideDatePicker}
+                          value={(values.selectedDate = selectedDate)}
+                        />
+                      </TouchableOpacity>
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={!selectedDate ? errors.selectedDate : null}
+                      style={styles.errorText}>
+                      {touched.selectedDate && errors.selectedDate}
+                    </HelperText>
+
+                    <Text style={styles.label}>Type Of Gold</Text>
+                    <View style={styles.sectionStyle}>
+                      <TextInput
+                        style={styles.inputStyle}
+                        placeholder="Type Of Gold"
+                        name="typeOfGold"
+                        onChangeText={handleChange('typeOfGold')}
+                        onBlur={handleBlur('typeOfGold')}
+                        value={values.typeOfGold}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.typeOfGold}
+                      style={styles.errorText}>
+                      {touched.typeOfGold && errors.typeOfGold}
+                    </HelperText>
+
+                    <Text style={styles.label}>Status</Text>
+                    <View style={styles.pickerSelectView}>
+                      <RNPickerSelect
+                        placeholder={{
+                          label: 'Select Status',
+                          value: null,
+                          color: 'gray',
+                        }}
+                        style={{placeholder: {color: 'gray'}}}
+                        items={[
+                          {label: 'Open', value: 'Open'},
+                          {label: 'Review', value: 'Review'},
+                        ]}
+                        onValueChange={(itemValue, itemIndex) => {
+                          setFieldValue('status', itemValue);
+                        }}
+                        name="status"
+                        value={values.status}
+                        useNativeAndroidPickerStyle={true}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.status}
+                      style={styles.errorText}>
+                      {touched.status && errors.status}
+                    </HelperText>
+
+                    <View style={styles.sectionStyle}>
+                      <TouchableOpacity
+                        style={styles.createButton}
+                        onPress={handleSubmit}>
+                        <Text style={styles.createButtonText}>
+                          Save Changes
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  </KeyboardAvoidingView>
+                </View>
+              )}
             </ScrollView>
           </View>
         )}
@@ -306,6 +385,15 @@ const styles = StyleSheet.create({
     fontSize: 15,
     paddingLeft: 20,
     color: '#0D59A9',
+  },
+  statusLabel: {
+    fontWeight: 'bold',
+    fontSize: 15,
+    color: '#0D59A9',
+    width: 150,
+    padding: 10,
+    paddingLeft: 0,
+    paddingTop: 0,
   },
   pickerSelectView: {
     width: '89%',
@@ -362,5 +450,51 @@ const styles = StyleSheet.create({
     paddingLeft: 20,
     paddingTop: 0,
     paddingBottom: 5,
+  },
+  editSectionStyle: {
+    width: '70%',
+    borderRadius: 10,
+    padding: 19,
+    paddingBottom: 2,
+    paddingTop: 10,
+    justifyContent: 'center',
+    alignSelf: 'flex-end',
+    alignItems: 'flex-end',
+  },
+  editButton: {
+    backgroundColor: '#0D59A9',
+    width: 150,
+    height: 40,
+    borderRadius: 5,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  createButtonText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 15,
+  },
+  labels: {
+    paddingLeft: 10,
+    padding: 15,
+    color: 'black',
+    width: 200,
+  },
+  detailsContent: {
+    flexDirection: 'row',
+    paddingTop: 20,
+  },
+  products: {
+    fontWeight: '800',
+    padding: 15,
+    paddingLeft: 20,
+    color: '#0D59A9',
+  },
+  contentLabel: {
+    fontWeight: '800',
+    paddingLeft: 0,
+    padding: 15,
+    color: '#0D59A9',
   },
 });
