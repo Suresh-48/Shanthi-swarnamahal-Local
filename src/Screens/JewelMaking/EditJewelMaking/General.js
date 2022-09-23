@@ -9,7 +9,7 @@ import {
   KeyboardAvoidingView,
   ScrollView,
 } from 'react-native';
-import {HelperText} from 'react-native-paper';
+import {HelperText, Modal} from 'react-native-paper';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
@@ -17,6 +17,7 @@ import moment from 'moment';
 import * as yup from 'yup';
 import Api from '../../../Api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {useIsFocused} from '@react-navigation/native';
 
 export default function General(props) {
   const [jewelDetails, setJewelDetails] = useState(
@@ -25,7 +26,13 @@ export default function General(props) {
   const [selectedDate, setSelectedDate] = useState('');
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [role, setRole] = useState();
-  const [status, setStatus] = useState('In-progress');
+  const [status, setStatus] = useState(
+    imageData ? (status ? status : 'Open') : 'Open',
+  );
+  const [imageData, setImageData] = useState([]);
+  const [openModal, setOpenModal] = useState(false);
+
+  const isFocused = useIsFocused();
 
   //Date
   const showDatePicker = () => {
@@ -75,14 +82,41 @@ export default function General(props) {
     });
   };
 
+  const getImageUrl = () => {
+    const jewelId = jewelDetails.id;
+    Api.get('api/v1/jewel/complete/design/image/get', {
+      params: {
+        jewelMakingId: jewelId,
+      },
+    }).then(res => {
+      const imageData = res?.data?.imageData?.imageUrl;
+      setImageData(imageData);
+    });
+  };
+
   const getUserRole = async () => {
     const userRole = await AsyncStorage.getItem('role');
     setRole(userRole);
   };
 
+  const onChangeStatus = e => {
+    if (e === 'Review') {
+      if (imageData) {
+        setStatus(e);
+      } else {
+        setOpenModal(true);
+      }
+    } else {
+      setStatus(e);
+    }
+  };
+
   useEffect(() => {
-    getUserRole();
-  }, []);
+    if (isFocused) {
+      getUserRole();
+      getImageUrl();
+    }
+  }, [isFocused]);
 
   return (
     <View style={styles.mainView}>
@@ -116,9 +150,11 @@ export default function General(props) {
                 <View>
                   <View style={styles.editSectionStyle}>
                     <Text style={styles.statusLabel}>Status</Text>
-                    <TouchableOpacity style={styles.editButton}>
-                      <Text style={styles.createButtonText}>Open</Text>
-                    </TouchableOpacity>
+                    {/* <TouchableOpacity style={styles.editButton}> */}
+                    <View style={styles.statusEditButton}>
+                      <Text style={styles.statusCreateButtonText}>{status}</Text>
+                      </View>
+                    {/* </TouchableOpacity> */}
                   </View>
                   <View style={styles.detailsContent}>
                     <View>
@@ -139,10 +175,18 @@ export default function General(props) {
                       <Text style={styles.labels} numberOfLines={1}>
                         {jewelDetails.jewelModel}
                       </Text>
-                      <Text style={styles.labels}>{jewelDetails.aachariId.name}</Text>
+                      <Text style={styles.labels}>
+                        {jewelDetails.aachariId.name}
+                      </Text>
                       <Text style={styles.labels}>{jewelDetails.netRate}</Text>
-                      <Text style={styles.labels}>{moment(jewelDetails.deliveryDate).format('DD MMM YYYY')}</Text>
-                      <Text style={styles.labels}>{jewelDetails.typeOfGold}</Text>
+                      <Text style={styles.labels}>
+                        {moment(jewelDetails.deliveryDate).format(
+                          'DD MMM YYYY',
+                        )}
+                      </Text>
+                      <Text style={styles.labels}>
+                        {jewelDetails.typeOfGold}
+                      </Text>
                     </View>
                   </View>
                   <View style={{paddingTop: 20, height: 100}}>
@@ -150,13 +194,16 @@ export default function General(props) {
                     <View style={styles.pickerSelectView}>
                       <RNPickerSelect
                         placeholder={{
-                          label: 'In-Progress',
-                          value: 'In-Progress',
+                          label: 'Open',
+                          value: 'Open',
                         }}
                         style={{placeholder: {color: 'black'}}}
-                        items={[{label: 'Review', value: 'Review'}]}
+                        items={[
+                          {label: 'Inprogress', value: 'Inprogress'},
+                          {label: 'Review', value: 'Review'},
+                        ]}
                         onValueChange={(itemValue, itemIndex) => {
-                          setStatus(itemValue);
+                          onChangeStatus(itemValue);
                         }}
                         name="gender"
                         value={status}
@@ -373,6 +420,34 @@ export default function General(props) {
           </View>
         )}
       </Formik>
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={openModal}
+        onRequestClose={() => setOpenModal(false)}>
+        <View style={styles.centeredView}>
+          <View style={styles.modalView}>
+            <Text style={{color: 'black', fontSize: 18}}>
+              Please Upload completed Documents...!
+            </Text>
+            <TouchableOpacity
+              style={{
+                width: 80,
+                height: 40,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: '#0D59A9',
+                borderRadius: 10,
+              }}
+              onPress={() => {
+                setOpenModal(false);
+                setStatus('Open');
+              }}>
+              <Text style={{color: 'white', fontSize: 18}}>Ok</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -387,7 +462,7 @@ const styles = StyleSheet.create({
     color: '#0D59A9',
   },
   statusLabel: {
-    fontWeight: 'bold',
+    fontWeight: '500',
     fontSize: 15,
     color: '#0D59A9',
     width: 150,
@@ -439,8 +514,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 20,
   },
-  createButtonText: {
-    color: 'white',
+  statusCreateButtonText: {
+    color: 'black',
     fontWeight: 'bold',
     fontSize: 15,
   },
@@ -469,6 +544,18 @@ const styles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
+    borderColor:'#0D59A9'
+  },
+  statusEditButton: {
+    // backgroundColor: '#0D59A9',
+    width: 150,
+    height: 40,
+    borderRadius: 5,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderColor:'#0D59A9',
+    borderWidth:1
   },
   createButtonText: {
     color: 'white',
@@ -496,5 +583,28 @@ const styles = StyleSheet.create({
     paddingLeft: 0,
     padding: 15,
     color: '#0D59A9',
+  },
+  modalView: {
+    width: 300,
+    height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    // paddingBottom:20
+  },
+  centeredView: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
   },
 });

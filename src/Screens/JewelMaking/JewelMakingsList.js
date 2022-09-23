@@ -42,7 +42,7 @@ export default function JewelMakingsList(props) {
         <View style={styles.mainSec}>
           <View style={styles.editSectionStyle}>
             <TouchableOpacity
-              // onPress={() => props.navigation.navigate('jewel_making')}
+              onPress={() => props.navigation.navigate('jewel_status_tab_root')}
               style={styles.editButton}>
               <Text style={styles.createButtonText}>Create Repair</Text>
             </TouchableOpacity>

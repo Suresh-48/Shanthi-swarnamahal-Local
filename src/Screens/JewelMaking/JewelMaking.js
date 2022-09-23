@@ -133,8 +133,8 @@ export default function JewelMaking(props) {
                       }}
                       style={{placeholder: {color: 'gray'}}}
                       items={[
-                        {label: 'Open', value: 'Open'},
-                        {label: 'Review', value: 'Review'},
+                        {label: 'Jewel Making', value: 'Jewel Making'},
+                        {label: 'Repair', value: 'Repair'},
                       ]}
                       onValueChange={(itemValue, itemIndex) => {
                         setFieldValue('type', itemValue);
@@ -280,7 +280,7 @@ export default function JewelMaking(props) {
                       }}
                       style={{placeholder: {color: 'black'}}}
                       items={[
-                        {label: 'In-Progress', value: 'In-Progress'},
+                        {label: 'Inprogress', value: 'Inprogress'},
                         {label: 'Review', value: 'Review'},
                       ]}
                       onValueChange={(itemValue, itemIndex) => {

@@ -30,6 +30,7 @@ export default function RequestedDesign(props) {
   const [imageType, setImageType] = useState('');
   const [openModal, setOpenModal] = useState(false);
   const [imagePreview, setImagePreview] = useState();
+  const [role, setRole] = useState();
 
   const checkPermission = async () => {
     if (Platform === 'ios') {
@@ -88,7 +89,13 @@ export default function RequestedDesign(props) {
     return /[.]/.exec(filename) ? /[^.]+$/.exec(filename) : undefined;
   };
 
+  const getUserRole = async () => {
+    const userRole = await AsyncStorage.getItem('role');
+    setRole(userRole);
+  };
+
   useEffect(() => {
+    getUserRole();
     getImageDocumnet();
   }, []);
 
@@ -154,15 +161,18 @@ export default function RequestedDesign(props) {
                   />
                 </TouchableOpacity>
               </View>
+
               <View style={styles.imageNameAndRemoveButton}>
                 <Text name="image" style={styles.imageNameText}>
                   {list.name}
                 </Text>
-                <TouchableOpacity
-                  style={styles.removeButton}
-                  onPress={() => deleteImage(list.id)}>
-                  <Text style={styles.removeButtonText}>Remove</Text>
-                </TouchableOpacity>
+                {role === 'admin' || role === 'super_admin' ? (
+                  <TouchableOpacity
+                    style={styles.removeButton}
+                    onPress={() => deleteImage(list.id)}>
+                    <Text style={styles.removeButtonText}>Remove</Text>
+                  </TouchableOpacity>
+                ) : null}
               </View>
             </>
           ))
@@ -180,14 +190,16 @@ export default function RequestedDesign(props) {
           </View>
         )}
       </ScrollView>
-      <View style={styles.sectionStyle}>
-        <TouchableOpacity
-          style={styles.buttonStyle}
-          activeOpacity={0.5}
-          onPress={() => imageUpload()}>
-          <Text style={styles.buttonTextStyle}>Upload Documents</Text>
-        </TouchableOpacity>
-      </View>
+      {role === 'admin' || role === 'super_admin' ? (
+        <View style={styles.sectionStyle}>
+          <TouchableOpacity
+            style={styles.buttonStyle}
+            activeOpacity={0.5}
+            onPress={() => imageUpload()}>
+            <Text style={styles.buttonTextStyle}>Upload Documents</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
       <Modal
         animationType="fade"
         transparent={true}
