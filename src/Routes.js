@@ -9,7 +9,9 @@ import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 import IconTech from 'react-native-vector-icons/MaterialIcons';
 import IconSettings from 'react-native-vector-icons/Ionicons';
-import EditAttendance from './Screens/Attendance/EditAttendance';
+import EditAttendance from './Screens/Attendance/EditAttendance/EditAttendance';
+import EmployeePermission from './Screens/Attendance/EditAttendance/EmployeePermission';
+import EmployeeLeave from './Screens/Attendance/EditAttendance/EmployeeLeave';
 import Document from 'react-native-vector-icons/FontAwesome';
 
 //COMPONENTS
@@ -183,6 +185,43 @@ function EditTechnicianTabRoot(props) {
           title: 'Billings',
         }}>
         {() => <TechnicianAttachment {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
+function EditAttendanceTabRoot(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="edit_attendance"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="attendance_general"
+        options={{
+          title: 'Attendances',
+        }}>
+        {() => <EditAttendance {...props} />}
+      </Tab.Screen>
+
+      <Tab.Screen
+        name="attendance_permission"
+        options={{
+          title: 'Permissions',
+        }}>
+        {() => <EmployeePermission {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="attendance_leave"
+        options={{
+          title: 'Leaves',
+        }}>
+        {() => <EmployeeLeave {...props} />}
       </Tab.Screen>
     </Tab.Navigator>
   );
@@ -449,7 +488,7 @@ function DrawerRoot(props) {
 function Routes() {
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="get_started">
+      <Stack.Navigator initialRouteName="attendance">
         <Stack.Screen
           name="get_started"
           options={{
@@ -570,6 +609,18 @@ function Routes() {
           component={EditTechnicianTabRoot}
         />
         <Stack.Screen
+          name="edit_attendance_tab_root"
+          options={{
+            title: 'Edit Attendance Details',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={EditAttendanceTabRoot}
+        />
+        <Stack.Screen
           name="jewel_making_tab_root"
           options={{
             title: 'Jewel Making',
@@ -593,18 +644,7 @@ function Routes() {
           }}
           component={CreateAttendance}
         />
-        <Stack.Screen
-          name="edit_attendance"
-          options={{
-            title: 'Edit Attendance',
-            headerShown: true,
-            headerStyle: {
-              backgroundColor: '#0D59A9',
-            },
-            headerTintColor: '#fff',
-          }}
-          component={EditAttendance}
-        />
+
         <Stack.Screen
           name="jewel_making"
           options={{
