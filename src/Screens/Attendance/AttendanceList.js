@@ -91,7 +91,7 @@ export default function AttendanceList({navigation}) {
               ))
             ) : (
               <View style={styles.noContentView}>
-                <Text style={styles.noCOntentText}>
+                <Text style={styles.noContentText}>
                   Attendance Yet To Be Created...!
                 </Text>
               </View>
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     paddingLeft: 30,
   },
   contentALign: {color: 'black', padding: 5},
-  noCOntentText: {fontSize: 16},
+  noContentText: {fontSize: 16},
   contentBottom: {padding: 10, flexDirection: 'row'},
   contentBottomOne: {color: 'black', paddingLeft: 10},
   contentText: {color: 'black', fontWeight: 'bold'},

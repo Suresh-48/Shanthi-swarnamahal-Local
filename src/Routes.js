@@ -35,7 +35,6 @@ import Attendance from './Screens/Attendance/AttendanceList';
 import CreateAttendance from './Screens/Attendance/CreateAttendance';
 import TechnicianAttachment from './Screens/Technician/EditTechnician/TechnicianAttachment';
 import AttendanceReports from './Screens/AttendanceReports';
-import {SUPER_ADMIN, ADMIN, EMPLOYEE, TECHNICIAN} from './Constants/role';
 import JewelMaking from './Screens/JewelMaking/JewelMaking';
 import JewelMakingsList from './Screens/JewelMaking/JewelMakingsList';
 import General from './Screens/JewelMaking/EditJewelMaking/General';
@@ -45,12 +44,61 @@ import AachariList from './Screens/Aachari/AachariList';
 import CreateAachari from './Screens/Aachari/CreateAachari';
 import AachariGeneral from './Screens/Aachari/EditAachari/AachariGeneral';
 import AachariBankDetails from './Screens/Aachari/EditAachari/AachariBankDetails';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import StatusOpen from './Screens/JewelMaking/JewelStatus/StatusOpen';
+import StatusInprogress from './Screens/JewelMaking/JewelStatus/StatusInprogress';
+import StatusReview from './Screens/JewelMaking/JewelStatus/StatusReview';
+import StatusCompleted from './Screens/JewelMaking/JewelStatus/StatusCompleted';
 
 const Drawer = createDrawerNavigator();
 
 const Stack = createNativeStackNavigator();
 
 const Tab = createMaterialTopTabNavigator();
+
+function JewelStatusTabRoot(props){
+  return(
+    <Tab.Navigator
+    initialRouteName="status_open"
+    screenOptions={{
+      tabBarLabelStyle: {fontSize: 11, fontWeight: 'bold'},
+      tabBarStyle: {backgroundColor: '#0D59A9'},
+      tabBarActiveTintColor: '#fff',
+      tabBarIndicatorStyle: {
+        backgroundColor: '#fff',
+      },
+    }}>
+    <Tab.Screen
+      name="status_open"
+      options={{
+        title: 'Open',
+      }}>
+      {() => <StatusOpen {...props} />}
+    </Tab.Screen>
+    <Tab.Screen
+      name="status_inprogress"
+      options={{
+        title: 'Inprogress',
+      }}>
+      {() => <StatusInprogress {...props} />}
+    </Tab.Screen>
+    <Tab.Screen
+      name="status_review"
+      options={{
+        title: 'Review',
+      }}>
+      {() => <StatusReview {...props} />}
+    </Tab.Screen>
+    <Tab.Screen
+      name="status_completed"
+      options={{
+        title: 'Completed',
+      }}>
+      {() => <StatusCompleted {...props} />}
+    </Tab.Screen>
+  </Tab.Navigator>
+);
+}
 
 function AachariTabRoot(props) {
   return (
@@ -160,7 +208,7 @@ function EditEmployeeTabRoot(props) {
 function EditTechnicianTabRoot(props) {
   return (
     <Tab.Navigator
-      initialRouteName="edit_technician"
+      initialRouteName="technician_general"
       screenOptions={{
         tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
         tabBarStyle: {backgroundColor: '#0D59A9'},
@@ -191,7 +239,7 @@ function EditTechnicianTabRoot(props) {
 function DrawerRoot(props) {
   const userRole = props?.route?.params?.role;
 
-  return userRole === EMPLOYEE ? (
+  return userRole === 'employee' ? (
     <Drawer.Navigator
       drawerContent={props => <CustomDrawer {...props} />}
       initialRouteName="home_screen"
@@ -224,7 +272,7 @@ function DrawerRoot(props) {
         component={EmployeesList}
       />
     </Drawer.Navigator>
-  ) : userRole === TECHNICIAN ? (
+  ) : userRole === 'technician' ? (
     <Drawer.Navigator
       drawerContent={props => <CustomDrawer {...props} />}
       initialRouteName="home_screen"
@@ -257,7 +305,7 @@ function DrawerRoot(props) {
         component={TechniciansList}
       />
     </Drawer.Navigator>
-  ) : (
+  ) : userRole === 'aachari' ? (
     <Drawer.Navigator
       drawerContent={props => <CustomDrawer {...props} />}
       initialRouteName="home_screen"
@@ -300,11 +348,44 @@ function DrawerRoot(props) {
           drawerLabel: 'Jewel Makings',
           drawerIcon: ({color}) => (
             <View style={styles.iconWidth}>
-              <IconSettings name="home" size={22} color={color} />
+              <Document name="diamond" size={21} color={color} />
             </View>
           ),
         }}
         component={JewelMakingsList}
+      />
+    </Drawer.Navigator>
+  ) : (
+    <Drawer.Navigator
+      drawerContent={props => <CustomDrawer {...props} />}
+      initialRouteName="home_screen"
+      screenOptions={{
+        drawerActiveBackgroundColor: '#0D59A9',
+        drawerActiveTintColor: '#fff',
+        drawerInactiveTintColor: 'black',
+        drawerLabelStyle: {
+          marginLeft: -20,
+          fontFamily: 'Roboto-Medium',
+          fontSize: 16,
+          fontWeight: '600',
+        },
+      }}>
+      <Drawer.Screen
+        name="home_screen"
+        options={{
+          title: 'Home',
+          headerStyle: {
+            backgroundColor: '#0D59A9',
+          },
+          headerTintColor: '#fff',
+          drawerLabel: 'Home',
+          drawerIcon: ({color}) => (
+            <View style={styles.iconWidth}>
+              <IconSettings name="home" size={22} color={color} />
+            </View>
+          ),
+        }}
+        component={HomeScreen}
       />
       <Drawer.Screen
         name="employee_list"
@@ -334,7 +415,7 @@ function DrawerRoot(props) {
           drawerLabel: 'Aachari',
           drawerIcon: ({color}) => (
             <View style={styles.iconWidth}>
-              <IconUser name="user-tie" size={22} color={color} />
+              <IconTech name="engineering" size={26} color={color} />
             </View>
           ),
         }}
@@ -356,6 +437,23 @@ function DrawerRoot(props) {
           ),
         }}
         component={TechniciansList}
+      />
+      <Drawer.Screen
+        name="jewel_makings_list"
+        options={{
+          title: 'Jewel Makings',
+          headerStyle: {
+            backgroundColor: '#0D59A9',
+          },
+          headerTintColor: '#fff',
+          drawerLabel: 'Jewel Makings',
+          drawerIcon: ({color}) => (
+            <View style={styles.iconWidth}>
+              <Document name="diamond" size={21} color={color} />
+            </View>
+          ),
+        }}
+        component={JewelMakingsList}
       />
       <Drawer.Screen
         name="attendance"
@@ -447,9 +545,19 @@ function DrawerRoot(props) {
 }
 
 function Routes() {
+  const [role, setRole] = useState();
+
+  const getUserRole = async () => {
+    const userRole = await AsyncStorage.getItem('role');
+    setRole(userRole);
+  };
+
+  useEffect(() => {
+    getUserRole();
+  });
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="get_started">
+      <Stack.Navigator initialRouteName="drawer_root">
         <Stack.Screen
           name="get_started"
           options={{
@@ -572,7 +680,8 @@ function Routes() {
         <Stack.Screen
           name="jewel_making_tab_root"
           options={{
-            title: 'Jewel Making',
+            title:
+              role === 'aachari' ? 'Jewel Makings & Repaired' : 'Jewel Makings',
             headerShown: true,
             headerStyle: {
               backgroundColor: '#0D59A9',
@@ -640,6 +749,18 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={AachariTabRoot}
+        />
+          <Stack.Screen
+          name="jewel_status_tab_root"
+          options={{
+            title: 'Jewel Making Status',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={JewelStatusTabRoot}
         />
       </Stack.Navigator>
     </NavigationContainer>

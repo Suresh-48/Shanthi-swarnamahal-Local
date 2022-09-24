@@ -11,23 +11,31 @@ import {Card} from 'react-native-paper';
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
 import moment from 'moment';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function JewelMakingsList(props) {
   const isFocused = useIsFocused();
   const [data, setData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [role, setRole] = useState();
 
   const getJewelMakingData = () => {
     Api.get('api/v1/jewel/get/all').then(res => {
-      const data = res?.data?.data?.data;
+      const data = res?.data?.jewelMakingList;
       setData(data);
       setIsLoading(false);
     });
   };
 
+  const getUserRole = async () => {
+    const userRole = await AsyncStorage.getItem('role');
+    setRole(userRole);
+  };
+
   useEffect(() => {
     if (isFocused) {
       getJewelMakingData();
+      getUserRole();
     }
     return () => {
       setIsLoading(true);
@@ -40,61 +48,69 @@ export default function JewelMakingsList(props) {
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
         <View style={styles.mainSec}>
-          <View style={styles.editSectionStyle}>
-            <TouchableOpacity
-              // onPress={() => props.navigation.navigate('jewel_making')}
-              style={styles.editButton}>
-              <Text style={styles.createButtonText}>Create Repair</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => props.navigation.navigate('jewel_making')}
-              style={styles.editButton}>
-              <Text style={styles.createButtonText}>Create Jewel Making</Text>
-            </TouchableOpacity>
-          </View>
+          {role === 'super_admin' || role === 'admin' ? (
+            <View style={styles.editSectionStyle}>
+              <TouchableOpacity
+                onPress={() =>
+                  props.navigation.navigate('jewel_status_tab_root')
+                }
+                style={styles.editButton}>
+                <Text style={styles.createButtonText}>Create Repair</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => props.navigation.navigate('jewel_making')}
+                style={styles.editButton}>
+                <Text style={styles.createButtonText}>Create Jewel Making</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
           <ScrollView keyboardShouldPersistTaps="handled">
-            {data?.length > 0
-              ? data?.map(list => (
-                  <View style={{alignItems: 'center'}}>
-                    <Card style={styles.cardStyle}>
-                      <TouchableOpacity
-                        style={styles.cardBtn}
-                        onPress={() =>
-                          props.navigation.navigate('jewel_making_tab_root', {
-                            jewelDetails: list,
-                          })
-                        }>
-                        <View>
-                          <Text style={styles.cardLeftText}>
-                            jewellery Model
-                          </Text>
-                          <Text style={styles.cardLeftText}>Aachari name</Text>
-                          <Text style={styles.cardLeftText}>Delivery Date</Text>
-                          <Text style={styles.cardLeftText}>Status</Text>
-                        </View>
-                        <View style={{padding: 10}}>
-                          <Text style={styles.colonStyle}> :</Text>
-                          <Text style={styles.colonStyle}> :</Text>
-                          <Text style={styles.colonStyle}> :</Text>
-                          <Text style={styles.colonStyle}> :</Text>
-                        </View>
-                        <View style={{width: '50%'}}>
-                          <Text style={styles.cardRightText} numberOfLines={1}>
-                            {list?.jewelModel}
-                          </Text>
-                          <Text style={styles.cardRightText}></Text>
-                          <Text style={styles.cardRightText}>
-                            {moment(list?.deliveryDate).format('DD MMM YYYY')}
-                          </Text>
-                          <Text style={styles.cardRightText}>
-                            {list?.status}
-                          </Text>
-                        </View>
-                      </TouchableOpacity>
-                    </Card>
-                  </View>
-                ))
-              : null}
+            {data?.length > 0 ? (
+              data?.map(list => (
+                <View style={{alignItems: 'center'}}>
+                  <Card style={styles.cardStyle}>
+                    <TouchableOpacity
+                      style={styles.cardBtn}
+                      onPress={() =>
+                        props.navigation.navigate('jewel_making_tab_root', {
+                          jewelDetails: list,
+                        })
+                      }>
+                      <View>
+                        <Text style={styles.cardLeftText}>Jewellery Model</Text>
+                        <Text style={styles.cardLeftText}>Aachari name</Text>
+                        <Text style={styles.cardLeftText}>Delivery Date</Text>
+                        <Text style={styles.cardLeftText}>Status</Text>
+                      </View>
+                      <View style={{padding: 10}}>
+                        <Text style={styles.colonStyle}> :</Text>
+                        <Text style={styles.colonStyle}> :</Text>
+                        <Text style={styles.colonStyle}> :</Text>
+                        <Text style={styles.colonStyle}> :</Text>
+                      </View>
+                      <View style={{width: '50%'}}>
+                        <Text style={styles.cardRightText} numberOfLines={1}>
+                          {list?.jewelModel}
+                        </Text>
+                        <Text style={styles.cardRightText}>
+                          {list?.aachariId?.name}
+                        </Text>
+                        <Text style={styles.cardRightText}>
+                          {moment(list?.deliveryDate).format('DD MMM YYYY')}
+                        </Text>
+                        <Text style={styles.cardRightText}>{list?.status}</Text>
+                      </View>
+                    </TouchableOpacity>
+                  </Card>
+                </View>
+              ))
+            ) : (
+              <View style={styles.noContentView}>
+                <Text style={styles.noContentText}>
+                  Jewel Making Yet To Be Created...!
+                </Text>
+              </View>
+            )}
           </ScrollView>
         </View>
       )}
@@ -150,4 +166,12 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
   },
   mainSec: {flex: 1},
+  noContentView: {
+    height: 500,
+    width: '100%',
+    alignItems: 'center',
+    alignSelf: 'center',
+    justifyContent: 'center',
+  },
+  noContentText: {fontSize: 16},
 });
