@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
-import Api from '../../Api';
+import Api from '../../../Api';
 import * as yup from 'yup';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
@@ -115,9 +115,9 @@ export default function EditAttendance(props) {
           touched,
         }) => (
           <View style={{flex: 1}}>
-            <ScrollView keyboardShouldPersistTaps="handled">
-              <View style={styles.topStyle}>
-                <KeyboardAvoidingView enabled>
+            <KeyboardAvoidingView enabled>
+              <View style={{height: '100%', justifyContent: 'space-around'}}>
+                <View>
                   <Text style={styles.label}>User</Text>
                   <View style={styles.pickerSelectView}>
                     <RNPickerSelect
@@ -243,7 +243,9 @@ export default function EditAttendance(props) {
                       />
                     </TouchableOpacity>
                   </View>
+                </View>
 
+                <View>
                   <View style={styles.SectionStyle}>
                     <TouchableOpacity
                       style={styles.createButton}
@@ -251,9 +253,9 @@ export default function EditAttendance(props) {
                       <Text style={styles.createButtonText}>Save Changes</Text>
                     </TouchableOpacity>
                   </View>
-                </KeyboardAvoidingView>
+                </View>
               </View>
-            </ScrollView>
+            </KeyboardAvoidingView>
           </View>
         )}
       </Formik>
@@ -271,7 +273,7 @@ const styles = StyleSheet.create({
     paddingLeft: 20,
     color: '#0D59A9',
   },
-  topStyle: {marginTop: 20},
+
   errorText: {
     fontSize: 12,
     color: 'red',

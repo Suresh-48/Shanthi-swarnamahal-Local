@@ -49,53 +49,51 @@ export default function AttendanceList({navigation}) {
               <Text style={styles.createButtonText}>+ Add Attendance</Text>
             </TouchableOpacity>
           </View>
-          <ScrollView keyboardShouldPersistTaps="handled">
-            {attendanceData?.length > 0 ? (
-              attendanceData?.map(list => (
-                <Card style={styles.technicianCard}>
-                  <TouchableOpacity
-                    style={styles.technicianCardTouchable}
-                    onPress={() =>
-                      navigation.navigate('edit_attendance', {
-                        attendanceDetails: list,
-                      })
-                    }>
-                    <View style={styles.mainContent}>
-                      <View>
-                        <Image
-                          source={
-                            list?.userId?.imageUrl
-                              ? {uri: list?.userId?.imageUrl}
-                              : require('../../Images/NoImg.png')
-                          }
-                          style={styles.imageRound}
-                        />
+
+          <ScrollView>
+            <View style={{backgroundColor: 'white'}}>
+              {attendanceData?.length > 0 ? (
+                attendanceData?.map(list => (
+                  <Card style={styles.attendanceCard}>
+                    <TouchableOpacity
+                      style={styles.attendanceCardTouchable}
+                      onPress={() =>
+                        navigation.navigate('edit_attendance_tab_root', {
+                          attendanceDetails: list,
+                        })
+                      }>
+                      <View style={styles.mainContent}>
+                        <View style={styles.contentBottom}>
+                          <Text style={styles.contentText}>Name : </Text>
+
+                          <Text style={styles.contentText}>Date : </Text>
+                          <Text style={styles.contentText}>
+                            Working Time :{' '}
+                          </Text>
+                        </View>
+                        <View style={styles.contentBottom}>
+                          <Text style={styles.contentBottomOne}>
+                            {list.userId.name}
+                          </Text>
+                          <Text style={styles.contentBottomOne}>
+                            {moment(list.date).format('DD MMM YYYY')}
+                          </Text>
+                          <Text style={styles.contentBottomOne}>
+                            {list.loginTime} - {list.logoutTime}
+                          </Text>
+                        </View>
                       </View>
-                      <View style={styles.contentSection}>
-                        <Text style={styles.contentALign}>
-                          {list?.userId?.name}
-                        </Text>
-                        <Text style={styles.contentALign}>
-                          {moment(list.date).format('DD MMM YYYY')}
-                        </Text>
-                      </View>
-                    </View>
-                    <View style={styles.contentBottom}>
-                      <Text style={styles.contentText}>Time : </Text>
-                      <Text style={styles.contentBottomOne}>
-                        {list.loginTime} - {list.logoutTime}
-                      </Text>
-                    </View>
-                  </TouchableOpacity>
-                </Card>
-              ))
-            ) : (
-              <View style={styles.noContentView}>
-                <Text style={styles.noContentText}>
-                  Attendance Yet To Be Created...!
-                </Text>
-              </View>
-            )}
+                    </TouchableOpacity>
+                  </Card>
+                ))
+              ) : (
+                <View style={styles.noContentView}>
+                  <Text style={styles.noCOntentText}>
+                    Attendance Yet To Be Created...!
+                  </Text>
+                </View>
+              )}
+            </View>
           </ScrollView>
         </View>
       )}
@@ -109,15 +107,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#fff',
   },
-  technicianCard: {
+  attendanceCard: {
     borderRadius: 10,
     elevation: 10,
     width: '80%',
     alignSelf: 'center',
     marginTop: 10,
-    height: 160,
+    height: 120,
   },
-  technicianCardTouchable: {
+  attendanceCardTouchable: {
     borderRadius: 10,
     padding: 20,
   },
@@ -157,13 +155,13 @@ const styles = StyleSheet.create({
   contentSection: {
     width: 200,
     alignSelf: 'center',
-    paddingLeft: 30,
+    flexDirection: 'row',
   },
   contentALign: {color: 'black', padding: 5},
-  noContentText: {fontSize: 16},
-  contentBottom: {padding: 10, flexDirection: 'row'},
-  contentBottomOne: {color: 'black', paddingLeft: 10},
-  contentText: {color: 'black', fontWeight: 'bold'},
+  noCOntentText: {fontSize: 16},
+  contentBottom: {padding: 5, flexDirection: 'column'},
+  contentBottomOne: {color: 'black', padding: 5},
+  contentText: {color: 'black', fontWeight: 'bold', padding: 5},
   mainContent: {flexDirection: 'row'},
   imageRound: {height: 100, width: 100, borderRadius: 100},
 });

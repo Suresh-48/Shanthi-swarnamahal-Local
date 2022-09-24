@@ -1,0 +1,535 @@
+import React, {useEffect, useState} from 'react';
+import {
+  StyleSheet,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+  Modal,
+} from 'react-native';
+import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import moment from 'moment';
+import IconCalendar from 'react-native-vector-icons/FontAwesome';
+import {Formik} from 'formik';
+import * as yup from 'yup';
+import {HelperText} from 'react-native-paper';
+import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
+import Api from '../../../Api';
+import CancelIcon from 'react-native-vector-icons/Feather';
+import {useIsFocused} from '@react-navigation/native';
+
+export default function EditAttendance(props) {
+  const [openModal, setOpenModal] = useState(false);
+  const header = ['Date', 'Name', 'Out Time', 'In Time', 'Types'];
+  const [selectedOutTime, setSelectedOutTime] = useState();
+  const [isOutTimePickerVisible, setOutTimePickerVisibility] = useState(false);
+  const [selectedInTime, setSelectedInTime] = useState();
+  const [isInTimePickerVisible, setInTimePickerVisibility] = useState(false);
+  const [selectedDate, setSelectedDate] = useState('');
+  const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+  const [data, setData] = useState([]);
+
+  const isFocused = useIsFocused();
+
+  const errorHandlingSchema = yup.object().shape({
+    user: yup
+      .string()
+      .typeError('User is required')
+      .required('User is required'),
+    selectedDate: yup.string().required('Date is required'),
+    typeOfPermission: yup
+      .string()
+      .typeError('Type Of Permission is required')
+      .required('Type Of Permission is required'),
+    selectedOutTime: yup.string().required('Out time is required'),
+    selectedInTime: yup.string().required('In time is required'),
+  });
+
+  //Out Time
+  const showOutTimePicker = () => {
+    setOutTimePickerVisibility(true);
+  };
+
+  const hideOutTimePicker = () => {
+    setOutTimePickerVisibility(false);
+  };
+
+  const handleOutTimeConfirm = time => {
+    setSelectedOutTime(time);
+    hideOutTimePicker();
+  };
+
+  //In Time
+  const showInTimePicker = () => {
+    setInTimePickerVisibility(true);
+  };
+
+  const hideInTimePicker = () => {
+    setInTimePickerVisibility(false);
+  };
+
+  const handleInTimeConfirm = time => {
+    setSelectedInTime(time);
+    hideInTimePicker();
+  };
+
+  //Date
+  const showDatePicker = () => {
+    setDatePickerVisibility(true);
+  };
+
+  const hideDatePicker = () => {
+    setDatePickerVisibility(false);
+  };
+
+  const handleDateConfirm = date => {
+    setSelectedDate(date);
+    hideDatePicker();
+  };
+
+  const submit = (values, {resetForm}) => {
+    Api.post('api/v1/user/permission/create', {
+      userId: values.user,
+      type: values.typeOfPermission,
+      date: values.selectedDate,
+      outTime: values.selectedOutTime,
+      inTime: values.selectedInTime,
+    }).then(res => {
+      alert(res?.data?.message);
+      resetForm({values: ''});
+      setSelectedDate('');
+      setSelectedOutTime('');
+      setSelectedInTime('');
+      setOpenModal(false);
+    });
+  };
+
+  const getUserPermission = () => {
+    Api.get('/api/v1/user/permission').then(res => {
+      console.log('res', res);
+    });
+  };
+
+  const geUserEmployee = values => {
+    Api.get(`api/v1/user/employee/list`, {
+      params: {
+        role: 'employee',
+        text: values,
+      },
+    }).then(res => {
+      const employeeData = res?.data?.userData;
+      setData(...employeeData);
+    });
+  };
+
+  useEffect(() => {
+    if (isFocused) {
+      geUserEmployee();
+      getUserPermission();
+    }
+  }, [isFocused]);
+
+  return (
+    <View style={styles.mainView}>
+      <View style={styles.editSectionStyle}>
+        <TouchableOpacity
+          onPress={() => setOpenModal(true)}
+          style={styles.editButton}>
+          <Text style={styles.createButtonText}>Create</Text>
+        </TouchableOpacity>
+      </View>
+      <View style={styles.tableViewContent}>
+        <ScrollView keyboardShouldPersistTaps="handled">
+          <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
+            <Row
+              data={header}
+              style={{backgroundColor: '#0D59A9'}}
+              height={40}
+              flexArr={[1, 1, 1, 1, 1]}
+              textStyle={{
+                textAlign: 'center',
+                fontSize: 13,
+                color: '#fff',
+                fontWeight: 'bold',
+              }}
+            />
+            <TableWrapper
+              style={{
+                flexDirection: 'row',
+              }}>
+              <Rows
+                // data={employeeData}
+                flexArr={[1, 1, 1, 1, 1]}
+                textStyle={{
+                  textAlign: 'center',
+                  fontSize: 11,
+                  height: 40,
+                  textAlignVertical: 'center',
+                }}
+              />
+            </TableWrapper>
+          </Table>
+        </ScrollView>
+      </View>
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={openModal}
+        onRequestClose={() => setOpenModal(false)}>
+        <Formik
+          initialValues={{
+            user: '',
+            selectedDate: '',
+            typeOfPermission: '',
+            selectedOutTime: '',
+            selectedInTime: '',
+          }}
+          validationSchema={errorHandlingSchema}
+          onSubmit={(values, {resetForm}) => {
+            submit(values, {resetForm});
+          }}>
+          {({
+            handleChange,
+            handleBlur,
+            handleSubmit,
+            values,
+            errors,
+            isValid,
+            setFieldValue,
+            touched,
+          }) => (
+            <View style={styles.centeredView}>
+              <View style={styles.modalView}>
+                <View style={styles.iconMainStyle}>
+                  <View style={styles.filterCenterTextView}>
+                    <Text style={styles.filterCenterText}>Apply Filter</Text>
+                  </View>
+                  <CancelIcon
+                    name="x-circle"
+                    size={30}
+                    style={styles.iconStyle}
+                    onPress={() => {
+                      setOpenModal(false);
+                    }}
+                  />
+                </View>
+                <View style={{width: '100%', marginTop: 10}}>
+                  <Text style={styles.label}>Select User</Text>
+                  <View style={styles.pickerSelectView}>
+                    <RNPickerSelect
+                      placeholder={{
+                        label: 'Select User',
+                        value: null,
+                        color: 'gray',
+                      }}
+                      style={{placeholder: {color: 'gray'}}}
+                      items={data?.map(list => ({
+                        label: list?.name,
+                        value: list?.id,
+                      }))}
+                      onValueChange={(itemValue, itemIndex) => {
+                        setFieldValue('user', itemValue);
+                      }}
+                      name="user"
+                      useNativeAndroidPickerStyle={true}
+                      value={values.user}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.user}
+                    style={styles.errorText}>
+                    {touched.user && errors.user}
+                  </HelperText>
+
+                  <Text style={styles.label}>Date</Text>
+                  <View style={styles.SectionStyle}>
+                    <TouchableOpacity
+                      style={styles.inputStyle}
+                      onPress={showDatePicker}>
+                      <IconCalendar name="calendar" size={22} color="#0D59A9" />
+                      <Text
+                        style={
+                          !selectedDate
+                            ? {paddingLeft: 10, color: 'gray', fontSize: 15}
+                            : {
+                                paddingLeft: 10,
+                                color: 'black',
+                                fontSize: 15,
+                              }
+                        }>
+                        {` ${
+                          selectedDate
+                            ? moment(selectedDate).format('DD MMM YYYY')
+                            : 'Select date'
+                        }`}
+                      </Text>
+                      <DateTimePickerModal
+                        isVisible={isDatePickerVisible}
+                        mode="date"
+                        onConfirm={handleDateConfirm}
+                        onCancel={hideDatePicker}
+                        value={(values.selectedDate = selectedDate)}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={!selectedDate ? errors.selectedDate : null}
+                    style={styles.errorText}>
+                    {touched.selectedDate && errors.selectedDate}
+                  </HelperText>
+
+                  <Text style={styles.label}>Type Of Permission</Text>
+                  <View style={styles.pickerSelectView}>
+                    <RNPickerSelect
+                      placeholder={{
+                        label: 'Select Types',
+                        value: null,
+                        color: 'gray',
+                      }}
+                      style={{placeholder: {color: 'gray'}}}
+                      items={[
+                        {
+                          label: '1',
+                          value: '1',
+                        },
+                        {
+                          label: '2',
+                          value: '2',
+                        },
+                        {
+                          label: '3',
+                          value: '3',
+                        },
+                        {
+                          label: 'Half Day',
+                          value: 'halfDay',
+                        },
+                      ]}
+                      onValueChange={(itemValue, itemIndex) => {
+                        setFieldValue('typeOfPermission', itemValue);
+                      }}
+                      name="typeOfPermission"
+                      useNativeAndroidPickerStyle={true}
+                      value={values.typeOfPermission}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.typeOfPermission}
+                    style={styles.errorText}>
+                    {touched.typeOfPermission && errors.typeOfPermission}
+                  </HelperText>
+
+                  <Text style={styles.label}>Out Time</Text>
+                  <View style={styles.SectionStyle}>
+                    <TouchableOpacity
+                      style={styles.inputStyle}
+                      onPress={showOutTimePicker}>
+                      <IconCalendar name="clock-o" size={22} color="#0D59A9" />
+                      <Text
+                        style={
+                          selectedOutTime
+                            ? {paddingLeft: 10, color: 'black', fontSize: 15}
+                            : {paddingLeft: 10, color: 'gray', fontSize: 15}
+                        }>
+                        {` ${
+                          selectedOutTime
+                            ? moment(selectedOutTime).format('hh:mm A')
+                            : 'Select Out Time'
+                        }`}
+                      </Text>
+                      <DateTimePickerModal
+                        isVisible={isOutTimePickerVisible}
+                        mode="time"
+                        onConfirm={handleOutTimeConfirm}
+                        onCancel={hideOutTimePicker}
+                        value={(values.selectedOutTime = selectedOutTime)}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={!selectedOutTime ? errors.selectedOutTime : null}
+                    style={styles.errorText}>
+                    {touched.selectedOutTime && errors.selectedOutTime}
+                  </HelperText>
+
+                  <Text style={styles.label}>In Time</Text>
+                  <View style={styles.SectionStyle}>
+                    <TouchableOpacity
+                      style={styles.inputStyle}
+                      onPress={showInTimePicker}>
+                      <IconCalendar name="clock-o" size={22} color="#0D59A9" />
+                      <Text
+                        style={
+                          selectedInTime
+                            ? {paddingLeft: 10, color: 'black', fontSize: 15}
+                            : {paddingLeft: 10, color: 'gray', fontSize: 15}
+                        }>
+                        {` ${
+                          selectedInTime
+                            ? moment(selectedInTime).format('hh:mm A')
+                            : 'Select In Time'
+                        }`}
+                      </Text>
+                      <DateTimePickerModal
+                        isVisible={isInTimePickerVisible}
+                        mode="time"
+                        onConfirm={handleInTimeConfirm}
+                        onCancel={hideInTimePicker}
+                        value={(values.selectedInTime = selectedInTime)}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={!selectedInTime ? errors.selectedInTime : null}
+                    style={styles.errorText}>
+                    {touched.selectedInTime && errors.selectedInTime}
+                  </HelperText>
+
+                  <View style={styles.modalContent}>
+                    <TouchableOpacity
+                      style={styles.applyBtn}
+                      onPress={handleSubmit}>
+                      <Text style={styles.applyText}>Create</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </View>
+            </View>
+          )}
+        </Formik>
+      </Modal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  mainView: {
+    flex: 1,
+  },
+  editSectionStyle: {
+    width: '100%',
+    borderRadius: 5,
+    padding: 20,
+  },
+  label: {
+    fontWeight: '500',
+    fontSize: 15,
+    paddingLeft: 20,
+    color: '#0D59A9',
+  },
+  modalContent: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    padding: 20,
+  },
+  applyBtn: {
+    backgroundColor: '#0D59A9',
+    width: '100%',
+    height: 45,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 5,
+  },
+  applyText: {color: 'white', fontSize: 15, fontWeight: 'bold'},
+  errorText: {
+    fontSize: 12,
+    color: 'red',
+    paddingLeft: 20,
+    paddingTop: 0,
+    paddingBottom: 5,
+  },
+  pickerSelectView: {
+    width: '89%',
+    borderRadius: 5,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    height: 45,
+    marginTop: 2,
+  },
+  editButton: {
+    backgroundColor: '#0D59A9',
+    width: 150,
+    height: 40,
+    borderRadius: 5,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'flex-end',
+  },
+  createButtonText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 18,
+  },
+  tableViewContent: {padding: 20, paddingTop: 10},
+  centeredView: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
+  },
+  modalView: {
+    width: 360,
+    height: 600,
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    paddingTop: 10,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  iconMainStyle: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+    borderBottomWidth: 0.5,
+    borderBottomColor: 'gray',
+    padding: 10,
+    paddingTop: 0,
+  },
+  iconStyle: {
+    backgroundColor: 'gray',
+    borderRadius: 100,
+    color: 'white',
+  },
+  filterCenterTextView: {
+    width: '90%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
+    paddingLeft: 20,
+  },
+  filterCenterText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  SectionStyle: {
+    width: '100%',
+    padding: 20,
+    paddingTop: 3,
+    paddingBottom: 0,
+  },
+  inputStyle: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    flexDirection: 'row',
+  },
+});
