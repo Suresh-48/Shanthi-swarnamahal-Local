@@ -45,10 +45,10 @@ import CreateAachari from './Screens/Aachari/CreateAachari';
 import AachariGeneral from './Screens/Aachari/EditAachari/AachariGeneral';
 import AachariBankDetails from './Screens/Aachari/EditAachari/AachariBankDetails';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import StatusOpen from './Screens/JewelMaking/JewelStatus/statusOpen';
-import StatusInprogress from './Screens/JewelMaking/JewelStatus/statusInprogress';
-import StatusReview from './Screens/JewelMaking/JewelStatus/statusReview';
-import StatusCompleted from './Screens/JewelMaking/JewelStatus/statusCompleted';
+import StatusOpen from './Screens/JewelMaking/JewelStatus/StatusOpen';
+import StatusInprogress from './Screens/JewelMaking/JewelStatus/StatusInprogress';
+import StatusReview from './Screens/JewelMaking/JewelStatus/StatusReview';
+import StatusCompleted from './Screens/JewelMaking/JewelStatus/StatusCompleted';
 
 const Drawer = createDrawerNavigator();
 

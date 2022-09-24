@@ -152,44 +152,51 @@ export default function General(props) {
                     <Text style={styles.statusLabel}>Status</Text>
                     {/* <TouchableOpacity style={styles.editButton}> */}
                     <View style={styles.statusEditButton}>
-                      <Text style={styles.statusCreateButtonText}>{status}</Text>
-                      </View>
+                      <Text style={styles.statusCreateButtonText}>
+                        {status}
+                      </Text>
+                    </View>
                     {/* </TouchableOpacity> */}
                   </View>
-                  <View style={styles.detailsContent}>
-                    <View>
-                      <Text style={styles.products}>Jewel Model</Text>
-                      <Text style={styles.products}>Name</Text>
-                      <Text style={styles.products}>Net Rate (In grams)</Text>
-                      <Text style={styles.products}>Delivery Date</Text>
-                      <Text style={styles.products}>Type Of Gold</Text>
-                    </View>
-                    <View>
+                  <View>
+                    <View style={styles.contentMainView}>
+                      <Text style={styles.products}>{`Jewel\nModel`}</Text>
                       <Text style={styles.contentLabel}>:</Text>
-                      <Text style={styles.contentLabel}>:</Text>
-                      <Text style={styles.contentLabel}>:</Text>
-                      <Text style={styles.contentLabel}>:</Text>
-                      <Text style={styles.contentLabel}>:</Text>
-                    </View>
-                    <View style={{width: '100%'}}>
-                      <Text style={styles.labels} numberOfLines={1}>
+                      <Text style={styles.labels}>
                         {jewelDetails.jewelModel}
                       </Text>
+                    </View>
+                    <View style={styles.contentMainView}>
+                      <Text style={styles.products}>Name</Text>
+                      <Text style={styles.contentLabel}>:</Text>
                       <Text style={styles.labels}>
                         {jewelDetails.aachariId.name}
                       </Text>
-                      <Text style={styles.labels}>{jewelDetails.netRate}</Text>
+                    </View>
+                    <View style={styles.contentMainView}>
+                      <Text
+                        style={styles.products}>{`Net Rate\n(In grams)`}</Text>
+                      <Text style={styles.contentLabel}>:</Text>
+                      <Text style={styles.labels}>{jewelDetails.netRate} </Text>
+                    </View>
+                    <View style={styles.contentMainView}>
+                      <Text style={styles.products}>Delivery Date</Text>
+                      <Text style={styles.contentLabel}>:</Text>
                       <Text style={styles.labels}>
                         {moment(jewelDetails.deliveryDate).format(
                           'DD MMM YYYY',
                         )}
                       </Text>
+                    </View>
+                    <View style={styles.contentMainView}>
+                      <Text style={styles.products}>Type Of Gold</Text>
+                      <Text style={styles.contentLabel}>:</Text>
                       <Text style={styles.labels}>
                         {jewelDetails.typeOfGold}
                       </Text>
                     </View>
                   </View>
-                  <View style={{paddingTop: 20, height: 100}}>
+                  <View style={{paddingTop: 20}}>
                     <Text style={styles.label}>Status Change</Text>
                     <View style={styles.pickerSelectView}>
                       <RNPickerSelect
@@ -526,6 +533,14 @@ const styles = StyleSheet.create({
     paddingTop: 0,
     paddingBottom: 5,
   },
+  contentMainView: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    alignSelf: 'center',
+    flexDirection: 'row',
+    padding: 20,
+  },
   editSectionStyle: {
     width: '70%',
     borderRadius: 10,
@@ -544,7 +559,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    borderColor:'#0D59A9'
+    borderColor: '#0D59A9',
   },
   statusEditButton: {
     // backgroundColor: '#0D59A9',
@@ -554,8 +569,8 @@ const styles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    borderColor:'#0D59A9',
-    borderWidth:1
+    borderColor: '#0D59A9',
+    borderWidth: 1,
   },
   createButtonText: {
     color: 'white',
@@ -563,27 +578,14 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   labels: {
-    paddingLeft: 10,
-    padding: 15,
-    color: 'black',
-    width: 200,
-  },
-  detailsContent: {
-    flexDirection: 'row',
-    paddingTop: 20,
+    width: '60%',
   },
   products: {
     fontWeight: '800',
-    padding: 15,
-    paddingLeft: 20,
+    width: '30%',
     color: '#0D59A9',
   },
-  contentLabel: {
-    fontWeight: '800',
-    paddingLeft: 0,
-    padding: 15,
-    color: '#0D59A9',
-  },
+  contentLabel: {width: '10%', fontWeight: '800'},
   modalView: {
     width: 300,
     height: 200,

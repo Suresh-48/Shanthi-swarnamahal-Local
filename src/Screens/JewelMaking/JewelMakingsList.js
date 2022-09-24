@@ -11,11 +11,13 @@ import {Card} from 'react-native-paper';
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
 import moment from 'moment';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function JewelMakingsList(props) {
   const isFocused = useIsFocused();
   const [data, setData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [role, setRole] = useState();
 
   const getJewelMakingData = () => {
     Api.get('api/v1/jewel/get/all').then(res => {
@@ -25,9 +27,15 @@ export default function JewelMakingsList(props) {
     });
   };
 
+  const getUserRole = async () => {
+    const userRole = await AsyncStorage.getItem('role');
+    setRole(userRole);
+  };
+
   useEffect(() => {
     if (isFocused) {
       getJewelMakingData();
+      getUserRole();
     }
     return () => {
       setIsLoading(true);
@@ -40,18 +48,22 @@ export default function JewelMakingsList(props) {
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
         <View style={styles.mainSec}>
-          <View style={styles.editSectionStyle}>
-            <TouchableOpacity
-              onPress={() => props.navigation.navigate('jewel_status_tab_root')}
-              style={styles.editButton}>
-              <Text style={styles.createButtonText}>Create Repair</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => props.navigation.navigate('jewel_making')}
-              style={styles.editButton}>
-              <Text style={styles.createButtonText}>Create Jewel Making</Text>
-            </TouchableOpacity>
-          </View>
+          {role === 'super_admin' || role === 'admin' ? (
+            <View style={styles.editSectionStyle}>
+              <TouchableOpacity
+                onPress={() =>
+                  props.navigation.navigate('jewel_status_tab_root')
+                }
+                style={styles.editButton}>
+                <Text style={styles.createButtonText}>Create Repair</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => props.navigation.navigate('jewel_making')}
+                style={styles.editButton}>
+                <Text style={styles.createButtonText}>Create Jewel Making</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
           <ScrollView keyboardShouldPersistTaps="handled">
             {data?.length > 0 ? (
               data?.map(list => (
@@ -65,7 +77,7 @@ export default function JewelMakingsList(props) {
                         })
                       }>
                       <View>
-                        <Text style={styles.cardLeftText}>jewellery Model</Text>
+                        <Text style={styles.cardLeftText}>Jewellery Model</Text>
                         <Text style={styles.cardLeftText}>Aachari name</Text>
                         <Text style={styles.cardLeftText}>Delivery Date</Text>
                         <Text style={styles.cardLeftText}>Status</Text>
@@ -80,7 +92,9 @@ export default function JewelMakingsList(props) {
                         <Text style={styles.cardRightText} numberOfLines={1}>
                           {list?.jewelModel}
                         </Text>
-                        <Text style={styles.cardRightText}>{list?.aachariId?.name}</Text>
+                        <Text style={styles.cardRightText}>
+                          {list?.aachariId?.name}
+                        </Text>
                         <Text style={styles.cardRightText}>
                           {moment(list?.deliveryDate).format('DD MMM YYYY')}
                         </Text>
