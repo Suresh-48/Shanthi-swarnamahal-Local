@@ -189,7 +189,7 @@ export default function AachariGeneral(props) {
           setFieldValue,
           touched,
         }) => (
-          <View style={{}}>
+          <View >
             <ScrollView keyboardShouldPersistTaps="handled">
               <View style={styles.topStyle}>
                 <KeyboardAvoidingView enabled>

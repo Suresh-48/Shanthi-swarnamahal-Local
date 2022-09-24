@@ -207,7 +207,7 @@ export default function CreateEmployee(props) {
           remarks: '',
           status: true,
         }}
-        //validationSchema={errorHandlingSchema}
+        validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
           submit(values, {resetForm});
         }}>
@@ -244,7 +244,7 @@ export default function CreateEmployee(props) {
                   </HelperText>
 
                   <Text style={styles.label}>Email</Text>
-                  <View style={styles.SectionStyle}>
+                  <View style={styles.panSectionStyle}>
                     <TextInput
                       style={styles.inputStyle}
                       placeholder="Email"
@@ -386,7 +386,7 @@ export default function CreateEmployee(props) {
                   </HelperText>
 
                   <Text style={styles.label}>Department</Text>
-                  <View style={styles.SectionStyle}>
+                  <View style={styles.panSectionStyle}>
                     <TextInput
                       style={styles.inputStyle}
                       placeholder="Department"
@@ -497,7 +497,7 @@ export default function CreateEmployee(props) {
                     {touched.aadhar && errors.aadhar}
                   </HelperText>
                   <Text style={styles.label}>Pan Card</Text>
-                  <View style={styles.SectionStyle}>
+                  <View style={styles.panSectionStyle}>
                     <TextInput
                       name="Pan Card Number"
                       onChangeText={handleChange('panCard')}
@@ -516,6 +516,7 @@ export default function CreateEmployee(props) {
                       }}
                     />
                   </View>
+
                   <Text style={styles.label}>Salary</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
@@ -742,6 +743,12 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingTop: 3,
     paddingBottom: 0,
+  },
+  panSectionStyle: {
+    width: '100%',
+    padding: 20,
+    paddingTop: 3,
+    paddingBottom: 20,
   },
   buttonSectionStyle: {
     width: '100%',

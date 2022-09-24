@@ -110,6 +110,7 @@ export default function TechnicianAttachment(props) {
       if (response.didCancel) {
         null;
       } else {
+        const userId = technicianId;
         const source = response.assets[0].base64;
         setImageUrl(source);
         setImageName(response.assets[0].fileName);
@@ -121,7 +122,11 @@ export default function TechnicianAttachment(props) {
           imageType: imageType,
           userId: technicianId,
         }).then(res => {
+          const technicianAttachmentId = res?.data?.attachmentData?.id;
           getKycDocument();
+          Api.put(`api/v1/technician/${userId}`, {
+            technicianAttachmentId: technicianAttachmentId
+          })
         });
       }
     });
@@ -164,7 +169,19 @@ export default function TechnicianAttachment(props) {
                 </View>
               </>
             ))
-          : null}
+          : (
+            <View
+              style={{
+                flex: 1,
+                alignItems: 'center',
+                justifyContent: 'center',
+                height: 500,
+              }}>
+              <Text style={{fontWeight: 'bold', fontSize: 18}}>
+                Image Documents Yet To Be Created...!
+              </Text>
+            </View>
+          )}
       </ScrollView>
       <View style={styles.sectionStyle}>
         <TouchableOpacity

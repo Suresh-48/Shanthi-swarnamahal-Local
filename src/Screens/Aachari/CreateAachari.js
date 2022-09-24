@@ -20,8 +20,8 @@ import EyeIcon from 'react-native-vector-icons/FontAwesome5';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 
+
 export default function CreateAachari(props) {
-  const [role, setRole] = useState(props?.route?.params?.role);
   const [imageUrl, setImageUrl] = useState('');
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
