@@ -20,6 +20,10 @@ import CancelIcon from 'react-native-vector-icons/Feather';
 import {useIsFocused} from '@react-navigation/native';
 
 export default function EditAttendance(props) {
+  const [attendanceDetails, setAttendanceDetails] = useState(
+    props?.route?.params?.attendanceDetails,
+  );
+
   const [openModal, setOpenModal] = useState(false);
   const header = ['Date', 'Name', 'Out Time', 'In Time', 'Types'];
   const [selectedOutTime, setSelectedOutTime] = useState();
@@ -28,7 +32,9 @@ export default function EditAttendance(props) {
   const [isInTimePickerVisible, setInTimePickerVisibility] = useState(false);
   const [selectedDate, setSelectedDate] = useState('');
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+  const [permissionData, setPermissionData] = useState([]);
   const [data, setData] = useState([]);
+  const [employeeData, setEmployeeData] = useState([]);
 
   const isFocused = useIsFocused();
 
@@ -90,7 +96,7 @@ export default function EditAttendance(props) {
 
   const submit = (values, {resetForm}) => {
     Api.post('api/v1/user/permission/create', {
-      userId: values.user,
+      userId: attendanceDetails?.userId,
       type: values.typeOfPermission,
       date: values.selectedDate,
       outTime: values.selectedOutTime,
@@ -106,10 +112,20 @@ export default function EditAttendance(props) {
   };
 
   const getUserPermission = () => {
-    Api.get('/api/v1/user/permission').then(res => {
-      console.log('res', res);
+    Api.get('/api/v1/user/permission/list').then(res => {
+      setPermissionData(res.data.data);
     });
   };
+
+  let permissionDatas = permissionData?.map(list => {
+    return [
+      moment(list?.date).format('DD MMM YYYY'),
+      list?.userId?.name,
+      moment(list?.outTime).format('hh:mm A'),
+      moment(list?.inTime).format('hh:mm A'),
+      list?.type,
+    ];
+  });
 
   const geUserEmployee = values => {
     Api.get(`api/v1/user/employee/list`, {
@@ -159,7 +175,7 @@ export default function EditAttendance(props) {
                 flexDirection: 'row',
               }}>
               <Rows
-                // data={employeeData}
+                data={permissionDatas}
                 flexArr={[1, 1, 1, 1, 1]}
                 textStyle={{
                   textAlign: 'center',
@@ -179,7 +195,9 @@ export default function EditAttendance(props) {
         onRequestClose={() => setOpenModal(false)}>
         <Formik
           initialValues={{
-            user: '',
+            user: attendanceDetails?.userId?.name
+              ? attendanceDetails?.userId?.name
+              : '',
             selectedDate: '',
             typeOfPermission: '',
             selectedOutTime: '',
@@ -218,22 +236,22 @@ export default function EditAttendance(props) {
                   <Text style={styles.label}>Select User</Text>
                   <View style={styles.pickerSelectView}>
                     <RNPickerSelect
+                      disabled={true}
                       placeholder={{
-                        label: 'Select User',
+                        label: values.user,
                         value: null,
-                        color: 'gray',
                       }}
                       style={{placeholder: {color: 'gray'}}}
-                      items={data?.map(list => ({
-                        label: list?.name,
-                        value: list?.id,
+                      items={employeeData.map(list => ({
+                        label: list.name,
+                        value: list.id,
                       }))}
                       onValueChange={(itemValue, itemIndex) => {
                         setFieldValue('user', itemValue);
                       }}
                       name="user"
-                      useNativeAndroidPickerStyle={true}
                       value={values.user}
+                      useNativeAndroidPickerStyle={true}
                     />
                   </View>
                   <HelperText
