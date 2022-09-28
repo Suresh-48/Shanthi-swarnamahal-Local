@@ -126,7 +126,7 @@ export default function EditAttendance(props) {
                         label: values.user,
                         value: null,
                       }}
-                      style={{placeholder: {color: 'gray'}}}
+                      style={{placeholder: {color: 'black'}}}
                       items={employeeData.map(list => ({
                         label: list.name,
                         value: list.id,
