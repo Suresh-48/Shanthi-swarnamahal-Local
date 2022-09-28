@@ -17,6 +17,7 @@ import * as yup from 'yup';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import MultiSelect from 'react-native-multiple-select';
 import moment from 'moment';
 import {useIsFocused} from '@react-navigation/native';
 import {EMPLOYEE} from '../../Constants/role';
@@ -31,6 +32,11 @@ export default function CreateAttendance({navigation}) {
   const [isLogoutTimePickerVisible, setLogoutTimePickerVisibility] =
     useState(false);
   const [data, setData] = useState([]);
+  const [selectedItems, setSelectedItems] = useState([]);
+
+  const onSelectedItemsChange = selectedItems => {
+    setSelectedItems(selectedItems);
+  };
 
   const role = EMPLOYEE;
 
@@ -79,10 +85,10 @@ export default function CreateAttendance({navigation}) {
   };
 
   const errorHandlingSchema = yup.object().shape({
-    user: yup
-      .string()
-      .typeError('User is required')
-      .required('User is required'),
+    // user: yup
+    //   .string()
+    //   .typeError('User is required')
+    //   .required('User is required'),
     selectedDate: yup.string().required('Date is required'),
     selectedLoginTime: yup.string().required('Login time is required'),
     selectedLogoutTime: yup.string().required('Logout time is required'),
@@ -91,7 +97,7 @@ export default function CreateAttendance({navigation}) {
   const submitAttendance = (values, {resetForm}) => {
     const logoutTime = moment(values.selectedLogoutTime).format('hh:mm A');
     Api.post('api/v1/attendance/create', {
-      userId: values.user,
+      userId: selectedItems,
       date: values.selectedDate,
       loginTime: values.selectedLoginTime,
       logoutTime: logoutTime,
@@ -127,6 +133,10 @@ export default function CreateAttendance({navigation}) {
     }
   }, [isFocused]);
 
+  let userEmployeeData = data?.map(list => {
+    return {id: list?.id, name: list?.name};
+  });
+
   return (
     <View style={styles.mainView}>
       <Formik
@@ -154,13 +164,13 @@ export default function CreateAttendance({navigation}) {
           touched,
         }) => (
           <View style={{flex: 1}}>
-            <View >
+            <View>
               <KeyboardAvoidingView enabled>
                 <View style={{height: '100%', justifyContent: 'space-around'}}>
                   <View>
                     <Text style={styles.label}>User</Text>
                     <View style={styles.pickerSelectView}>
-                      <RNPickerSelect
+                      {/* <RNPickerSelect
                         placeholder={{
                           label: 'Select User',
                           value: null,
@@ -177,6 +187,25 @@ export default function CreateAttendance({navigation}) {
                         name="user"
                         value={values.user}
                         useNativeAndroidPickerStyle={true}
+                      /> */}
+                      <MultiSelect
+                        hideTags
+                        items={userEmployeeData}
+                        uniqueKey="id"
+                        onSelectedItemsChange={onSelectedItemsChange}
+                        selectedItems={selectedItems}
+                        selectText="Select Users"
+                        searchInputPlaceholderText="Search Users.."
+                        tagRemoveIconColor="#000000"
+                        tagBorderColor="#000000"
+                        tagTextColor="#000000"
+                        selectedItemTextColor="#CCC"
+                        selectedItemIconColor="#CCC"
+                        itemTextColor="#000000"
+                        displayKey="name"
+                        searchInputStyle={{color: '#000000'}}
+                        submitButtonColor="#0D59A9"
+                        submitButtonText="Submit"
                       />
                     </View>
                     <HelperText
@@ -359,15 +388,13 @@ const styles = StyleSheet.create({
     paddingBottom: 5,
   },
   pickerSelectView: {
-    width: '89%',
-    borderRadius: 5,
-    justifyContent: 'center',
-    alignSelf: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    height: 45,
+    width: '100%',
+    padding: 20,
+    paddingTop: 3,
+    paddingBottom: 0,
     marginTop: 2,
   },
+
   SectionStyle: {
     width: '100%',
     padding: 20,
