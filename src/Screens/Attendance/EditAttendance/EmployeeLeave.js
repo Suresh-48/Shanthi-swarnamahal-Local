@@ -31,7 +31,7 @@ export default function EmployeeLeave(props) {
   const [openModal, setOpenModal] = useState(false);
   const [userLeaveDetails, setUserLeaveDetails] = useState([]);
 
-  const header = ['Date', 'Name', 'Type Of Leave', 'status', 'Reason'];
+  const header = ['Date', 'Name', 'Type Of Leave', 'Status', 'Reason'];
 
   const isFocused = useIsFocused();
   const role = EMPLOYEE;
@@ -51,7 +51,7 @@ export default function EmployeeLeave(props) {
   };
 
   const errorHandlingSchema = yup.object().shape({
-    typeOfLeave: yup.string().required('Date is required'),
+    typeOfLeave: yup.string().required('Type of leave is required'),
     reason: yup.string().required('Reason is required'),
     status: yup
       .string()
@@ -95,7 +95,12 @@ export default function EmployeeLeave(props) {
       list?.typeOfLeave,
       list?.status,
       <View>
-        <Text numberOfLines={2} style={{fontSize: 12}}>
+        <Text
+          numberOfLines={2}
+          style={{
+            fontSize: 11,
+            alignSelf: 'center',
+          }}>
           {list?.reason}
         </Text>
       </View>,
@@ -127,7 +132,7 @@ export default function EmployeeLeave(props) {
               flexArr={[1, 1, 1, 1, 1, 1]}
               textStyle={{
                 textAlign: 'center',
-                fontSize: 13,
+                fontSize: 12,
                 color: '#fff',
                 fontWeight: 'bold',
               }}
@@ -224,25 +229,13 @@ export default function EmployeeLeave(props) {
                   </HelperText>
 
                   <Text style={styles.label}>Type Of Leave</Text>
-                  <View style={styles.pickerSelectView}>
-                    <RNPickerSelect
-                      placeholder={{
-                        label: 'Select Type Of Leave',
-                        value: null,
-                        color: 'gray',
-                      }}
-                      style={{placeholder: {color: 'gray'}}}
-                      items={[
-                        {
-                          label: '1 Hour',
-                          value: '1 Hour',
-                        },
-                      ]}
-                      onValueChange={(itemValue, itemIndex) => {
-                        setFieldValue('typeOfLeave', itemValue);
-                      }}
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Type Of Leave"
                       name="typeOfLeave"
-                      useNativeAndroidPickerStyle={true}
+                      onChangeText={handleChange('typeOfLeave')}
+                      onBlur={handleBlur('typeOfLeave')}
                       value={values.typeOfLeave}
                     />
                   </View>
@@ -372,7 +365,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     padding: 20,
   },
-  tableViewContent: {padding: 20, paddingTop: 10},
+  tableViewContent: {padding: 20, paddingTop: 0},
   editButton: {
     backgroundColor: '#0D59A9',
     width: 150,

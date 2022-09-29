@@ -145,15 +145,11 @@ export default function EditAttendance(props) {
                       onPress={showDatePicker}>
                       <IconCalendar name="calendar" size={22} color="#0D59A9" />
                       <Text
-                        style={
-                          !selectedDate
-                            ? {paddingLeft: 10, color: 'black', fontSize: 15}
-                            : {
-                                paddingLeft: 10,
-                                color: 'black',
-                                fontSize: 15,
-                              }
-                        }>
+                        style={{
+                          paddingLeft: 10,
+                          color: 'black',
+                          fontSize: 15,
+                        }}>
                         {` ${
                           selectedDate
                             ? moment(selectedDate).format('DD MMM YYYY')
@@ -179,15 +175,11 @@ export default function EditAttendance(props) {
                       onPress={showLoginTimePicker}>
                       <IconCalendar name="clock-o" size={22} color="#0D59A9" />
                       <Text
-                        style={
-                          !selectedLoginTime
-                            ? {paddingLeft: 10, color: 'black', fontSize: 15}
-                            : {
-                                paddingLeft: 10,
-                                color: 'black',
-                                fontSize: 15,
-                              }
-                        }>
+                        style={{
+                          paddingLeft: 10,
+                          color: 'black',
+                          fontSize: 15,
+                        }}>
                         {` ${
                           selectedLoginTime
                             ? moment(selectedLoginTime).format('hh:mm A')
@@ -213,15 +205,11 @@ export default function EditAttendance(props) {
                       onPress={showLogoutTimePicker}>
                       <IconCalendar name="clock-o" size={22} color="#0D59A9" />
                       <Text
-                        style={
-                          !selectedLogoutTime
-                            ? {paddingLeft: 10, color: 'black', fontSize: 15}
-                            : {
-                                paddingLeft: 10,
-                                color: 'black',
-                                fontSize: 15,
-                              }
-                        }>
+                        style={{
+                          paddingLeft: 10,
+                          color: 'black',
+                          fontSize: 15,
+                        }}>
                         {` ${
                           selectedLogoutTime
                             ? moment(selectedLogoutTime).format('hh:mm A')

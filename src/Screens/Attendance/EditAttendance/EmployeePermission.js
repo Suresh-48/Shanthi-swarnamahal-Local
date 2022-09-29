@@ -194,7 +194,7 @@ export default function EditAttendance(props) {
               flexArr={[1, 1, 1, 1, 1, 1]}
               textStyle={{
                 textAlign: 'center',
-                fontSize: 13,
+                fontSize: 12,
                 color: '#fff',
                 fontWeight: 'bold',
               }}
@@ -553,7 +553,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 18,
   },
-  tableViewContent: {padding: 20, paddingTop: 10},
+  tableViewContent: {padding: 20, paddingTop: 0},
   centeredView: {
     flex: 1,
     alignItems: 'center',
