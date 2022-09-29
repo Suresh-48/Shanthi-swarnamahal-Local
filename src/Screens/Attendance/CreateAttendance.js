@@ -139,73 +139,78 @@ export default function CreateAttendance({navigation}) {
 
   return (
     <View style={styles.mainView}>
-      <Formik
-        initialValues={{
-          user: '',
-          selectedDate: '',
-          selectedLoginTime:
-            selectedLoginTime === undefined || selectedLoginTime === ''
-              ? '09.00 AM'
-              : '',
-          selectedLogoutTime: '',
-        }}
-        validationSchema={errorHandlingSchema}
-        onSubmit={(values, {resetForm}) => {
-          submitAttendance(values, {resetForm});
-        }}>
-        {({
-          handleChange,
-          handleBlur,
-          handleSubmit,
-          values,
-          errors,
-          isValid,
-          setFieldValue,
-          touched,
-        }) => (
-          <View style={{flex: 1}}>
-            <View>
-              <KeyboardAvoidingView enabled>
-                <View style={{height: '100%', justifyContent: 'space-around'}}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{}}>
+        <Formik
+          initialValues={{
+            user: '',
+            selectedDate: '',
+            selectedLoginTime:
+              selectedLoginTime === undefined || selectedLoginTime === ''
+                ? '09.00 AM'
+                : '',
+            selectedLogoutTime: '',
+          }}
+          validationSchema={errorHandlingSchema}
+          onSubmit={(values, {resetForm}) => {
+            submitAttendance(values, {resetForm});
+          }}>
+          {({
+            handleChange,
+            handleBlur,
+            handleSubmit,
+            values,
+            errors,
+            isValid,
+            setFieldValue,
+            touched,
+          }) => (
+            <View style={{flex:1}}>
+                <View style={{height:665,justifyContent:"space-around"}}>
                   <View>
-                    <Text style={styles.label}>User</Text>
+                    <Text style={styles.label}>Exclude User</Text>
                     <View style={styles.pickerSelectView}>
-                      {/* <RNPickerSelect
-                        placeholder={{
-                          label: 'Select User',
-                          value: null,
-                          color: 'gray',
-                        }}
-                        style={{placeholder: {color: 'gray'}}}
-                        items={data?.map(list => ({
-                          label: list?.name,
-                          value: list?.id,
-                        }))}
-                        onValueChange={(itemValue, itemIndex) => {
-                          setFieldValue('user', itemValue);
-                        }}
-                        name="user"
-                        value={values.user}
-                        useNativeAndroidPickerStyle={true}
-                      /> */}
                       <MultiSelect
                         hideTags
                         items={userEmployeeData}
                         uniqueKey="id"
                         onSelectedItemsChange={onSelectedItemsChange}
                         selectedItems={selectedItems}
-                        selectText="Select Users"
-                        searchInputPlaceholderText="Search Users.."
+                        selectText="Select Exclude Users"
+                        searchInputPlaceholderText="Select Users.."
                         tagRemoveIconColor="#000000"
                         tagBorderColor="#000000"
                         tagTextColor="#000000"
-                        selectedItemTextColor="#CCC"
-                        selectedItemIconColor="#CCC"
+                        selectedItemTextColor="red"
+                        selectedItemIconColor="red"
                         itemTextColor="#000000"
                         displayKey="name"
                         searchInputStyle={{color: '#000000'}}
                         submitButtonColor="#0D59A9"
                         submitButtonText="Submit"
+                        styleInputGroup={{
+                          borderWidth: 1,
+                          borderColor: 'black',
+                          borderRadius: 5,
+                          height: 45,
+                          paddingRight: 15,
+                        }}
+                        styleDropdownMenuSubsection={{
+                          borderWidth: 1,
+                          borderColor: 'black',
+                          borderRadius: 5,
+                          height: 45,
+                          paddingLeft: 15,
+                        }}
+                        styleItemsContainer={{
+                          backgroundColor: '#D3D3D3',
+                          borderRadius: 5,
+                          borderWidth: 1,
+                          marginBottom: 10,
+                          height: 170,
+                        }}
+                        style
                       />
                     </View>
                     <HelperText
@@ -349,7 +354,7 @@ export default function CreateAttendance({navigation}) {
                     </HelperText>
                   </View>
 
-                  <View>
+                  <View >
                     <View style={styles.SectionStyle}>
                       <TouchableOpacity
                         style={styles.createButton}
@@ -361,11 +366,10 @@ export default function CreateAttendance({navigation}) {
                     </View>
                   </View>
                 </View>
-              </KeyboardAvoidingView>
             </View>
-          </View>
-        )}
-      </Formik>
+          )}
+        </Formik>
+      </ScrollView>
     </View>
   );
 }
