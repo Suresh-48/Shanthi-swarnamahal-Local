@@ -58,48 +58,48 @@ const Stack = createNativeStackNavigator();
 
 const Tab = createMaterialTopTabNavigator();
 
-function JewelStatusTabRoot(props){
-  return(
+function JewelStatusTabRoot(props) {
+  return (
     <Tab.Navigator
-    initialRouteName="status_open"
-    screenOptions={{
-      tabBarLabelStyle: {fontSize: 11, fontWeight: 'bold'},
-      tabBarStyle: {backgroundColor: '#0D59A9'},
-      tabBarActiveTintColor: '#fff',
-      tabBarIndicatorStyle: {
-        backgroundColor: '#fff',
-      },
-    }}>
-    <Tab.Screen
-      name="status_open"
-      options={{
-        title: 'Open',
+      initialRouteName="status_open"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 11, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
       }}>
-      {() => <StatusOpen {...props} />}
-    </Tab.Screen>
-    <Tab.Screen
-      name="status_inprogress"
-      options={{
-        title: 'Inprogress',
-      }}>
-      {() => <StatusInprogress {...props} />}
-    </Tab.Screen>
-    <Tab.Screen
-      name="status_review"
-      options={{
-        title: 'Review',
-      }}>
-      {() => <StatusReview {...props} />}
-    </Tab.Screen>
-    <Tab.Screen
-      name="status_completed"
-      options={{
-        title: 'Completed',
-      }}>
-      {() => <StatusCompleted {...props} />}
-    </Tab.Screen>
-  </Tab.Navigator>
-);
+      <Tab.Screen
+        name="status_open"
+        options={{
+          title: 'Open',
+        }}>
+        {() => <StatusOpen {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="status_inprogress"
+        options={{
+          title: 'Inprogress',
+        }}>
+        {() => <StatusInprogress {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="status_review"
+        options={{
+          title: 'Review',
+        }}>
+        {() => <StatusReview {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="status_completed"
+        options={{
+          title: 'Completed',
+        }}>
+        {() => <StatusCompleted {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
 }
 
 function AachariTabRoot(props) {
@@ -719,8 +719,8 @@ function Routes() {
         <Stack.Screen
           name="edit_attendance_tab_root"
           options={{
-            title:
-              role === 'aachari' ? 'Jewel Makings & Repaired' : 'Jewel Makings',
+            title: 'Attendance Permissions',
+
             headerShown: true,
             headerStyle: {
               backgroundColor: '#0D59A9',
@@ -732,7 +732,7 @@ function Routes() {
         <Stack.Screen
           name="jewel_making_tab_root"
           options={{
-            title: 'Jewel Making',
+            title: 'Jewel Makings & Repaired',
             headerShown: true,
             headerStyle: {
               backgroundColor: '#0D59A9',
@@ -790,7 +790,7 @@ function Routes() {
           }}
           component={AachariTabRoot}
         />
-          <Stack.Screen
+        <Stack.Screen
           name="jewel_status_tab_root"
           options={{
             title: 'Jewel Making Status',

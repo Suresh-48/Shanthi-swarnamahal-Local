@@ -73,13 +73,13 @@ export default function AttendanceList({navigation}) {
                         </View>
                         <View style={styles.contentBottom}>
                           <Text style={styles.contentBottomOne}>
-                            {list.userId.name}
+                            {list?.userId?.name}
                           </Text>
                           <Text style={styles.contentBottomOne}>
-                            {moment(list.date).format('DD MMM YYYY')}
+                            {moment(list?.date).format('DD MMM YYYY')}
                           </Text>
                           <Text style={styles.contentBottomOne}>
-                            {list.loginTime} - {list.logoutTime}
+                            {list?.loginTime} - {list?.logoutTime}
                           </Text>
                         </View>
                       </View>

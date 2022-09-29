@@ -40,6 +40,12 @@ export default function EditTechnician(props) {
       .matches(phoneRegExp, 'Phone number is not valid')
       .min(10, 'Enter valid phone number')
       .max(10, 'Enter valid phone number'),
+    alternativeNumber: yup
+      .string()
+      .matches(phoneRegExp, 'Alternative Phone number is not valid')
+      .min(10, 'Enter valid Alternative phone number')
+      .max(10, 'Enter valid Alternative phone number')
+      .nullable('Enter valid Alternative phone number'),
     // address: yup.string().required('Address is required'),
     typeOfService: yup.string().required('Service is required'),
     remarks: yup.string().required('Remarks is required'),
@@ -77,9 +83,9 @@ export default function EditTechnician(props) {
       agencyName: values.agencyName,
       name: values.name,
       phone: values.phone,
-      alternativeNumber:values.alternativeNumber,
+      alterNativeNumber: values.alternativeNumber,
       typeOfService: values.typeOfService,
-      nextDueDate: values.nextDueDate,
+      nextDueDate: nextDueDate,
       warrenty: values.warrenty,
       // address: values.address,
       remarks: values.remarks,
@@ -95,7 +101,7 @@ export default function EditTechnician(props) {
           agencyName: technicianData?.agencyName,
           name: technicianData?.name,
           phone: technicianData?.phone,
-          alternativeNumber:technicianData?.alternativeNumber,
+          alternativeNumber: technicianData?.alterNativeNumber,
           // address: technicianData?.address,
           typeOfService: technicianData?.typeOfService,
           nextDueDate: technicianData?.nextDueDate,
@@ -184,7 +190,7 @@ export default function EditTechnician(props) {
                       onChangeText={handleChange('alternativeNumber')}
                       onBlur={handleBlur('alternativeNumber')}
                       value={values.alternativeNumber}
-                      keyboardType='numeric'
+                      keyboardType="numeric"
                     />
                   </View>
                   <HelperText
@@ -221,7 +227,7 @@ export default function EditTechnician(props) {
                       <Text
                         style={
                           !nextDueDate
-                            ? {paddingLeft: 10, color: 'gray', fontSize: 15}
+                            ? {paddingLeft: 10, color: 'black', fontSize: 15}
                             : {
                                 paddingLeft: 10,
                                 color: 'black',

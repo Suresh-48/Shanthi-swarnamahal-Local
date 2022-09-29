@@ -51,10 +51,10 @@ export default function CreateEmployee(props) {
 
     alterNativeNumber: yup
       .string()
-      .required('Alternative Number is required')
       .matches(phoneRegExp, 'Alternative number is not valid')
       .min(10, 'Enter valid Alternative number')
-      .max(10, 'Enter valid Alternative number'),
+      .max(10, 'Enter valid Alternative number')
+      .nullable('Enter valid Alternative phone number'),
 
     password: yup
       .string()

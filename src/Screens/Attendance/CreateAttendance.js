@@ -89,12 +89,11 @@ export default function CreateAttendance({navigation}) {
   });
 
   const submitAttendance = (values, {resetForm}) => {
-    const logoutTime = moment(values.selectedLogoutTime).format('hh:mm A');
     Api.post('api/v1/attendance/create', {
       userId: values.user,
       date: values.selectedDate,
       loginTime: values.selectedLoginTime,
-      logoutTime: logoutTime,
+      logoutTime: values.selectedLoginTime,
     }).then(res => {
       resetForm({values: ''});
       setSelectedDate('');
@@ -137,7 +136,10 @@ export default function CreateAttendance({navigation}) {
             selectedLoginTime === undefined || selectedLoginTime === ''
               ? '09.00 AM'
               : '',
-          selectedLogoutTime: '',
+          selectedLogoutTime:
+            selectedLogoutTime === undefined || selectedLogoutTime === ''
+              ? '09.00 PM'
+              : '',
         }}
         validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
@@ -154,7 +156,7 @@ export default function CreateAttendance({navigation}) {
           touched,
         }) => (
           <View style={{flex: 1}}>
-            <View >
+            <View>
               <KeyboardAvoidingView enabled>
                 <View style={{height: '100%', justifyContent: 'space-around'}}>
                   <View>
@@ -284,19 +286,15 @@ export default function CreateAttendance({navigation}) {
                           color="#0D59A9"
                         />
                         <Text
-                          style={
-                            !selectedLogoutTime
-                              ? {paddingLeft: 10, color: 'gray', fontSize: 15}
-                              : {
-                                  paddingLeft: 10,
-                                  color: 'black',
-                                  fontSize: 15,
-                                }
-                          }>
+                          style={{
+                            paddingLeft: 10,
+                            color: 'black',
+                            fontSize: 15,
+                          }}>
                           {` ${
                             selectedLogoutTime
                               ? moment(selectedLogoutTime).format('hh:mm A')
-                              : 'Select Logout Time'
+                              : '09.00 PM'
                           }`}
                         </Text>
                         <DateTimePickerModal
@@ -305,7 +303,9 @@ export default function CreateAttendance({navigation}) {
                           onConfirm={handleLogoutTimeConfirm}
                           onCancel={hideLogoutTimePicker}
                           value={
-                            (values.selectedLogoutTime = selectedLogoutTime)
+                            (values.selectedLogoutTime = selectedLogoutTime
+                              ? selectedLogoutTime
+                              : values.selectedLogoutTime)
                           }
                         />
                       </TouchableOpacity>
