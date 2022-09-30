@@ -33,6 +33,12 @@ export default function CreateTechnician({navigation}) {
       .matches(phoneRegExp, 'Phone number is not valid')
       .min(10, 'Enter valid phone number')
       .max(10, 'Enter valid phone number'),
+      alternativeNumber: yup
+      .string()
+      .matches(phoneRegExp, 'Phone number is not valid')
+      .min(10, 'Enter valid phone number')
+      .max(10, 'Enter valid phone number')
+      .nullable('Enter valid phone number'),
     // address: yup.string().required('Address is required'),
     typeOfService: yup.string().required('Type of service is required'),
     remarks: yup.string().required('Remarks is required'),
@@ -58,7 +64,7 @@ export default function CreateTechnician({navigation}) {
       agencyName: values.agencyName,
       name: values.name,
       phone: values.phone,
-      alternativeNumber:values.alternativeNumber,
+      alterNativeNumber:values.alternativeNumber,
       typeOfService: values.typeOfService,
       nextDueDate: values.nextDueDate,
       warrenty:values.warrenty,
@@ -66,7 +72,7 @@ export default function CreateTechnician({navigation}) {
       remarks: values.remarks,
     }).then(response => {
       const data = response?.data;
-      const technicianId = response?.data?.technicianData?.id;;
+      const technicianId = response?.data?.technicianData?.id;
 
       if (data.status == 'Created') {
         navigation.navigate('technician_list');

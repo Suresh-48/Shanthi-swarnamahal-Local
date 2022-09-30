@@ -74,12 +74,14 @@ export default function EditAttendance(props) {
   };
 
   const submitAttendance = values => {
+    const loginTime = moment(selectedLoginTime).format('hh:mm A');
+    const logoutTime = moment(selectedLogoutTime).format('hh:mm A');
     const userAttendanceId = attendanceDetails?.id;
     Api.put('api/v1/attendance/update', {
       id: userAttendanceId,
       date: selectedDate,
-      loginTime: selectedLoginTime,
-      logoutTime: selectedLogoutTime,
+      loginTime: loginTime,
+      logoutTime: logoutTime,
     }).then(res => {
       alert(res?.data?.message);
     });
@@ -93,12 +95,8 @@ export default function EditAttendance(props) {
             ? attendanceDetails?.userId?.name
             : '',
           selectedDate: attendanceDetails?.date ? attendanceDetails?.date : '',
-          selectedLoginTime: attendanceDetails?.loginTime
-            ? attendanceDetails?.loginTime
-            : '',
-          selectedLogoutTime: attendanceDetails.logoutTime
-            ? attendanceDetails.logoutTime
-            : '',
+          selectedLoginTime: '',
+          selectedLogoutTime: '',
         }}
         enableReinitialize={true}
         onSubmit={(values, {resetForm}) => {
@@ -147,15 +145,11 @@ export default function EditAttendance(props) {
                       onPress={showDatePicker}>
                       <IconCalendar name="calendar" size={22} color="#0D59A9" />
                       <Text
-                        style={
-                          !selectedDate
-                            ? {paddingLeft: 10, color: 'black', fontSize: 15}
-                            : {
-                                paddingLeft: 10,
-                                color: 'black',
-                                fontSize: 15,
-                              }
-                        }>
+                        style={{
+                          paddingLeft: 10,
+                          color: 'black',
+                          fontSize: 15,
+                        }}>
                         {` ${
                           selectedDate
                             ? moment(selectedDate).format('DD MMM YYYY')
@@ -181,20 +175,16 @@ export default function EditAttendance(props) {
                       onPress={showLoginTimePicker}>
                       <IconCalendar name="clock-o" size={22} color="#0D59A9" />
                       <Text
-                        style={
-                          !selectedLoginTime
-                            ? {paddingLeft: 10, color: 'black', fontSize: 15}
-                            : {
-                                paddingLeft: 10,
-                                color: 'black',
-                                fontSize: 15,
-                              }
-                        }>
+                        style={{
+                          paddingLeft: 10,
+                          color: 'black',
+                          fontSize: 15,
+                        }}>
                         {` ${
                           selectedLoginTime
                             ? moment(selectedLoginTime).format('hh:mm A')
-                            : values.selectedLoginTime
-                            ? moment(values.selectedLoginTime).format('hh:mm A')
+                            : attendanceDetails?.loginTime
+                            ? attendanceDetails?.loginTime
                             : 'Select Login Time'
                         }`}
                       </Text>
@@ -215,22 +205,16 @@ export default function EditAttendance(props) {
                       onPress={showLogoutTimePicker}>
                       <IconCalendar name="clock-o" size={22} color="#0D59A9" />
                       <Text
-                        style={
-                          !selectedLogoutTime
-                            ? {paddingLeft: 10, color: 'black', fontSize: 15}
-                            : {
-                                paddingLeft: 10,
-                                color: 'black',
-                                fontSize: 15,
-                              }
-                        }>
+                        style={{
+                          paddingLeft: 10,
+                          color: 'black',
+                          fontSize: 15,
+                        }}>
                         {` ${
                           selectedLogoutTime
                             ? moment(selectedLogoutTime).format('hh:mm A')
-                            : values.selectedLogoutTime
-                            ? moment(values.selectedLogoutTime).format(
-                                'hh:mm A',
-                              )
+                            : attendanceDetails.logoutTime
+                            ? attendanceDetails.logoutTime
                             : 'Select Logout Time'
                         }`}
                       </Text>

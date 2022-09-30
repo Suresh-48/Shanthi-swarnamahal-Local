@@ -64,10 +64,10 @@ export default function EmployeeGeneral(props) {
 
     alterNativeNumber: yup
       .string()
-      .required('Alternative Phone Number is required')
       .matches(phoneRegExp, 'Alternative Phone number is not valid')
       .min(10, 'Enter valid Alternative phone number')
-      .max(10, 'Enter valid Alternative phone number'),
+      .max(10, 'Enter valid Alternative phone number')
+      .nullable('Enter valid Alternative phone number'),
 
     password: yup
       .string()
@@ -794,7 +794,7 @@ const styles = StyleSheet.create({
     height: 45,
     padding: 10,
     flexDirection: 'row',
-    color:"black",
+    color: 'black',
   },
   dateInputStyle: {
     borderRadius: 5,

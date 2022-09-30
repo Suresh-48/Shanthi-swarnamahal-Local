@@ -32,7 +32,6 @@ export default function EditAttendance(props) {
   const [selectedDate, setSelectedDate] = useState('');
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [permissionData, setPermissionData] = useState([]);
-  const [data, setData] = useState([]);
   const [employeeData, setEmployeeData] = useState([]);
   const [typeOfPermission, setTypeOfPermission] = useState();
   const [selectedStatus, setSelectedStatus] = useState();
@@ -115,8 +114,9 @@ export default function EditAttendance(props) {
   };
 
   const submit = (values, {resetForm}) => {
+    const userId = attendanceDetails?.userId?._id;
     Api.post('api/v1/user/permission/create', {
-      userId: attendanceDetails?.userId,
+      userId: userId,
       type:
         values.typeOfPermission === '1 Hour'
           ? '1'
@@ -145,11 +145,12 @@ export default function EditAttendance(props) {
   const getUserPermission = () => {
     const userId = attendanceDetails?.userId?._id;
     Api.get(`/api/v1/user/permission/${userId}`).then(res => {
-      setPermissionData(res.data.data);
+      const data = res?.data?.data;
+      setPermissionData(data);
     });
   };
 
-  let permissionDatas = permissionData?.map(list => {
+  let permissionDetails = permissionData?.map(list => {
     return [
       moment(list?.date).format('DD MMM YYYY'),
       list?.userId?.name,
@@ -168,21 +169,8 @@ export default function EditAttendance(props) {
     ];
   });
 
-  const geUserEmployee = values => {
-    Api.get(`api/v1/user/employee/list`, {
-      params: {
-        role: role,
-        text: values,
-      },
-    }).then(res => {
-      const employeeData = res?.data?.userData;
-      setData(...employeeData);
-    });
-  };
-
   useEffect(() => {
     if (isFocused) {
-      geUserEmployee();
       getUserPermission();
     }
   }, [isFocused]);
@@ -206,7 +194,7 @@ export default function EditAttendance(props) {
               flexArr={[1, 1, 1, 1, 1, 1]}
               textStyle={{
                 textAlign: 'center',
-                fontSize: 13,
+                fontSize: 12,
                 color: '#fff',
                 fontWeight: 'bold',
               }}
@@ -216,7 +204,7 @@ export default function EditAttendance(props) {
                 flexDirection: 'row',
               }}>
               <Rows
-                data={permissionDatas}
+                data={permissionDetails}
                 flexArr={[1, 1, 1, 1, 1, 1]}
                 textStyle={{
                   textAlign: 'center',
@@ -565,7 +553,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 18,
   },
-  tableViewContent: {padding: 20, paddingTop: 10},
+  tableViewContent: {padding: 20, paddingTop: 0},
   centeredView: {
     flex: 1,
     alignItems: 'center',

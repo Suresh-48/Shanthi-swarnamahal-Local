@@ -95,12 +95,11 @@ export default function CreateAttendance({navigation}) {
   });
 
   const submitAttendance = (values, {resetForm}) => {
-    const logoutTime = moment(values.selectedLogoutTime).format('hh:mm A');
     Api.post('api/v1/attendance/create', {
       userId: selectedItems,
       date: values.selectedDate,
       loginTime: values.selectedLoginTime,
-      logoutTime: logoutTime,
+      logoutTime: values.selectedLoginTime,
     }).then(res => {
       resetForm({values: ''});
       setSelectedDate('');
@@ -139,9 +138,7 @@ export default function CreateAttendance({navigation}) {
 
   return (
     <View style={styles.mainView}>
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{}}>
+      <ScrollView keyboardShouldPersistTaps="handled">
         <Formik
           initialValues={{
             user: '',
@@ -150,7 +147,10 @@ export default function CreateAttendance({navigation}) {
               selectedLoginTime === undefined || selectedLoginTime === ''
                 ? '09.00 AM'
                 : '',
-            selectedLogoutTime: '',
+            selectedLogoutTime:
+              selectedLogoutTime === undefined || selectedLogoutTime === ''
+                ? '09.00 PM'
+                : '',
           }}
           validationSchema={errorHandlingSchema}
           onSubmit={(values, {resetForm}) => {
@@ -166,8 +166,9 @@ export default function CreateAttendance({navigation}) {
             setFieldValue,
             touched,
           }) => (
-            <View style={{flex:1}}>
-                <View style={{height:665,justifyContent:"space-around"}}>
+            <View>
+              <View>
+                <View style={{height: 663, justifyContent: 'space-around'}}>
                   <View>
                     <Text style={styles.label}>Exclude User</Text>
                     <View style={styles.pickerSelectView}>
@@ -318,19 +319,15 @@ export default function CreateAttendance({navigation}) {
                           color="#0D59A9"
                         />
                         <Text
-                          style={
-                            !selectedLogoutTime
-                              ? {paddingLeft: 10, color: 'gray', fontSize: 15}
-                              : {
-                                  paddingLeft: 10,
-                                  color: 'black',
-                                  fontSize: 15,
-                                }
-                          }>
+                          style={{
+                            paddingLeft: 10,
+                            color: 'black',
+                            fontSize: 15,
+                          }}>
                           {` ${
                             selectedLogoutTime
                               ? moment(selectedLogoutTime).format('hh:mm A')
-                              : 'Select Logout Time'
+                              : '09.00 PM'
                           }`}
                         </Text>
                         <DateTimePickerModal
@@ -339,7 +336,9 @@ export default function CreateAttendance({navigation}) {
                           onConfirm={handleLogoutTimeConfirm}
                           onCancel={hideLogoutTimePicker}
                           value={
-                            (values.selectedLogoutTime = selectedLogoutTime)
+                            (values.selectedLogoutTime = selectedLogoutTime
+                              ? selectedLogoutTime
+                              : values.selectedLogoutTime)
                           }
                         />
                       </TouchableOpacity>
@@ -354,7 +353,7 @@ export default function CreateAttendance({navigation}) {
                     </HelperText>
                   </View>
 
-                  <View >
+                  <View>
                     <View style={styles.SectionStyle}>
                       <TouchableOpacity
                         style={styles.createButton}
@@ -366,6 +365,7 @@ export default function CreateAttendance({navigation}) {
                     </View>
                   </View>
                 </View>
+              </View>
             </View>
           )}
         </Formik>
