@@ -55,9 +55,11 @@ export default function EmployeeList({navigation}) {
           <View style={styles.topMain}>
             <View style={styles.editSectionStyle}>
               <TouchableOpacity
-                onPress={() => navigation.navigate('create_employee',{
-                  role:role
-                })}
+                onPress={() =>
+                  navigation.navigate('create_employee', {
+                    role: role,
+                  })
+                }
                 style={styles.editButton}>
                 <Text style={styles.createButtonText}>Create</Text>
               </TouchableOpacity>
@@ -77,10 +79,12 @@ export default function EmployeeList({navigation}) {
           </View>
 
           <View style={styles.containerView}>
-            <ScrollView keyboardShouldPersistTaps="handled">
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{padding: 20, paddingTop: 5}}>
               {employeeData?.length > 0 ? (
                 employeeData?.map(list => (
-                  <Card style={styles.technicianCard}>
+                  <Card style={styles.technicianCard} elevation={10}>
                     <TouchableOpacity
                       style={styles.technicianCardTouchable}
                       onPress={() => {
@@ -88,9 +92,7 @@ export default function EmployeeList({navigation}) {
                           employeeDetails: list,
                         });
                       }}>
-                      <View style={styles.cardMain}>
-                        <View style={styles.cardSecView}>
-                          <View>
+                          <View style={styles.imageStyle}>
                             <Image
                               style={styles.cardImage}
                               source={
@@ -100,7 +102,6 @@ export default function EmployeeList({navigation}) {
                               }
                             />
                           </View>
-                        </View>
                         <View style={styles.cardRight}>
                           <Text
                             style={styles.technicianDetails}
@@ -123,7 +124,6 @@ export default function EmployeeList({navigation}) {
                             {list.jobTitle}
                           </Text>
                         </View>
-                      </View>
                     </TouchableOpacity>
                   </Card>
                 ))
@@ -148,15 +148,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   bottomStyle: {marginBottom: 5, flex: 1},
-  cardSecView: {
-    width: 140,
-    borderRadius: 5,
-  },
   editSectionStyle: {
     width: '100%',
     borderRadius: 5,
   },
-  containerView: {flex: 1},
+  containerView: {height: '88%', flex: 1},
   editButton: {
     backgroundColor: '#0D59A9',
     width: 150,
@@ -173,31 +169,22 @@ const styles = StyleSheet.create({
     fontSize: 18,
   },
   technicianCard: {
-    borderRadius: 10,
-    elevation: 10,
-    width: '90%',
-    height: 130,
-    alignSelf: 'center',
-    marginTop: 10,
-  },
-  technicianCardTouchable: {
-    height: 130,
-    borderRadius: 10,
-    width: '90%',
-  },
-  cardMain: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    padding: 3,
-  },
-  cardImage: {
-    height: '100%',
     width: '100%',
+    height: 130,
+    borderRadius: 10,
+    margin: 5,
+    marginLeft: 0,
+    marginRight: 0,
+  },
+  technicianCardTouchable: {flex: 1, flexDirection: 'row', borderRadius: 10},
+  cardImage: {
+    width: '97%',
+    height: '97%',
     borderRadius: 10,
   },
   cardRight: {
-    paddingLeft: 15,
-    width: '50%',
+    paddingLeft: 25,
+    width: '60%',
     overflow: 'hidden',
     alignSelf: 'center',
     alignItems: 'center',
@@ -211,8 +198,10 @@ const styles = StyleSheet.create({
     color: 'black',
   },
   imageStyle: {
-    width: '100%',
-    height: '100%',
+    width: '40%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
   },
   empName: {
     flexDirection: 'row',
