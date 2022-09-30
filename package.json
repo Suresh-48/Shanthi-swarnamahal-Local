@@ -29,6 +29,7 @@
     "react-native-gesture-handler": "^2.5.0",
     "react-native-image-picker": "^4.9.0",
     "react-native-modal-datetime-picker": "^14.0.0",
+    "react-native-multiple-select": "^0.5.11",
     "react-native-pager-view": "^5.4.25",
     "react-native-paper": "^4.12.4",
     "react-native-picker-select": "^8.0.4",

@@ -17,6 +17,7 @@ import * as yup from 'yup';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import MultiSelect from 'react-native-multiple-select';
 import moment from 'moment';
 import {useIsFocused} from '@react-navigation/native';
 import {EMPLOYEE} from '../../Constants/role';
@@ -31,6 +32,11 @@ export default function CreateAttendance({navigation}) {
   const [isLogoutTimePickerVisible, setLogoutTimePickerVisibility] =
     useState(false);
   const [data, setData] = useState([]);
+  const [selectedItems, setSelectedItems] = useState([]);
+
+  const onSelectedItemsChange = selectedItems => {
+    setSelectedItems(selectedItems);
+  };
 
   const role = EMPLOYEE;
 
@@ -79,10 +85,10 @@ export default function CreateAttendance({navigation}) {
   };
 
   const errorHandlingSchema = yup.object().shape({
-    user: yup
-      .string()
-      .typeError('User is required')
-      .required('User is required'),
+    // user: yup
+    //   .string()
+    //   .typeError('User is required')
+    //   .required('User is required'),
     selectedDate: yup.string().required('Date is required'),
     selectedLoginTime: yup.string().required('Login time is required'),
     selectedLogoutTime: yup.string().required('Logout time is required'),
@@ -90,7 +96,7 @@ export default function CreateAttendance({navigation}) {
 
   const submitAttendance = (values, {resetForm}) => {
     Api.post('api/v1/attendance/create', {
-      userId: values.user,
+      userId: selectedItems,
       date: values.selectedDate,
       loginTime: values.selectedLoginTime,
       logoutTime: values.selectedLoginTime,
@@ -126,59 +132,86 @@ export default function CreateAttendance({navigation}) {
     }
   }, [isFocused]);
 
+  let userEmployeeData = data?.map(list => {
+    return {id: list?.id, name: list?.name};
+  });
+
   return (
     <View style={styles.mainView}>
-      <Formik
-        initialValues={{
-          user: '',
-          selectedDate: '',
-          selectedLoginTime:
-            selectedLoginTime === undefined || selectedLoginTime === ''
-              ? '09.00 AM'
-              : '',
-          selectedLogoutTime:
-            selectedLogoutTime === undefined || selectedLogoutTime === ''
-              ? '09.00 PM'
-              : '',
-        }}
-        validationSchema={errorHandlingSchema}
-        onSubmit={(values, {resetForm}) => {
-          submitAttendance(values, {resetForm});
-        }}>
-        {({
-          handleChange,
-          handleBlur,
-          handleSubmit,
-          values,
-          errors,
-          isValid,
-          setFieldValue,
-          touched,
-        }) => (
-          <View style={{flex: 1}}>
+      <ScrollView keyboardShouldPersistTaps="handled">
+        <Formik
+          initialValues={{
+            user: '',
+            selectedDate: '',
+            selectedLoginTime:
+              selectedLoginTime === undefined || selectedLoginTime === ''
+                ? '09.00 AM'
+                : '',
+            selectedLogoutTime:
+              selectedLogoutTime === undefined || selectedLogoutTime === ''
+                ? '09.00 PM'
+                : '',
+          }}
+          validationSchema={errorHandlingSchema}
+          onSubmit={(values, {resetForm}) => {
+            submitAttendance(values, {resetForm});
+          }}>
+          {({
+            handleChange,
+            handleBlur,
+            handleSubmit,
+            values,
+            errors,
+            isValid,
+            setFieldValue,
+            touched,
+          }) => (
             <View>
-              <KeyboardAvoidingView enabled>
-                <View style={{height: '100%', justifyContent: 'space-around'}}>
+              <View>
+                <View style={{height: 663, justifyContent: 'space-around'}}>
                   <View>
-                    <Text style={styles.label}>User</Text>
+                    <Text style={styles.label}>Exclude User</Text>
                     <View style={styles.pickerSelectView}>
-                      <RNPickerSelect
-                        placeholder={{
-                          label: 'Select User',
-                          value: null,
-                          color: 'gray',
+                      <MultiSelect
+                        hideTags
+                        items={userEmployeeData}
+                        uniqueKey="id"
+                        onSelectedItemsChange={onSelectedItemsChange}
+                        selectedItems={selectedItems}
+                        selectText="Select Exclude Users"
+                        searchInputPlaceholderText="Select Users.."
+                        tagRemoveIconColor="#000000"
+                        tagBorderColor="#000000"
+                        tagTextColor="#000000"
+                        selectedItemTextColor="red"
+                        selectedItemIconColor="red"
+                        itemTextColor="#000000"
+                        displayKey="name"
+                        searchInputStyle={{color: '#000000'}}
+                        submitButtonColor="#0D59A9"
+                        submitButtonText="Submit"
+                        styleInputGroup={{
+                          borderWidth: 1,
+                          borderColor: 'black',
+                          borderRadius: 5,
+                          height: 45,
+                          paddingRight: 15,
                         }}
-                        style={{placeholder: {color: 'gray'}}}
-                        items={data?.map(list => ({
-                          label: list?.name,
-                          value: list?.id,
-                        }))}
-                        onValueChange={(itemValue, itemIndex) => {
-                          setFieldValue('user', itemValue);
+                        styleDropdownMenuSubsection={{
+                          borderWidth: 1,
+                          borderColor: 'black',
+                          borderRadius: 5,
+                          height: 45,
+                          paddingLeft: 15,
                         }}
-                        name="user"
-                        value={values.user}
-                        useNativeAndroidPickerStyle={true}
+                        styleItemsContainer={{
+                          backgroundColor: '#D3D3D3',
+                          borderRadius: 5,
+                          borderWidth: 1,
+                          marginBottom: 10,
+                          height: 170,
+                        }}
+                        style
                       />
                     </View>
                     <HelperText
@@ -332,11 +365,11 @@ export default function CreateAttendance({navigation}) {
                     </View>
                   </View>
                 </View>
-              </KeyboardAvoidingView>
+              </View>
             </View>
-          </View>
-        )}
-      </Formik>
+          )}
+        </Formik>
+      </ScrollView>
     </View>
   );
 }
@@ -359,15 +392,13 @@ const styles = StyleSheet.create({
     paddingBottom: 5,
   },
   pickerSelectView: {
-    width: '89%',
-    borderRadius: 5,
-    justifyContent: 'center',
-    alignSelf: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    height: 45,
+    width: '100%',
+    padding: 20,
+    paddingTop: 3,
+    paddingBottom: 0,
     marginTop: 2,
   },
+
   SectionStyle: {
     width: '100%',
     padding: 20,
