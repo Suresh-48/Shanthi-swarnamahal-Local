@@ -27,7 +27,6 @@ export default function TechnicianList({navigation}) {
         text: values,
       },
     }).then(res => {
-  
       const data = res?.data?.technicianData;
       setTechnicianData(...data);
       setIsLoading(false);
@@ -72,10 +71,12 @@ export default function TechnicianList({navigation}) {
           </View>
 
           <View style={styles.containerView}>
-            <ScrollView keyboardShouldPersistTaps="handled">
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{padding: 20, paddingTop: 5}}>
               {technicianData?.length > 0 ? (
                 technicianData?.map(list => (
-                  <Card style={styles.technicianCard}>
+                  <Card style={styles.technicianCard} elevation={10}>
                     <TouchableOpacity
                       style={styles.technicianCardTouchable}
                       onPress={() => {
@@ -83,44 +84,42 @@ export default function TechnicianList({navigation}) {
                           techData: list,
                         });
                       }}>
-                      <View style={styles.cardMain}>
-                        <View style={styles.imageStyle}>
-                          <Image
-                            style={styles.cardImage}
-                            source={
-                              list?.technicianAttachmentId?.imageUrl
-                                ? {uri: list?.technicianAttachmentId?.imageUrl}
-                                : require('../../Images/NoImg.png')
-                            }
-                          />
-                        </View>
-                        <View style={styles.cardRight}>
-                          <Text
-                            style={styles.technicianDetails}
-                            numberOfLines={1}>
-                            {list?.name}
-                          </Text>
-                          <Text
-                            style={styles.technicianDetails}
-                            numberOfLines={1}>
-                            {list?.typeOfService}
-                          </Text>
-                          <Text
-                            style={styles.technicianDetails}
-                            numberOfLines={1}>
-                            {list?.phone}
-                          </Text>
-                          <Text
-                            style={styles.technicianDetails}
-                            numberOfLines={1}>
-                            {list?.remarks}
-                          </Text>
-                        </View>
+                      <View style={styles.imageStyle}>
+                        <Image
+                          style={styles.cardImage}
+                          source={
+                            list?.technicianAttachmentId?.imageUrl
+                              ? {uri: list?.technicianAttachmentId?.imageUrl}
+                              : require('../../Images/NoImg.png')
+                          }
+                        />
                       </View>
-                      <View style={styles.empName}>
+                      <View style={styles.cardRight}>
+                        <Text
+                          style={styles.technicianDetails}
+                          numberOfLines={1}>
+                          {list?.name}
+                        </Text>
+                        <Text
+                          style={styles.technicianDetails}
+                          numberOfLines={1}>
+                          {list?.typeOfService}
+                        </Text>
+                        <Text
+                          style={styles.technicianDetails}
+                          numberOfLines={1}>
+                          {list?.phone}
+                        </Text>
+                        <Text
+                          style={styles.technicianDetails}
+                          numberOfLines={1}>
+                          {list?.remarks}
+                        </Text>
+                      </View>
+                      {/* <View style={styles.empName}>
                         <Text style={styles.empText}>Employee Name : </Text>
                         <Text style={styles.empNameText}>Balachandran</Text>
-                      </View>
+                      </View> */}
                     </TouchableOpacity>
                   </Card>
                 ))
@@ -146,34 +145,24 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   technicianCard: {
+    width: '100%',
+    height: 130,
     borderRadius: 10,
-    elevation: 10,
-    width: '90%',
-    alignSelf: 'center',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 10,
+    margin: 5,
+    marginLeft: 0,
+    marginRight: 0,
   },
   containerView: {height: '88%', flex: 1},
-  viewBottom: {paddingBottom: 10, flex: 1},
-  technicianCardTouchable: {
-    height: 150,
-    borderRadius: 10,
-    alignSelf: 'center',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cardMain: {
-    flexDirection: 'row',
-  },
+  viewBottom: {flex: 1},
+  technicianCardTouchable: {flex: 1, flexDirection: 'row', borderRadius: 10},
   cardImage: {
-    height: 120,
-    width: 172,
-    borderRadius: 5,
+    width: '97%',
+    height: '97%',
+    borderRadius: 10,
   },
   cardRight: {
-    paddingLeft: 20,
-    width: '50%',
+    paddingLeft: 25,
+    width: '60%',
     overflow: 'hidden',
     alignSelf: 'center',
     alignItems: 'center',
@@ -187,9 +176,10 @@ const styles = StyleSheet.create({
     paddingLeft: 0,
   },
   imageStyle: {
-    width: 172,
-    height: 123,
+    width: '40%',
     alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
   },
   empName: {
     flexDirection: 'row',
@@ -234,6 +224,7 @@ const styles = StyleSheet.create({
   topMain: {
     padding: 20,
     paddingTop: 15,
+    paddingBottom: 0,
     height: 120,
     alignItems: 'center',
     alignSelf: 'center',
