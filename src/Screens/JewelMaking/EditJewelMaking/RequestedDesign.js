@@ -5,12 +5,11 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  KeyboardAvoidingView,
   Image,
   Modal,
   Platform,
   PermissionsAndroid,
-  NativeModules,
+  ActivityIndicator,
 } from 'react-native';
 import {Formik} from 'formik';
 import {launchImageLibrary} from 'react-native-image-picker';
@@ -31,6 +30,7 @@ export default function RequestedDesign(props) {
   const [openModal, setOpenModal] = useState(false);
   const [imagePreview, setImagePreview] = useState();
   const [role, setRole] = useState();
+  const [isLoading, setIsLoading] = useState(true);
 
   const checkPermission = async () => {
     if (Platform === 'ios') {
@@ -103,6 +103,7 @@ export default function RequestedDesign(props) {
     Api.get(`/api/v1/jewel/request/design/${jewelMakingId}`).then(res => {
       const data = res?.data?.data;
       setAttachmentData(data);
+      setIsLoading(false);
     });
   };
 
@@ -118,6 +119,7 @@ export default function RequestedDesign(props) {
       if (response.didCancel) {
         null;
       } else {
+        setIsLoading(true);
         const source = response.assets[0].base64;
 
         setImageUrl(source);
@@ -143,6 +145,11 @@ export default function RequestedDesign(props) {
   };
   return (
     <View style={styles.mainBody}>
+      {isLoading ? (
+        <View style={{flex: 1, justifyContent: 'center'}}>
+          <ActivityIndicator size={38} color={'#0D59A9'} />
+        </View>
+      ) : (
       <ScrollView
         keyboardShouldPersistTaps="handled"
         style={{height: '90%', flex: 1, marginTop: 10}}>
@@ -185,11 +192,12 @@ export default function RequestedDesign(props) {
               height: 500,
             }}>
             <Text style={{fontWeight: 'bold', fontSize: 18}}>
-              Image Documents Yet To Be Created...!
+             No Items To Display...!
             </Text>
           </View>
         )}
       </ScrollView>
+       )}
       {role === 'admin' || role === 'super_admin' ? (
         <View style={styles.sectionStyle}>
           <TouchableOpacity

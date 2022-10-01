@@ -10,6 +10,7 @@ import {
   Modal,
   Platform,
   PermissionsAndroid,
+  ActivityIndicator,
 } from 'react-native';
 import {Formik} from 'formik';
 import {launchImageLibrary} from 'react-native-image-picker';
@@ -29,6 +30,7 @@ export default function TechnicianAttachment(props) {
   const [imageType, setImageType] = useState('');
   const [openModal, setOpenModal] = useState(false);
   const [imagePreview, setImagePreview] = useState();
+  const [isLoading, setIsLoading] = useState(true);
 
   const checkPermission = async () => {
     if (Platform === 'ios') {
@@ -94,6 +96,7 @@ export default function TechnicianAttachment(props) {
   const getKycDocument = async () => {
     Api.get(`api/v1/technician/attachment/${technicianId}`).then(res => {
       setAttachmentData(res.data.data);
+      setIsLoading(false);
     });
   };
 
@@ -110,6 +113,7 @@ export default function TechnicianAttachment(props) {
       if (response.didCancel) {
         null;
       } else {
+        setIsLoading(true);
         const userId = technicianId;
         const source = response.assets[0].base64;
         setImageUrl(source);
@@ -125,8 +129,8 @@ export default function TechnicianAttachment(props) {
           const technicianAttachmentId = res?.data?.attachmentData?.id;
           getKycDocument();
           Api.put(`api/v1/technician/${userId}`, {
-            technicianAttachmentId: technicianAttachmentId
-          })
+            technicianAttachmentId: technicianAttachmentId,
+          });
         });
       }
     });
@@ -139,23 +143,28 @@ export default function TechnicianAttachment(props) {
   };
   return (
     <View style={styles.mainBody}>
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        style={{height: '90%', flex: 1, marginTop: 10}}>
-        {attchtmentData.length > 0
-          ? attchtmentData.map(list => (
+      {isLoading ? (
+        <View style={{flex: 1, justifyContent: 'center'}}>
+          <ActivityIndicator size={38} color={'#0D59A9'} />
+        </View>
+      ) : (
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          style={{height: '90%', flex: 1, marginTop: 10}}>
+          {attchtmentData.length > 0 ? (
+            attchtmentData.map(list => (
               <>
                 <View style={styles.imageCard}>
-                <TouchableOpacity
+                  <TouchableOpacity
                     onPress={() => {
                       setOpenModal(true);
                       setImagePreview(list.imageUrl);
                     }}>
-                  <Image
-                    source={{uri: list.imageUrl}}
-                    style={styles.imageView}
-                  />
-                 </TouchableOpacity>
+                    <Image
+                      source={{uri: list.imageUrl}}
+                      style={styles.imageView}
+                    />
+                  </TouchableOpacity>
                 </View>
                 <View style={styles.imageNameAndRemoveButton}>
                   <Text name="image" style={styles.imageNameText}>
@@ -169,20 +178,15 @@ export default function TechnicianAttachment(props) {
                 </View>
               </>
             ))
-          : (
-            <View
-              style={{
-                flex: 1,
-                alignItems: 'center',
-                justifyContent: 'center',
-                height: 500,
-              }}>
+          ) : (
+            <View style={styles.noItem}>
               <Text style={{fontWeight: 'bold', fontSize: 18}}>
                 Image Documents Yet To Be Created...!
               </Text>
             </View>
           )}
-      </ScrollView>
+        </ScrollView>
+      )}
       <View style={styles.sectionStyle}>
         <TouchableOpacity
           style={styles.buttonStyle}
@@ -211,15 +215,7 @@ export default function TechnicianAttachment(props) {
             />
           </View>
           <View style={styles.modalView}>
-            <Image
-              source={{uri: imagePreview}}
-              style={{
-                width: '100%',
-                height: '100%',
-                borderRadius: 10,
-                resizeMode:"stretch",
-              }}
-            />
+            <Image source={{uri: imagePreview}} style={styles.empDoc} />
           </View>
           <View style={styles.sectionStyle}>
             <TouchableOpacity
@@ -244,9 +240,20 @@ const styles = StyleSheet.create({
   imageView: {
     width: '100%',
     height: '100%',
-    borderRadius:10
+    borderRadius: 10,
   },
-
+  empDoc: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 10,
+    resizeMode: 'stretch',
+  },
+  noItem: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 500,
+  },
   buttonStyle: {
     backgroundColor: '#0D59A9',
     width: '100%',
@@ -309,7 +316,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: 'gray',
     justifyContent: 'center',
-    opacity:0.9
+    opacity: 0.9,
   },
   modalView: {
     width: 350,

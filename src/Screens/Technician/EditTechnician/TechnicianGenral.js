@@ -172,6 +172,7 @@ export default function EditTechnician(props) {
                       onBlur={handleBlur('phone')}
                       value={values.phone}
                       keyboardType="numeric"
+                      maxLength={10}
                     />
                   </View>
                   <HelperText
@@ -191,6 +192,7 @@ export default function EditTechnician(props) {
                       onBlur={handleBlur('alternativeNumber')}
                       value={values.alternativeNumber}
                       keyboardType="numeric"
+                      maxLength={10}
                     />
                   </View>
                   <HelperText

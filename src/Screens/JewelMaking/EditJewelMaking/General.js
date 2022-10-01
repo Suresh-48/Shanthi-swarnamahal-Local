@@ -18,12 +18,13 @@ import * as yup from 'yup';
 import Api from '../../../Api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useIsFocused} from '@react-navigation/native';
+import {AACHARI} from '../../../Constants/role';
 
 export default function General(props) {
   const [jewelDetails, setJewelDetails] = useState(
     props?.route?.params?.jewelDetails,
   );
-  const [selectedDate, setSelectedDate] = useState('');
+  const [selectedDate, setSelectedDate] = useState();
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [role, setRole] = useState();
   const [status, setStatus] = useState(
@@ -31,6 +32,9 @@ export default function General(props) {
   );
   const [imageData, setImageData] = useState([]);
   const [openModal, setOpenModal] = useState(false);
+  const [aachariData, setAachariData] = useState([]);
+
+  const userRole = AACHARI;
 
   const isFocused = useIsFocused();
 
@@ -59,7 +63,6 @@ export default function General(props) {
       .typeError('Aachari is required')
       .required('Aachari is required'),
     netRate: yup.string().required('Net Rate is required'),
-    selectedDate: yup.string().required('Selected Date is required'),
     typeOfGold: yup.string().required('Type Of Gold is required'),
     status: yup
       .string()
@@ -68,15 +71,16 @@ export default function General(props) {
   });
 
   const submit = (values, {resetForm}) => {
-    const userId = jewelDetails.id;
+    const jewelMakingId = jewelDetails?.id;
     Api.put('api/v1/jewel/update', {
       type: values.type,
       jewelModel: values.jewelModel,
-      userId: userId,
+      userId: values.aachari,
       netRate: values.netRate,
       typeOfGold: values.typeOfGold,
-      deliveryDate: values.selectedDate,
+      deliveryDate: selectedDate,
       status: values.status,
+      jewelMakingId: jewelMakingId,
     }).then(res => {
       alert('Jewel Making Updated Successfully');
     });
@@ -91,6 +95,17 @@ export default function General(props) {
     }).then(res => {
       const imageData = res?.data?.imageData?.imageUrl;
       setImageData(imageData);
+    });
+  };
+
+  const getUserEmployee = values => {
+    Api.get(`api/v1/user/employee/list`, {
+      params: {
+        role: userRole,
+      },
+    }).then(res => {
+      const aachariData = res?.data?.userData;
+      setAachariData(...aachariData);
     });
   };
 
@@ -115,6 +130,7 @@ export default function General(props) {
     if (isFocused) {
       getUserRole();
       getImageUrl();
+      getUserEmployee();
     }
   }, [isFocused]);
 
@@ -122,13 +138,13 @@ export default function General(props) {
     <View style={styles.mainView}>
       <Formik
         initialValues={{
-          type: jewelDetails.type,
-          jewelModel: jewelDetails.jewelModel,
-          aachari: jewelDetails.aachariId.name,
-          netRate: jewelDetails.netRate,
-          selectedDate: jewelDetails.deliveryDate,
-          typeOfGold: jewelDetails.typeOfGold,
-          status: jewelDetails.status,
+          type: jewelDetails?.type,
+          jewelModel: jewelDetails?.jewelModel,
+          aachari: jewelDetails?.aachariId?._id,
+          netRate: jewelDetails?.netRate,
+          selectedDate: jewelDetails?.deliveryDate,
+          typeOfGold: jewelDetails?.typeOfGold,
+          status: jewelDetails?.status,
         }}
         validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
@@ -238,7 +254,7 @@ export default function General(props) {
                         style={{placeholder: {color: 'gray'}}}
                         items={[
                           {label: 'Jewel Making', value: 'Jewel Making'},
-                          {label: 'Repiar', value: 'Repiar'},
+                          {label: 'Repair', value: 'Repair'},
                         ]}
                         onValueChange={(itemValue, itemIndex) => {
                           setFieldValue('type', itemValue);
@@ -281,11 +297,10 @@ export default function General(props) {
                           value: null,
                         }}
                         style={{placeholder: {color: 'gray'}}}
-                        // items={data?.map(list => ({
-                        //   label: list?.name,
-                        //   value: list?.id,
-                        // }))}
-                        items={[{label: 'aachari', value: 'aachari'}]}
+                        items={aachariData?.map(list => ({
+                          label: list?.name,
+                          value: list?.id,
+                        }))}
                         onValueChange={(itemValue, itemIndex) => {
                           setFieldValue('aachari', itemValue);
                         }}
@@ -319,8 +334,8 @@ export default function General(props) {
                       {touched.netRate && errors.netRate}
                     </HelperText>
 
-                    <Text style={styles.label}>Ordered Or Delivery Date</Text>
-                    <View style={styles.sectionStyle}>
+                    <Text style={styles.label}>Delivery Date</Text>
+                    <View style={styles.panSectionStyle}>
                       <TouchableOpacity
                         style={styles.dateInputStyle}
                         onPress={showDatePicker}>
@@ -342,8 +357,8 @@ export default function General(props) {
                           {` ${
                             selectedDate
                               ? moment(selectedDate).format('DD MMM YYYY')
-                              : values.selectedDate
-                              ? moment(values.selectedDate).format(
+                              : jewelDetails?.deliveryDate
+                              ? moment(jewelDetails?.deliveryDate).format(
                                   'DD MMM YYYY',
                                 )
                               : 'Select date'
@@ -358,12 +373,6 @@ export default function General(props) {
                         />
                       </TouchableOpacity>
                     </View>
-                    <HelperText
-                      type="error"
-                      visible={!selectedDate ? errors.selectedDate : null}
-                      style={styles.errorText}>
-                      {touched.selectedDate && errors.selectedDate}
-                    </HelperText>
 
                     <Text style={styles.label}>Type Of Gold</Text>
                     <View style={styles.sectionStyle}>
@@ -394,6 +403,7 @@ export default function General(props) {
                         style={{placeholder: {color: 'gray'}}}
                         items={[
                           {label: 'Open', value: 'Open'},
+                          {label: 'Inprogress', value: 'Inprogress'},
                           {label: 'Review', value: 'Review'},
                         ]}
                         onValueChange={(itemValue, itemIndex) => {
@@ -476,6 +486,12 @@ const styles = StyleSheet.create({
     padding: 10,
     paddingLeft: 0,
     paddingTop: 0,
+  },
+    panSectionStyle: {
+    width: '100%',
+    padding: 20,
+    paddingTop: 3,
+    paddingBottom: 20,
   },
   pickerSelectView: {
     width: '89%',

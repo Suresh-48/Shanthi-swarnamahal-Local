@@ -174,9 +174,9 @@ export default function CreateEmployee(props) {
         imageType: imageType,
       });
       if (data?.status == 'Created') {
-        props.navigation.navigate('employee_list');
         resetForm({values: ''});
         alert(data.message);
+        props.navigation.navigate('employee_list');
       } else {
         alert(data.message);
       }
