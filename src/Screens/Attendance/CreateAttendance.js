@@ -38,6 +38,14 @@ export default function CreateAttendance({navigation}) {
     setSelectedItems(selectedItems);
   };
 
+  const selectAllUsers = () => {
+    setSelectedItems(userEmployeeData);
+  };
+
+  const clearAllUsers = () => {
+    setSelectedItems();
+  };
+
   const role = EMPLOYEE;
 
   const isFocused = useIsFocused();
@@ -122,6 +130,7 @@ export default function CreateAttendance({navigation}) {
       },
     }).then(res => {
       const employeeData = res?.data?.userData;
+
       setData(...employeeData);
     });
   };
@@ -170,7 +179,20 @@ export default function CreateAttendance({navigation}) {
               <View>
                 <View style={{height: 663, justifyContent: 'space-around'}}>
                   <View>
+                    <View style={styles.selectAllButtonView}>
+                      <TouchableOpacity
+                        style={styles.selectAllButton}
+                        onPress={clearAllUsers}>
+                        <Text style={styles.createButtonText}>Clear</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={styles.selectAllButton}
+                        onPress={selectAllUsers}>
+                        <Text style={styles.createButtonText}>Select All</Text>
+                      </TouchableOpacity>
+                    </View>
                     <Text style={styles.label}>Exclude User</Text>
+
                     <View style={styles.pickerSelectView}>
                       <MultiSelect
                         hideTags
@@ -211,7 +233,6 @@ export default function CreateAttendance({navigation}) {
                           marginBottom: 10,
                           height: 170,
                         }}
-                        style
                       />
                     </View>
                     <HelperText
@@ -427,5 +448,22 @@ const styles = StyleSheet.create({
     color: 'white',
     fontWeight: 'bold',
     fontSize: 15,
+  },
+  selectAllButtonView: {
+    width: '100%',
+    justifyContent: 'flex-end',
+    alignItems: 'flex-end',
+    flexDirection: 'row',
+  },
+  selectAllButton: {
+    width: '20%',
+    backgroundColor: '#0D59A9',
+    height: 40,
+    borderRadius: 5,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    margin: 20,
+    marginLeft: 0,
   },
 });
