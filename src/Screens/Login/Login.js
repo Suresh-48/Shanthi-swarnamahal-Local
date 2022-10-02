@@ -38,7 +38,7 @@ export default function Login({navigation}) {
         'Password Should contain Uppercase, Lowercase, Numbers and Special Characters',
       )
       .min(8, 'Password Required Minimum 8 characters')
-      .required('Password Is Required'),
+      .required('Password is Required'),
   });
 
   const passwordVisibility = () => {

@@ -75,10 +75,10 @@ export default function CreateTechnician({navigation}) {
       const technicianId = response?.data?.technicianData?.id;
 
       if (data.status == 'Created') {
-        navigation.navigate('technician_list');
         resetForm({values: ''});
         setNextDueDate('');
         alert(data.message);
+        navigation.navigate('technician_list');
       } else {
         alert(data.message);
       }
@@ -163,6 +163,7 @@ export default function CreateTechnician({navigation}) {
                       onBlur={handleBlur('phone')}
                       value={values.phone}
                       keyboardType='numeric'
+                      maxLength={10}
                     />
                   </View>
                   <HelperText
@@ -182,6 +183,7 @@ export default function CreateTechnician({navigation}) {
                       onBlur={handleBlur('alternativeNumber')}
                       value={values.alternativeNumber}
                       keyboardType='numeric'
+                      maxLength={10}
                     />
                   </View>
                   <HelperText

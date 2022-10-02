@@ -262,6 +262,7 @@ export default function AachariGeneral(props) {
                       onBlur={handleBlur('phoneNumber')}
                       value={values.phoneNumber}
                       keyboardType='numeric'
+                      maxLength={10}
                     />
                   </View>
                   <HelperText

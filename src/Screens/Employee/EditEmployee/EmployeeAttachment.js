@@ -10,12 +10,10 @@ import {
   Modal,
   Platform,
   PermissionsAndroid,
-  NativeModules
+  ActivityIndicator,
 } from 'react-native';
-import {Formik} from 'formik';
 import {launchImageLibrary} from 'react-native-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {Card} from 'react-native-paper';
 import Api from '../../../Api';
 import CancelIcon from 'react-native-vector-icons/Feather';
 import RNFetchBlob from 'rn-fetch-blob';
@@ -30,6 +28,7 @@ export default function EmployeeAttachment(props) {
   const [imageType, setImageType] = useState('');
   const [openModal, setOpenModal] = useState(false);
   const [imagePreview, setImagePreview] = useState();
+  const [isLoading, setIsLoading] = useState(true);
 
   const checkPermission = async () => {
     if (Platform === 'ios') {
@@ -95,6 +94,7 @@ export default function EmployeeAttachment(props) {
   const getKycDocument = async () => {
     Api.get(`api/v1/employee/attachment/${employeeId}`).then(res => {
       setAttachmentData(res.data.data);
+      setIsLoading(false);
     });
   };
 
@@ -111,6 +111,7 @@ export default function EmployeeAttachment(props) {
       if (response.didCancel) {
         null;
       } else {
+        setIsLoading(true);
         const source = response.assets[0].base64;
 
         setImageUrl(source);
@@ -136,11 +137,16 @@ export default function EmployeeAttachment(props) {
   };
   return (
     <View style={styles.mainBody}>
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        style={{height: '90%', flex: 1, marginTop: 10}}>
-        {attchtmentData.length > 0
-          ? attchtmentData.map(list => (
+      {isLoading ? (
+        <View style={{flex:1,justifyContent:"center"}}>
+        <ActivityIndicator size={38} color={'#0D59A9'} />
+        </View>
+      ) : (
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          style={{height: '90%', flex: 1, marginTop: 10}}>
+          {attchtmentData.length > 0 ? (
+            attchtmentData.map(list => (
               <>
                 <View style={styles.imageCard}>
                   <TouchableOpacity
@@ -166,8 +172,13 @@ export default function EmployeeAttachment(props) {
                 </View>
               </>
             ))
-          : null}
-      </ScrollView>
+          ) : (
+            <View style={styles.noItem}>
+              <Text style={styles.noText}>No Items To Display...!</Text>
+            </View>
+          )}
+        </ScrollView>
+      )}
       <View style={styles.sectionStyle}>
         <TouchableOpacity
           style={styles.buttonStyle}
@@ -198,12 +209,7 @@ export default function EmployeeAttachment(props) {
           <View style={styles.modalView}>
             <Image
               source={{uri: imagePreview}}
-              style={{
-                width: '100%',
-                height: '100%',
-                borderRadius: 10,
-                resizeMode:"stretch"
-              }}
+              style={styles.empDoc}
             />
           </View>
           <View style={styles.sectionStyle}>
@@ -231,7 +237,18 @@ const styles = StyleSheet.create({
     height: '100%',
     borderRadius: 10,
   },
-
+  empDoc:{
+    width: '100%',
+    height: '100%',
+    borderRadius: 10,
+    resizeMode: 'stretch',
+  },
+  noText:{fontWeight:"bold",fontSize: 20},
+  noItem: {
+    height: 300,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+  },
   buttonStyle: {
     backgroundColor: '#0D59A9',
     width: '100%',

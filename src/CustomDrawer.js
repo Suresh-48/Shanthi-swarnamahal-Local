@@ -52,6 +52,8 @@ const CustomDrawer = props => {
           employeeId: userId,
           image: imageUrl,
           imageType: imageType,
+        }).then((res)=>{
+          alert("Image Uploaded successfully")
         });
       }
     });

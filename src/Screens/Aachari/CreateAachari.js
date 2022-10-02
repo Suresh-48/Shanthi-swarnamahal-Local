@@ -19,7 +19,7 @@ import {launchImageLibrary} from 'react-native-image-picker';
 import EyeIcon from 'react-native-vector-icons/FontAwesome5';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
-
+import {AACHARI} from '../../Constants/role';
 
 export default function CreateAachari(props) {
   const [imageUrl, setImageUrl] = useState('');
@@ -29,6 +29,8 @@ export default function CreateAachari(props) {
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [passwordShown, setPasswordShown] = useState(false);
   const [confirmPasswordShown, setConfirmPasswordShown] = useState(false);
+
+  const role = AACHARI;
 
   const phoneRegExp =
     /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
@@ -261,6 +263,7 @@ export default function CreateAachari(props) {
                       onBlur={handleBlur('phoneNumber')}
                       value={values.phoneNumber}
                       keyboardType="numeric"
+                      maxLength={10}
                     />
                   </View>
                   <HelperText

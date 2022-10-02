@@ -63,7 +63,7 @@ function JewelStatusTabRoot(props) {
     <Tab.Navigator
       initialRouteName="status_open"
       screenOptions={{
-        tabBarLabelStyle: {fontSize: 11, fontWeight: 'bold'},
+        tabBarLabelStyle: {fontSize: 10, fontWeight: 'bold'},
         tabBarStyle: {backgroundColor: '#0D59A9'},
         tabBarActiveTintColor: '#fff',
         tabBarIndicatorStyle: {

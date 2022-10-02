@@ -79,10 +79,12 @@ export default function AachariList({navigation}) {
           </View>
 
           <View style={styles.containerView}>
-            <ScrollView keyboardShouldPersistTaps="handled">
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{padding: 20, paddingTop: 5}}>
               {aachariData?.length > 0 ? (
                 aachariData?.map(list => (
-                  <Card style={styles.technicianCard}>
+                  <Card style={styles.technicianCard} elevation={10}>
                     <TouchableOpacity
                       style={styles.technicianCardTouchable}
                       onPress={() => {
@@ -90,9 +92,7 @@ export default function AachariList({navigation}) {
                           aachariDetails: list,
                         });
                       }}>
-                      <View style={styles.cardMain}>
-                        <View style={styles.cardSecView}>
-                          <View>
+                        <View style={styles.imageStyle}>
                             <Image
                               style={styles.cardImage}
                               source={
@@ -101,7 +101,6 @@ export default function AachariList({navigation}) {
                                   : require('../../Images/NoImg.png')
                               }
                             />
-                          </View>
                         </View>
                         <View style={styles.cardRight}>
                           <Text
@@ -125,7 +124,6 @@ export default function AachariList({navigation}) {
                             {list.jobTitle}
                           </Text>
                         </View>
-                      </View>
                     </TouchableOpacity>
                   </Card>
                 ))
@@ -150,15 +148,17 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   bottomStyle: {marginBottom: 5, flex: 1},
-  cardSecView: {
-    width: 140,
-    borderRadius: 5,
+  imageStyle: {
+    width: '40%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
   },
   editSectionStyle: {
     width: '100%',
     borderRadius: 5,
   },
-  containerView: {flex: 1},
+  containerView: {height: '88%', flex: 1},
   editButton: {
     backgroundColor: '#0D59A9',
     width: 150,
@@ -175,31 +175,22 @@ const styles = StyleSheet.create({
     fontSize: 18,
   },
   technicianCard: {
-    borderRadius: 10,
-    elevation: 10,
-    width: '90%',
-    height: 130,
-    alignSelf: 'center',
-    marginTop: 10,
-  },
-  technicianCardTouchable: {
-    height: 130,
-    borderRadius: 10,
-    width: '90%',
-  },
-  cardMain: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    padding: 3,
-  },
-  cardImage: {
-    height: '100%',
     width: '100%',
+    height: 130,
+    borderRadius: 10,
+    margin: 5,
+    marginLeft: 0,
+    marginRight: 0,
+  },
+  technicianCardTouchable: {flex: 1, flexDirection: 'row', borderRadius: 10},
+  cardImage: {
+    width: '97%',
+    height: '97%',
     borderRadius: 10,
   },
   cardRight: {
-    paddingLeft: 15,
-    width: '50%',
+    paddingLeft: 25,
+    width: '60%',
     overflow: 'hidden',
     alignSelf: 'center',
     alignItems: 'center',
@@ -211,10 +202,6 @@ const styles = StyleSheet.create({
     width: '100%',
     fontSize: 15,
     color: 'black',
-  },
-  imageStyle: {
-    width: '100%',
-    height: '100%',
   },
   empName: {
     flexDirection: 'row',

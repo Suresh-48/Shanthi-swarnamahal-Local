@@ -5,12 +5,11 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  KeyboardAvoidingView,
   Image,
   Modal,
   Platform,
   PermissionsAndroid,
-  NativeModules,
+  ActivityIndicator,
 } from 'react-native';
 import {Formik} from 'formik';
 import {launchImageLibrary} from 'react-native-image-picker';
@@ -30,6 +29,8 @@ export default function CompletedDesign(props) {
   const [imageType, setImageType] = useState('');
   const [openModal, setOpenModal] = useState(false);
   const [imagePreview, setImagePreview] = useState();
+  const [isLoading, setIsLoading] = useState(true);
+  const [role,setRole] = useState();
 
   const checkPermission = async () => {
     if (Platform === 'ios') {
@@ -88,7 +89,13 @@ export default function CompletedDesign(props) {
     return /[.]/.exec(filename) ? /[^.]+$/.exec(filename) : undefined;
   };
 
+  const getUserRole = async () => {
+    const userRole = await AsyncStorage.getItem('role');
+    setRole(userRole);
+  };
+
   useEffect(() => {
+    getUserRole();
     getImageDocumnet();
   }, []);
 
@@ -96,6 +103,7 @@ export default function CompletedDesign(props) {
     Api.get(`/api/v1/jewel/complete/design/${jewelMakingId}`).then(res => {
       const data = res?.data?.data;
       setAttachmentData(data);
+      setIsLoading(false);
     });
   };
 
@@ -111,6 +119,7 @@ export default function CompletedDesign(props) {
       if (response.didCancel) {
         null;
       } else {
+        setIsLoading(true);
         const source = response.assets[0].base64;
 
         setImageUrl(source);
@@ -136,58 +145,66 @@ export default function CompletedDesign(props) {
   };
   return (
     <View style={styles.mainBody}>
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        style={{height: '90%', flex: 1, marginTop: 10}}>
-        {attchtmentData.length > 0 ? (
-          attchtmentData.map(list => (
-            <>
-              <View style={styles.imageCard}>
-                <TouchableOpacity
-                  onPress={() => {
-                    setOpenModal(true);
-                    setImagePreview(list.imageUrl);
-                  }}>
-                  <Image
-                    source={{uri: list.imageUrl}}
-                    style={styles.imageView}
-                  />
-                </TouchableOpacity>
-              </View>
-              <View style={styles.imageNameAndRemoveButton}>
-                <Text name="image" style={styles.imageNameText}>
-                  {list.name}
-                </Text>
-                <TouchableOpacity
-                  style={styles.removeButton}
-                  onPress={() => deleteImage(list.id)}>
-                  <Text style={styles.removeButtonText}>Remove</Text>
-                </TouchableOpacity>
-              </View>
-            </>
-          ))
-        ) : (
-          <View
-            style={{
-              flex: 1,
-              alignItems: 'center',
-              justifyContent: 'center',
-              height: 500,
-            }}>
-            <Text style={{fontWeight: 'bold', fontSize: 18}}>
-              Image Documents Yet To Be Created...!
-            </Text>
-          </View>
-        )}
-      </ScrollView>
-      <View style={styles.sectionStyle}>
-        <TouchableOpacity
-          style={styles.buttonStyle}
-          activeOpacity={0.5}
-          onPress={() => imageUpload()}>
-          <Text style={styles.buttonTextStyle}>Upload Documents</Text>
-        </TouchableOpacity>
-      </View>
+      {isLoading ? (
+        <View style={{flex: 1, justifyContent: 'center'}}>
+          <ActivityIndicator size={38} color={'#0D59A9'} />
+        </View>
+      ) : (
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          style={{height: '90%', flex: 1, marginTop: 10}}>
+          {attchtmentData.length > 0 ? (
+            attchtmentData.map(list => (
+              <>
+                <View style={styles.imageCard}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setOpenModal(true);
+                      setImagePreview(list.imageUrl);
+                    }}>
+                    <Image
+                      source={{uri: list.imageUrl}}
+                      style={styles.imageView}
+                    />
+                  </TouchableOpacity>
+                </View>
+                <View style={styles.imageNameAndRemoveButton}>
+                  <Text name="image" style={styles.imageNameText}>
+                    {list.name}
+                  </Text>
+                  <TouchableOpacity
+                    style={styles.removeButton}
+                    onPress={() => deleteImage(list.id)}>
+                    <Text style={styles.removeButtonText}>Remove</Text>
+                  </TouchableOpacity>
+                </View>
+              </>
+            ))
+          ) : (
+            <View
+              style={{
+                flex: 1,
+                alignItems: 'center',
+                justifyContent: 'center',
+                height: 500,
+              }}>
+              <Text style={{fontWeight: 'bold', fontSize: 18}}>
+                No Items To Display...!
+              </Text>
+            </View>
+          )}
+        </ScrollView>
+      )}
+      {role === 'aachari' ? (
+        <View style={styles.sectionStyle}>
+          <TouchableOpacity
+            style={styles.buttonStyle}
+            activeOpacity={0.5}
+            onPress={() => imageUpload()}>
+            <Text style={styles.buttonTextStyle}>Upload Documents</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
       <Modal
         animationType="fade"
         transparent={true}
