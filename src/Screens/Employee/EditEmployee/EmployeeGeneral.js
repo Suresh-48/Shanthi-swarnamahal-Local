@@ -694,7 +694,7 @@ export default function EmployeeGeneral(props) {
                       <Text
                         style={
                           !relievingDate
-                            ? {paddingLeft: 10, color: 'gray', fontSize: 15}
+                            ? {paddingLeft: 10, color: 'black', fontSize: 15}
                             : {
                                 paddingLeft: 10,
                                 color: 'black',
@@ -704,6 +704,10 @@ export default function EmployeeGeneral(props) {
                         {` ${
                           relievingDate
                             ? moment(relievingDate).format('DD MMM YYYY')
+                            : employeeDetails.relievingDate
+                            ? moment(employeeDetails.relievingDate).format(
+                                'DD MMM YYYY',
+                              )
                             : 'Select date'
                         }`}
                       </Text>
@@ -712,7 +716,7 @@ export default function EmployeeGeneral(props) {
                         mode="date"
                         onConfirm={ReliveDateConfirm}
                         onCancel={hideReliveDatePicker}
-                        value={(values.relievingDate = relievingDate)}
+                        value={values.relievingDate }
                       />
                     </TouchableOpacity>
                   </View>

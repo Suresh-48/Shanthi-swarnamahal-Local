@@ -169,7 +169,7 @@ export default function JewelMaking(props) {
                     {touched.jewelModel && errors.jewelModel}
                   </HelperText>
 
-                  <Text style={styles.label}>Aachari Name</Text>
+                  <Text style={styles.label}>Select Aachari</Text>
                   <View style={styles.pickerSelectView}>
                     <RNPickerSelect
                       placeholder={{

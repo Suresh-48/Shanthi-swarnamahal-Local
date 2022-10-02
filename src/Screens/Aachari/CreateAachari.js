@@ -148,9 +148,9 @@ export default function CreateAachari(props) {
         imageType: imageType,
       });
       if (data?.status == 'Created') {
-        props.navigation.navigate('aachari_list');
         resetForm({values: ''});
         alert(data.message);
+        props.navigation.navigate('aachari_list');
       } else {
         alert(data.message);
       }

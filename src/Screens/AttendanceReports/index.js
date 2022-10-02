@@ -100,7 +100,12 @@ export default function AttendanceReports() {
   };
 
   let employeeData = data?.map(list => {
-    return [list?.userId?.empId, list?.userId?.name, workingDays, leaveDays];
+    return [
+      list?.userId?.empId,
+      list?.userId?.name,
+      workingDays ? workingDays : '-',
+      leaveDays ? leaveDays : '-',
+    ];
   });
 
   const errorHandlingSchema = yup.object().shape({

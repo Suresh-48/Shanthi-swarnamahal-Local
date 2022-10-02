@@ -99,18 +99,20 @@ export default function CreateAttendance({navigation}) {
       userId: selectedItems,
       date: values.selectedDate,
       loginTime: values.selectedLoginTime,
-      logoutTime: values.selectedLoginTime,
+      logoutTime: values.selectedLogoutTime,
     }).then(res => {
       resetForm({values: ''});
       setSelectedDate('');
       setSelectedLoginTime('');
       setSelectedLogoutTime('');
-      if (res?.data?.status == 'Created') {
-        navigation.navigate('attendance');
-        alert(res.data.message);
-      } else {
-        alert(res.data.message);
-      }
+      // if (res?.data?.status == 201) {
+      //   alert(res.data.message);
+      //  navigation.navigate('attendance');
+      // } else {
+      //   alert(res.data.message);
+      // }
+      alert(res.data.message);
+      navigation.navigate('attendance');
     });
   };
 
@@ -178,7 +180,7 @@ export default function CreateAttendance({navigation}) {
                         uniqueKey="id"
                         onSelectedItemsChange={onSelectedItemsChange}
                         selectedItems={selectedItems}
-                        selectText="Select Exclude Users"
+                        selectText="Select Users"
                         searchInputPlaceholderText="Select Users.."
                         tagRemoveIconColor="#000000"
                         tagBorderColor="#000000"
@@ -203,6 +205,7 @@ export default function CreateAttendance({navigation}) {
                           borderRadius: 5,
                           height: 45,
                           paddingLeft: 15,
+                          backgroundColor: '#f2f2f2',
                         }}
                         styleItemsContainer={{
                           backgroundColor: '#D3D3D3',
@@ -211,13 +214,12 @@ export default function CreateAttendance({navigation}) {
                           marginBottom: 10,
                           height: 170,
                         }}
-                        style
                       />
                     </View>
                     <HelperText
                       type="error"
                       visible={errors.user}
-                      style={styles.errorText}>
+                      style={{height:15}}>
                       {touched.user && errors.user}
                     </HelperText>
 
