@@ -168,6 +168,7 @@ export default function EditAttendance(props) {
       list?.status,
     ];
   });
+  const noPermissionContent = [['No Permissions To Display...!']];
 
   useEffect(() => {
     if (isFocused) {
@@ -204,7 +205,11 @@ export default function EditAttendance(props) {
                 flexDirection: 'row',
               }}>
               <Rows
-                data={permissionDetails}
+                data={
+                  permissionDetails?.length > 0
+                    ? permissionDetails
+                    : noPermissionContent
+                }
                 flexArr={[1, 1, 1, 1, 1, 1]}
                 textStyle={{
                   textAlign: 'center',
@@ -551,7 +556,7 @@ const styles = StyleSheet.create({
   createButtonText: {
     color: 'white',
     fontWeight: 'bold',
-    fontSize: 18,
+    fontSize: 15,
   },
   tableViewContent: {padding: 20, paddingTop: 0},
   centeredView: {

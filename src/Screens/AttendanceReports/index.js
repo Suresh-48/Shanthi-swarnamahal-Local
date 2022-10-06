@@ -7,6 +7,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  ActivityIndicator,
 } from 'react-native';
 import IconUser from 'react-native-vector-icons/FontAwesome';
 import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
@@ -19,6 +20,7 @@ import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import {Formik} from 'formik';
 import * as yup from 'yup';
 import {HelperText} from 'react-native-paper';
+import {useIsFocused} from '@react-navigation/native';
 
 export default function AttendanceReports() {
   const [data, setData] = useState();
@@ -31,6 +33,9 @@ export default function AttendanceReports() {
   const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
   const [workingDays, setWorkingDays] = useState();
   const [leaveDays, setLeaveDays] = useState();
+  const [isLoading, setIsLoading] = useState(true);
+
+  const isFocused = useIsFocused();
 
   const header = ['Emp.ID', 'Name', 'No.of Working Days', 'No.of Leaves'];
 
@@ -78,6 +83,7 @@ export default function AttendanceReports() {
       setFilterChange(false);
       setSelectedFromDate('');
       setSelectedToDate('');
+      setIsLoading(false);
     });
   };
   const getEmployeeDataSearch = values => {
@@ -96,6 +102,7 @@ export default function AttendanceReports() {
       setFilterChange(false);
       setSelectedFromDate('');
       setSelectedToDate('');
+      setIsLoading(false);
     });
   };
 
@@ -108,6 +115,8 @@ export default function AttendanceReports() {
     ];
   });
 
+  const noReportContent = [['No Reports To Display...!']];
+
   const errorHandlingSchema = yup.object().shape({
     user: yup
       .string()
@@ -118,232 +127,254 @@ export default function AttendanceReports() {
   });
 
   useEffect(() => {
-    getEmployeeData();
-  }, []);
+    if (isFocused) {
+      getEmployeeData();
+    }
+  }, [isFocused]);
 
   return (
     <View style={styles.contentMain}>
-      <View style={styles.filterMain}>
-        <View style={styles.topSec}>
-          <TextInput
-            placeholder="Search By Name Or ID"
-            style={styles.textStyle}
-            onChangeText={values => getEmployeeData(values)}
-          />
-        </View>
-        <TouchableOpacity
-          style={styles.filterBtn}
-          onPress={() => {
-            setFilterChange(true);
-            setOpenModal(true);
-          }}>
-          {filterChange ? (
-            <IconUser name="filter" size={28} color={'#0D59A9'} />
-          ) : (
-            <CancelIcon name="filter" size={25} color={'#0D59A9'} />
-          )}
-        </TouchableOpacity>
-      </View>
-      <View style={styles.container}>
-        <ScrollView keyboardShouldPersistTaps="handled">
-          <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
-            <Row
-              data={header}
-              style={{backgroundColor: '#0D59A9'}}
-              height={40}
-              flexArr={[1, 1, 1, 1]}
-              textStyle={{
-                textAlign: 'center',
-                fontSize: 13,
-                color: '#fff',
-                fontWeight: 'bold',
-              }}
-            />
-            <TableWrapper
-              style={{
-                flexDirection: 'row',
-              }}>
-              <Rows
-                data={employeeData}
-                flexArr={[1, 1, 1, 1]}
-                textStyle={{
-                  textAlign: 'center',
-                  fontSize: 11,
-                  height: 40,
-                  textAlignVertical: 'center',
-                }}
+      {isLoading ? (
+        <ActivityIndicator size={38} color={'#0D59A9'} />
+      ) : (
+        <View style={{flex:1}}>
+          <View style={styles.filterMain}>
+            <View style={styles.topSec}>
+              <TextInput
+                placeholder="Search By Name Or ID"
+                style={styles.textStyle}
+                onChangeText={values => getEmployeeData(values)}
               />
-            </TableWrapper>
-          </Table>
-        </ScrollView>
-      </View>
-      <Modal
-        animationType="fade"
-        transparent={true}
-        visible={openModal}
-        onRequestClose={() => setOpenModal(false)}>
-        <Formik
-          initialValues={{
-            user: '',
-            selectedFromDate: '',
-            selectedToDate: '',
-          }}
-          validationSchema={errorHandlingSchema}
-          onSubmit={(values, {resetForm}) => {
-            getEmployeeDataSearch(values, {resetForm});
-          }}>
-          {({
-            handleChange,
-            handleBlur,
-            handleSubmit,
-            values,
-            errors,
-            isValid,
-            setFieldValue,
-            touched,
-          }) => (
-            <View style={styles.centeredView}>
-              <View style={styles.modalView}>
-                <View style={styles.iconMainStyle}>
-                  <View style={styles.filterCenterTextView}>
-                    <Text style={styles.filterCenterText}>Apply Filter</Text>
-                  </View>
-                  <CancelIcon
-                    name="x-circle"
-                    size={30}
-                    style={styles.iconStyle}
-                    onPress={() => {
-                      setOpenModal(false);
-                      setFilterChange(false);
+            </View>
+            <TouchableOpacity
+              style={styles.filterBtn}
+              onPress={() => {
+                setFilterChange(true);
+                setOpenModal(true);
+              }}>
+              {filterChange ? (
+                <IconUser name="filter" size={28} color={'#0D59A9'} />
+              ) : (
+                <CancelIcon name="filter" size={25} color={'#0D59A9'} />
+              )}
+            </TouchableOpacity>
+          </View>
+          <View style={styles.container}>
+            <ScrollView keyboardShouldPersistTaps="handled">
+              <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
+                <Row
+                  data={header}
+                  style={{backgroundColor: '#0D59A9'}}
+                  height={40}
+                  flexArr={[1, 1, 1, 1]}
+                  textStyle={{
+                    textAlign: 'center',
+                    fontSize: 13,
+                    color: '#fff',
+                    fontWeight: 'bold',
+                  }}
+                />
+                <TableWrapper
+                  style={{
+                    flexDirection: 'row',
+                  }}>
+                  <Rows
+                    data={
+                      employeeData?.length > 0 ? employeeData : noReportContent
+                    }
+                    flexArr={[1, 1, 1, 1]}
+                    textStyle={{
+                      textAlign: 'center',
+                      fontSize: 11,
+                      height: 40,
+                      textAlignVertical: 'center',
                     }}
                   />
-                </View>
-                <View style={{width: '100%', marginTop: 10}}>
-                  <Text style={styles.label}>Select User</Text>
-                  <View style={styles.pickerSelectView}>
-                    <RNPickerSelect
-                      placeholder={{
-                        label: 'Select User',
-                        value: null,
-                        color: 'gray',
-                      }}
-                      style={{placeholder: {color: 'gray'}}}
-                      items={data?.map(list => ({
-                        label: list?.userId?.name,
-                        value: list?.userId?._id,
-                      }))}
-                      onValueChange={(itemValue, itemIndex) => {
-                        setFieldValue('user', itemValue);
-                      }}
-                      name="user"
-                      useNativeAndroidPickerStyle={true}
-                      value={values.user || ''}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.user}
-                    style={styles.errorText}>
-                    {touched.user && errors.user}
-                  </HelperText>
-
-                  <Text style={styles.label}>From Date</Text>
-                  <View style={styles.SectionStyle}>
-                    <TouchableOpacity
-                      style={styles.inputStyle}
-                      onPress={showFromDatePicker}>
-                      <IconCalendar name="calendar" size={22} color="#0D59A9" />
-                      <Text
-                        style={
-                          !selectedFromDate
-                            ? {paddingLeft: 10, color: 'gray', fontSize: 15}
-                            : {
-                                paddingLeft: 10,
-                                color: 'black',
-                                fontSize: 15,
-                              }
-                        }>
-                        {` ${
-                          selectedFromDate
-                            ? moment(selectedFromDate).format('DD MMM YYYY')
-                            : 'Select From date'
-                        }`}
-                      </Text>
-                      <DateTimePickerModal
-                        isVisible={isFromDatePickerVisible}
-                        mode="date"
-                        onConfirm={handleFromDateConfirm}
-                        onCancel={hideFromDatePicker}
-                        value={(values.selectedFromDate = selectedFromDate)}
+                </TableWrapper>
+              </Table>
+            </ScrollView>
+          </View>
+          <Modal
+            animationType="fade"
+            transparent={true}
+            visible={openModal}
+            onRequestClose={() => setOpenModal(false)}>
+            <Formik
+              initialValues={{
+                user: '',
+                selectedFromDate: '',
+                selectedToDate: '',
+              }}
+              validationSchema={errorHandlingSchema}
+              onSubmit={(values, {resetForm}) => {
+                getEmployeeDataSearch(values, {resetForm});
+              }}>
+              {({
+                handleChange,
+                handleBlur,
+                handleSubmit,
+                values,
+                errors,
+                isValid,
+                setFieldValue,
+                touched,
+              }) => (
+                <View style={styles.centeredView}>
+                  <View style={styles.modalView}>
+                    <View style={styles.iconMainStyle}>
+                      <View style={styles.filterCenterTextView}>
+                        <Text style={styles.filterCenterText}>
+                          Apply Filter
+                        </Text>
+                      </View>
+                      <CancelIcon
+                        name="x-circle"
+                        size={30}
+                        style={styles.iconStyle}
+                        onPress={() => {
+                          setOpenModal(false);
+                          setFilterChange(false);
+                        }}
                       />
-                    </TouchableOpacity>
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={!selectedFromDate ? errors.selectedFromDate : null}
-                    style={styles.errorText}>
-                    {touched.selectedFromDate && errors.selectedFromDate}
-                  </HelperText>
+                    </View>
+                    <View style={{width: '100%', marginTop: 10}}>
+                      <Text style={styles.label}>Select User</Text>
+                      <View style={styles.pickerSelectView}>
+                        <RNPickerSelect
+                          placeholder={{
+                            label: 'Select User',
+                            value: null,
+                            color: 'gray',
+                          }}
+                          style={{placeholder: {color: 'gray'}}}
+                          items={data?.map(list => ({
+                            label: list?.userId?.name,
+                            value: list?.userId?._id,
+                          }))}
+                          onValueChange={(itemValue, itemIndex) => {
+                            setFieldValue('user', itemValue);
+                          }}
+                          name="user"
+                          useNativeAndroidPickerStyle={true}
+                          value={values.user || ''}
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.user}
+                        style={styles.errorText}>
+                        {touched.user && errors.user}
+                      </HelperText>
 
-                  <Text style={styles.label}>To Date</Text>
-                  <View style={styles.SectionStyle}>
-                    <TouchableOpacity
-                      style={styles.inputStyle}
-                      onPress={showToDatePicker}>
-                      <IconCalendar name="calendar" size={22} color="#0D59A9" />
-                      <Text
-                        style={
-                          !selectedToDate
-                            ? {paddingLeft: 10, color: 'gray', fontSize: 15}
-                            : {
-                                paddingLeft: 10,
-                                color: 'black',
-                                fontSize: 15,
-                              }
-                        }>
-                        {` ${
-                          selectedToDate
-                            ? moment(selectedToDate).format('DD MMM YYYY')
-                            : 'Select To date'
-                        }`}
-                      </Text>
-                      <DateTimePickerModal
-                        isVisible={isToDatePickerVisible}
-                        mode="date"
-                        onConfirm={handleToDateConfirm}
-                        onCancel={hideToDatePicker}
-                        value={(values.selectedToDate = selectedToDate)}
-                      />
-                    </TouchableOpacity>
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={!selectedToDate ? errors.selectedToDate : null}
-                    style={styles.errorText}>
-                    {touched.selectedToDate && errors.selectedToDate}
-                  </HelperText>
+                      <Text style={styles.label}>From Date</Text>
+                      <View style={styles.SectionStyle}>
+                        <TouchableOpacity
+                          style={styles.inputStyle}
+                          onPress={showFromDatePicker}>
+                          <IconCalendar
+                            name="calendar"
+                            size={22}
+                            color="#0D59A9"
+                          />
+                          <Text
+                            style={
+                              !selectedFromDate
+                                ? {paddingLeft: 10, color: 'gray', fontSize: 15}
+                                : {
+                                    paddingLeft: 10,
+                                    color: 'black',
+                                    fontSize: 15,
+                                  }
+                            }>
+                            {` ${
+                              selectedFromDate
+                                ? moment(selectedFromDate).format('DD MMM YYYY')
+                                : 'Select From date'
+                            }`}
+                          </Text>
+                          <DateTimePickerModal
+                            isVisible={isFromDatePickerVisible}
+                            mode="date"
+                            onConfirm={handleFromDateConfirm}
+                            onCancel={hideFromDatePicker}
+                            value={(values.selectedFromDate = selectedFromDate)}
+                          />
+                        </TouchableOpacity>
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={
+                          !selectedFromDate ? errors.selectedFromDate : null
+                        }
+                        style={styles.errorText}>
+                        {touched.selectedFromDate && errors.selectedFromDate}
+                      </HelperText>
 
-                  <View style={styles.modalContent}>
-                    <TouchableOpacity
-                      style={styles.cancelBtn}
-                      onPress={() => {
-                        setOpenModal(false);
-                        setFilterChange(false);
-                      }}>
-                      <Text style={styles.cancelText}>Cancel</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={styles.applyBtn}
-                      onPress={handleSubmit}>
-                      <Text style={styles.applyText}>Apply</Text>
-                    </TouchableOpacity>
+                      <Text style={styles.label}>To Date</Text>
+                      <View style={styles.SectionStyle}>
+                        <TouchableOpacity
+                          style={styles.inputStyle}
+                          onPress={showToDatePicker}>
+                          <IconCalendar
+                            name="calendar"
+                            size={22}
+                            color="#0D59A9"
+                          />
+                          <Text
+                            style={
+                              !selectedToDate
+                                ? {paddingLeft: 10, color: 'gray', fontSize: 15}
+                                : {
+                                    paddingLeft: 10,
+                                    color: 'black',
+                                    fontSize: 15,
+                                  }
+                            }>
+                            {` ${
+                              selectedToDate
+                                ? moment(selectedToDate).format('DD MMM YYYY')
+                                : 'Select To date'
+                            }`}
+                          </Text>
+                          <DateTimePickerModal
+                            isVisible={isToDatePickerVisible}
+                            mode="date"
+                            onConfirm={handleToDateConfirm}
+                            onCancel={hideToDatePicker}
+                            value={(values.selectedToDate = selectedToDate)}
+                          />
+                        </TouchableOpacity>
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={!selectedToDate ? errors.selectedToDate : null}
+                        style={styles.errorText}>
+                        {touched.selectedToDate && errors.selectedToDate}
+                      </HelperText>
+
+                      <View style={styles.modalContent}>
+                        <TouchableOpacity
+                          style={styles.cancelBtn}
+                          onPress={() => {
+                            setOpenModal(false);
+                            setFilterChange(false);
+                          }}>
+                          <Text style={styles.cancelText}>Cancel</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          style={styles.applyBtn}
+                          onPress={handleSubmit}>
+                          <Text style={styles.applyText}>Apply</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
                   </View>
                 </View>
-              </View>
-            </View>
-          )}
-        </Formik>
-      </Modal>
+              )}
+            </Formik>
+          </Modal>
+        </View>
+      )}
     </View>
   );
 }
@@ -351,6 +382,7 @@ export default function AttendanceReports() {
 const styles = StyleSheet.create({
   contentMain: {
     flex: 1,
+    justifyContent: 'center',
     backgroundColor: '#fff',
   },
   modalContent: {

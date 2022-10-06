@@ -33,8 +33,10 @@ export default function CreateAttendance({navigation}) {
     useState(false);
   const [data, setData] = useState([]);
   const [selectedItems, setSelectedItems] = useState([]);
+  const [userError, setUserError] = useState(false);
 
   const onSelectedItemsChange = selectedItems => {
+    selectedItems.length > 0 ? setUserError(false) : setUserError(true);
     setSelectedItems(selectedItems);
   };
 
@@ -66,7 +68,7 @@ export default function CreateAttendance({navigation}) {
   };
 
   const handleLoginTimeConfirm = time => {
-    setSelectedLoginTime(time);
+    setSelectedLoginTime(moment(time).format('hh:mm A'));
     hideLoginTimePicker();
   };
 
@@ -80,7 +82,7 @@ export default function CreateAttendance({navigation}) {
   };
 
   const handleLogoutTimeConfirm = time => {
-    setSelectedLogoutTime(time);
+    setSelectedLogoutTime(moment(time).format('hh:mm A'));
     hideLogoutTimePicker();
   };
 
@@ -105,14 +107,12 @@ export default function CreateAttendance({navigation}) {
       setSelectedDate('');
       setSelectedLoginTime('');
       setSelectedLogoutTime('');
-      // if (res?.data?.status == 201) {
-      //   alert(res.data.message);
-      //  navigation.navigate('attendance');
-      // } else {
-      //   alert(res.data.message);
-      // }
-      alert(res.data.message);
-      navigation.navigate('attendance');
+      if (res?.data?.status == 'Created') {
+        alert(res.data.message);
+        navigation.navigate('attendance');
+      } else {
+        alert(res.data.message);
+      }
     });
   };
 
@@ -156,7 +156,9 @@ export default function CreateAttendance({navigation}) {
           }}
           validationSchema={errorHandlingSchema}
           onSubmit={(values, {resetForm}) => {
-            submitAttendance(values, {resetForm});
+            selectedItems.length > 0
+              ? submitAttendance(values, {resetForm})
+              : null;
           }}>
           {({
             handleChange,
@@ -172,7 +174,7 @@ export default function CreateAttendance({navigation}) {
               <View>
                 <View style={{height: 663, justifyContent: 'space-around'}}>
                   <View>
-                    <Text style={styles.label}>Exclude User</Text>
+                    <Text style={styles.label}>Users</Text>
                     <View style={styles.pickerSelectView}>
                       <MultiSelect
                         hideTags
@@ -185,19 +187,20 @@ export default function CreateAttendance({navigation}) {
                         tagRemoveIconColor="#000000"
                         tagBorderColor="#000000"
                         tagTextColor="#000000"
-                        selectedItemTextColor="red"
-                        selectedItemIconColor="red"
-                        itemTextColor="#000000"
+                        selectedItemTextColor="green"
+                        selectedItemIconColor="green"
+                        itemTextColor="red"
                         displayKey="name"
                         searchInputStyle={{color: '#000000'}}
                         submitButtonColor="#0D59A9"
-                        submitButtonText="Submit"
+                        submitButtonText="Done"
                         styleInputGroup={{
                           borderWidth: 1,
                           borderColor: 'black',
                           borderRadius: 5,
                           height: 45,
                           paddingRight: 15,
+                          backgroundColor: '#f2f2f2',
                         }}
                         styleDropdownMenuSubsection={{
                           borderWidth: 1,
@@ -216,12 +219,9 @@ export default function CreateAttendance({navigation}) {
                         }}
                       />
                     </View>
-                    <HelperText
-                      type="error"
-                      visible={errors.user}
-                      style={{height:15}}>
-                      {touched.user && errors.user}
-                    </HelperText>
+                    <Text style={styles.userErrorText}>
+                      {userError ? 'Please Select User' : ''}
+                    </Text>
 
                     <Text style={styles.label}>Date</Text>
                     <View style={styles.SectionStyle}>
@@ -282,9 +282,7 @@ export default function CreateAttendance({navigation}) {
                             fontSize: 15,
                           }}>
                           {` ${
-                            selectedLoginTime
-                              ? moment(selectedLoginTime).format('hh:mm A')
-                              : '09.00 AM'
+                            selectedLoginTime ? selectedLoginTime : '09.00 AM'
                           }`}
                         </Text>
                         <DateTimePickerModal
@@ -327,9 +325,7 @@ export default function CreateAttendance({navigation}) {
                             fontSize: 15,
                           }}>
                           {` ${
-                            selectedLogoutTime
-                              ? moment(selectedLogoutTime).format('hh:mm A')
-                              : '09.00 PM'
+                            selectedLogoutTime ? selectedLogoutTime : '09.00 PM'
                           }`}
                         </Text>
                         <DateTimePickerModal
@@ -359,7 +355,12 @@ export default function CreateAttendance({navigation}) {
                     <View style={styles.SectionStyle}>
                       <TouchableOpacity
                         style={styles.createButton}
-                        onPress={handleSubmit}>
+                        onPress={() => {
+                          handleSubmit();
+                          selectedItems.length > 0
+                            ? setUserError(false)
+                            : setUserError(true);
+                        }}>
                         <Text style={styles.createButtonText}>
                           Create Attendance
                         </Text>
@@ -391,6 +392,13 @@ const styles = StyleSheet.create({
     color: 'red',
     paddingLeft: 20,
     paddingTop: 0,
+    paddingBottom: 5,
+  },
+  userErrorText: {
+    fontSize: 12,
+    color: 'red',
+    paddingLeft: 20,
+    marginTop: -7,
     paddingBottom: 5,
   },
   pickerSelectView: {

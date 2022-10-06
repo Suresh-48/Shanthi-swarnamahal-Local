@@ -107,6 +107,8 @@ export default function EmployeeLeave(props) {
     ];
   });
 
+  const noLeaveContent = [['No Leaves To Display...!']];
+
   useEffect(() => {
     if (isFocused) {
       getUserLeveDetails();
@@ -142,7 +144,9 @@ export default function EmployeeLeave(props) {
                 flexDirection: 'row',
               }}>
               <Rows
-                data={userLeaveData}
+                data={
+                  userLeaveData?.length > 0 ? userLeaveData : noLeaveContent
+                }
                 flexArr={[1, 1, 1, 1, 1, 1]}
                 textStyle={{
                   textAlign: 'center',
