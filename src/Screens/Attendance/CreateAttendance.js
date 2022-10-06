@@ -183,7 +183,6 @@ export default function CreateAttendance({navigation}) {
               <View>
                 <View style={{height: 663, justifyContent: 'space-around'}}>
                   <View>
-                    <Text style={styles.label}>Users</Text>
                     <View style={styles.selectAllButtonView}>
                       <TouchableOpacity
                         style={styles.selectAllButton}
@@ -196,7 +195,7 @@ export default function CreateAttendance({navigation}) {
                         <Text style={styles.createButtonText}>Select All</Text>
                       </TouchableOpacity>
                     </View>
-
+                    <Text style={styles.label}>Users</Text>
                     <View style={styles.pickerSelectView}>
                       <MultiSelect
                         hideTags
