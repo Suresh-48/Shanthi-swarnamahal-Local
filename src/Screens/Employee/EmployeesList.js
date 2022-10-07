@@ -8,6 +8,8 @@ import {
   Image,
   TextInput,
   ActivityIndicator,
+  FlatList,
+  RefreshControl,
 } from 'react-native';
 import {Card} from 'react-native-paper';
 import {useIsFocused} from '@react-navigation/native';
@@ -19,31 +21,70 @@ export default function EmployeeList({navigation}) {
   const [employeeData, setEmployeeData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [loadMore, setLoadMore] = useState(false);
+  const [limit, setLimit] = useState(10);
+  const [skip, setSkip] = useState(0);
+
+  console.log('employeeData', employeeData.length)
 
   const isFocused = useIsFocused();
 
   const role = EMPLOYEE;
 
   const getEmployeeData = values => {
+    console.log('first api ');
+    Api.get(`api/v1/user/employee/list`).then(res => {
+      const employeeData = res?.data?.userData;
+      console.log('res.data', res.data.userData)
+      setEmployeeData(res.data.userData);
+      setIsLoading(false);
+      setRefreshing(false);
+    });
+  };
+
+  //load more
+  const renderLoader = () => {
+    return (
+      <View style={{alignItems: 'center', marginVertical: 15}}>
+        {employeeData?.length < 10
+          ? null
+          : loadMore === true && (
+              <ActivityIndicator
+                color="#3489eb"
+                size={'large'}
+                style={{padding: '5%'}}
+              />
+            )}
+      </View>
+    );
+  };
+
+  const getLoader = () => {
+    setLimit(limit + 10);
+    setLoadMore(true);
     Api.get(`api/v1/user/employee/list`, {
       params: {
+        skip: skip,
         role: role,
-        text: values,
+        text: searchValue,
+        limit: limit,
       },
     }).then(res => {
       const employeeData = res?.data?.userData;
       setEmployeeData(...employeeData);
-      setIsLoading(false);
+      setLoadMore(false);
     });
   };
 
   useEffect(() => {
-    if (isFocused) {
-      getEmployeeData();
-    }
-    return () => {
-      setIsLoading(true);
-    };
+    // if (isFocused) {
+    //   getEmployeeData();
+    // }
+    getEmployeeData();
+    // return () => {
+    //   setIsLoading(true);
+    // };
   }, [isFocused]);
 
   return (
@@ -69,6 +110,7 @@ export default function EmployeeList({navigation}) {
               <TextInput
                 placeholder="Search Employee..."
                 onChangeText={values => {
+                  console.log('values', values)
                   getEmployeeData(values);
                   setSearchValue(values);
                 }}
@@ -79,12 +121,76 @@ export default function EmployeeList({navigation}) {
           </View>
 
           <View style={styles.containerView}>
-            <ScrollView
+            <FlatList
+              data={employeeData}
+              keyExtractor={(item, index) => {
+                index.toString();
+              }}
+              refreshControl={
+                <RefreshControl
+                  refreshing={refreshing}
+                  onRefresh={() => {
+                    setRefreshing(true);
+                    getEmployeeData();
+                  }}
+                />
+              }
+              renderItem={item => {
+                return (
+                  <Card style={styles.technicianCard} elevation={10} one>
+                    <TouchableOpacity
+                      style={styles.technicianCardTouchable}
+                      onPress={() => {
+                        navigation.navigate('edit_employee_tab_root', {
+                          employeeDetails: item?.item,
+                        });
+                      }}>
+                      <View style={styles.imageStyle}>
+                        <Image
+                          style={styles.cardImage}
+                          source={
+                            item?.item?.imageUrl
+                              ? {uri: item?.item?.imageUrl}
+                              : require('../../Images/NoImg.png')
+                          }
+                        />
+                      </View>
+                      <View style={styles.cardRight}>
+                        <Text
+                          style={styles.technicianDetails}
+                          numberOfLines={1}>
+                          {item?.item?.name}
+                        </Text>
+                        <Text
+                          style={styles.technicianDetails}
+                          numberOfLines={1}>
+                          {item?.item?.phone}
+                        </Text>
+                        <Text
+                          style={styles.technicianDetails}
+                          numberOfLines={1}>
+                          {item?.item?.department}
+                        </Text>
+                        <Text
+                          style={styles.technicianDetails}
+                          numberOfLines={1}>
+                          {item?.item?.jobTitle}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  </Card>
+                );
+              }}
+              // ListFooterComponent={renderLoader}
+              // onEndReached={getLoader}
+              // onEndReachedThreshold={0}
+            />
+            {/* <ScrollView
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={{padding: 20, paddingTop: 5}}>
               {employeeData?.length > 0 ? (
                 employeeData?.map(list => (
-                  <Card style={styles.technicianCard} elevation={10}>
+                  <Card style={styles.technicianCard} elevation={10} one>
                     <TouchableOpacity
                       style={styles.technicianCardTouchable}
                       onPress={() => {
@@ -134,7 +240,7 @@ export default function EmployeeList({navigation}) {
                   </Text>
                 </View>
               )}
-            </ScrollView>
+            </ScrollView> */}
           </View>
         </View>
       )}
@@ -147,7 +253,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#fff',
   },
-  bottomStyle: {marginBottom: 5, flex: 1},
+  bottomStyle: {flex: 1},
   editSectionStyle: {
     width: '100%',
     borderRadius: 5,

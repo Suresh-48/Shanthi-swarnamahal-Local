@@ -107,6 +107,7 @@ export default function CreateEmployee(props) {
     setDatePickerVisibility(false);
   };
 
+  //Relive Date
   const hideReliveDatePicker = () => {
     setRelievingDatePickerVisibility(false);
   };
@@ -297,6 +298,7 @@ export default function CreateEmployee(props) {
                     style={styles.errorText}>
                     {touched.phoneNumber && errors.phoneNumber}
                   </HelperText>
+
                   <Text style={styles.label}>Alternative Phone Number</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
@@ -569,32 +571,6 @@ export default function CreateEmployee(props) {
                     {touched.bikeDetails && errors.bikeDetails}
                   </HelperText>
 
-                  <Text style={styles.label}>Remarks</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      name="remarks"
-                      onChangeText={handleChange('remarks')}
-                      onBlur={handleBlur('remarks')}
-                      value={values.remarks}
-                      mode="outlined"
-                      numberOfLines={5}
-                      underlineColor="transparent"
-                      style={styles.inputStyle}
-                      placeholder="Enter remarks"
-                      placeholderTextColor="gray"
-                      theme={{
-                        roundness: 5,
-                        colors: 'black',
-                      }}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.remarks}
-                    style={styles.errorText}>
-                    {touched.remarks && errors.remarks}
-                  </HelperText>
-
                   <Text style={styles.label}>Status</Text>
                   <View style={styles.pickerSelectView}>
                     <RNPickerSelect
@@ -638,7 +614,7 @@ export default function CreateEmployee(props) {
                         {` ${
                           joiningDate
                             ? moment(joiningDate).format('DD MMM YYYY')
-                            : 'Select date'
+                            : 'Select Joining date'
                         }`}
                       </Text>
                       <DateTimePickerModal
@@ -658,7 +634,7 @@ export default function CreateEmployee(props) {
                   </HelperText>
 
                   <Text style={styles.label}>Resigned Date</Text>
-                  <View style={styles.SectionStyle}>
+                  <View style={styles.resignSectionStyle}>
                     <TouchableOpacity
                       style={styles.dateInputStyle}
                       onPress={showRelieveDatePicker}>
@@ -676,7 +652,7 @@ export default function CreateEmployee(props) {
                         {` ${
                           relievingDate
                             ? moment(relievingDate).format('DD MMM YYYY')
-                            : 'Select date'
+                            : 'Select Resigned date'
                         }`}
                       </Text>
                       <DateTimePickerModal
@@ -688,6 +664,33 @@ export default function CreateEmployee(props) {
                       />
                     </TouchableOpacity>
                   </View>
+
+                  <Text style={styles.label}>Remarks</Text>
+                  <View style={styles.SectionStyle}>
+                    <Input
+                      name="remarks"
+                      onChangeText={handleChange('remarks')}
+                      onBlur={handleBlur('remarks')}
+                      value={values.remarks}
+                      mode="outlined"
+                      multiline
+                      numberOfLines={5}
+                      underlineColor="transparent"
+                      style={styles.addressTextInput}
+                      placeholder="Remarks"
+                      placeholderTextColor="gray"
+                      theme={{
+                        roundness: 5,
+                        colors: 'black',
+                      }}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.remarks}
+                    style={styles.errorText}>
+                    {touched.remarks && errors.remarks}
+                  </HelperText>
 
                   <View style={styles.createSectionStyle}>
                     <TouchableOpacity
@@ -743,6 +746,12 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingTop: 3,
     paddingBottom: 0,
+  },
+  resignSectionStyle: {
+    width: '100%',
+    padding: 20,
+    paddingTop: 3,
+    paddingBottom: 20,
   },
   panSectionStyle: {
     width: '100%',
@@ -891,7 +900,7 @@ const styles = StyleSheet.create({
   },
   uploadButton: {
     width: 100,
-    backgroundColor: 'blue',
+    backgroundColor: '#0D59A9',
     height: 40,
     alignItems: 'center',
     alignContent: 'center',
@@ -900,7 +909,7 @@ const styles = StyleSheet.create({
   },
   removeButton: {
     width: 100,
-    backgroundColor: 'red',
+    backgroundColor: '#D22B2B', 
     height: 40,
     alignItems: 'center',
     alignContent: 'center',

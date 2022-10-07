@@ -116,7 +116,7 @@ export default function AachariList({navigation}) {
                           <Text
                             style={styles.technicianDetails}
                             numberOfLines={1}>
-                            {list.department}
+                            {list.email}
                           </Text>
                           <Text
                             style={styles.technicianDetails}
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#fff',
   },
-  bottomStyle: {marginBottom: 5, flex: 1},
+  bottomStyle: {flex: 1},
   imageStyle: {
     width: '40%',
     alignItems: 'center',
