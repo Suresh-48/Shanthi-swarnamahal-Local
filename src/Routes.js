@@ -26,8 +26,11 @@ import EmployeesList from './Screens/Employee/EmployeesList';
 import CustomDrawer from './CustomDrawer';
 import Settings from './Screens/Settings/Index';
 import HomeScreen from './Screens/HomeScreen/Index';
-import ProductInward from './Screens/Inward/ProductInward';
-import ProductInwardList from './Screens/Inward/ProductInwardList.js';
+import CreateInwardProduct from './Screens/Inward/CreateInwardProduct.js';
+import CreateInwardProductBilling from './Screens/Inward/CreateInwardProductBilling.js';
+import InwardProductList from './Screens/Inward/InwardProductList.js';
+import InwardProductBillingList from './Screens/Inward/InwardProductBillingList.js';
+import ProductInwardBillingDetails from './Screens/Inward/ProductInwardBillingDetails.js';
 import ProductInwardDetails from './Screens/Inward/ProductInwardDetails.js';
 import UserCreation from './Screens/UserCreation';
 import EmployeeGeneral from './Screens/Employee/EditEmployee/EmployeeGeneral';
@@ -270,6 +273,36 @@ function EditAttendanceTabRoot(props) {
           title: 'Leaves',
         }}>
         {() => <EmployeeLeave {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
+function ProductInwardTabRoot(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="product_inward_list"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="inward_product_list"
+        options={{
+          title: 'Products',
+        }}>
+        {() => <InwardProductList {...props} />}
+      </Tab.Screen>
+
+      <Tab.Screen
+        name="inward_product_billing_list"
+        options={{
+          title: 'Billings',
+        }}>
+        {() => <InwardProductBillingList {...props} />}
       </Tab.Screen>
     </Tab.Navigator>
   );
@@ -531,7 +564,7 @@ function DrawerRoot(props) {
       <Drawer.Screen
         name="product_inward_list"
         options={{
-          title: 'Product Inward List',
+          title: 'Inward Products',
           headerStyle: {
             backgroundColor: '#0D59A9',
           },
@@ -543,7 +576,7 @@ function DrawerRoot(props) {
             </View>
           ),
         }}
-        component={ProductInwardList}
+        component={ProductInwardTabRoot}
       />
       <Drawer.Screen
         name="user_creation"
@@ -678,7 +711,19 @@ function Routes() {
             },
             headerTintColor: '#fff',
           }}
-          component={ProductInward}
+          component={CreateInwardProduct}
+        />
+        <Stack.Screen
+          name="create_inward_product_billing"
+          options={{
+            title: 'Create Product Billing',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={CreateInwardProductBilling}
         />
         <Stack.Screen
           name="product_inward_details"
@@ -691,6 +736,18 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={ProductInwardDetails}
+        />
+        <Stack.Screen
+          name="product_inward_billing_details"
+          options={{
+            title: 'Product Billing Details',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={ProductInwardBillingDetails}
         />
         <Stack.Screen
           name="edit_employee_tab_root"

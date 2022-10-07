@@ -8,16 +8,13 @@ import {
   TouchableOpacity,
   FlatList,
 } from 'react-native';
+import Api from '../../Api';
+import {useIsFocused} from '@react-navigation/native';
 
-export default function ProductInwardList({navigation}) {
-  const [cardList, setCardList] = useState([
-    {key: 'Gorgeous Gems', value: 1},
-    {key: 'Rose Jewellers', value: 2},
-    {key: 'Coraline Jewellers', value: 3},
-    {key: 'The Royal Bloom', value: 4},
-    {key: 'Winterfairy Jewelry', value: 5},
-    {key: 'Spring Jewellers', value: 6},
-  ]);
+export default function InwardProductList({navigation}) {
+  const [productData, setProductData] = useState([]);
+
+  const isFocused = useIsFocused();
 
   const randomHex = () => {
     let letters = '456789ABCDE';
@@ -27,6 +24,22 @@ export default function ProductInwardList({navigation}) {
     }
     return color;
   };
+
+  useEffect(() => {
+    if (isFocused) {
+      getInwardProductList();
+    }
+  }, [isFocused]);
+
+  const getInwardProductList = () => {
+    Api.get('/api/v1/inward/product/list').then(res => {
+      setProductData(res.data.data);
+    });
+  };
+
+  let productListData = productData?.map(list => {
+    return {key: list?.productName, value: list};
+  });
   return (
     <View style={styles.mainBody}>
       <ScrollView
@@ -42,12 +55,14 @@ export default function ProductInwardList({navigation}) {
         <View style={styles.ContainerExplore}>
           <KeyboardAvoidingView enabled>
             <FlatList
-              data={cardList}
+              data={productListData}
               renderItem={({item}) => (
                 <View style={styles.cardAlign}>
                   <TouchableOpacity
                     onPress={() =>
-                      navigation.navigate('product_inward_details')
+                      navigation.navigate('product_inward_details', {
+                        product: item.value,
+                      })
                     }
                     style={{
                       width: '100%',
