@@ -72,10 +72,8 @@ export default function ProductInwardDetails(props) {
         image: imageUrl,
         imageType: imageType,
       });
-      if (res?.data?.status == 'Created') {
-        props.navigation.navigate('inward_product_list');
-        alert(res.data.message);
-      }
+      alert(res.data.message);
+      props.navigation.navigate('inward_product_list');
     });
   };
 
