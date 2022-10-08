@@ -100,88 +100,96 @@ export default function EditInwardProduct(props) {
             <View>
               <View>
                 <View style={{height: 663}}>
-                  <View style={styles.productSection}>
-                    <Text style={styles.label}>Product Name</Text>
-                    <View style={styles.SectionStyle}>
-                      <TextInput
-                        style={styles.textInputBoxStyle}
-                        placeholder="Product Name"
-                        name="productName"
-                        value={values.productName}
-                        onChangeText={handleChange('productName')}
-                        onBlur={handleBlur('productName')}></TextInput>
-                    </View>
-                    <Text
-                      type="error"
-                      style={styles.errorText}
-                      visible={errors.productName}>
-                      {touched.productName && errors.productName}
-                    </Text>
-                  </View>
-                  <View>
-                    <Text style={styles.label}>Upload Product Image</Text>
-                    <View style={styles.uploadImage}>
-                      {imageUrl === '' ? (
-                        <TouchableOpacity
-                          name="image"
-                          onPress={() => {
-                            imageUpload();
-                          }}
-                          style={styles.eventImage}>
-                          <Icon name="cloud-upload" size={40} color="#0D59A9" />
-                          <Text name="image" style={styles.eventImageText}>
-                            Upload Image
-                          </Text>
-                        </TouchableOpacity>
-                      ) : (
-                        <View style={styles.alignWidth}>
-                          <TouchableOpacity>
-                            <Image
-                              source={
-                                imagePreview ? imagePreview : {uri: imageUrl}
-                              }
-                              style={styles.uploadImageStyle}
-                            />
-                          </TouchableOpacity>
-                          <View style={styles.imageView}>
-                            <TouchableOpacity
-                              style={styles.uploadButton}
-                              onPress={() => imageUpload()}>
-                              <Text style={styles.imageUpload}>
-                                Upload Image
-                              </Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                              style={styles.removeButton}
-                              onPress={() => {
-                                setImageUrl('');
-                                deleteImage();
-                              }}>
-                              <Text style={styles.imageUpload}>
-                                Remove Image
-                              </Text>
-                            </TouchableOpacity>
-                          </View>
-                        </View>
-                      )}
-                    </View>
-                    {imageUrl === '' ? (
-                      <HelperText
+                  <KeyboardAvoidingView enabled>
+                    <View style={styles.productSection}>
+                      <Text style={styles.label}>Product Name</Text>
+                      <View style={styles.SectionStyle}>
+                        <TextInput
+                          style={styles.textInputBoxStyle}
+                          placeholder="Product Name"
+                          name="productName"
+                          value={values.productName}
+                          onChangeText={handleChange('productName')}
+                          onBlur={handleBlur('productName')}></TextInput>
+                      </View>
+                      <Text
                         type="error"
-                        visible={errors.image}
-                        style={styles.errorText}>
-                        {touched.image && errors.image}
-                      </HelperText>
-                    ) : null}
-                  </View>
+                        style={styles.errorText}
+                        visible={errors.productName}>
+                        {touched.productName && errors.productName}
+                      </Text>
+                    </View>
+                    <View>
+                      <Text style={styles.label}>Upload Product Image</Text>
+                      <View style={styles.uploadImage}>
+                        {imageUrl === '' ? (
+                          <TouchableOpacity
+                            name="image"
+                            onPress={() => {
+                              imageUpload();
+                            }}
+                            style={styles.eventImage}>
+                            <Icon
+                              name="cloud-upload"
+                              size={40}
+                              color="#0D59A9"
+                            />
+                            <Text name="image" style={styles.eventImageText}>
+                              Upload Image
+                            </Text>
+                          </TouchableOpacity>
+                        ) : (
+                          <View style={styles.alignWidth}>
+                            <TouchableOpacity>
+                              <Image
+                                source={
+                                  imagePreview ? imagePreview : {uri: imageUrl}
+                                }
+                                style={styles.uploadImageStyle}
+                              />
+                            </TouchableOpacity>
+                            <View style={styles.imageView}>
+                              <TouchableOpacity
+                                style={styles.uploadButton}
+                                onPress={() => imageUpload()}>
+                                <Text style={styles.imageUpload}>
+                                  Upload Image
+                                </Text>
+                              </TouchableOpacity>
+                              <TouchableOpacity
+                                style={styles.removeButton}
+                                onPress={() => {
+                                  setImageUrl('');
+                                  deleteImage();
+                                }}>
+                                <Text style={styles.imageUpload}>
+                                  Remove Image
+                                </Text>
+                              </TouchableOpacity>
+                            </View>
+                          </View>
+                        )}
+                      </View>
+                      {imageUrl === '' ? (
+                        <HelperText
+                          type="error"
+                          visible={errors.image}
+                          style={styles.errorText}>
+                          {touched.image && errors.image}
+                        </HelperText>
+                      ) : null}
+                    </View>
 
-                  <View style={styles.createSectionStyle}>
-                    <TouchableOpacity
-                      style={styles.createButton}
-                      onPress={handleSubmit}>
-                      <Text style={styles.createButtonText}>Save Changes</Text>
-                    </TouchableOpacity>
-                  </View>
+                    <View style={styles.createSectionStyle}>
+                      <TouchableOpacity
+                        style={styles.createButton}
+                        onPress={handleSubmit}>
+                        <Text style={styles.createButtonText}>
+                          Save Changes
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  </KeyboardAvoidingView>
                 </View>
               </View>
             </View>

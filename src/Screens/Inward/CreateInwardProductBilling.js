@@ -37,7 +37,8 @@ export default function CreateInwardProduct({navigation}) {
   });
 
   const getInwardProducts = () => {
-    Api.get(`api/v1/inward/product/list`).then(res => {
+    Api.get(`api/v1/product/list`).then(res => {
+      console.log('res.....', res.data);
       setProductInwardData(res.data.data);
     });
   };

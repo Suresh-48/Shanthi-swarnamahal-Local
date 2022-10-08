@@ -23,6 +23,10 @@ export default function ProductInwardBillingDetails(props) {
   const [billingData, setBillingData] = useState(props.route.params.billing);
   const [billingId, setBillingId] = useState(props.route.params.billing.id);
 
+  const [productId, setProductId] = useState(
+    props.route.params.billing.productId._id,
+  );
+
   const [selectedDate, setSelectData] = useState(
     props.route.params.billing.date,
   );
@@ -43,7 +47,7 @@ export default function ProductInwardBillingDetails(props) {
     selectedDate: yup.string().required('Product Billing Date is required'),
   });
   const getInwardProducts = () => {
-    Api.get(`api/v1/inward/product/list`).then(res => {
+    Api.get(`api/v1/product/list`).then(res => {
       setProductInwardData(res.data.data);
     });
   };
@@ -122,7 +126,7 @@ export default function ProductInwardBillingDetails(props) {
                         <RNPickerSelect
                           placeholder={{
                             label: values.productName,
-                            value: values.productName,
+                            value: productId,
                           }}
                           style={{placeholder: {color: 'black'}}}
                           items={productInwardData.map(list => ({

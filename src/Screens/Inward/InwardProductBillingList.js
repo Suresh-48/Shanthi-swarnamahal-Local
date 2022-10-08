@@ -38,7 +38,7 @@ export default function InwardProductBillingList({navigation}) {
   };
 
   let productBilling = productBillingData?.map(list => {
-    return {key: list?.productId.productName, value: list};
+    return {key: list?.productId?.productName, value: list};
   });
   return (
     <View style={styles.mainBody}>
