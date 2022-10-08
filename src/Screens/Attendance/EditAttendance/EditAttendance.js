@@ -213,8 +213,8 @@ export default function EditAttendance(props) {
                         {` ${
                           selectedLogoutTime
                             ? moment(selectedLogoutTime).format('hh:mm A')
-                            : attendanceDetails.logoutTime
-                            ? attendanceDetails.logoutTime
+                            : attendanceDetails?.logoutTime
+                            ? attendanceDetails?.logoutTime
                             : 'Select Logout Time'
                         }`}
                       </Text>
