@@ -56,8 +56,9 @@ export default function CreateInwardProduct({navigation}) {
       createdBy: userId,
     }).then(res => {
       const data = res.data.productData;
+
       Api.put('api/v1/inward/product/upload', {
-        productId: data.id,
+        productId: data.productId,
         image: imageUrl,
         imageType: imageType,
       });

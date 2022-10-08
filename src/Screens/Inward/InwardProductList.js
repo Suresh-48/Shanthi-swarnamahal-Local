@@ -38,7 +38,7 @@ export default function InwardProductList({navigation}) {
   };
 
   let productListData = productData?.map(list => {
-    return {key: list?.productName, value: list};
+    return {key: list?.productId?.productName, value: list?.productId};
   });
   return (
     <View style={styles.mainBody}>

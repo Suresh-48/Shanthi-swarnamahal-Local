@@ -16,8 +16,8 @@ import {HelperText} from 'react-native-paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from '../../Api';
 
-export default function ProductInwardDetails(props) {
-  const [productId, setProductId] = useState(props.route.params.product.id);
+export default function EditInwardProduct(props) {
+  const [productId, setProductId] = useState(props.route.params.product._id);
   const [productName, setProductName] = useState(
     props.route.params.product.productName,
   );
