@@ -8,16 +8,13 @@ import {
   TouchableOpacity,
   FlatList,
 } from 'react-native';
+import Api from '../../Api';
+import {useIsFocused} from '@react-navigation/native';
 
-export default function ProductInwardList({navigation}) {
-  const [cardList, setCardList] = useState([
-    {key: 'Gorgeous Gems', value: 1},
-    {key: 'Rose Jewellers', value: 2},
-    {key: 'Coraline Jewellers', value: 3},
-    {key: 'The Royal Bloom', value: 4},
-    {key: 'Winterfairy Jewelry', value: 5},
-    {key: 'Spring Jewellers', value: 6},
-  ]);
+export default function InwardProductBillingList({navigation}) {
+  const [productBillingData, setProductBillingData] = useState([]);
+
+  const isFocused = useIsFocused();
 
   const randomHex = () => {
     let letters = '456789ABCDE';
@@ -27,6 +24,22 @@ export default function ProductInwardList({navigation}) {
     }
     return color;
   };
+
+  useEffect(() => {
+    if (isFocused) {
+      getProductBillingData();
+    }
+  }, [isFocused]);
+
+  const getProductBillingData = () => {
+    Api.get('/api/v1/inward/product/billing/list').then(res => {
+      setProductBillingData(res.data.data);
+    });
+  };
+
+  let productBilling = productBillingData?.map(list => {
+    return {key: list?.productId?.productName, value: list};
+  });
   return (
     <View style={styles.mainBody}>
       <ScrollView
@@ -34,20 +47,22 @@ export default function ProductInwardList({navigation}) {
         contentContainerStyle={styles.scrollStyle}>
         <View style={styles.editSectionStyle}>
           <TouchableOpacity
-            onPress={() => navigation.navigate('create_product_inward')}
+            onPress={() => navigation.navigate('create_inward_product_billing')}
             style={styles.editButton}>
-            <Text style={styles.createButtonText}>Create</Text>
+            <Text style={styles.createButtonText}>Create Billings</Text>
           </TouchableOpacity>
         </View>
         <View style={styles.ContainerExplore}>
           <KeyboardAvoidingView enabled>
             <FlatList
-              data={cardList}
+              data={productBilling}
               renderItem={({item}) => (
                 <View style={styles.cardAlign}>
                   <TouchableOpacity
                     onPress={() =>
-                      navigation.navigate('product_inward_details')
+                      navigation.navigate('product_inward_billing_details', {
+                        billing: item.value,
+                      })
                     }
                     style={{
                       width: '100%',
@@ -99,23 +114,7 @@ const styles = StyleSheet.create({
     margin: 10,
     borderRadius: 5,
   },
-  skipButton: {
-    width: '90%',
-    backgroundColor: '#2348AB',
-    borderRadius: 10,
-    height: 50,
-    justifyContent: 'flex-end',
-    alignSelf: 'flex-end',
-    marginRight: 20,
-    marginBottom: 20,
-  },
-  skipText: {
-    flex: 1,
-    color: '#fff',
-    padding: 10,
-    fontSize: 22,
-    textAlign: 'center',
-  },
+
   editSectionStyle: {
     width: '70%',
     borderRadius: 10,
