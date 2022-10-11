@@ -19,7 +19,7 @@ import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import moment from 'moment';
 import Api from '../../Api';
 
-export default function ProductInwardBillingDetails(props) {
+export default function EditProductInwardBillingDetails(props) {
   const [billingData, setBillingData] = useState(props.route.params.billing);
   const [billingId, setBillingId] = useState(props.route.params.billing.id);
 
@@ -136,6 +136,7 @@ export default function ProductInwardBillingDetails(props) {
                           onValueChange={(itemValue, itemIndex) => {
                             setFieldValue('productName', itemValue);
                           }}
+                          disabled={true}
                           name="productName"
                           value={values.productName}
                           useNativeAndroidPickerStyle={true}
