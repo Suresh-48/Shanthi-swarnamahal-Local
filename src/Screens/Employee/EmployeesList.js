@@ -8,17 +8,23 @@ import {
   Image,
   TextInput,
   ActivityIndicator,
+  FlatList,
+  RefreshControl,
 } from 'react-native';
 import {Card} from 'react-native-paper';
 import {useIsFocused} from '@react-navigation/native';
 import Api from '../../Api';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 import {EMPLOYEE} from '../../Constants/role';
+import {filterData} from 'vijay-js';
 
 export default function EmployeeList({navigation}) {
   const [employeeData, setEmployeeData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [loadMore, setLoadMore] = useState(false);
+  const [limit, setLimit] = useState(10);
 
   const isFocused = useIsFocused();
 
@@ -27,24 +33,48 @@ export default function EmployeeList({navigation}) {
   const getEmployeeData = values => {
     Api.get(`api/v1/user/employee/list`, {
       params: {
-        role: role,
         text: values,
+        role: role,
       },
     }).then(res => {
       const employeeData = res?.data?.userData;
       setEmployeeData(...employeeData);
       setIsLoading(false);
+      setRefreshing(false);
+      setLoadMore(false);
     });
   };
 
-  useEffect(() => {
-    if (isFocused) {
-      getEmployeeData();
+  //load more
+  const renderLoader = () => {
+    return (
+      <View style={{alignItems: 'center', marginVertical: 15}}>
+        {employeeData?.length < 10
+          ? null
+          : loadMore === true && (
+              <ActivityIndicator
+                color="#3489eb"
+                size={'large'}
+                style={{padding: '5%'}}
+              />
+            )}
+      </View>
+    );
+  };
+
+  const getLoader = () => {
+    if (!searchValue) {
+      setLimit(limit + 10);
+      setLoadMore(true);
+      setTimeout(() => {
+        setLoadMore(false);
+      }, 2000); 
     }
-    return () => {
-      setIsLoading(true);
-    };
-  }, [isFocused]);
+  };
+
+  useEffect(() => {
+    getEmployeeData();
+  }, []);
 
   return (
     <View style={styles.mainView}>
@@ -79,62 +109,72 @@ export default function EmployeeList({navigation}) {
           </View>
 
           <View style={styles.containerView}>
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              contentContainerStyle={{padding: 20, paddingTop: 5}}>
-              {employeeData?.length > 0 ? (
-                employeeData?.map(list => (
-                  <Card style={styles.technicianCard} elevation={10}>
-                    <TouchableOpacity
-                      style={styles.technicianCardTouchable}
-                      onPress={() => {
-                        navigation.navigate('edit_employee_tab_root', {
-                          employeeDetails: list,
-                        });
-                      }}>
-                          <View style={styles.imageStyle}>
-                            <Image
-                              style={styles.cardImage}
-                              source={
-                                list.imageUrl
-                                  ? {uri: list.imageUrl}
-                                  : require('../../Images/NoImg.png')
-                              }
-                            />
-                          </View>
+            <FlatList
+              data={employeeData.slice(0, limit)}
+              keyExtractor={(item, index) => {
+                index.toString();
+              }}
+              refreshControl={
+                <RefreshControl
+                  refreshing={refreshing}
+                  onRefresh={() => {
+                    setRefreshing(true);
+                    getEmployeeData();
+                  }}
+                />
+              }
+              renderItem={item => {
+                return (
+                  <View style={styles.cardContent}>
+                    <Card style={styles.technicianCard} elevation={10}>
+                      <TouchableOpacity
+                        style={styles.technicianCardTouchable}
+                        onPress={() => {
+                          navigation.navigate('edit_employee_tab_root', {
+                            employeeDetails: item?.item,
+                          });
+                        }}>
+                        <View style={styles.imageStyle}>
+                          <Image
+                            style={styles.cardImage}
+                            source={
+                              item?.item?.imageUrl
+                                ? {uri: item?.item?.imageUrl}
+                                : require('../../Images/NoImg.png')
+                            }
+                          />
+                        </View>
                         <View style={styles.cardRight}>
                           <Text
                             style={styles.technicianDetails}
                             numberOfLines={1}>
-                            {list.name}
+                            {item?.item?.name}
                           </Text>
                           <Text
                             style={styles.technicianDetails}
                             numberOfLines={1}>
-                            {list.phone}
+                            {item?.item?.phone}
                           </Text>
                           <Text
                             style={styles.technicianDetails}
                             numberOfLines={1}>
-                            {list.department}
+                            {item?.item?.department}
                           </Text>
                           <Text
                             style={styles.technicianDetails}
                             numberOfLines={1}>
-                            {list.jobTitle}
+                            {item?.item?.jobTitle}
                           </Text>
                         </View>
-                    </TouchableOpacity>
-                  </Card>
-                ))
-              ) : (
-                <View style={styles.noContentView}>
-                  <Text style={styles.noCOntentText}>
-                    Employees Yet To Be Created...!
-                  </Text>
-                </View>
-              )}
-            </ScrollView>
+                      </TouchableOpacity>
+                    </Card>
+                  </View>
+                );
+              }}
+              ListFooterComponent={renderLoader}
+              onEndReached={getLoader}
+              onEndReachedThreshold={0.5}
+            />
           </View>
         </View>
       )}
@@ -147,7 +187,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#fff',
   },
-  bottomStyle: {marginBottom: 5, flex: 1},
+  bottomStyle: {flex: 1},
   editSectionStyle: {
     width: '100%',
     borderRadius: 5,
@@ -169,12 +209,16 @@ const styles = StyleSheet.create({
     fontSize: 18,
   },
   technicianCard: {
-    width: '100%',
+    width: '90%',
     height: 130,
     borderRadius: 10,
     margin: 5,
     marginLeft: 0,
     marginRight: 0,
+  },
+  cardContent: {
+    width: '100%',
+    alignItems: 'center',
   },
   technicianCardTouchable: {flex: 1, flexDirection: 'row', borderRadius: 10},
   cardImage: {
