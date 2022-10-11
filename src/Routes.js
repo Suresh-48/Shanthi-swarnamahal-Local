@@ -249,7 +249,7 @@ function EditAttendanceTabRoot(props) {
     <Tab.Navigator
       initialRouteName="edit_attendance"
       screenOptions={{
-        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
+        tabBarLabelStyle: {fontSize: 12, fontWeight: 'bold'},
         tabBarStyle: {backgroundColor: '#0D59A9'},
         tabBarActiveTintColor: '#fff',
         tabBarIndicatorStyle: {

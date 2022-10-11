@@ -42,7 +42,7 @@ export default function CreateTechnician({navigation}) {
     // address: yup.string().required('Address is required'),
     typeOfService: yup.string().required('Type of service is required'),
     remarks: yup.string().required('Remarks is required'),
-    warrenty: yup.string().required('Warrenty is required'),
+    warranty: yup.string().required('Warranty is required'),
   });
 
   //Date
@@ -67,7 +67,7 @@ export default function CreateTechnician({navigation}) {
       alterNativeNumber:values.alternativeNumber,
       typeOfService: values.typeOfService,
       nextDueDate: values.nextDueDate,
-      warrenty:values.warrenty,
+      warranty:values.warranty,
       // address: values.address,
       remarks: values.remarks,
     }).then(response => {
@@ -95,7 +95,7 @@ export default function CreateTechnician({navigation}) {
           alternativeNumber:'',
           typeOfService: '',
           nextDueDate: '',
-          warrenty:'',
+          warranty:'',
           // address: '',
           remarks: '',
         }}
@@ -249,22 +249,22 @@ export default function CreateTechnician({navigation}) {
                     {touched.nextDueDate && errors.nextDueDate}
                   </HelperText>
 
-                  <Text style={styles.label}>warrenty/Insurence</Text>
+                  <Text style={styles.label}>warranty/Insurance</Text>
                   <View style={styles.sectionStyle}>
                     <TextInput
                       style={styles.inputStyle}
-                      placeholder="warrenty/Insurence"
-                      name="warrenty"
-                      onChangeText={handleChange('warrenty')}
-                      onBlur={handleBlur('warrenty')}
-                      value={values.warrenty}
+                      placeholder="warranty/Insurance"
+                      name="warranty"
+                      onChangeText={handleChange('warranty')}
+                      onBlur={handleBlur('warranty')}
+                      value={values.warranty}
                     />
                   </View>
                   <HelperText
                     type="error"
-                    visible={errors.warrenty}
+                    visible={errors.warranty}
                     style={styles.errorText}>
-                    {touched.warrenty && errors.warrenty}
+                    {touched.warranty && errors.warranty}
                   </HelperText>
 
                   {/* <Text style={styles.addressLabel}>Address</Text>
