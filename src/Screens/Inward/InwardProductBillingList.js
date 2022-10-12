@@ -60,9 +60,12 @@ export default function InwardProductBillingList({navigation}) {
                 <View style={styles.cardAlign}>
                   <TouchableOpacity
                     onPress={() =>
-                      navigation.navigate('product_inward_billing_details', {
-                        billing: item.value,
-                      })
+                      navigation.navigate(
+                        'edit_product_inward_billing_details',
+                        {
+                          billing: item.value,
+                        },
+                      )
                     }
                     style={{
                       width: '100%',

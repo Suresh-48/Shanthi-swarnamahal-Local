@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -12,49 +12,34 @@ import {Formik} from 'formik';
 import * as yup from 'yup';
 import {HelperText} from 'react-native-paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import moment from 'moment';
+import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import Api from '../../Api';
 
-export default function ProductInwardBillingDetails(props) {
-  const [billingData, setBillingData] = useState(props.route.params.billing);
-  const [billingId, setBillingId] = useState(props.route.params.billing.id);
+export default function EditOutwardProduct(props) {
+  const [outwardData, setOutwardData] = useState(props?.route?.params?.product);
 
   const [productId, setProductId] = useState(
-    props.route.params.billing.productId._id,
+    props.route.params.product.productId._id,
   );
 
   const [selectedDate, setSelectData] = useState(
-    props.route.params.billing.date,
+    props?.route?.params?.product?.date,
   );
-  const [productInwardData, setProductInwardData] = useState([]);
-
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
 
-  const productBillingEditSchema = yup.object().shape({
+  const [productInwardData, setProductInwardData] = useState([]);
+
+  const productInwardSchema = yup.object().shape({
     productName: yup
       .string()
       .typeError('Product is required')
       .required('Product is required'),
-    agencyName: yup.string().required('Agent Name Is Required'),
-    damageProduct: yup
-      .string()
-      .required('Number Of Damage Products Is Required'),
     quantity: yup.string().required('Product Quantity Is Required'),
     selectedDate: yup.string().required('Product Billing Date is required'),
   });
-  const getInwardProducts = () => {
-    Api.get(`api/v1/product/list`).then(res => {
-      setProductInwardData(res.data.data);
-    });
-  };
-
-  useEffect(() => {
-    getInwardProducts();
-  }, []);
 
   //Date
   const showDatePicker = () => {
@@ -69,19 +54,21 @@ export default function ProductInwardBillingDetails(props) {
     setSelectedDate(date);
     hideDatePicker();
   };
-
   const submit = async values => {
     const userId = await AsyncStorage.getItem('userId');
-    Api.put(`/api/v1/inward/product/billing/${billingId}`, {
+
+    Api.put(`/api/v1/outward/product/${outwardData.id}`, {
       productName: values.productName,
-      agencyName: values.agencyName,
-      damageProduct: values.damageProduct,
       quantity: values.quantity,
       date: values.selectedDate,
       createdBy: userId,
     }).then(res => {
-      alert(res.data.message);
-      props.navigation.navigate('inward_product_billing_list');
+      if (res?.data?.status == 'Created') {
+        navigation.navigate('inward_product_billing_list');
+        alert(res.data.message);
+      } else {
+        alert(res.data.message);
+      }
     });
   };
 
@@ -90,20 +77,13 @@ export default function ProductInwardBillingDetails(props) {
       <ScrollView keyboardShouldPersistTaps="handled">
         <Formik
           initialValues={{
-            productName: billingData.productId.productName
-              ? billingData.productId.productName
+            productName: outwardData?.productId?.productName
+              ? outwardData?.productId?.productName
               : '',
-            agencyName: billingData.agencyName ? billingData.agencyName : '',
-            damageProduct: billingData.damageProduct
-              ? billingData.damageProduct
-              : '',
-            quantity: billingData.quantity ? billingData.quantity : '',
-            selectedDate: billingData.selectedDate
-              ? billingData.selectedDate
-              : '',
+            quantity: outwardData?.quantity,
+            selectedDate: outwardData?.date,
           }}
-          enableReinitialize={true}
-          validationSchema={productBillingEditSchema}
+          validationSchema={productInwardSchema}
           onSubmit={(values, {resetForm}) => {
             submit(values, {resetForm});
           }}>
@@ -136,6 +116,7 @@ export default function ProductInwardBillingDetails(props) {
                           onValueChange={(itemValue, itemIndex) => {
                             setFieldValue('productName', itemValue);
                           }}
+                          disabled={true}
                           name="productName"
                           value={values.productName}
                           useNativeAndroidPickerStyle={true}
@@ -148,40 +129,6 @@ export default function ProductInwardBillingDetails(props) {
                         {touched.productName && errors.productName}
                       </Text>
                     </View>
-
-                    <Text style={styles.label}>Agency Name</Text>
-                    <View style={styles.SectionStyle}>
-                      <TextInput
-                        style={styles.textInputBoxStyle}
-                        placeholder="Agency Name"
-                        name="agencyName"
-                        value={values.agencyName}
-                        onChangeText={handleChange('agencyName')}
-                        onBlur={handleBlur('agencyName')}></TextInput>
-                    </View>
-                    <Text
-                      type="error"
-                      style={styles.errorText}
-                      visible={errors.agencyName}>
-                      {touched.agencyName && errors.agencyName}
-                    </Text>
-
-                    <Text style={styles.label}>Damage Products</Text>
-                    <View style={styles.SectionStyle}>
-                      <TextInput
-                        style={styles.textInputBoxStyle}
-                        placeholder="Number of Damage Products"
-                        name="damageProduct"
-                        value={values.damageProduct}
-                        onChangeText={handleChange('damageProduct')}
-                        onBlur={handleBlur('damageProduct')}></TextInput>
-                    </View>
-                    <Text
-                      type="error"
-                      style={styles.errorText}
-                      visible={errors.damageProduct}>
-                      {touched.damageProduct && errors.damageProduct}
-                    </Text>
 
                     <Text style={styles.label}>Products Quantity</Text>
                     <View style={styles.SectionStyle}>
@@ -246,9 +193,7 @@ export default function ProductInwardBillingDetails(props) {
                       <TouchableOpacity
                         style={styles.createButton}
                         onPress={handleSubmit}>
-                        <Text style={styles.createButtonText}>
-                          Save Changes
-                        </Text>
+                        <Text style={styles.createButtonText}>Create</Text>
                       </TouchableOpacity>
                     </View>
                   </KeyboardAvoidingView>
@@ -271,6 +216,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     paddingLeft: 20,
     color: '#0D59A9',
+    marginTop: '4%',
   },
   errorText: {
     fontSize: 12,
@@ -328,7 +274,7 @@ const styles = StyleSheet.create({
   },
   createSectionStyle: {
     width: '100%',
-    marginTop: '15%',
+    marginTop: '50%',
     borderRadius: 15,
     padding: 20,
   },
