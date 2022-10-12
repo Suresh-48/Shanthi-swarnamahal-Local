@@ -7,6 +7,7 @@ import {
   Image,
   TextInput,
   TouchableOpacity,
+  KeyboardAvoidingView,
 } from 'react-native';
 import {Formik} from 'formik';
 import * as yup from 'yup';
@@ -21,6 +22,7 @@ export default function EditInwardProduct(props) {
   const [productName, setProductName] = useState(
     props.route.params.product.productName,
   );
+  
   const [imageUrl, setImageUrl] = useState(props.route.params.product.imageUrl);
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
