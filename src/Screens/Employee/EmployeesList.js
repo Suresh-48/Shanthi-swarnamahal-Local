@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import {Card} from 'react-native-paper';
 import Api from '../../Api';
+import {useIsFocused} from '@react-navigation/native';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 import {EMPLOYEE} from '../../Constants/role';
 
@@ -22,17 +23,23 @@ export default function EmployeeList({navigation}) {
   const [refreshing, setRefreshing] = useState(false);
   const [loadMore, setLoadMore] = useState(false);
   const [limit, setLimit] = useState(10);
-  
+
   const role = EMPLOYEE;
 
+  const isFocused = useIsFocused();
+
   const getEmployeeData = values => {
-    console.log('first api ');
-    Api.get(`api/v1/user/employee/list`).then(res => {
+    Api.get(`api/v1/user/employee/list`, {
+      params: {
+        role: role,
+        text: values,
+      },
+    }).then(res => {
       const employeeData = res?.data?.userData;
-      console.log('res.data', res.data.userData)
-      setEmployeeData(res.data.userData);
+      setEmployeeData(...employeeData);
       setIsLoading(false);
       setRefreshing(false);
+      setLoadMore(false);
     });
   };
 
@@ -43,7 +50,7 @@ export default function EmployeeList({navigation}) {
         {employeeData?.length < 10
           ? null
           : loadMore === true && (
-            <ActivityIndicator size={38} color={'#0D59A9'}  />
+              <ActivityIndicator size={38} color={'#0D59A9'} />
             )}
       </View>
     );
@@ -60,8 +67,10 @@ export default function EmployeeList({navigation}) {
   };
 
   useEffect(() => {
-    getEmployeeData();
-  }, []);
+    if (isFocused) {
+      getEmployeeData();
+    }
+  }, [isFocused]);
 
   return (
     <View style={styles.mainView}>
@@ -96,78 +105,80 @@ export default function EmployeeList({navigation}) {
           </View>
 
           <View style={styles.containerView}>
-            {employeeData?.length > 0 ? ( 
-            <FlatList
-              data={employeeData.slice(0, limit)}
-              keyExtractor={(item, index) => {
-                index.toString();
-              }}
-              refreshControl={
-                <RefreshControl
-                  refreshing={refreshing}
-                  onRefresh={() => {
-                    setRefreshing(true);
-                    getEmployeeData();
-                  }}
-                />
-              }
-              renderItem={item => {
-                return (
-                  <View style={styles.cardContent}>
-                    <Card style={styles.technicianCard} elevation={10}>
-                      <TouchableOpacity
-                        style={styles.technicianCardTouchable}
-                        onPress={() => {
-                          navigation.navigate('edit_employee_tab_root', {
-                            employeeDetails: item?.item,
-                          });
-                        }}>
-                        <View style={styles.imageStyle}>
-                          <Image
-                            style={styles.cardImage}
-                            source={
-                              item?.item?.imageUrl
-                                ? {uri: item?.item?.imageUrl}
-                                : require('../../Images/NoImg.png')
-                            }
-                          />
-                        </View>
-                        <View style={styles.cardRight}>
-                          <Text
-                            style={styles.technicianDetails}
-                            numberOfLines={1}>
-                            {item?.item?.name}
-                          </Text>
-                          <Text
-                            style={styles.technicianDetails}
-                            numberOfLines={1}>
-                            {item?.item?.phone}
-                          </Text>
-                          <Text
-                            style={styles.technicianDetails}
-                            numberOfLines={1}>
-                            {item?.item?.department}
-                          </Text>
-                          <Text
-                            style={styles.technicianDetails}
-                            numberOfLines={1}>
-                            {item?.item?.jobTitle}
-                          </Text>
-                        </View>
-                      </TouchableOpacity>
-                    </Card>
-                  </View>
-                );
-              }}
-              ListFooterComponent={renderLoader}
-              onEndReached={getLoader}
-              onEndReachedThreshold={0.5}
-            />
-            ):(<View style={styles.noContentView}>
-              <Text style={styles.noCOntentText}>
-                Employees Yet To Be Created...!
-              </Text>
-            </View>)}
+            {employeeData?.length > 0 ? (
+              <FlatList
+                data={employeeData.slice(0, limit)}
+                keyExtractor={(item, index) => {
+                  index.toString();
+                }}
+                refreshControl={
+                  <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={() => {
+                      setRefreshing(true);
+                      getEmployeeData();
+                    }}
+                  />
+                }
+                renderItem={item => {
+                  return (
+                    <View style={styles.cardContent}>
+                      <Card style={styles.technicianCard} elevation={10}>
+                        <TouchableOpacity
+                          style={styles.technicianCardTouchable}
+                          onPress={() => {
+                            navigation.navigate('edit_employee_tab_root', {
+                              employeeDetails: item?.item,
+                            });
+                          }}>
+                          <View style={styles.imageStyle}>
+                            <Image
+                              style={styles.cardImage}
+                              source={
+                                item?.item?.imageUrl
+                                  ? {uri: item?.item?.imageUrl}
+                                  : require('../../Images/NoImg.png')
+                              }
+                            />
+                          </View>
+                          <View style={styles.cardRight}>
+                            <Text
+                              style={styles.technicianDetails}
+                              numberOfLines={1}>
+                              {item?.item?.name}
+                            </Text>
+                            <Text
+                              style={styles.technicianDetails}
+                              numberOfLines={1}>
+                              {item?.item?.phone}
+                            </Text>
+                            <Text
+                              style={styles.technicianDetails}
+                              numberOfLines={1}>
+                              {item?.item?.department}
+                            </Text>
+                            <Text
+                              style={styles.technicianDetails}
+                              numberOfLines={1}>
+                              {item?.item?.jobTitle}
+                            </Text>
+                          </View>
+                        </TouchableOpacity>
+                      </Card>
+                    </View>
+                  );
+                }}
+                ListFooterComponent={renderLoader}
+                onEndReached={getLoader}
+                onEndReachedThreshold={0.5}
+              />
+            ) : (
+              <View style={styles.noContentView}>
+                <Text style={styles.noCOntentText}>
+                  Employees Yet To Be Created...!
+                </Text>
+              </View>
+            )}
           </View>
         </View>
       )}
