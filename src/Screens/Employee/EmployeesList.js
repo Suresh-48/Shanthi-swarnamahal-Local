@@ -1,7 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {
   StyleSheet,
-  ScrollView,
   Text,
   View,
   TouchableOpacity,
@@ -12,11 +11,9 @@ import {
   RefreshControl,
 } from 'react-native';
 import {Card} from 'react-native-paper';
-import {useIsFocused} from '@react-navigation/native';
 import Api from '../../Api';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 import {EMPLOYEE} from '../../Constants/role';
-import {filterData} from 'vijay-js';
 
 export default function EmployeeList({navigation}) {
   const [employeeData, setEmployeeData] = useState([]);
@@ -26,7 +23,6 @@ export default function EmployeeList({navigation}) {
   const [loadMore, setLoadMore] = useState(false);
   const [limit, setLimit] = useState(10);
 
-  const isFocused = useIsFocused();
 
   const role = EMPLOYEE;
 
@@ -52,11 +48,7 @@ export default function EmployeeList({navigation}) {
         {employeeData?.length < 10
           ? null
           : loadMore === true && (
-              <ActivityIndicator
-                color="#3489eb"
-                size={'large'}
-                style={{padding: '5%'}}
-              />
+            <ActivityIndicator size={38} color={'#0D59A9'}  />
             )}
       </View>
     );
@@ -68,7 +60,7 @@ export default function EmployeeList({navigation}) {
       setLoadMore(true);
       setTimeout(() => {
         setLoadMore(false);
-      }, 2000); 
+      }, 2000);
     }
   };
 
@@ -109,6 +101,7 @@ export default function EmployeeList({navigation}) {
           </View>
 
           <View style={styles.containerView}>
+            {employeeData?.length > 0 ? ( 
             <FlatList
               data={employeeData.slice(0, limit)}
               keyExtractor={(item, index) => {
@@ -175,6 +168,11 @@ export default function EmployeeList({navigation}) {
               onEndReached={getLoader}
               onEndReachedThreshold={0.5}
             />
+            ):(<View style={styles.noContentView}>
+              <Text style={styles.noCOntentText}>
+                Employees Yet To Be Created...!
+              </Text>
+            </View>)}
           </View>
         </View>
       )}
