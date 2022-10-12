@@ -28,7 +28,6 @@ export default function EmployeeGeneral(props) {
   const [employeeDetails, setEmployeeDetails] = useState(
     props?.route?.params?.employeeDetails,
   );
-
   const [employeeId, setEmployeeId] = useState(
     props?.route?.params?.employeeDetails.id,
   );
@@ -182,8 +181,10 @@ export default function EmployeeGeneral(props) {
       bikeDetails: values.bikeDetails,
       remarks: values.remarks,
       status: values.status,
-      joiningDate: joiningDate,
-      relievingDate: relievingDate,
+      joiningDate: joiningDate ? joiningDate : employeeDetails.joiningDate,
+      relievingDate: relievingDate
+        ? relievingDate
+        : employeeDetails.relievingDate,
     }).then(res => {
       alert(res?.data?.message);
       Api.put('/api/v1/user/image/upload', {
@@ -590,32 +591,6 @@ export default function EmployeeGeneral(props) {
                     {touched.bikeDetails && errors.bikeDetails}
                   </HelperText>
 
-                  <Text style={styles.label}>Remarks</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      name="remarks"
-                      onChangeText={handleChange('remarks')}
-                      onBlur={handleBlur('remarks')}
-                      value={values.remarks}
-                      mode="outlined"
-                      numberOfLines={5}
-                      underlineColor="transparent"
-                      style={styles.inputStyle}
-                      placeholder="Enter remarks"
-                      placeholderTextColor="gray"
-                      theme={{
-                        roundness: 5,
-                        colors: 'black',
-                      }}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.remarks}
-                    style={styles.errorText}>
-                    {touched.remarks && errors.remarks}
-                  </HelperText>
-
                   <Text style={styles.label}>Active</Text>
                   <View style={styles.pickerSelectView}>
                     <RNPickerSelect
@@ -663,7 +638,7 @@ export default function EmployeeGeneral(props) {
                             ? moment(employeeDetails.joiningDate).format(
                                 'DD MMM YYYY',
                               )
-                            : 'Select date'
+                            : 'Select Joining date'
                         }`}
                       </Text>
                       <DateTimePickerModal
@@ -677,7 +652,7 @@ export default function EmployeeGeneral(props) {
                   </View>
 
                   <Text style={styles.label}>Resigned Date</Text>
-                  <View style={styles.SectionStyle}>
+                  <View style={styles.resignSectionStyle}>
                     <TouchableOpacity
                       style={styles.dateInputStyle}
                       onPress={showRelieveDatePicker}>
@@ -694,12 +669,12 @@ export default function EmployeeGeneral(props) {
                         }>
                         {` ${
                           relievingDate
-                            ? moment(relievingDate).format('DD MMM YYYY')
-                            : employeeDetails.relievingDate
-                            ? moment(employeeDetails.relievingDate).format(
-                                'DD MMM YYYY',
-                              )
-                            : 'Select date'
+                          ? moment(relievingDate).format('DD MMM YYYY')
+                          : employeeDetails.relievingDate
+                          ? moment(employeeDetails.relievingDate).format(
+                              'DD MMM YYYY',
+                            )
+                          : 'Select Resigned date'
                         }`}
                       </Text>
                       <DateTimePickerModal
@@ -711,6 +686,33 @@ export default function EmployeeGeneral(props) {
                       />
                     </TouchableOpacity>
                   </View>
+
+                  <Text style={styles.label}>Remarks</Text>
+                  <View style={styles.SectionStyle}>
+                    <Input
+                      name="remarks"
+                      onChangeText={handleChange('remarks')}
+                      onBlur={handleBlur('remarks')}
+                      value={values.remarks}
+                      mode="outlined"
+                      multiline
+                      numberOfLines={5}
+                      underlineColor="transparent"
+                      style={styles.addressTextInput}
+                      placeholder="Remarks"
+                      placeholderTextColor="gray"
+                      theme={{
+                        roundness: 5,
+                        colors: 'black',
+                      }}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.remarks}
+                    style={styles.errorText}>
+                    {touched.remarks && errors.remarks}
+                  </HelperText>
 
                   <View style={styles.createSectionStyle}>
                     <TouchableOpacity
@@ -766,6 +768,12 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingTop: 3,
     paddingBottom: 0,
+  },
+  resignSectionStyle: {
+    width: '100%',
+    padding: 20,
+    paddingTop: 3,
+    paddingBottom: 20,
   },
   panSectionStyle: {
     width: '100%',
@@ -915,7 +923,7 @@ const styles = StyleSheet.create({
   },
   uploadButton: {
     width: 100,
-    backgroundColor: 'blue',
+    backgroundColor: '#0D59A9',
     height: 40,
     alignItems: 'center',
     alignContent: 'center',
@@ -924,7 +932,7 @@ const styles = StyleSheet.create({
   },
   removeButton: {
     width: 100,
-    backgroundColor: 'red',
+    backgroundColor: '#D22B2B',
     height: 40,
     alignItems: 'center',
     alignContent: 'center',

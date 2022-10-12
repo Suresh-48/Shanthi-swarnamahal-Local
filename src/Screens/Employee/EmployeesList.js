@@ -12,11 +12,9 @@ import {
   RefreshControl,
 } from 'react-native';
 import {Card} from 'react-native-paper';
-import {useIsFocused} from '@react-navigation/native';
 import Api from '../../Api';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 import {EMPLOYEE} from '../../Constants/role';
-import {filterData} from 'vijay-js';
 
 export default function EmployeeList({navigation}) {
   const [employeeData, setEmployeeData] = useState([]);
@@ -26,22 +24,16 @@ export default function EmployeeList({navigation}) {
   const [loadMore, setLoadMore] = useState(false);
   const [limit, setLimit] = useState(10);
 
-  const isFocused = useIsFocused();
-
   const role = EMPLOYEE;
 
   const getEmployeeData = values => {
-    Api.get(`api/v1/user/employee/list`, {
-      params: {
-        text: values,
-        role: role,
-      },
-    }).then(res => {
+    console.log('first api ');
+    Api.get(`api/v1/user/employee/list`).then(res => {
       const employeeData = res?.data?.userData;
-      setEmployeeData(...employeeData);
+      console.log('res.data', res.data.userData)
+      setEmployeeData(res.data.userData);
       setIsLoading(false);
       setRefreshing(false);
-      setLoadMore(false);
     });
   };
 

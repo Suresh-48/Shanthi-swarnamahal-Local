@@ -85,8 +85,8 @@ export default function EditTechnician(props) {
       phone: values.phone,
       alterNativeNumber: values.alternativeNumber,
       typeOfService: values.typeOfService,
-      nextDueDate: nextDueDate,
-      warranty: values.warranty,
+      nextDueDate: nextDueDate ? nextDueDate : technicianData?.nextDueDate,
+      warrenty: values.warrenty,
       // address: values.address,
       remarks: values.remarks,
     }).then(res => {
