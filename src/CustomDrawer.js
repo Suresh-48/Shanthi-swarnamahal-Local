@@ -66,7 +66,6 @@ const CustomDrawer = props => {
 
   const getUserData = async () => {
     const userId = await AsyncStorage.getItem('userId');
-
     Api.get(`api/v1/user/${userId}`).then(res => {
       setUserId(res.data.userData.id);
       setImageUrl(res.data.userData.imageUrl);

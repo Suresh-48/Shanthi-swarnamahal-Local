@@ -25,8 +25,6 @@ export default function CreateAachari(props) {
   const [imageUrl, setImageUrl] = useState('');
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
-  const [joiningDate, setJoiningDate] = useState('');
-  const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [passwordShown, setPasswordShown] = useState(false);
   const [confirmPasswordShown, setConfirmPasswordShown] = useState(false);
 
@@ -52,6 +50,13 @@ export default function CreateAachari(props) {
       .min(10, 'Enter valid phone number')
       .max(10, 'Enter valid phone number'),
 
+    alterNativeNumber: yup
+      .string()
+      .matches(phoneRegExp, 'Alternative number is not valid')
+      .min(10, 'Enter valid Alternative number')
+      .max(10, 'Enter valid Alternative number')
+      .nullable('Enter valid Alternative phone number'),
+
     password: yup
       .string()
       .matches(
@@ -69,13 +74,13 @@ export default function CreateAachari(props) {
       )
       .required('Confirm Password Is Required'),
     jobTitle: yup.string().required('Job Title is required'),
-    department: yup.string().required('Department is required'),
     address: yup.string().required('Address is required'),
     aadhar: yup.string().required('Aadhar card number is required'),
     image: imageUrl ? null : yup.string().required('Image is required'),
     panCard: yup.string().required('Pan card number is required'),
-    joiningDate: yup.string().required('Joining date is required'),
-    // resignedDate: yup.string().required('Resigned date is required'),
+    gst: yup.string().required('GST number is required'),
+    tan: yup.string().required('TAN number is required'),
+    seal: yup.string().required('Seal is required'),
   });
 
   const passwordVisibility = () => {
@@ -84,20 +89,6 @@ export default function CreateAachari(props) {
 
   const confirmPasswordVisibility = () => {
     setConfirmPasswordShown(!confirmPasswordShown);
-  };
-
-  //Date
-  const showDatePicker = () => {
-    setDatePickerVisibility(true);
-  };
-
-  const hideDatePicker = () => {
-    setDatePickerVisibility(false);
-  };
-
-  const handleDateConfirm = date => {
-    setJoiningDate(date);
-    hideDatePicker();
   };
 
   const imageUpload = () => {
@@ -130,15 +121,16 @@ export default function CreateAachari(props) {
       email: values.email,
       gender: values.gender,
       phone: values.phoneNumber,
+      alterNativeNumber: values.alterNativeNumber,
       password: values.password,
       confirmPassword: values.confirmPassword,
       jobTitle: values.jobTitle,
-      department: values.department,
       address: values.address,
       aadhar: values.aadhar,
       panCard: values.panCard,
-      joiningDate: values.joiningDate,
-      // resignedDate: values.resignedDate,
+      gst:values.gst,
+      tan:values.tan,
+      seal:values.seal,
     }).then(res => {
       const data = res?.data;
       const aachariId = res?.data?.user?.id;
@@ -165,18 +157,19 @@ export default function CreateAachari(props) {
           email: '',
           gender: 'Male',
           phoneNumber: '',
+          alterNativeNumber: '',
           password: '',
           confirmPassword: '',
           jobTitle: '',
-          department: '',
           address: '',
           image: imageUrl ? null : '',
           aadhar: '',
           panCard: '',
-          joiningDate: '',
-          // resignedDate: '',
+          gst:'',
+          tan:'',
+          seal:'',
         }}
-        validationSchema={errorHandlingSchema}
+        // validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
           submit(values, {resetForm});
         }}>
@@ -273,6 +266,26 @@ export default function CreateAachari(props) {
                     {touched.phoneNumber && errors.phoneNumber}
                   </HelperText>
 
+                  <Text style={styles.label}>Alternative Phone Number</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Alternative Phone Number"
+                      name="alterNativeNumber"
+                      onChangeText={handleChange('alterNativeNumber')}
+                      onBlur={handleBlur('alterNativeNumber')}
+                      value={values.alterNativeNumber}
+                      keyboardType="numeric"
+                      maxLength={10}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.alterNativeNumber}
+                    style={styles.errorText}>
+                    {touched.alterNativeNumber && errors.alterNativeNumber}
+                  </HelperText>
+
                   <Text style={styles.label}>Password</Text>
                   <View style={styles.passwordSection}>
                     <TextInput
@@ -339,24 +352,6 @@ export default function CreateAachari(props) {
                     visible={errors.jobTitle}
                     style={styles.errorText}>
                     {touched.jobTitle && errors.jobTitle}
-                  </HelperText>
-
-                  <Text style={styles.label}>Department</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Department"
-                      name="department"
-                      onChangeText={handleChange('department')}
-                      onBlur={handleBlur('department')}
-                      value={values.department}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.department}
-                    style={styles.errorText}>
-                    {touched.department && errors.department}
                   </HelperText>
 
                   <Text style={styles.addressLabel}>Address</Text>
@@ -485,61 +480,59 @@ export default function CreateAachari(props) {
                     {touched.panCard && errors.panCard}
                   </HelperText>
 
-                  <Text style={styles.label}>Joining Date</Text>
-                  <View style={styles.SectionStyle}>
-                    <TouchableOpacity
-                      style={styles.dateInputStyle}
-                      onPress={showDatePicker}>
-                      <Icon name="calendar" size={22} color="#0D59A9" />
-                      <Text
-                        style={
-                          !joiningDate
-                            ? {paddingLeft: 10, color: 'gray', fontSize: 15}
-                            : {
-                                paddingLeft: 10,
-                                color: 'black',
-                                fontSize: 15,
-                              }
-                        }>
-                        {` ${
-                          joiningDate
-                            ? moment(joiningDate).format('DD MMM YYYY')
-                            : 'Select date'
-                        }`}
-                      </Text>
-                      <DateTimePickerModal
-                        isVisible={isDatePickerVisible}
-                        mode="date"
-                        onConfirm={handleDateConfirm}
-                        onCancel={hideDatePicker}
-                        value={(values.joiningDate = joiningDate)}
-                      />
-                    </TouchableOpacity>
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={!joiningDate ? errors.joiningDate : null}
-                    style={styles.errorText}>
-                    {touched.joiningDate && errors.joiningDate}
-                  </HelperText>
-
-                  {/* <Text style={styles.label}>Resigned Date</Text>
+                  <Text style={styles.label}>GST</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
                       style={styles.inputStyle}
-                      placeholder="Resigned Date"
-                      name="resignedDate"
-                      onChangeText={handleChange('resignedDate')}
-                      onBlur={handleBlur('resignedDate')}
-                      value={values.resignedDate}
+                      placeholder="GST"
+                      name="gst"
+                      onChangeText={handleChange('gst')}
+                      onBlur={handleBlur('gst')}
+                      value={values.gst}
                     />
                   </View>
                   <HelperText
                     type="error"
-                    visible={errors.resignedDate}
+                    visible={errors.gst}
                     style={styles.errorText}>
-                    {touched.resignedDate && errors.resignedDate}
-                  </HelperText> */}
+                    {touched.gst && errors.gst}
+                  </HelperText>
+
+                  <Text style={styles.label}>TAN</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="TAN"
+                      name="tan"
+                      onChangeText={handleChange('tan')}
+                      onBlur={handleBlur('tan')}
+                      value={values.tan}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.tan}
+                    style={styles.errorText}>
+                    {touched.tan && errors.tan}
+                  </HelperText>
+
+                  <Text style={styles.label}>Seal</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Seal"
+                      name="seal"
+                      onChangeText={handleChange('seal')}
+                      onBlur={handleBlur('seal')}
+                      value={values.seal}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.seal}
+                    style={styles.errorText}>
+                    {touched.seal && errors.seal}
+                  </HelperText>
 
                   <View style={styles.createSectionStyle}>
                     <TouchableOpacity
@@ -737,7 +730,7 @@ const styles = StyleSheet.create({
   },
   uploadButton: {
     width: 100,
-    backgroundColor: 'blue',
+    backgroundColor: '#0D59A9',
     height: 40,
     alignItems: 'center',
     alignContent: 'center',
@@ -746,7 +739,7 @@ const styles = StyleSheet.create({
   },
   removeButton: {
     width: 100,
-    backgroundColor: 'red',
+    backgroundColor: '#D22B2B',
     height: 40,
     alignItems: 'center',
     alignContent: 'center',

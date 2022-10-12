@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#fff',
   },
-  bottomStyle: {marginBottom: 5, flex: 1},
+  bottomStyle: {flex: 1},
   imageStyle: {
     width: '40%',
     alignItems: 'center',

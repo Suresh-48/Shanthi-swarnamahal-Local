@@ -24,8 +24,13 @@ export default function General(props) {
   const [jewelDetails, setJewelDetails] = useState(
     props?.route?.params?.jewelDetails,
   );
-  const [selectedDate, setSelectedDate] = useState();
-  const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+
+  const [selectedDeliveryDate, setSelectedDeliveryDate] = useState('');
+  const [isDeliveryDatePickerVisible, setDeliveryDatePickerVisibility] =
+    useState(false);
+  const [selectedAssignDate, setSelectedAssignDate] = useState('');
+  const [isAssignDatePickerVisible, setAssignDatePickerVisibility] =
+    useState(false);
   const [role, setRole] = useState();
   const [status, setStatus] = useState(
     imageData ? (status ? status : 'Open') : 'Open',
@@ -38,18 +43,32 @@ export default function General(props) {
 
   const isFocused = useIsFocused();
 
-  //Date
-  const showDatePicker = () => {
-    setDatePickerVisibility(true);
+  //Delivery Date
+  const showDeliveryDatePicker = () => {
+    setDeliveryDatePickerVisibility(true);
   };
 
-  const hideDatePicker = () => {
-    setDatePickerVisibility(false);
+  const hideDeliveryDatePicker = () => {
+    setDeliveryDatePickerVisibility(false);
   };
 
-  const handleDateConfirm = date => {
-    setSelectedDate(date);
-    hideDatePicker();
+  const handleDeliveryDateConfirm = date => {
+    setSelectedDeliveryDate(date);
+    hideDeliveryDatePicker();
+  };
+
+  //Assign Date
+  const showAssignDatePicker = () => {
+    setAssignDatePickerVisibility(true);
+  };
+
+  const hideAssignDatePicker = () => {
+    setAssignDatePickerVisibility(false);
+  };
+
+  const handleAssignDateConfirm = date => {
+    setSelectedAssignDate(date);
+    hideAssignDatePicker();
   };
 
   const errorHandlingSchema = yup.object().shape({
@@ -57,30 +76,39 @@ export default function General(props) {
       .string()
       .typeError('Status is required')
       .required('Status is required'),
-    jewelModel: yup.string().required('Jewel Modal is required'),
+    item: yup.string().required('Item Modal is required'),
     aachari: yup
       .string()
       .typeError('Aachari is required')
       .required('Aachari is required'),
     netRate: yup.string().required('Net Rate is required'),
-    typeOfGold: yup.string().required('Type Of Gold is required'),
+    advancePurity: yup.string().required('Type Of Gold is required'),
     status: yup
       .string()
       .typeError('Status is required')
       .required('Status is required'),
+    grossWeight: yup.string().required('Gross Weight is required'),
+    netWeight: yup.string().required('Net Weight is required'),
   });
 
   const submit = (values, {resetForm}) => {
     const jewelMakingId = jewelDetails?.id;
     Api.put('api/v1/jewel/update', {
       type: values.type,
-      jewelModel: values.jewelModel,
+      item: values.item,
       userId: values.aachari,
       netRate: values.netRate,
-      typeOfGold: values.typeOfGold,
-      deliveryDate: selectedDate,
+      advancePurity: values.advancePurity,
+      deliveryDate: values.selectedDeliveryDate
+        ? values.selectedDeliveryDate
+        : jewelDetails?.deliveryDate,
+      workAssignDate: values.selectedAssignDate
+        ? values.selectedAssignDate
+        : jewelDetails?.workAssignDate,
       status: values.status,
       jewelMakingId: jewelMakingId,
+      grossWeight: values.grossWeight,
+      netWeight: values.netWeight,
     }).then(res => {
       alert('Jewel Making Updated Successfully');
     });
@@ -139,12 +167,15 @@ export default function General(props) {
       <Formik
         initialValues={{
           type: jewelDetails?.type,
-          jewelModel: jewelDetails?.jewelModel,
+          item: jewelDetails?.item,
           aachari: jewelDetails?.aachariId?._id,
           netRate: jewelDetails?.netRate,
-          selectedDate: jewelDetails?.deliveryDate,
-          typeOfGold: jewelDetails?.typeOfGold,
+          selectedDeliveryDate: jewelDetails?.deliveryDate,
+          selectedAssignDate: jewelDetails?.workAssignDate,
+          advancePurity: jewelDetails?.advancePurity,
           status: jewelDetails?.status,
+          netWeight: jewelDetails?.netWeight,
+          grossWeight: jewelDetails?.grossWeight,
         }}
         validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
@@ -164,7 +195,7 @@ export default function General(props) {
             <ScrollView keyboardShouldPersistTaps="handled">
               {role === 'aachari' ? (
                 <View>
-                  <View style={styles.editSectionStyle}>
+                  <View style={styles.topEditSectionStyle}>
                     <Text style={styles.statusLabel}>Status</Text>
                     {/* <TouchableOpacity style={styles.editButton}> */}
                     <View style={styles.statusEditButton}>
@@ -176,13 +207,6 @@ export default function General(props) {
                   </View>
                   <View>
                     <View style={styles.contentMainView}>
-                      <Text style={styles.products}>{`Jewel\nModel`}</Text>
-                      <Text style={styles.contentLabel}>:</Text>
-                      <Text style={styles.labels}>
-                        {jewelDetails.jewelModel}
-                      </Text>
-                    </View>
-                    <View style={styles.contentMainView}>
                       <Text style={styles.products}>Name</Text>
                       <Text style={styles.contentLabel}>:</Text>
                       <Text style={styles.labels}>
@@ -190,10 +214,44 @@ export default function General(props) {
                       </Text>
                     </View>
                     <View style={styles.contentMainView}>
-                      <Text
-                        style={styles.products}>{`Net Rate\n(In grams)`}</Text>
+                      <Text style={styles.products}>Item</Text>
+                      <Text style={styles.contentLabel}>:</Text>
+                      <Text style={styles.labels}>{jewelDetails.item}</Text>
+                    </View>
+                    <View style={styles.contentMainView}>
+                      <Text style={styles.products}>Type Of Gold</Text>
+                      <Text style={styles.contentLabel}>:</Text>
+                      <Text style={styles.labels}>
+                        {jewelDetails.advancePurity}
+                      </Text>
+                    </View>
+                    <View style={styles.contentMainView}>
+                      <Text style={styles.products}>Gross Weight</Text>
+                      <Text style={styles.contentLabel}>:</Text>
+                      <Text style={styles.labels}>
+                        {jewelDetails.grossWeight}{' '}
+                      </Text>
+                    </View>
+                    <View style={styles.contentMainView}>
+                      <Text style={styles.products}>Net Weight</Text>
+                      <Text style={styles.contentLabel}>:</Text>
+                      <Text style={styles.labels}>
+                        {jewelDetails.netWeight}{' '}
+                      </Text>
+                    </View>
+                    <View style={styles.contentMainView}>
+                      <Text style={styles.products}>Net Rate</Text>
                       <Text style={styles.contentLabel}>:</Text>
                       <Text style={styles.labels}>{jewelDetails.netRate} </Text>
+                    </View>
+                    <View style={styles.contentMainView}>
+                      <Text style={styles.products}>Work Assign Date</Text>
+                      <Text style={styles.contentLabel}>:</Text>
+                      <Text style={styles.labels}>
+                        {moment(jewelDetails.workAssignDate).format(
+                          'DD MMM YYYY',
+                        )}
+                      </Text>
                     </View>
                     <View style={styles.contentMainView}>
                       <Text style={styles.products}>Delivery Date</Text>
@@ -202,13 +260,6 @@ export default function General(props) {
                         {moment(jewelDetails.deliveryDate).format(
                           'DD MMM YYYY',
                         )}
-                      </Text>
-                    </View>
-                    <View style={styles.contentMainView}>
-                      <Text style={styles.products}>Type Of Gold</Text>
-                      <Text style={styles.contentLabel}>:</Text>
-                      <Text style={styles.labels}>
-                        {jewelDetails.typeOfGold}
                       </Text>
                     </View>
                   </View>
@@ -243,6 +294,51 @@ export default function General(props) {
               ) : (
                 <View>
                   <KeyboardAvoidingView enabled>
+                    <Text style={styles.label}>Aachari Name</Text>
+                    <View style={styles.pickerSelectView}>
+                      <RNPickerSelect
+                        placeholder={{
+                          label: 'Select Aachari',
+                          value: null,
+                        }}
+                        style={{placeholder: {color: 'gray'}}}
+                        items={aachariData?.map(list => ({
+                          label: list?.name,
+                          value: list?.id,
+                        }))}
+                        onValueChange={(itemValue, itemIndex) => {
+                          setFieldValue('aachari', itemValue);
+                        }}
+                        name="aachari"
+                        value={values.aachari}
+                        useNativeAndroidPickerStyle={true}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.aachari}
+                      style={styles.errorText}>
+                      {touched.aachari && errors.aachari}
+                    </HelperText>
+
+                    <Text style={styles.label}>Item</Text>
+                    <View style={styles.sectionStyle}>
+                      <TextInput
+                        style={styles.inputStyle}
+                        placeholder="Item"
+                        name="item"
+                        onChangeText={handleChange('item')}
+                        onBlur={handleBlur('item')}
+                        value={values.item}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.item}
+                      style={styles.errorText}>
+                      {touched.item && errors.item}
+                    </HelperText>
+
                     <Text style={styles.label}>Type</Text>
                     <View style={styles.pickerSelectView}>
                       <RNPickerSelect
@@ -271,49 +367,73 @@ export default function General(props) {
                       {touched.type && errors.type}
                     </HelperText>
 
-                    <Text style={styles.label}>Jewel Model</Text>
-                    <View style={styles.sectionStyle}>
-                      <TextInput
-                        style={styles.inputStyle}
-                        placeholder="Jewel Model"
-                        name="jewelModel"
-                        onChangeText={handleChange('jewelModel')}
-                        onBlur={handleBlur('jewelModel')}
-                        value={values.jewelModel}
-                      />
-                    </View>
-                    <HelperText
-                      type="error"
-                      visible={errors.jewelModel}
-                      style={styles.errorText}>
-                      {touched.jewelModel && errors.jewelModel}
-                    </HelperText>
-
-                    <Text style={styles.label}>Aachari Name</Text>
+                    <Text style={styles.label}>Advance Purity</Text>
                     <View style={styles.pickerSelectView}>
                       <RNPickerSelect
                         placeholder={{
-                          label: 'Select Aachari',
+                          label: 'Select Advance Purity',
                           value: null,
+                          color: 'gray',
                         }}
                         style={{placeholder: {color: 'gray'}}}
-                        items={aachariData?.map(list => ({
-                          label: list?.name,
-                          value: list?.id,
-                        }))}
+                        items={[
+                          {label: 'Gold Bar', value: 'Gold Bar'},
+                          {label: 'Old Gold', value: 'Old Gold'},
+                          {label: 'Gold Ornament', value: 'Gold Ornament'},
+                          {label: 'Silver Bar', value: 'Silver Bar'},
+                          {label: 'Old Silver', value: 'Old Silver'},
+                          {label: 'Silver Ornament', value: 'Silver Ornament'},
+                          {label: 'Gold Bar 1', value: 'Gold Bar 1'},
+                        ]}
                         onValueChange={(itemValue, itemIndex) => {
-                          setFieldValue('aachari', itemValue);
+                          setFieldValue('advancePurity', itemValue);
                         }}
-                        name="aachari"
-                        value={values.aachari}
+                        name="advancePurity"
+                        value={values.advancePurity}
                         useNativeAndroidPickerStyle={true}
                       />
                     </View>
                     <HelperText
                       type="error"
-                      visible={errors.aachari}
+                      visible={errors.advancePurity}
                       style={styles.errorText}>
-                      {touched.aachari && errors.aachari}
+                      {touched.advancePurity && errors.advancePurity}
+                    </HelperText>
+
+                    <Text style={styles.label}>Gross Weight</Text>
+                    <View style={styles.sectionStyle}>
+                      <TextInput
+                        style={styles.inputStyle}
+                        placeholder="Gross Weight"
+                        name="grossWeight"
+                        onChangeText={handleChange('grossWeight')}
+                        onBlur={handleBlur('grossWeight')}
+                        value={values.grossWeight}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.grossWeight}
+                      style={styles.errorText}>
+                      {touched.grossWeight && errors.grossWeight}
+                    </HelperText>
+
+                    <Text style={styles.label}>Net Weight</Text>
+                    <View style={styles.sectionStyle}>
+                      <TextInput
+                        style={styles.inputStyle}
+                        placeholder="Net Weight"
+                        name="netWeight"
+                        onChangeText={handleChange('netWeight')}
+                        onBlur={handleBlur('netWeight')}
+                        value={values.netWeight}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.netWeight}
+                      style={styles.errorText}>
+                      {touched.netWeight && errors.netWeight}
                     </HelperText>
 
                     <Text style={styles.label}>Net Rate</Text>
@@ -334,11 +454,11 @@ export default function General(props) {
                       {touched.netRate && errors.netRate}
                     </HelperText>
 
-                    <Text style={styles.label}>Delivery Date</Text>
+                    <Text style={styles.label}>Work Assign Date</Text>
                     <View style={styles.panSectionStyle}>
                       <TouchableOpacity
                         style={styles.dateInputStyle}
-                        onPress={showDatePicker}>
+                        onPress={showAssignDatePicker}>
                         <IconCalendar
                           name="calendar"
                           size={22}
@@ -346,7 +466,7 @@ export default function General(props) {
                         />
                         <Text
                           style={
-                            !selectedDate
+                            !selectedAssignDate
                               ? {paddingLeft: 10, color: 'black', fontSize: 15}
                               : {
                                   paddingLeft: 10,
@@ -355,42 +475,70 @@ export default function General(props) {
                                 }
                           }>
                           {` ${
-                            selectedDate
-                              ? moment(selectedDate).format('DD MMM YYYY')
-                              : jewelDetails?.deliveryDate
-                              ? moment(jewelDetails?.deliveryDate).format(
+                            selectedAssignDate
+                              ? moment(selectedAssignDate).format('DD MMM YYYY')
+                              : jewelDetails?.workAssignDate
+                              ? moment(jewelDetails?.workAssignDate).format(
                                   'DD MMM YYYY',
                                 )
-                              : 'Select date'
+                              : 'Select Work Assign date'
                           }`}
                         </Text>
                         <DateTimePickerModal
-                          isVisible={isDatePickerVisible}
+                          isVisible={isAssignDatePickerVisible}
                           mode="date"
-                          onConfirm={handleDateConfirm}
-                          onCancel={hideDatePicker}
-                          value={(values.selectedDate = selectedDate)}
+                          onConfirm={handleAssignDateConfirm}
+                          onCancel={hideAssignDatePicker}
+                          value={
+                            (values.selectedAssignDate = selectedAssignDate)
+                          }
                         />
                       </TouchableOpacity>
                     </View>
 
-                    <Text style={styles.label}>Type Of Gold</Text>
-                    <View style={styles.sectionStyle}>
-                      <TextInput
-                        style={styles.inputStyle}
-                        placeholder="Type Of Gold"
-                        name="typeOfGold"
-                        onChangeText={handleChange('typeOfGold')}
-                        onBlur={handleBlur('typeOfGold')}
-                        value={values.typeOfGold}
-                      />
+                    <Text style={styles.label}>Delivery Date</Text>
+                    <View style={styles.panSectionStyle}>
+                      <TouchableOpacity
+                        style={styles.dateInputStyle}
+                        onPress={showDeliveryDatePicker}>
+                        <IconCalendar
+                          name="calendar"
+                          size={22}
+                          color="#0D59A9"
+                        />
+                        <Text
+                          style={
+                            !selectedDeliveryDate
+                              ? {paddingLeft: 10, color: 'black', fontSize: 15}
+                              : {
+                                  paddingLeft: 10,
+                                  color: 'black',
+                                  fontSize: 15,
+                                }
+                          }>
+                          {` ${
+                            selectedDeliveryDate
+                              ? moment(selectedDeliveryDate).format(
+                                  'DD MMM YYYY',
+                                )
+                              : jewelDetails?.deliveryDate
+                              ? moment(jewelDetails?.deliveryDate).format(
+                                  'DD MMM YYYY',
+                                )
+                              : 'Select Delivery date'
+                          }`}
+                        </Text>
+                        <DateTimePickerModal
+                          isVisible={isDeliveryDatePickerVisible}
+                          mode="date"
+                          onConfirm={handleDeliveryDateConfirm}
+                          onCancel={hideDeliveryDatePicker}
+                          value={
+                            (values.selectedDeliveryDate = selectedDeliveryDate)
+                          }
+                        />
+                      </TouchableOpacity>
                     </View>
-                    <HelperText
-                      type="error"
-                      visible={errors.typeOfGold}
-                      style={styles.errorText}>
-                      {touched.typeOfGold && errors.typeOfGold}
-                    </HelperText>
 
                     <Text style={styles.label}>Status</Text>
                     <View style={styles.pickerSelectView}>
@@ -470,7 +618,7 @@ export default function General(props) {
 }
 
 const styles = StyleSheet.create({
-  mainView: {flex: 1},
+  mainView: {flex: 1, backgroundColor: 'white'},
   mainViewSec: {paddingTop: 10, paddingBottom: 5},
   label: {
     fontWeight: '500',
@@ -486,8 +634,9 @@ const styles = StyleSheet.create({
     padding: 10,
     paddingLeft: 0,
     paddingTop: 0,
+    paddingBottom: 0,
   },
-    panSectionStyle: {
+  panSectionStyle: {
     width: '100%',
     padding: 20,
     paddingTop: 3,
@@ -556,6 +705,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     flexDirection: 'row',
     padding: 20,
+    paddingBottom: 5,
   },
   editSectionStyle: {
     width: '70%',
@@ -563,6 +713,16 @@ const styles = StyleSheet.create({
     padding: 19,
     paddingBottom: 2,
     paddingTop: 10,
+    justifyContent: 'center',
+    alignSelf: 'flex-end',
+    alignItems: 'flex-end',
+  },
+  topEditSectionStyle: {
+    width: '70%',
+    borderRadius: 10,
+    padding: 19,
+    paddingBottom: 2,
+    paddingTop: 0,
     justifyContent: 'center',
     alignSelf: 'flex-end',
     alignItems: 'flex-end',

@@ -22,22 +22,17 @@ export default function EmployeeList({navigation}) {
   const [refreshing, setRefreshing] = useState(false);
   const [loadMore, setLoadMore] = useState(false);
   const [limit, setLimit] = useState(10);
-
-
+  
   const role = EMPLOYEE;
 
   const getEmployeeData = values => {
-    Api.get(`api/v1/user/employee/list`, {
-      params: {
-        text: values,
-        role: role,
-      },
-    }).then(res => {
+    console.log('first api ');
+    Api.get(`api/v1/user/employee/list`).then(res => {
       const employeeData = res?.data?.userData;
-      setEmployeeData(...employeeData);
+      console.log('res.data', res.data.userData)
+      setEmployeeData(res.data.userData);
       setIsLoading(false);
       setRefreshing(false);
-      setLoadMore(false);
     });
   };
 
