@@ -49,7 +49,7 @@ export default function EditTechnician(props) {
     // address: yup.string().required('Address is required'),
     typeOfService: yup.string().required('Service is required'),
     remarks: yup.string().required('Remarks is required'),
-    warrenty: yup.string().required('Warrenty is required'),
+    warranty: yup.string().required('Warranty is required'),
   });
 
   //Date
@@ -105,7 +105,7 @@ export default function EditTechnician(props) {
           // address: technicianData?.address,
           typeOfService: technicianData?.typeOfService,
           nextDueDate: technicianData?.nextDueDate,
-          warrenty: technicianData?.warrenty,
+          warranty: technicianData?.warranty,
           remarks: technicianData?.remarks,
         }}
         validationSchema={errorHandlingSchema}
@@ -260,22 +260,22 @@ export default function EditTechnician(props) {
                     {touched.nextDueDate && errors.nextDueDate}
                   </HelperText>
 
-                  <Text style={styles.label}>warrenty/Insurence</Text>
+                  <Text style={styles.label}>warranty/Insurance</Text>
                   <View style={styles.sectionStyle}>
                     <TextInput
                       style={styles.inputStyle}
-                      placeholder="warrenty/Insurence"
-                      name="warrenty"
-                      onChangeText={handleChange('warrenty')}
-                      onBlur={handleBlur('warrenty')}
-                      value={values.warrenty}
+                      placeholder="warranty/Insurance"
+                      name="warranty"
+                      onChangeText={handleChange('warranty')}
+                      onBlur={handleBlur('warranty')}
+                      value={values.warranty}
                     />
                   </View>
                   <HelperText
                     type="error"
-                    visible={errors.warrenty}
+                    visible={errors.warranty}
                     style={styles.errorText}>
-                    {touched.warrenty && errors.warrenty}
+                    {touched.warranty && errors.warranty}
                   </HelperText>
 
                   {/* <Text style={styles.addressLabel}>Address</Text>

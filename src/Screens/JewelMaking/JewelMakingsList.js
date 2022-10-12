@@ -86,13 +86,11 @@ export default function JewelMakingsList(props) {
                         })
                       }>
                       <View>
-                        <Text style={styles.cardLeftText}>Aachari name</Text>
-                        <Text style={styles.cardLeftText}>Item</Text>
-                        <Text style={styles.cardLeftText}>
-                          Work Assign Date
-                        </Text>
+                        <Text style={styles.cardLeftText}>Jewellery Model</Text>
+                        <Text style={styles.cardLeftText}>Name</Text>
                         <Text style={styles.cardLeftText}>Delivery Date</Text>
                         <Text style={styles.cardLeftText}>Status</Text>
+                        <Text style={styles.cardLeftText}>Type</Text>
                       </View>
                       <View style={{padding: 10}}>
                         <Text style={styles.colonStyle}> :</Text>
@@ -113,6 +111,7 @@ export default function JewelMakingsList(props) {
                           {moment(list?.deliveryDate).format('DD MMM YYYY')}
                         </Text>
                         <Text style={styles.cardRightText}>{list?.status}</Text>
+                        <Text style={styles.cardRightText}>{list?.type}</Text>
                       </View>
                     </TouchableOpacity>
                   </Card>
@@ -142,7 +141,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     elevation: 10,
     width: '85%',
-    height: 175,
+    height: 170,
     margin: 10,
   },
   cardLeftText: {padding: 7, paddingLeft: 15, fontSize: 14, fontWeight: 'bold'},

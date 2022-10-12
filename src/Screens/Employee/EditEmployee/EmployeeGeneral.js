@@ -560,11 +560,7 @@ export default function EmployeeGeneral(props) {
                       underlineColor="transparent"
                       style={styles.inputStyle}
                       placeholder="Enter Salary"
-                      placeholderTextColor="gray"
-                      theme={{
-                        roundness: 5,
-                        colors: 'black',
-                      }}
+                      keyboardType='numeric'
                     />
                   </View>
                   <HelperText
@@ -586,11 +582,6 @@ export default function EmployeeGeneral(props) {
                       underlineColor="transparent"
                       style={styles.inputStyle}
                       placeholder="Enter Bike Details"
-                      placeholderTextColor="gray"
-                      theme={{
-                        roundness: 5,
-                        colors: 'black',
-                      }}
                     />
                   </View>
                   <HelperText
@@ -691,7 +682,7 @@ export default function EmployeeGeneral(props) {
                         mode="date"
                         onConfirm={ReliveDateConfirm}
                         onCancel={hideReliveDatePicker}
-                        value={(values.relievingDate = relievingDate)}
+                        value={values.relievingDate }
                       />
                     </TouchableOpacity>
                   </View>

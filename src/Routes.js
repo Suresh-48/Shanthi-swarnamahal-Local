@@ -26,9 +26,12 @@ import EmployeesList from './Screens/Employee/EmployeesList';
 import CustomDrawer from './CustomDrawer';
 import Settings from './Screens/Settings/Index';
 import HomeScreen from './Screens/HomeScreen/Index';
-import ProductInward from './Screens/Inward/ProductInward';
-import ProductInwardList from './Screens/Inward/ProductInwardList.js';
-import ProductInwardDetails from './Screens/Inward/ProductInwardDetails.js';
+import CreateInwardProduct from './Screens/Inward/CreateInwardProduct.js';
+import CreateInwardProductBilling from './Screens/Inward/CreateInwardProductBilling.js';
+import InwardProductList from './Screens/Inward/InwardProductList.js';
+import InwardProductBillingList from './Screens/Inward/InwardProductBillingList.js';
+import EditProductInwardBillingDetails from './Screens/Inward/EditProductInwardBillingDetails.js';
+import EditInwardProduct from './Screens/Inward/EditInwardProduct.js';
 import UserCreation from './Screens/UserCreation';
 import EmployeeGeneral from './Screens/Employee/EditEmployee/EmployeeGeneral';
 import EmployeeAttachment from './Screens/Employee/EditEmployee/EmployeeAttachment';
@@ -51,6 +54,10 @@ import StatusOpen from './Screens/JewelMaking/JewelStatus/StatusOpen';
 import StatusInprogress from './Screens/JewelMaking/JewelStatus/StatusInprogress';
 import StatusReview from './Screens/JewelMaking/JewelStatus/StatusReview';
 import StatusCompleted from './Screens/JewelMaking/JewelStatus/StatusCompleted';
+import CreateOutwardProduct from './Screens/Outward/CreateOutwardProduct';
+import ProductOutwardList from './Screens/Outward/ProductOutwardList';
+import EditOutwardProduct from './Screens/Outward/EditOutwardProduct';
+import OutwardProductReport from './Screens/Outward/OutwardProductReport';
 
 const Drawer = createDrawerNavigator();
 
@@ -242,7 +249,7 @@ function EditAttendanceTabRoot(props) {
     <Tab.Navigator
       initialRouteName="edit_attendance"
       screenOptions={{
-        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
+        tabBarLabelStyle: {fontSize: 12, fontWeight: 'bold'},
         tabBarStyle: {backgroundColor: '#0D59A9'},
         tabBarActiveTintColor: '#fff',
         tabBarIndicatorStyle: {
@@ -270,6 +277,67 @@ function EditAttendanceTabRoot(props) {
           title: 'Leaves',
         }}>
         {() => <EmployeeLeave {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
+function ProductInwardTabRoot(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="product_inward_list"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="inward_product_list"
+        options={{
+          title: 'Products',
+        }}>
+        {() => <InwardProductList {...props} />}
+      </Tab.Screen>
+
+      <Tab.Screen
+        name="inward_product_billing_list"
+        options={{
+          title: 'Billings',
+        }}>
+        {() => <InwardProductBillingList {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
+
+function EditOutwardProductTabRoot(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="edit_outward_product_details"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="edit_outward_product"
+        options={{
+          title: 'General',
+        }}>
+        {() => <EditOutwardProduct {...props} />}
+      </Tab.Screen>
+
+      <Tab.Screen
+        name="outward_product_report"
+        options={{
+          title: 'Reports',
+        }}>
+        {() => <OutwardProductReport {...props} />}
       </Tab.Screen>
     </Tab.Navigator>
   );
@@ -397,7 +465,7 @@ function DrawerRoot(props) {
   ) : (
     <Drawer.Navigator
       drawerContent={props => <CustomDrawer {...props} />}
-      initialRouteName="home_screen"
+      initialRouteName="product_outward_list"
       screenOptions={{
         drawerActiveBackgroundColor: '#0D59A9',
         drawerActiveTintColor: '#fff',
@@ -531,7 +599,7 @@ function DrawerRoot(props) {
       <Drawer.Screen
         name="product_inward_list"
         options={{
-          title: 'Product Inward List',
+          title: 'Inward Products',
           headerStyle: {
             backgroundColor: '#0D59A9',
           },
@@ -543,8 +611,26 @@ function DrawerRoot(props) {
             </View>
           ),
         }}
-        component={ProductInwardList}
+        component={ProductInwardTabRoot}
       />
+      <Drawer.Screen
+        name="product_outward_list"
+        options={{
+          title: 'Outward Products',
+          headerStyle: {
+            backgroundColor: '#0D59A9',
+          },
+          headerTintColor: '#fff',
+          drawerLabel: 'Outward',
+          drawerIcon: ({color}) => (
+            <View style={styles.iconWidth}>
+              <IconUser name="box" size={20} color={color} />
+            </View>
+          ),
+        }}
+        component={ProductOutwardList}
+      />
+
       <Drawer.Screen
         name="user_creation"
         options={{
@@ -678,7 +764,19 @@ function Routes() {
             },
             headerTintColor: '#fff',
           }}
-          component={ProductInward}
+          component={CreateInwardProduct}
+        />
+        <Stack.Screen
+          name="create_inward_product_billing"
+          options={{
+            title: 'Create Product Billing',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={CreateInwardProductBilling}
         />
         <Stack.Screen
           name="product_inward_details"
@@ -690,7 +788,19 @@ function Routes() {
             },
             headerTintColor: '#fff',
           }}
-          component={ProductInwardDetails}
+          component={EditInwardProduct}
+        />
+        <Stack.Screen
+          name="edit_product_inward_billing_details"
+          options={{
+            title: 'Edit Billing Details',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={EditProductInwardBillingDetails}
         />
         <Stack.Screen
           name="edit_employee_tab_root"
@@ -801,6 +911,31 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={JewelStatusTabRoot}
+        />
+        <Stack.Screen
+          name="edit_outward_tab_root"
+          options={{
+            title: 'Edit Outward Product',
+
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={EditOutwardProductTabRoot}
+        />
+        <Stack.Screen
+          name="create_outward_product"
+          options={{
+            title: 'Create Outward Product',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={CreateOutwardProduct}
         />
       </Stack.Navigator>
     </NavigationContainer>

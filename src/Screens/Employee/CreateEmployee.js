@@ -527,15 +527,11 @@ export default function CreateEmployee(props) {
                       onBlur={handleBlur('salary')}
                       value={values.salary}
                       mode="outlined"
-                      numberOfLines={5}
                       underlineColor="transparent"
                       style={styles.inputStyle}
                       placeholder="Enter Salary"
                       placeholderTextColor="gray"
-                      theme={{
-                        roundness: 5,
-                        colors: 'black',
-                      }}
+                      keyboardType='numeric'
                     />
                   </View>
                   <HelperText
@@ -553,15 +549,9 @@ export default function CreateEmployee(props) {
                       onBlur={handleBlur('bikeDetails')}
                       value={values.bikeDetails}
                       mode="outlined"
-                      numberOfLines={5}
                       underlineColor="transparent"
                       style={styles.inputStyle}
                       placeholder="Enter Bike Details"
-                      placeholderTextColor="gray"
-                      theme={{
-                        roundness: 5,
-                        colors: 'black',
-                      }}
                     />
                   </View>
                   <HelperText
