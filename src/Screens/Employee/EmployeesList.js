@@ -15,6 +15,7 @@ import {Card} from 'react-native-paper';
 import Api from '../../Api';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 import {EMPLOYEE} from '../../Constants/role';
+import { LocalNotification } from '../../Services/LocalPushController';
 
 export default function EmployeeList({navigation}) {
   const [employeeData, setEmployeeData] = useState([]);
@@ -64,6 +65,11 @@ export default function EmployeeList({navigation}) {
     }
   };
 
+
+  const handleButtonPress=()=>{
+    LocalNotification();
+  }
+
   useEffect(() => {
     getEmployeeData();
   }, []);
@@ -77,11 +83,12 @@ export default function EmployeeList({navigation}) {
           <View style={styles.topMain}>
             <View style={styles.editSectionStyle}>
               <TouchableOpacity
-                onPress={() =>
-                  navigation.navigate('create_employee', {
-                    role: role,
-                  })
-                }
+                // onPress={() =>
+                //   navigation.navigate('create_employee', {
+                //     role: role,
+                //   })
+                // }
+                onPress={()=>handleButtonPress()}
                 style={styles.editButton}>
                 <Text style={styles.createButtonText}>Create</Text>
               </TouchableOpacity>
