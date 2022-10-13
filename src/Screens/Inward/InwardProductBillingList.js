@@ -7,6 +7,7 @@ import {
   KeyboardAvoidingView,
   TouchableOpacity,
   FlatList,
+  Image,
 } from 'react-native';
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
@@ -15,15 +16,6 @@ export default function InwardProductBillingList({navigation}) {
   const [productBillingData, setProductBillingData] = useState([]);
 
   const isFocused = useIsFocused();
-
-  const randomHex = () => {
-    let letters = '456789ABCDE';
-    let color = '#';
-    for (let i = 0; i < 6; i++) {
-      color += letters[Math.floor(Math.random() * 11)];
-    }
-    return color;
-  };
 
   useEffect(() => {
     if (isFocused) {
@@ -49,7 +41,7 @@ export default function InwardProductBillingList({navigation}) {
           <TouchableOpacity
             onPress={() => navigation.navigate('create_inward_product_billing')}
             style={styles.editButton}>
-            <Text style={styles.createButtonText}>Create Billings</Text>
+            <Text style={styles.createButtonText}>Create</Text>
           </TouchableOpacity>
         </View>
         <View style={styles.ContainerExplore}>
@@ -73,14 +65,42 @@ export default function InwardProductBillingList({navigation}) {
                       alignItems: 'center',
                       justifyContent: 'center',
                       alignContent: 'center',
-                      backgroundColor: randomHex(),
                       borderRadius: 5,
                     }}>
-                    <Text style={styles.CardText}> {item.key} </Text>
+                    <View style={styles.imageCard}>
+                      <Image
+                        source={{uri: item.value.imageUrl}}
+                        style={styles.imageView}
+                      />
+                    </View>
+
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        width: '100%',
+                        justifyContent: 'space-between',
+                        margin: 1,
+                      }}>
+                      <View style={{flexDirection: 'row', paddingLeft: 10}}>
+                        <Text style={styles.cardLeftText}>Product Name</Text>
+                        <Text style={styles.colonStyle}>:</Text>
+                        <Text style={styles.cardRightText}>
+                          {item.value.productId.productName}
+                        </Text>
+                      </View>
+
+                      <View style={{flexDirection: 'row', paddingRight: 10}}>
+                        <Text style={styles.cardRightText}></Text>
+                        <Text style={styles.cardLeftText}>Quantity</Text>
+                        <Text style={styles.colonStyle}>:</Text>
+                        <Text style={styles.cardRightText}>
+                          {item.value.quantity}
+                        </Text>
+                      </View>
+                    </View>
                   </TouchableOpacity>
                 </View>
               )}
-              numColumns={2}
             />
           </KeyboardAvoidingView>
         </View>
@@ -104,16 +124,18 @@ const styles = StyleSheet.create({
     alignContent: 'center',
   },
   CardText: {
-    color: '#fff',
-    padding: 5,
-    fontSize: 20,
+    color: '#000000',
+    padding: 2,
+    fontSize: 12,
     fontWeight: 'bold',
   },
   cardAlign: {
     flex: 1,
+    backgroundColor: 'white',
+    elevation: 18,
     justifyContent: 'center',
     alignItems: 'center',
-    height: 120,
+    height: 190,
     margin: 10,
     borderRadius: 5,
   },
@@ -142,4 +164,28 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 15,
   },
+  imageCard: {
+    borderRadius: 14,
+    width: '99%',
+    height: '85%',
+    alignSelf: 'center',
+  },
+  imageView: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 5,
+  },
+  cardLeftText: {
+    padding: 2,
+    paddingRight: 0,
+    fontSize: 15,
+    fontWeight: 'bold',
+  },
+  colonStyle: {
+    padding: 2,
+    paddingLeft: 2,
+    fontSize: 15,
+    fontWeight: 'bold',
+  },
+  cardRightText: {padding: 2, paddingLeft: 1, fontSize: 14},
 });
