@@ -32,8 +32,6 @@ export default function OutwardProductReport(props) {
     useState(false);
   const [selectedToDate, setSelectedToDate] = useState('');
   const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
-  const [workingDays, setWorkingDays] = useState();
-  const [leaveDays, setLeaveDays] = useState();
 
   const header = ['Date', 'Product Name', 'Quantity', 'Balance Quantity'];
 
@@ -84,17 +82,15 @@ export default function OutwardProductReport(props) {
         productId: productId,
       },
     }).then(res => {
-      console.log('res....', res.data);
       setData(res.data.productData);
     });
   };
   let productData = data?.map(list => {
-    console.log('list....', list);
     return [
       moment(list?.date).format('DD MMM YYYY'),
       list?.productId?.productName,
-      list?.quantity,
-      list?.productId?.quantity,
+      list?.outwardQty,
+      list?.balanceQty,
     ];
   });
 

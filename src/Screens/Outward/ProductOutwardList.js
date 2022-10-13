@@ -7,6 +7,7 @@ import {
   KeyboardAvoidingView,
   TouchableOpacity,
   FlatList,
+  Image,
 } from 'react-native';
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
@@ -32,7 +33,7 @@ export default function ProductOutwardList({navigation}) {
   }, [isFocused]);
 
   const getOutwardProductList = () => {
-    Api.get('/api/v1/outward/product/list').then(res => {
+    Api.get('/api/v1/inward/product/list').then(res => {
       setProductData(res.data.data);
     });
   };
@@ -45,13 +46,6 @@ export default function ProductOutwardList({navigation}) {
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.scrollStyle}>
-        <View style={styles.editSectionStyle}>
-          <TouchableOpacity
-            onPress={() => navigation.navigate('create_outward_product')}
-            style={styles.editButton}>
-            <Text style={styles.createButtonText}>Create</Text>
-          </TouchableOpacity>
-        </View>
         <View style={styles.ContainerExplore}>
           <KeyboardAvoidingView enabled>
             <FlatList
@@ -60,7 +54,7 @@ export default function ProductOutwardList({navigation}) {
                 <View style={styles.cardAlign}>
                   <TouchableOpacity
                     onPress={() =>
-                      navigation.navigate('edit_outward_tab_root', {
+                      navigation.navigate('create_outward_product', {
                         product: item.value,
                       })
                     }
@@ -70,14 +64,24 @@ export default function ProductOutwardList({navigation}) {
                       alignItems: 'center',
                       justifyContent: 'center',
                       alignContent: 'center',
-                      backgroundColor: randomHex(),
                       borderRadius: 5,
                     }}>
-                    <Text style={styles.CardText}> {item.key} </Text>
+                    <Image
+                      source={{uri: item.value.productId.imageUrl}}
+                      style={styles.imageView}
+                    />
+
+                    <View
+                      style={{
+                        position: 'absolute',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}>
+                      <Text style={styles.CardText}> {item.key} </Text>
+                    </View>
                   </TouchableOpacity>
                 </View>
               )}
-              numColumns={2}
             />
           </KeyboardAvoidingView>
         </View>
@@ -101,7 +105,7 @@ const styles = StyleSheet.create({
     alignContent: 'center',
   },
   CardText: {
-    color: '#fff',
+    color: 'black',
     padding: 5,
     fontSize: 20,
     fontWeight: 'bold',
@@ -110,49 +114,14 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    height: 120,
+    height: 190,
     margin: 10,
     borderRadius: 5,
   },
-  skipButton: {
-    width: '90%',
-    backgroundColor: '#2348AB',
-    borderRadius: 10,
-    height: 50,
-    justifyContent: 'flex-end',
-    alignSelf: 'flex-end',
-    marginRight: 20,
-    marginBottom: 20,
-  },
-  skipText: {
-    flex: 1,
-    color: '#fff',
-    padding: 10,
-    fontSize: 22,
-    textAlign: 'center',
-  },
-  editSectionStyle: {
-    width: '70%',
-    borderRadius: 10,
-    padding: 19,
-    paddingBottom: 2,
-    paddingTop: 10,
-    justifyContent: 'center',
-    alignSelf: 'flex-end',
-    alignItems: 'flex-end',
-  },
-  editButton: {
-    backgroundColor: '#0D59A9',
-    width: 150,
-    height: 40,
+  imageView: {
+    width: '100%',
+    height: '100%',
     borderRadius: 5,
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  createButtonText: {
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 15,
+    opacity: 0.4,
   },
 });
