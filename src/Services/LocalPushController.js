@@ -1,40 +1,39 @@
-import PushNotification from 'react-native-push-notification';
-
+import PushNotification, {Importance} from 'react-native-push-notification';
 PushNotification.configure({
+  // (required) Called when a remote or local notification is opened or received
   onNotification: function (notification) {
-    console.log('Local Notification', notification);
+    console.log('LOCAL NOTIFICATION ==>', notification);
   },
+
   popInitialNotification: true,
   requestPermissions: true,
 });
-
 PushNotification.createChannel(
   {
-    channelId: 'channel-id',
-    channelName: 'my channel',
-    playSound: true,
-    soundName: 'default',
-    // importance: 'default',
-    vibrate: true,
-    vibration: 1000,
+    channelId: '1234', // (required)
+    channelName: 'My channel', // (required)
+    channelDescription: 'A channel to categorise your notifications', // (optional) default: undefined.
+    playSound: false, // (optional) default: true
+    soundName: 'default', // (optional) See `soundName` parameter of `localNotification` function
+    importance: Importance.HIGH, // (optional) default: Importance.HIGH. Int value of the Android notification importance
+    vibrate: true, // (optional) default: true. Creates the default vibration patten if true.
   },
-  created => console.log(`channel created ${created}`),
+  created => console.log(`createChannel returned '${created}'`), // (optional) callback returns whether the channel was created, false means it already existed.
 );
-
 export const LocalNotification = () => {
   PushNotification.localNotification({
-    channelId: 'channel-id',
-    channelName: 'my channel',
-    autoCancel:true,
-    bigText:"This is Shanthi Swarna Mahal notification Demo testing, it will shown when expanded",
-    subText:"Shanthi Swarna Mahal",
-    title:"Shanthi Swarna Mahal Title",
-    message:"Hey, Expand me !!!",
+    channelId: '1234',
+    autoCancel: true,
+    bigText:
+      'This is local notification demo in React Native app. Only shown, when expanded.',
+    subText: 'Local Notification Demo',
+    title: 'Local Notification Title',
+    message: 'Expand me to see more',
+    vibrate: true,
+    vibration: 300,
     playSound: true,
     soundName: 'default',
-    vibrate: true,
-    vibration: 1000,
-    // importance:'default'
-    // actions:'[Yes,No]',
+    actions: '["Yes", "No"]',
   });
 };
+

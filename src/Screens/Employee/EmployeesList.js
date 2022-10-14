@@ -15,7 +15,6 @@ import {Card} from 'react-native-paper';
 import Api from '../../Api';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 import {EMPLOYEE} from '../../Constants/role';
-import { LocalNotification } from '../../Services/LocalPushController';
 
 export default function EmployeeList({navigation}) {
   const [employeeData, setEmployeeData] = useState([]);
@@ -28,10 +27,8 @@ export default function EmployeeList({navigation}) {
   const role = EMPLOYEE;
 
   const getEmployeeData = values => {
-    console.log('first api ');
     Api.get(`api/v1/user/employee/list`).then(res => {
       const employeeData = res?.data?.userData;
-      console.log('res.data', res.data.userData)
       setEmployeeData(res.data.userData);
       setIsLoading(false);
       setRefreshing(false);
@@ -65,11 +62,6 @@ export default function EmployeeList({navigation}) {
     }
   };
 
-
-  const handleButtonPress=()=>{
-    LocalNotification();
-  }
-
   useEffect(() => {
     getEmployeeData();
   }, []);
@@ -83,12 +75,11 @@ export default function EmployeeList({navigation}) {
           <View style={styles.topMain}>
             <View style={styles.editSectionStyle}>
               <TouchableOpacity
-                // onPress={() =>
-                //   navigation.navigate('create_employee', {
-                //     role: role,
-                //   })
-                // }
-                onPress={()=>handleButtonPress()}
+                onPress={() =>
+                  navigation.navigate('create_employee', {
+                    role: role,
+                  })
+                }
                 style={styles.editButton}>
                 <Text style={styles.createButtonText}>Create</Text>
               </TouchableOpacity>
