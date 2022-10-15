@@ -174,6 +174,7 @@ export default function CreateOutwardProduct(props) {
                       onChangeText={handleChange('quantity')}
                       onBlur={handleBlur('quantity')}></TextInput>
                   </View>
+
                   <Text
                     type="error"
                     style={styles.errorText}
