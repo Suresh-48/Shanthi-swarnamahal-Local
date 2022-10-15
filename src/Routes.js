@@ -465,7 +465,7 @@ function DrawerRoot(props) {
   ) : (
     <Drawer.Navigator
       drawerContent={props => <CustomDrawer {...props} />}
-      initialRouteName="product_outward_list"
+      initialRouteName="home_screen"
       screenOptions={{
         drawerActiveBackgroundColor: '#0D59A9',
         drawerActiveTintColor: '#fff',
@@ -682,7 +682,7 @@ function Routes() {
   });
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="drawer_root">
+      <Stack.Navigator initialRouteName="get_started">
         <Stack.Screen
           name="get_started"
           options={{

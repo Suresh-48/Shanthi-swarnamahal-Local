@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react';
-import PushNotification, { Importance } from 'react-native-push-notification';
+import React, {useEffect} from 'react';
+import {View, Text} from 'react-native';
+import PushNotification, {Importance} from 'react-native-push-notification';
 
 const RemotePushController = () => {
   useEffect(() => {
@@ -15,12 +16,11 @@ const RemotePushController = () => {
     // (optional) callback returns whether the channel was created, false means it already existed.
     PushNotification.configure({
       // (optional) Called when Token is generated (iOS and Android)
-      onRegister: function (token) {
-      },
+      onRegister: function (token) {},
 
       // (required) Called when a remote or local notification is opened or received
       onNotification: function (notification) {
-        console.log('REMOTE NOTIFICATION ==>', notification.message);
+        console.log('REMOTE NOTIFICATION ==>', notification);
         // process the notification here
         PushNotification.localNotification({
           channelId: '1234',
@@ -30,12 +30,14 @@ const RemotePushController = () => {
           // subText: 'Local Notification Demo',
           // title: 'notification.data.message',
           // message: notification.message,
-          message:notification.message,
-          title:"Shanthi Swarna Mahal",
+          message: notification.message,
+          title: "Shanthi Swarna Mahal...!!!",
           vibrate: true,
           vibration: 300,
           playSound: true,
           soundName: 'default',
+          smallIcon:"ic_launcher",
+          largeIcon:"ic_launcher"
           // actions: '["Yes", "No"]',
         });
       },

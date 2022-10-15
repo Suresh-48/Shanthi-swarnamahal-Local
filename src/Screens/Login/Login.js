@@ -17,7 +17,6 @@ import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from '../../Api.js';
 import EyeIcon from 'react-native-vector-icons/FontAwesome5';
-import messaging from '@react-native-firebase/messaging';
 
 export default function Login({navigation}) {
   const [passwordShown, setPasswordShown] = useState(false);
@@ -46,13 +45,10 @@ export default function Login({navigation}) {
     setPasswordShown(!passwordShown);
   };
 
-  const loginSubmit = async (values,{resetForm}) => {
-    await messaging().registerDeviceForRemoteMessages();
-    const fcmToken = await messaging().getToken();
+  const loginSubmit = async (values, {resetForm}) => {
     Api.post('api/v1/user/login', {
       phone: values.phone,
       password: values.password,
-      fcmToken:fcmToken,
     })
       .then(async response => {
         const data = response?.data;
@@ -66,7 +62,7 @@ export default function Login({navigation}) {
 
           await AsyncStorage.multiSet([userId, name, email, phone, role]);
           navigation.navigate('drawer_root', {role: data?.user?.role});
-          resetForm({values:''})
+          resetForm({values: ''});
         }
       })
       .catch(error => {
@@ -91,7 +87,7 @@ export default function Login({navigation}) {
             password: '',
           }}
           validationSchema={loginSchema}
-          onSubmit={(values,{resetForm}) => loginSubmit(values,{resetForm})}>
+          onSubmit={(values, {resetForm}) => loginSubmit(values, {resetForm})}>
           {({
             handleChange,
             handleBlur,
