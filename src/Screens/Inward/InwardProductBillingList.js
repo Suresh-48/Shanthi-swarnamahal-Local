@@ -8,12 +8,16 @@ import {
   TouchableOpacity,
   FlatList,
   Image,
+  TextInput,
 } from 'react-native';
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
+import IconUser from 'react-native-vector-icons/FontAwesome5';
 
 export default function InwardProductBillingList({navigation}) {
   const [productBillingData, setProductBillingData] = useState([]);
+  const [billingData, setBillingData] = useState([]);
+  const [searchValue, setSearchValue] = useState('');
 
   const isFocused = useIsFocused();
 
@@ -25,8 +29,19 @@ export default function InwardProductBillingList({navigation}) {
 
   const getProductBillingData = () => {
     Api.get('/api/v1/inward/product/billing/list').then(res => {
-      setProductBillingData(res.data.data);
+      setProductBillingData(res?.data?.data);
+      setBillingData(res?.data?.data);
     });
+  };
+
+  const searchFilterFunction = text => {
+    const newData = billingData.filter(item => {
+      const itemData = `${item.productId?.productName.toUpperCase()}`;
+      const textData = text.toUpperCase();
+
+      return itemData.indexOf(textData) > -1;
+    });
+    setProductBillingData(newData);
   };
 
   let productBilling = productBillingData?.map(list => {
@@ -37,12 +52,28 @@ export default function InwardProductBillingList({navigation}) {
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.scrollStyle}>
-        <View style={styles.editSectionStyle}>
-          <TouchableOpacity
-            onPress={() => navigation.navigate('create_inward_product_billing')}
-            style={styles.editButton}>
-            <Text style={styles.createButtonText}>Create</Text>
-          </TouchableOpacity>
+        <View>
+          <View style={styles.editSectionStyle}>
+            <TouchableOpacity
+              onPress={() =>
+                navigation.navigate('create_inward_product_billing')
+              }
+              style={styles.editButton}>
+              <Text style={styles.createButtonText}>Create</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={styles.topSec}>
+            <IconUser name="search" size={18} color={'#0D59A9'} />
+            <TextInput
+              placeholder="Search Product..."
+              onChangeText={values => {
+                searchFilterFunction(values);
+                setSearchValue(values);
+              }}
+              value={searchValue}
+              style={styles.textStyle}
+            />
+          </View>
         </View>
         <View style={styles.ContainerExplore}>
           <KeyboardAvoidingView enabled>
@@ -188,4 +219,15 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   cardRightText: {padding: 2, paddingLeft: 1, fontSize: 14},
+  topSec: {
+    backgroundColor: 'white',
+    width: '100%',
+    height: 40,
+    borderRadius: 5,
+    elevation: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: 15,
+    margin: 15,
+  },
 });

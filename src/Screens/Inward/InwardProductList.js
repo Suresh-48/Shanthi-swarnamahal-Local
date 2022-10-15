@@ -8,12 +8,16 @@ import {
   TouchableOpacity,
   FlatList,
   Image,
+  TextInput,
 } from 'react-native';
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
+import IconUser from 'react-native-vector-icons/FontAwesome5';
 
 export default function InwardProductList({navigation}) {
   const [productData, setProductData] = useState([]);
+  const [inwardProductData, setInwardProductData] = useState([]);
+  const [searchValue, setSearchValue] = useState('');
 
   const isFocused = useIsFocused();
 
@@ -26,7 +30,18 @@ export default function InwardProductList({navigation}) {
   const getInwardProductList = () => {
     Api.get('/api/v1/inward/product/list').then(res => {
       setProductData(res.data.data);
+      setInwardProductData(res.data.data);
     });
+  };
+
+  const searchFilterFunction = text => {
+    const newData = inwardProductData.filter(item => {
+      const itemData = `${item.productId?.productName.toUpperCase()}`;
+      const textData = text.toUpperCase();
+
+      return itemData.indexOf(textData) > -1;
+    });
+    setProductData(newData);
   };
 
   let productListData = productData?.map(list => {
@@ -37,13 +52,28 @@ export default function InwardProductList({navigation}) {
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.scrollStyle}>
-        <View style={styles.editSectionStyle}>
-          <TouchableOpacity
-            onPress={() => navigation.navigate('create_product_inward')}
-            style={styles.editButton}>
-            <Text style={styles.createButtonText}>Create</Text>
-          </TouchableOpacity>
+        <View>
+          <View style={styles.editSectionStyle}>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('create_product_inward')}
+              style={styles.editButton}>
+              <Text style={styles.createButtonText}>Create</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={styles.topSec}>
+            <IconUser name="search" size={18} color={'#0D59A9'} />
+            <TextInput
+              placeholder="Search Product..."
+              onChangeText={values => {
+                searchFilterFunction(values);
+                setSearchValue(values);
+              }}
+              value={searchValue}
+              style={styles.textStyle}
+            />
+          </View>
         </View>
+
         <View style={styles.ContainerExplore}>
           <KeyboardAvoidingView enabled>
             <FlatList
@@ -146,5 +176,16 @@ const styles = StyleSheet.create({
     height: '100%',
     borderRadius: 5,
     opacity: 0.4,
+  },
+  topSec: {
+    backgroundColor: 'white',
+    width: '100%',
+    height: 40,
+    borderRadius: 5,
+    elevation: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: 15,
+    margin: 15,
   },
 });

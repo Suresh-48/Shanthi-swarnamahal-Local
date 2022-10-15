@@ -56,7 +56,6 @@ import StatusReview from './Screens/JewelMaking/JewelStatus/StatusReview';
 import StatusCompleted from './Screens/JewelMaking/JewelStatus/StatusCompleted';
 import CreateOutwardProduct from './Screens/Outward/CreateOutwardProduct';
 import ProductOutwardList from './Screens/Outward/ProductOutwardList';
-import EditOutwardProduct from './Screens/Outward/EditOutwardProduct';
 import OutwardProductReport from './Screens/Outward/OutwardProductReport';
 
 const Drawer = createDrawerNavigator();
