@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {StyleSheet, View, Image} from 'react-native';
 import Routes from './src/Routes.js';
+import RemotePushController from './src/Services/RemotePushController.js';
 
 export default function App(props) {
   const [isVisible, setIsvisible] = useState(true);
@@ -28,6 +29,7 @@ export default function App(props) {
     <View style={{flex: 1, paddingTop: Platform.OS === 'ios' ? 20 : 0}}>
       
       {isVisible === true ? Splash_Screen : <Routes />}
+      <RemotePushController/>
     </View>
   );
 }

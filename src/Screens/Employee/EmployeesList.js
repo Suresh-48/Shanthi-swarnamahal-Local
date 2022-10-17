@@ -27,15 +27,10 @@ export default function EmployeeList({navigation}) {
 
   const role = EMPLOYEE;
 
-  const getEmployeeData = () => {
-    Api.get(`api/v1/user/employee/list`, {
-      params: {
-        role: role,
-      },
-    }).then(res => {
+  const getEmployeeData = values => {
+    Api.get(`api/v1/user/employee/list`).then(res => {
       const employeeData = res?.data?.userData;
-      setEmployeeData(employeeData);
-      setEmpData(employeeData);
+      setEmployeeData(res.data.userData);
       setIsLoading(false);
       setRefreshing(false);
       setLoadMore(false);
