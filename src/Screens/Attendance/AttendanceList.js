@@ -1,13 +1,14 @@
 import moment from 'moment';
 import React, {useEffect, useState} from 'react';
 import {
-  Image,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
   ActivityIndicator,
+  FlatList,
+  RefreshControl,
 } from 'react-native';
 import {Card} from 'react-native-paper';
 import Api from '../../Api';
@@ -16,6 +17,9 @@ import {useIsFocused} from '@react-navigation/native';
 export default function AttendanceList({navigation}) {
   const [attendanceData, setAttendanceData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [loadMore, setLoadMore] = useState(false);
+  const [limit, setLimit] = useState(10);
 
   const isFocused = useIsFocused();
 
@@ -24,16 +28,39 @@ export default function AttendanceList({navigation}) {
       const data = res?.data?.userData;
       setAttendanceData(data);
       setIsLoading(false);
+      setRefreshing(false);
+      setLoadMore(false);
     });
+  };
+
+   //load more
+   const renderLoader = () => {
+    return (
+      <View style={{alignItems: 'center', marginVertical: 15}}>
+        {attendanceData?.length < 10
+          ? null
+          : loadMore === true && (
+              <ActivityIndicator size={38} color={'#0D59A9'} />
+            )}
+      </View>
+    );
+  };
+
+  const getLoader = () => {
+      setLimit(limit + 10);
+      setLoadMore(true);
+      setTimeout(() => {
+        setLoadMore(false);
+      }, 2000);
   };
 
   useEffect(() => {
     if (isFocused) {
       getUserAttendance();
-      return () => {
-        setIsLoading(true);
-      };
     }
+    return () => {
+      setIsLoading(true);
+    };
   }, [isFocused]);
 
   return (
@@ -51,17 +78,30 @@ export default function AttendanceList({navigation}) {
           </View>
 
           <View style={styles.containerView}>
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              contentContainerStyle={{padding: 20, paddingTop: 5}}>
               {attendanceData?.length > 0 ? (
-                attendanceData?.map(list => (
+                <FlatList
+                data={attendanceData.slice(0, limit)}
+                keyExtractor={(item, index) => {
+                  index.toString();
+                }}
+                refreshControl={
+                  <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={() => {
+                      setRefreshing(true);
+                      getUserAttendance();
+                    }}
+                  />
+                }
+                renderItem={item => {
+                  return (
+                    <View style={styles.cardContent}>
                   <Card style={styles.attendanceCard}>
                     <TouchableOpacity
                       style={styles.attendanceCardTouchable}
                       onPress={() =>
                         navigation.navigate('edit_attendance_tab_root', {
-                          attendanceDetails: list,
+                          attendanceDetails: item?.item,
                         })
                       }>
                       <View style={styles.mainContent}>
@@ -71,25 +111,31 @@ export default function AttendanceList({navigation}) {
                           <Text style={styles.contentText}>Working Time</Text>
                         </View>
                         <View style={{padding: 5}}>
-                        <Text style={styles.colonStyle}> :</Text>
-                        <Text style={styles.colonStyle}> :</Text>
-                        <Text style={styles.colonStyle}> :</Text>
-                      </View>
+                          <Text style={styles.colonStyle}> :</Text>
+                          <Text style={styles.colonStyle}> :</Text>
+                          <Text style={styles.colonStyle}> :</Text>
+                        </View>
                         <View style={styles.contentBottom}>
                           <Text style={styles.contentBottomOne}>
-                            {list?.userId?.name}
+                            {item?.item?.userId?.name}
                           </Text>
                           <Text style={styles.contentBottomOne}>
-                            {moment(list?.date).format('DD MMM YYYY')}
+                            {moment(item?.item?.date).format('DD MMM YYYY')}
                           </Text>
                           <Text style={styles.contentBottomOne}>
-                            {list?.loginTime} - {list?.logoutTime}
+                            {item?.item?.loginTime} - {item?.item?.logoutTime}
                           </Text>
                         </View>
                       </View>
                     </TouchableOpacity>
                   </Card>
-                ))
+                  </View>
+                  );
+                }}
+                ListFooterComponent={renderLoader}
+                onEndReached={getLoader}
+                onEndReachedThreshold={0.5}
+              />
               ) : (
                 <View style={styles.noContentView}>
                   <Text style={styles.noCOntentText}>
@@ -97,7 +143,6 @@ export default function AttendanceList({navigation}) {
                   </Text>
                 </View>
               )}
-            </ScrollView>
           </View>
         </View>
       )}
@@ -120,8 +165,10 @@ const styles = StyleSheet.create({
     height: 120,
   },
   attendanceCardTouchable: {
+    flex: 1,
     borderRadius: 10,
-    padding: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   mainViewTwo: {flex: 1},
   editSectionStyle: {
@@ -169,5 +216,5 @@ const styles = StyleSheet.create({
   mainContent: {flexDirection: 'row'},
   imageRound: {height: 100, width: 100, borderRadius: 100},
   containerView: {height: '88%', flex: 1},
-  colonStyle: {padding: 5, fontWeight: 'bold',paddingLeft:0},
+  colonStyle: {padding: 5, fontWeight: 'bold', paddingLeft: 0},
 });

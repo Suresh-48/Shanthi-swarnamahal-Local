@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import IconUser from 'react-native-vector-icons/FontAwesome';
+import IconUser from 'react-native-vector-icons/FontAwesome5';
 import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
 import Api from '../../Api';
 import CancelIcon from 'react-native-vector-icons/Feather';
@@ -32,10 +32,15 @@ export default function OutwardProductReport(props) {
     useState(false);
   const [selectedToDate, setSelectedToDate] = useState('');
   const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
-  const [workingDays, setWorkingDays] = useState();
-  const [leaveDays, setLeaveDays] = useState();
+  const [filterData, setFilterData] = useState([]);
+  const [searchValue, setSearchValue] = useState('');
 
-  const header = ['Date', 'Product Name', 'Quantity', 'Balance Quantity'];
+  const header = [
+    'Date',
+    'Product Name',
+    'Outward Product',
+    'Balance Quantity',
+  ];
 
   //From Date
   const showFromDatePicker = () => {
@@ -84,17 +89,31 @@ export default function OutwardProductReport(props) {
         productId: productId,
       },
     }).then(res => {
-      console.log('res....', res.data);
       setData(res.data.productData);
+      setFilterData(res.data.productData);
     });
   };
+
+  const searchFilterFunction = text => {
+    const newData = filterData.filter(item => {
+      const itemData = `${item.productId?.productName.toUpperCase()} 
+      ${item.date.toUpperCase()} 
+      ${item.outwardQty}
+       ${item.balanceQty} 
+      `;
+      const textData = text.toUpperCase();
+
+      return itemData.indexOf(textData) > -1;
+    });
+    setData(newData);
+  };
+
   let productData = data?.map(list => {
-    console.log('list....', list);
     return [
       moment(list?.date).format('DD MMM YYYY'),
       list?.productId?.productName,
-      list?.quantity,
-      list?.productId?.quantity,
+      list?.outwardQty,
+      list?.balanceQty,
     ];
   });
 
@@ -102,24 +121,17 @@ export default function OutwardProductReport(props) {
     <View style={styles.contentMain}>
       <View style={styles.filterMain}>
         <View style={styles.topSec}>
+          <IconUser name="search" size={18} color={'#0D59A9'} />
           <TextInput
-            placeholder="Search By Name Or ID"
+            placeholder="Search Product..."
+            onChangeText={values => {
+              searchFilterFunction(values);
+              setSearchValue(values);
+            }}
+            value={searchValue}
             style={styles.textStyle}
-            onChangeText={values => getEmployeeData(values)}
           />
         </View>
-        <TouchableOpacity
-          style={styles.filterBtn}
-          onPress={() => {
-            setFilterChange(true);
-            setOpenModal(true);
-          }}>
-          {filterChange ? (
-            <IconUser name="filter" size={28} color={'#0D59A9'} />
-          ) : (
-            <CancelIcon name="filter" size={25} color={'#0D59A9'} />
-          )}
-        </TouchableOpacity>
       </View>
       <View style={styles.container}>
         <ScrollView keyboardShouldPersistTaps="handled">
@@ -462,12 +474,14 @@ const styles = StyleSheet.create({
   },
   topSec: {
     backgroundColor: 'white',
-    width: '82%',
+    width: '100%',
     height: 40,
     borderRadius: 5,
     elevation: 8,
     flexDirection: 'row',
     alignItems: 'center',
+    paddingLeft: 15,
+    margin: 15,
   },
   textStyle: {
     width: '90%',

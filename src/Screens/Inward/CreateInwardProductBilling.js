@@ -7,6 +7,7 @@ import {
   TextInput,
   TouchableOpacity,
   KeyboardAvoidingView,
+  Image,
 } from 'react-native';
 import {Formik} from 'formik';
 import * as yup from 'yup';
@@ -16,12 +17,17 @@ import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
+import {launchImageLibrary} from 'react-native-image-picker';
+import Icon from 'react-native-vector-icons/FontAwesome';
 import Api from '../../Api';
 
 export default function CreateInwardProduct({navigation}) {
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [selectedDate, setSelectedDate] = useState('');
   const [productInwardData, setProductInwardData] = useState([]);
+  const [imageUrl, setImageUrl] = useState('');
+  const [imageType, setImageType] = useState('');
+  const [imagePreview, setImagePreview] = useState('');
 
   const productInwardSchema = yup.object().shape({
     productName: yup
@@ -38,7 +44,6 @@ export default function CreateInwardProduct({navigation}) {
 
   const getInwardProducts = () => {
     Api.get(`api/v1/product/list`).then(res => {
-      console.log('res.....', res.data);
       setProductInwardData(res.data.data);
     });
   };
@@ -71,6 +76,12 @@ export default function CreateInwardProduct({navigation}) {
       date: values.selectedDate,
       createdBy: userId,
     }).then(res => {
+      const billingId = res?.data?.productData?.id;
+      Api.put('api/v1/inward/product/billing/upload', {
+        billingId: billingId,
+        image: imageUrl,
+        imageType: imageType,
+      });
       if (res?.data?.status == 'Created') {
         navigation.navigate('inward_product_billing_list');
         alert(res.data.message);
@@ -80,171 +91,239 @@ export default function CreateInwardProduct({navigation}) {
     });
   };
 
+  const imageUpload = () => {
+    let options = {
+      storageOPtions: {
+        path: 'images',
+        mediaType: 'photo',
+      },
+      includeBase64: true,
+    };
+    launchImageLibrary(options, response => {
+      if (response.didCancel) {
+        null;
+      } else {
+        const source = response.assets[0].base64;
+        const imagePreview = {
+          uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
+        };
+        setImagePreview(imagePreview);
+        setImageUrl(source);
+        setImageType(response.assets[0].type);
+      }
+    });
+  };
+
   return (
     <View style={styles.mainView}>
-      <ScrollView keyboardShouldPersistTaps="handled">
-        <Formik
-          initialValues={{
-            productName: '',
-            agencyName: '',
-            damageProduct: '',
-            quantity: '',
-            selectedDate: '',
-          }}
-          validationSchema={productInwardSchema}
-          onSubmit={(values, {resetForm}) => {
-            submit(values, {resetForm});
-          }}>
-          {({
-            handleChange,
-            handleBlur,
-            handleSubmit,
-            values,
-            errors,
-            touched,
-            setFieldValue,
-          }) => (
-            <View>
-              <View>
-                <View style={{height: 663}}>
-                  <KeyboardAvoidingView enabled>
-                    <View style={styles.productSection}>
-                      <Text style={styles.label}>Select Product</Text>
-                      <View style={styles.pickerSelectView}>
-                        <RNPickerSelect
-                          placeholder={{
-                            label: 'Select Product',
-                            value: null,
-                            color: 'gray',
-                          }}
-                          style={{placeholder: {color: 'gray'}}}
-                          items={productInwardData?.map(list => ({
-                            label: list?.productName,
-                            value: list?.id,
-                          }))}
-                          onValueChange={(itemValue, itemIndex) => {
-                            setFieldValue('productName', itemValue);
-                          }}
-                          name="productName"
-                          useNativeAndroidPickerStyle={true}
-                          value={values.productName}
-                        />
-                      </View>
+      <Formik
+        initialValues={{
+          productName: '',
+          agencyName: '',
+          damageProduct: '',
+          quantity: '',
+          selectedDate: '',
+        }}
+        validationSchema={productInwardSchema}
+        onSubmit={(values, {resetForm}) => {
+          submit(values, {resetForm});
+        }}>
+        {({
+          handleChange,
+          handleBlur,
+          handleSubmit,
+          values,
+          errors,
+          touched,
+          setFieldValue,
+        }) => (
+          <View style={{flex: 1}}>
+            <ScrollView keyboardShouldPersistTaps="handled">
+              <View style={styles.topStyle}>
+                <KeyboardAvoidingView enabled>
+                  <View style={styles.productSection}>
+                    <Text style={styles.label}>Select Product</Text>
+                    <View style={styles.pickerSelectView}>
+                      <RNPickerSelect
+                        placeholder={{
+                          label: 'Select Product',
+                          value: null,
+                          color: 'gray',
+                        }}
+                        style={{placeholder: {color: 'gray'}}}
+                        items={productInwardData?.map(list => ({
+                          label: list?.productName,
+                          value: list?.id,
+                        }))}
+                        onValueChange={(itemValue, itemIndex) => {
+                          setFieldValue('productName', itemValue);
+                        }}
+                        name="productName"
+                        useNativeAndroidPickerStyle={true}
+                        value={values.productName}
+                      />
+                    </View>
+                    <Text
+                      type="error"
+                      style={styles.errorText}
+                      visible={errors.productName}>
+                      {touched.productName && errors.productName}
+                    </Text>
+                  </View>
+
+                  <Text style={styles.label}>Agency Name</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.textInputBoxStyle}
+                      placeholder="Agency Name"
+                      name="agencyName"
+                      value={values.agencyName}
+                      onChangeText={handleChange('agencyName')}
+                      onBlur={handleBlur('agencyName')}></TextInput>
+                  </View>
+                  <Text
+                    type="error"
+                    style={styles.errorText}
+                    visible={errors.agencyName}>
+                    {touched.agencyName && errors.agencyName}
+                  </Text>
+
+                  <Text style={styles.label}>Damage Products</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.textInputBoxStyle}
+                      placeholder="Number of Damage Products"
+                      name="damageProduct"
+                      value={values.damageProduct}
+                      onChangeText={handleChange('damageProduct')}
+                      onBlur={handleBlur('damageProduct')}></TextInput>
+                  </View>
+                  <Text
+                    type="error"
+                    style={styles.errorText}
+                    visible={errors.damageProduct}>
+                    {touched.damageProduct && errors.damageProduct}
+                  </Text>
+
+                  <Text style={styles.label}>Products Quantity</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.textInputBoxStyle}
+                      placeholder="Number of Product Quantity"
+                      name="quantity"
+                      value={values.quantity}
+                      onChangeText={handleChange('quantity')}
+                      onBlur={handleBlur('quantity')}></TextInput>
+                  </View>
+                  <Text
+                    type="error"
+                    style={styles.errorText}
+                    visible={errors.quantity}>
+                    {touched.quantity && errors.quantity}
+                  </Text>
+
+                  <Text style={styles.label}>Date</Text>
+                  <View style={styles.SectionStyle}>
+                    <TouchableOpacity
+                      style={styles.inputStyle}
+                      onPress={showDatePicker}>
+                      <IconCalendar name="calendar" size={22} color="#0D59A9" />
                       <Text
-                        type="error"
-                        style={styles.errorText}
-                        visible={errors.productName}>
-                        {touched.productName && errors.productName}
+                        style={
+                          !selectedDate
+                            ? {paddingLeft: 10, color: 'gray', fontSize: 15}
+                            : {
+                                paddingLeft: 10,
+                                color: 'black',
+                                fontSize: 15,
+                              }
+                        }>
+                        {` ${
+                          selectedDate
+                            ? moment(selectedDate).format('DD MMM YYYY')
+                            : 'Select date'
+                        }`}
                       </Text>
+                      <DateTimePickerModal
+                        isVisible={isDatePickerVisible}
+                        mode="date"
+                        onConfirm={handleDateConfirm}
+                        onCancel={hideDatePicker}
+                        value={(values.selectedDate = selectedDate)}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={!selectedDate ? errors.selectedDate : null}
+                    style={styles.errorText}>
+                    {touched.selectedDate && errors.selectedDate}
+                  </HelperText>
+                  <View>
+                    <Text style={styles.label}>Upload Product Image</Text>
+                    <View style={styles.uploadImage}>
+                      {imageUrl === '' ? (
+                        <TouchableOpacity
+                          name="image"
+                          onPress={() => {
+                            imageUpload();
+                          }}
+                          style={styles.eventImage}>
+                          <Icon name="cloud-upload" size={40} color="#0D59A9" />
+                          <Text name="image" style={styles.eventImageText}>
+                            Upload Image
+                          </Text>
+                        </TouchableOpacity>
+                      ) : (
+                        <View style={styles.alignWidth}>
+                          <TouchableOpacity>
+                            <Image
+                              source={imagePreview}
+                              style={styles.uploadImageStyle}
+                            />
+                          </TouchableOpacity>
+                          <View style={styles.imageView}>
+                            <TouchableOpacity
+                              style={styles.uploadButton}
+                              onPress={() => imageUpload()}>
+                              <Text style={styles.imageUpload}>
+                                Upload Image
+                              </Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                              style={styles.removeButton}
+                              onPress={() => setImageUrl('')}>
+                              <Text style={styles.imageUpload}>
+                                Remove Image
+                              </Text>
+                            </TouchableOpacity>
+                          </View>
+                        </View>
+                      )}
                     </View>
+                    {imageUrl === '' ? (
+                      <HelperText
+                        type="error"
+                        visible={errors.image}
+                        style={styles.errorText}>
+                        {touched.image && errors.image}
+                      </HelperText>
+                    ) : null}
+                  </View>
 
-                    <Text style={styles.label}>Agency Name</Text>
-                    <View style={styles.SectionStyle}>
-                      <TextInput
-                        style={styles.textInputBoxStyle}
-                        placeholder="Agency Name"
-                        name="agencyName"
-                        value={values.agencyName}
-                        onChangeText={handleChange('agencyName')}
-                        onBlur={handleBlur('agencyName')}></TextInput>
-                    </View>
-                    <Text
-                      type="error"
-                      style={styles.errorText}
-                      visible={errors.agencyName}>
-                      {touched.agencyName && errors.agencyName}
-                    </Text>
-
-                    <Text style={styles.label}>Damage Products</Text>
-                    <View style={styles.SectionStyle}>
-                      <TextInput
-                        style={styles.textInputBoxStyle}
-                        placeholder="Number of Damage Products"
-                        name="damageProduct"
-                        value={values.damageProduct}
-                        onChangeText={handleChange('damageProduct')}
-                        onBlur={handleBlur('damageProduct')}></TextInput>
-                    </View>
-                    <Text
-                      type="error"
-                      style={styles.errorText}
-                      visible={errors.damageProduct}>
-                      {touched.damageProduct && errors.damageProduct}
-                    </Text>
-
-                    <Text style={styles.label}>Products Quantity</Text>
-                    <View style={styles.SectionStyle}>
-                      <TextInput
-                        style={styles.textInputBoxStyle}
-                        placeholder="Number of Product Quantity"
-                        name="quantity"
-                        value={values.quantity}
-                        onChangeText={handleChange('quantity')}
-                        onBlur={handleBlur('quantity')}></TextInput>
-                    </View>
-                    <Text
-                      type="error"
-                      style={styles.errorText}
-                      visible={errors.quantity}>
-                      {touched.quantity && errors.quantity}
-                    </Text>
-
-                    <Text style={styles.label}>Date</Text>
-                    <View style={styles.SectionStyle}>
-                      <TouchableOpacity
-                        style={styles.inputStyle}
-                        onPress={showDatePicker}>
-                        <IconCalendar
-                          name="calendar"
-                          size={22}
-                          color="#0D59A9"
-                        />
-                        <Text
-                          style={
-                            !selectedDate
-                              ? {paddingLeft: 10, color: 'gray', fontSize: 15}
-                              : {
-                                  paddingLeft: 10,
-                                  color: 'black',
-                                  fontSize: 15,
-                                }
-                          }>
-                          {` ${
-                            selectedDate
-                              ? moment(selectedDate).format('DD MMM YYYY')
-                              : 'Select date'
-                          }`}
-                        </Text>
-                        <DateTimePickerModal
-                          isVisible={isDatePickerVisible}
-                          mode="date"
-                          onConfirm={handleDateConfirm}
-                          onCancel={hideDatePicker}
-                          value={(values.selectedDate = selectedDate)}
-                        />
-                      </TouchableOpacity>
-                    </View>
-                    <HelperText
-                      type="error"
-                      visible={!selectedDate ? errors.selectedDate : null}
-                      style={styles.errorText}>
-                      {touched.selectedDate && errors.selectedDate}
-                    </HelperText>
-
-                    <View style={styles.createSectionStyle}>
-                      <TouchableOpacity
-                        style={styles.createButton}
-                        onPress={handleSubmit}>
-                        <Text style={styles.createButtonText}>Create</Text>
-                      </TouchableOpacity>
-                    </View>
-                  </KeyboardAvoidingView>
-                </View>
+                  <View style={styles.createSectionStyle}>
+                    <TouchableOpacity
+                      style={styles.createButton}
+                      onPress={handleSubmit}>
+                      <Text style={styles.createButtonText}>Create</Text>
+                    </TouchableOpacity>
+                  </View>
+                </KeyboardAvoidingView>
               </View>
-            </View>
-          )}
-        </Formik>
-      </ScrollView>
+            </ScrollView>
+          </View>
+        )}
+      </Formik>
     </View>
   );
 }
@@ -259,6 +338,7 @@ const styles = StyleSheet.create({
     paddingLeft: 20,
     color: '#0D59A9',
   },
+  topStyle: {marginTop: 10},
   errorText: {
     fontSize: 12,
     color: 'red',
@@ -315,7 +395,6 @@ const styles = StyleSheet.create({
   },
   createSectionStyle: {
     width: '100%',
-    marginTop: '15%',
     borderRadius: 15,
     padding: 20,
   },
@@ -327,5 +406,68 @@ const styles = StyleSheet.create({
     height: 45,
     padding: 10,
     flexDirection: 'row',
+  },
+  uploadImage: {
+    width: '100%',
+    borderRadius: 15,
+    padding: 20,
+    paddingBottom: 0,
+    paddingTop: 10,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+  },
+  uploadImageStyle: {
+    width: '100%',
+    padding: 15,
+    height: 200,
+    borderRadius: 10,
+  },
+  eventImage: {
+    marginTop: 5,
+    width: '100%',
+    height: 150,
+    alignSelf: 'center',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 5,
+    borderColor: 'gray',
+    borderWidth: 1,
+    borderStyle: 'dashed',
+  },
+  eventImageText: {
+    justifyContent: 'center',
+    alignSelf: 'center',
+    color: 'gray',
+    padding: 10,
+  },
+  alignWidth: {width: '100%'},
+  imageView: {
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
+    padding: 16,
+  },
+  removeButton: {
+    width: 100,
+    backgroundColor: 'red',
+    height: 40,
+    alignItems: 'center',
+    alignContent: 'center',
+    justifyContent: 'center',
+    borderRadius: 5,
+  },
+  imageUpload: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 13,
+  },
+  uploadButton: {
+    width: 100,
+    backgroundColor: 'blue',
+    height: 40,
+    alignItems: 'center',
+    alignContent: 'center',
+    justifyContent: 'center',
+    borderRadius: 5,
   },
 });

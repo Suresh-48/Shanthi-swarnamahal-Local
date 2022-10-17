@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   View,
   ActivityIndicator,
+  FlatList,
+  RefreshControl,
 } from 'react-native';
 import {Card} from 'react-native-paper';
 import Api from '../../Api';
@@ -18,12 +20,17 @@ export default function JewelMakingsList(props) {
   const [data, setData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [role, setRole] = useState();
+  const [refreshing, setRefreshing] = useState(false);
+  const [loadMore, setLoadMore] = useState(false);
+  const [limit, setLimit] = useState(10);
 
   const getJewelMakingData = () => {
     Api.get('api/v1/jewel/get/all').then(res => {
       const data = res?.data?.jewelMakingList;
       setData(data);
       setIsLoading(false);
+      setRefreshing(false);
+      setLoadMore(false);
     });
   };
 
@@ -40,6 +47,27 @@ export default function JewelMakingsList(props) {
     const userRole = await AsyncStorage.getItem('role');
     userRole === 'aachari' ? getJewelMakingAachariData() : getJewelMakingData();
     setRole(userRole);
+  };
+
+  //load more
+  const renderLoader = () => {
+    return (
+      <View style={{alignItems: 'center', marginVertical: 15}}>
+        {data?.length < 10
+          ? null
+          : loadMore === true && (
+              <ActivityIndicator size={38} color={'#0D59A9'} />
+            )}
+      </View>
+    );
+  };
+
+  const getLoader = () => {
+    setLimit(limit + 10);
+    setLoadMore(true);
+    setTimeout(() => {
+      setLoadMore(false);
+    }, 2000);
   };
 
   useEffect(() => {
@@ -73,50 +101,88 @@ export default function JewelMakingsList(props) {
               </TouchableOpacity>
             </View>
           ) : null}
-          <ScrollView keyboardShouldPersistTaps="handled">
+          <View style={styles.containerView}>
             {data?.length > 0 ? (
-              data?.map(list => (
-                <View style={{alignItems: 'center', marginTop: 10}}>
-                  <Card style={styles.cardStyle}>
-                    <TouchableOpacity
-                      style={styles.cardBtn}
-                      onPress={() =>
-                        props.navigation.navigate('jewel_making_tab_root', {
-                          jewelDetails: list,
-                        })
-                      }>
-                      <View>
-                        <Text style={styles.cardLeftText}>Jewellery Model</Text>
-                        <Text style={styles.cardLeftText}>Name</Text>
-                        <Text style={styles.cardLeftText}>Delivery Date</Text>
-                        <Text style={styles.cardLeftText}>Status</Text>
-                        <Text style={styles.cardLeftText}>Type</Text>
-                      </View>
-                      <View style={{padding: 10}}>
-                        <Text style={styles.colonStyle}> :</Text>
-                        <Text style={styles.colonStyle}> :</Text>
-                        <Text style={styles.colonStyle}> :</Text>
-                        <Text style={styles.colonStyle}> :</Text>
-                        <Text style={styles.colonStyle}> :</Text>
-                      </View>
-                      <View style={{width: '50%'}}>
-                        <Text style={styles.cardRightText} numberOfLines={1}>
-                          {list?.aachariId?.name}
-                        </Text>
-                        <Text style={styles.cardRightText}>{list?.item}</Text>
-                        <Text style={styles.cardRightText}>
-                          {moment(list?.workAssignDate).format('DD MMM YYYY')}
-                        </Text>
-                        <Text style={styles.cardRightText}>
-                          {moment(list?.deliveryDate).format('DD MMM YYYY')}
-                        </Text>
-                        <Text style={styles.cardRightText}>{list?.status}</Text>
-                        <Text style={styles.cardRightText}>{list?.type}</Text>
-                      </View>
-                    </TouchableOpacity>
-                  </Card>
-                </View>
-              ))
+              <FlatList
+                data={data.slice(0, limit)}
+                keyExtractor={(item, index) => {
+                  index.toString();
+                }}
+                refreshControl={
+                  <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={() => {
+                      setRefreshing(true);
+                      getUserRole();
+                    }}
+                  />
+                }
+                renderItem={item => {
+                  return (
+                    <View style={styles.cardContent}>
+                      <Card style={styles.cardStyle}>
+                        <TouchableOpacity
+                          style={styles.cardBtn}
+                          onPress={() =>
+                            props.navigation.navigate('jewel_making_tab_root', {
+                              jewelDetails: item?.item,
+                            })
+                          }>
+                          <View>
+                            <Text style={styles.cardLeftText}>Name</Text>
+                            <Text style={styles.cardLeftText}>Item</Text>
+                            <Text style={styles.cardLeftText}>
+                              Work Assign Date
+                            </Text>
+                            <Text style={styles.cardLeftText}>
+                              Delivery Date
+                            </Text>
+                            <Text style={styles.cardLeftText}>Status</Text>
+                            <Text style={styles.cardLeftText}>Type</Text>
+                          </View>
+                          <View style={{padding: 10}}>
+                            <Text style={styles.colonStyle}> :</Text>
+                            <Text style={styles.colonStyle}> :</Text>
+                            <Text style={styles.colonStyle}> :</Text>
+                            <Text style={styles.colonStyle}> :</Text>
+                            <Text style={styles.colonStyle}> :</Text>
+                            <Text style={styles.colonStyle}> :</Text>
+                          </View>
+                          <View style={{width: '50%'}}>
+                            <Text
+                              style={styles.cardRightText}
+                              numberOfLines={1}>
+                              {item?.item?.aachariId?.name}
+                            </Text>
+                            <Text style={styles.cardRightText}>
+                              {item?.item?.item}
+                            </Text>
+                            <Text style={styles.cardRightText}>
+                              {moment(item?.item?.workAssignDate).format(
+                                'DD MMM YYYY',
+                              )}
+                            </Text>
+                            <Text style={styles.cardRightText}>
+                              {moment(item?.item?.deliveryDate).format(
+                                'DD MMM YYYY',
+                              )}
+                            </Text>
+                            <Text style={styles.cardRightText}>
+                              {item?.item?.status}
+                            </Text>
+                            <Text style={styles.cardRightText}>
+                              {item?.item?.type}
+                            </Text>
+                          </View>
+                        </TouchableOpacity>
+                      </Card>
+                    </View>
+                  );
+                }}
+                ListFooterComponent={renderLoader}
+                onEndReached={getLoader}
+                onEndReachedThreshold={0.5}
+              />
             ) : (
               <View style={styles.noContentView}>
                 <Text style={styles.noContentText}>
@@ -124,7 +190,7 @@ export default function JewelMakingsList(props) {
                 </Text>
               </View>
             )}
-          </ScrollView>
+          </View>
         </View>
       )}
     </View>
@@ -137,19 +203,26 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#fff',
   },
+  containerView: {height: '88%', flex: 1},
   cardStyle: {
     borderRadius: 10,
     elevation: 10,
-    width: '85%',
-    height: 170,
-    margin: 10,
+    width: '90%',
+    height: 200,
+    margin: 5,
+    marginLeft: 0,
+    marginRight: 0,
+  },
+  cardContent: {
+    width: '100%',
+    alignItems: 'center',
   },
   cardLeftText: {padding: 7, paddingLeft: 15, fontSize: 14, fontWeight: 'bold'},
   colonStyle: {padding: 7, fontSize: 15, fontWeight: 'bold'},
   cardRightText: {padding: 7, paddingLeft: 10, fontSize: 14},
   editSectionStyle: {
     flexDirection: 'row',
-    width: '85%',
+    width: '90%',
     borderRadius: 5,
     justifyContent: 'space-between',
     alignItems: 'center',

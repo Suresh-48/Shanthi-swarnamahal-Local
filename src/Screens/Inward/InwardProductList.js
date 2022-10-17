@@ -7,23 +7,19 @@ import {
   KeyboardAvoidingView,
   TouchableOpacity,
   FlatList,
+  Image,
+  TextInput,
 } from 'react-native';
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
+import IconUser from 'react-native-vector-icons/FontAwesome5';
 
 export default function InwardProductList({navigation}) {
   const [productData, setProductData] = useState([]);
+  const [inwardProductData, setInwardProductData] = useState([]);
+  const [searchValue, setSearchValue] = useState('');
 
   const isFocused = useIsFocused();
-
-  const randomHex = () => {
-    let letters = '456789ABCDE';
-    let color = '#';
-    for (let i = 0; i < 6; i++) {
-      color += letters[Math.floor(Math.random() * 11)];
-    }
-    return color;
-  };
 
   useEffect(() => {
     if (isFocused) {
@@ -34,7 +30,18 @@ export default function InwardProductList({navigation}) {
   const getInwardProductList = () => {
     Api.get('/api/v1/inward/product/list').then(res => {
       setProductData(res.data.data);
+      setInwardProductData(res.data.data);
     });
+  };
+
+  const searchFilterFunction = text => {
+    const newData = inwardProductData.filter(item => {
+      const itemData = `${item.productId?.productName.toUpperCase()}`;
+      const textData = text.toUpperCase();
+
+      return itemData.indexOf(textData) > -1;
+    });
+    setProductData(newData);
   };
 
   let productListData = productData?.map(list => {
@@ -45,13 +52,28 @@ export default function InwardProductList({navigation}) {
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.scrollStyle}>
-        <View style={styles.editSectionStyle}>
-          <TouchableOpacity
-            onPress={() => navigation.navigate('create_product_inward')}
-            style={styles.editButton}>
-            <Text style={styles.createButtonText}>Create</Text>
-          </TouchableOpacity>
+        <View>
+          <View style={styles.editSectionStyle}>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('create_product_inward')}
+              style={styles.editButton}>
+              <Text style={styles.createButtonText}>Create</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={styles.topSec}>
+            <IconUser name="search" size={18} color={'#0D59A9'} />
+            <TextInput
+              placeholder="Search Product..."
+              onChangeText={values => {
+                searchFilterFunction(values);
+                setSearchValue(values);
+              }}
+              value={searchValue}
+              style={styles.textStyle}
+            />
+          </View>
         </View>
+
         <View style={styles.ContainerExplore}>
           <KeyboardAvoidingView enabled>
             <FlatList
@@ -70,14 +92,24 @@ export default function InwardProductList({navigation}) {
                       alignItems: 'center',
                       justifyContent: 'center',
                       alignContent: 'center',
-                      backgroundColor: randomHex(),
                       borderRadius: 5,
                     }}>
-                    <Text style={styles.CardText}> {item.key} </Text>
+                    <Image
+                      source={{uri: item.value.imageUrl}}
+                      style={styles.imageView}
+                    />
+
+                    <View
+                      style={{
+                        position: 'absolute',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}>
+                      <Text style={styles.CardText}> {item.key} </Text>
+                    </View>
                   </TouchableOpacity>
                 </View>
               )}
-              numColumns={2}
             />
           </KeyboardAvoidingView>
         </View>
@@ -101,7 +133,7 @@ const styles = StyleSheet.create({
     alignContent: 'center',
   },
   CardText: {
-    color: '#fff',
+    color: 'black',
     padding: 5,
     fontSize: 20,
     fontWeight: 'bold',
@@ -110,27 +142,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    height: 120,
+    height: 190,
     margin: 10,
     borderRadius: 5,
   },
-  skipButton: {
-    width: '90%',
-    backgroundColor: '#2348AB',
-    borderRadius: 10,
-    height: 50,
-    justifyContent: 'flex-end',
-    alignSelf: 'flex-end',
-    marginRight: 20,
-    marginBottom: 20,
-  },
-  skipText: {
-    flex: 1,
-    color: '#fff',
-    padding: 10,
-    fontSize: 22,
-    textAlign: 'center',
-  },
+
   editSectionStyle: {
     width: '70%',
     borderRadius: 10,
@@ -154,5 +170,22 @@ const styles = StyleSheet.create({
     color: 'white',
     fontWeight: 'bold',
     fontSize: 15,
+  },
+  imageView: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 5,
+    opacity: 0.4,
+  },
+  topSec: {
+    backgroundColor: 'white',
+    width: '100%',
+    height: 40,
+    borderRadius: 5,
+    elevation: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: 15,
+    margin: 15,
   },
 });

@@ -22,7 +22,7 @@ export default function EditInwardProduct(props) {
   const [productName, setProductName] = useState(
     props.route.params.product.productName,
   );
-  
+
   const [imageUrl, setImageUrl] = useState(props.route.params.product.imageUrl);
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
@@ -311,11 +311,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 5,
   },
-  uploadText: {
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 13,
-  },
+
   uploadImageStyle: {
     width: '100%',
     padding: 15,

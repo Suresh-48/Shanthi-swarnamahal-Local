@@ -5,21 +5,23 @@ import {
   Text,
   TouchableOpacity,
   Image,
-  ScrollView,
   TextInput,
   ActivityIndicator,
+  FlatList,
+  RefreshControl,
 } from 'react-native';
 import {Card} from 'react-native-paper';
-import {useIsFocused} from '@react-navigation/native';
 import Api from '../../Api';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 
 export default function TechnicianList({navigation}) {
   const [technicianData, setTechnicianData] = useState([]);
+  const [searchData, setSearchData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
   const [isLoading, setIsLoading] = useState(true);
-
-  const isFocused = useIsFocused();
+  const [refreshing, setRefreshing] = useState(false);
+  const [loadMore, setLoadMore] = useState(false);
+  const [limit, setLimit] = useState(10);
 
   const getTechniciansData = values => {
     Api.get('api/v1/technician', {
@@ -28,19 +30,54 @@ export default function TechnicianList({navigation}) {
       },
     }).then(res => {
       const data = res?.data?.technicianData;
-      setTechnicianData(...data);
+      setTechnicianData(data);
+      setSearchData(data);
       setIsLoading(false);
+      setRefreshing(false);
+      setLoadMore(false);
     });
+  };
+
+
+  const searchFilterFunction = text => {
+    const newData = searchData.filter(item => {
+      const itemData = `${item.name.toUpperCase()} ${item.phone.toUpperCase()} ${item.typeOfService.toUpperCase()} ${item.remarks.toUpperCase()}`;
+      const textData = text.toUpperCase();
+
+      return itemData.indexOf(textData) > -1;
+    });
+    setTechnicianData(newData);
   };
 
   useEffect(() => {
     if (isFocused) {
       getTechniciansData();
+  //load more
+  const renderLoader = () => {
+    return (
+      <View style={{alignItems: 'center', marginVertical: 15}}>
+        {technicianData?.length < 10
+          ? null
+          : loadMore === true && (
+              <ActivityIndicator size={38} color={'#0D59A9'} />
+            )}
+      </View>
+    );
+  };
+
+  const getLoader = () => {
+    if (!searchValue) {
+      setLimit(limit + 10);
+      setLoadMore(true);
+      setTimeout(() => {
+        setLoadMore(false);
+      }, 2000);
     }
-    return () => {
-      setIsLoading(true);
-    };
-  }, [isFocused]);
+  };
+
+  useEffect(() => {
+    getTechniciansData();
+  }, []);
 
   return (
     <View style={styles.mainView}>
@@ -61,7 +98,7 @@ export default function TechnicianList({navigation}) {
               <TextInput
                 placeholder="Search Technician..."
                 onChangeText={values => {
-                  getTechniciansData(values);
+                  searchFilterFunction(values);
                   setSearchValue(values);
                 }}
                 value={searchValue}
@@ -71,66 +108,87 @@ export default function TechnicianList({navigation}) {
           </View>
 
           <View style={styles.containerView}>
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              contentContainerStyle={{padding: 20, paddingTop: 5}}>
-              {technicianData?.length > 0 ? (
-                technicianData?.map(list => (
-                  <Card style={styles.technicianCard} elevation={10}>
-                    <TouchableOpacity
-                      style={styles.technicianCardTouchable}
-                      onPress={() => {
-                        navigation.navigate('edit_technician_tab_root', {
-                          techData: list,
-                        });
-                      }}>
-                      <View style={styles.imageStyle}>
-                        <Image
-                          style={styles.cardImage}
-                          source={
-                            list?.technicianAttachmentId?.imageUrl
-                              ? {uri: list?.technicianAttachmentId?.imageUrl}
-                              : require('../../Images/NoImg.png')
-                          }
-                        />
-                      </View>
-                      <View style={styles.cardRight}>
-                        <Text
-                          style={styles.technicianDetails}
-                          numberOfLines={1}>
-                          {list?.name}
-                        </Text>
-                        <Text
-                          style={styles.technicianDetails}
-                          numberOfLines={1}>
-                          {list?.typeOfService}
-                        </Text>
-                        <Text
-                          style={styles.technicianDetails}
-                          numberOfLines={1}>
-                          {list?.phone}
-                        </Text>
-                        <Text
-                          style={styles.technicianDetails}
-                          numberOfLines={1}>
-                          {list?.remarks}
-                        </Text>
-                      </View>
-                      {/* <View style={styles.empName}>
+            {technicianData?.length > 0 ? (
+              <FlatList
+                data={technicianData.slice(0, limit)}
+                keyExtractor={(item, index) => {
+                  index.toString();
+                }}
+                refreshControl={
+                  <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={() => {
+                      setRefreshing(true);
+                      getTechniciansData();
+                    }}
+                  />
+                }
+                renderItem={item => {
+                  return (
+                    <View style={styles.cardContent}>
+                      <Card style={styles.technicianCard} elevation={10}>
+                        <TouchableOpacity
+                          style={styles.technicianCardTouchable}
+                          onPress={() => {
+                            navigation.navigate('edit_technician_tab_root', {
+                              techData: item?.item,
+                            });
+                          }}>
+                          <View style={styles.imageStyle}>
+                            <Image
+                              style={styles.cardImage}
+                              source={
+                                item?.item?.technicianAttachmentId?.imageUrl
+                                  ? {
+                                      uri: item?.item?.technicianAttachmentId
+                                        ?.imageUrl,
+                                    }
+                                  : require('../../Images/NoImg.png')
+                              }
+                            />
+                          </View>
+                          <View style={styles.cardRight}>
+                            <Text
+                              style={styles.technicianDetails}
+                              numberOfLines={1}>
+                              {item?.item?.name}
+                            </Text>
+                            <Text
+                              style={styles.technicianDetails}
+                              numberOfLines={1}>
+                              {item?.item?.typeOfService}
+                            </Text>
+                            <Text
+                              style={styles.technicianDetails}
+                              numberOfLines={1}>
+                              {item?.item?.phone}
+                            </Text>
+                            <Text
+                              style={styles.technicianDetails}
+                              numberOfLines={1}>
+                              {item?.item?.remarks}
+                            </Text>
+                          </View>
+                          {/* <View style={styles.empName}>
                         <Text style={styles.empText}>Employee Name : </Text>
                         <Text style={styles.empNameText}>Balachandran</Text>
                       </View> */}
-                    </TouchableOpacity>
-                  </Card>
-                ))
-              ) : (
-                <View style={styles.noContentView}>
-                  <Text style={styles.noCOntentText}>
-                    Technician Yet To Be Created...!
-                  </Text>
-                </View>
-              )}
-            </ScrollView>
+                        </TouchableOpacity>
+                      </Card>
+                    </View>
+                  );
+                }}
+                ListFooterComponent={renderLoader}
+                onEndReached={getLoader}
+                onEndReachedThreshold={0.5}
+              />
+            ) : (
+              <View style={styles.noContentView}>
+                <Text style={styles.noCOntentText}>
+                  Technician Yet To Be Created...!
+                </Text>
+              </View>
+            )}
           </View>
         </View>
       )}
@@ -144,8 +202,12 @@ const styles = StyleSheet.create({
     height: '100%',
     backgroundColor: '#fff',
   },
-  technicianCard: {
+  cardContent: {
     width: '100%',
+    alignItems: 'center',
+  },
+  technicianCard: {
+    width: '90%',
     height: 130,
     borderRadius: 10,
     margin: 5,
