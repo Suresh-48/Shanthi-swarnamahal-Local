@@ -1,25 +1,29 @@
 import React, {useEffect, useState} from 'react';
 import {
   StyleSheet,
-  ScrollView,
   Text,
   View,
   TouchableOpacity,
   Image,
   TextInput,
   ActivityIndicator,
+  FlatList,
+  RefreshControl,
 } from 'react-native';
 import {Card} from 'react-native-paper';
-import {useIsFocused} from '@react-navigation/native';
 import Api from '../../Api';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
-import {EMPLOYEE, AACHARI} from '../../Constants/role';
+import {AACHARI} from '../../Constants/role';
+import {useIsFocused} from '@react-navigation/native';
 
 export default function AachariList({navigation}) {
   const [aachariData, setAachariData] = useState([]);
   const [aachariSearchData, setAachariSearchData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [loadMore, setLoadMore] = useState(false);
+  const [limit, setLimit] = useState(10);
 
   const isFocused = useIsFocused();
 
@@ -35,8 +39,11 @@ export default function AachariList({navigation}) {
       setAachariData(aachariData);
       setAachariSearchData(aachariData);
       setIsLoading(false);
+      setRefreshing(false);
+      setLoadMore(false);
     });
   };
+
 
   const searchFilterFunction = text => {
     const newData = aachariSearchData.filter(item => {
@@ -46,15 +53,35 @@ export default function AachariList({navigation}) {
       return itemData.indexOf(textData) > -1;
     });
     setAachariData(newData);
+
+  //load more
+  const renderLoader = () => {
+    return (
+      <View style={{alignItems: 'center', marginVertical: 15}}>
+        {aachariData?.length < 10
+          ? null
+          : loadMore === true && (
+              <ActivityIndicator size={38} color={'#0D59A9'} />
+            )}
+      </View>
+    );
+  };
+
+  const getLoader = () => {
+    if (!searchValue) {
+      setLimit(limit + 10);
+      setLoadMore(true);
+      setTimeout(() => {
+        setLoadMore(false);
+      }, 2000);
+    }
+
   };
 
   useEffect(() => {
     if (isFocused) {
       getAachariData();
     }
-    return () => {
-      setIsLoading(true);
-    };
   }, [isFocused]);
 
   return (
@@ -90,6 +117,7 @@ export default function AachariList({navigation}) {
           </View>
 
           <View style={styles.containerView}>
+
             <ScrollView
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={{padding: 20, paddingTop: 5}}>
@@ -136,48 +164,82 @@ export default function AachariList({navigation}) {
                         </Text>
                       </View>
                         <View style={styles.imageStyle}>
+
+            {aachariData?.length > 0 ? (
+              <FlatList
+                data={aachariData.slice(0, limit)}
+                keyExtractor={(item, index) => {
+                  index.toString();
+                }}
+                refreshControl={
+                  <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={() => {
+                      setRefreshing(true);
+                      getAachariData();
+                    }}
+                  />
+                }
+                renderItem={item => {
+                  return (
+                    <View style={styles.cardContent}>
+                      <Card style={styles.technicianCard} elevation={10}>
+                        <TouchableOpacity
+                          style={styles.technicianCardTouchable}
+                          onPress={() => {
+                            navigation.navigate('aachari_tab_root', {
+                              aachariDetails: item?.item,
+                            });
+                          }}>
+                          <View style={styles.imageStyle}>
+
                             <Image
                               style={styles.cardImage}
                               source={
-                                list.imageUrl
-                                  ? {uri: list.imageUrl}
+                                item?.item.imageUrl
+                                  ? {uri: item?.item.imageUrl}
                                   : require('../../Images/NoImg.png')
                               }
                             />
-                        </View>
-                        <View style={styles.cardRight}>
-                          <Text
-                            style={styles.technicianDetails}
-                            numberOfLines={1}>
-                            {list.name}
-                          </Text>
-                          <Text
-                            style={styles.technicianDetails}
-                            numberOfLines={1}>
-                            {list.phone}
-                          </Text>
-                          <Text
-                            style={styles.technicianDetails}
-                            numberOfLines={1}>
-                            {list.email}
-                          </Text>
-                          <Text
-                            style={styles.technicianDetails}
-                            numberOfLines={1}>
-                            {list.jobTitle}
-                          </Text>
-                        </View>
-                    </TouchableOpacity>
-                  </Card>
-                ))
-              ) : (
-                <View style={styles.noContentView}>
-                  <Text style={styles.noCOntentText}>
-                    Aachari Yet To Be Created...!
-                  </Text>
-                </View>
-              )}
-            </ScrollView>
+                          </View>
+                          <View style={styles.cardRight}>
+                            <Text
+                              style={styles.technicianDetails}
+                              numberOfLines={1}>
+                              {item?.item.name}
+                            </Text>
+                            <Text
+                              style={styles.technicianDetails}
+                              numberOfLines={1}>
+                              {item?.item.phone}
+                            </Text>
+                            <Text
+                              style={styles.technicianDetails}
+                              numberOfLines={1}>
+                              {item?.item.email}
+                            </Text>
+                            <Text
+                              style={styles.technicianDetails}
+                              numberOfLines={1}>
+                              {item?.item.jobTitle}
+                            </Text>
+                          </View>
+                        </TouchableOpacity>
+                      </Card>
+                    </View>
+                  );
+                }}
+                ListFooterComponent={renderLoader}
+                onEndReached={getLoader}
+                onEndReachedThreshold={0.5}
+              />
+            ) : (
+              <View style={styles.noContentView}>
+                <Text style={styles.noCOntentText}>
+                  Aachari Yet To Be Created...!
+                </Text>
+              </View>
+            )}
           </View>
         </View>
       )}
@@ -201,6 +263,10 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 5,
   },
+  cardContent: {
+    width: '100%',
+    alignItems: 'center',
+  },
   containerView: {height: '88%', flex: 1},
   editButton: {
     backgroundColor: '#0D59A9',
@@ -218,7 +284,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
   },
   technicianCard: {
-    width: '100%',
+    width: '90%',
     height: 130,
     borderRadius: 10,
     margin: 5,
