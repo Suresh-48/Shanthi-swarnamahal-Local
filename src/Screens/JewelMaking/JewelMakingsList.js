@@ -27,14 +27,23 @@ export default function JewelMakingsList(props) {
     });
   };
 
+  const getJewelMakingAachariData = async () => {
+    const userId = await AsyncStorage.getItem('userId');
+    Api.get(`api/v1/jewel/${userId}`).then(res => {
+      const data = res?.data?.jewelMakingList;
+      setData(data);
+      setIsLoading(false);
+    });
+  };
+
   const getUserRole = async () => {
     const userRole = await AsyncStorage.getItem('role');
+    userRole === 'aachari' ? getJewelMakingAachariData() : getJewelMakingData();
     setRole(userRole);
   };
 
   useEffect(() => {
     if (isFocused) {
-      getJewelMakingData();
       getUserRole();
     }
     return () => {
@@ -67,7 +76,7 @@ export default function JewelMakingsList(props) {
           <ScrollView keyboardShouldPersistTaps="handled">
             {data?.length > 0 ? (
               data?.map(list => (
-                <View style={{alignItems: 'center'}}>
+                <View style={{alignItems: 'center', marginTop: 10}}>
                   <Card style={styles.cardStyle}>
                     <TouchableOpacity
                       style={styles.cardBtn}
@@ -92,10 +101,11 @@ export default function JewelMakingsList(props) {
                       </View>
                       <View style={{width: '50%'}}>
                         <Text style={styles.cardRightText} numberOfLines={1}>
-                          {list?.jewelModel}
-                        </Text>
-                        <Text style={styles.cardRightText}>
                           {list?.aachariId?.name}
+                        </Text>
+                        <Text style={styles.cardRightText}>{list?.item}</Text>
+                        <Text style={styles.cardRightText}>
+                          {moment(list?.workAssignDate).format('DD MMM YYYY')}
                         </Text>
                         <Text style={styles.cardRightText}>
                           {moment(list?.deliveryDate).format('DD MMM YYYY')}

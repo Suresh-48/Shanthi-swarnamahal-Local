@@ -135,6 +135,38 @@ export default function AachariList({navigation}) {
                           {list.jobTitle}
                         </Text>
                       </View>
+                        <View style={styles.imageStyle}>
+                            <Image
+                              style={styles.cardImage}
+                              source={
+                                list.imageUrl
+                                  ? {uri: list.imageUrl}
+                                  : require('../../Images/NoImg.png')
+                              }
+                            />
+                        </View>
+                        <View style={styles.cardRight}>
+                          <Text
+                            style={styles.technicianDetails}
+                            numberOfLines={1}>
+                            {list.name}
+                          </Text>
+                          <Text
+                            style={styles.technicianDetails}
+                            numberOfLines={1}>
+                            {list.phone}
+                          </Text>
+                          <Text
+                            style={styles.technicianDetails}
+                            numberOfLines={1}>
+                            {list.email}
+                          </Text>
+                          <Text
+                            style={styles.technicianDetails}
+                            numberOfLines={1}>
+                            {list.jobTitle}
+                          </Text>
+                        </View>
                     </TouchableOpacity>
                   </Card>
                 ))
@@ -158,7 +190,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#fff',
   },
-  bottomStyle: {marginBottom: 5, flex: 1},
+  bottomStyle: {flex: 1},
   imageStyle: {
     width: '40%',
     alignItems: 'center',

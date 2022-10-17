@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
   },
   removeButton: {
     width: 100,
-    backgroundColor: '#0D59A9',
+    backgroundColor: '#D22B2B',
     height: 35,
     alignItems: 'center',
     alignContent: 'center',

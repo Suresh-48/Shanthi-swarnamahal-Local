@@ -50,8 +50,10 @@ export default function AttendanceList({navigation}) {
             </TouchableOpacity>
           </View>
 
-          <ScrollView>
-            <View style={{backgroundColor: 'white'}}>
+          <View style={styles.containerView}>
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{padding: 20, paddingTop: 5}}>
               {attendanceData?.length > 0 ? (
                 attendanceData?.map(list => (
                   <Card style={styles.attendanceCard}>
@@ -64,13 +66,15 @@ export default function AttendanceList({navigation}) {
                       }>
                       <View style={styles.mainContent}>
                         <View style={styles.contentBottom}>
-                          <Text style={styles.contentText}>Name : </Text>
-
-                          <Text style={styles.contentText}>Date : </Text>
-                          <Text style={styles.contentText}>
-                            Working Time :{' '}
-                          </Text>
+                          <Text style={styles.contentText}>Name</Text>
+                          <Text style={styles.contentText}>Date</Text>
+                          <Text style={styles.contentText}>Working Time</Text>
                         </View>
+                        <View style={{padding: 5}}>
+                        <Text style={styles.colonStyle}> :</Text>
+                        <Text style={styles.colonStyle}> :</Text>
+                        <Text style={styles.colonStyle}> :</Text>
+                      </View>
                         <View style={styles.contentBottom}>
                           <Text style={styles.contentBottomOne}>
                             {list?.userId?.name}
@@ -93,8 +97,8 @@ export default function AttendanceList({navigation}) {
                   </Text>
                 </View>
               )}
-            </View>
-          </ScrollView>
+            </ScrollView>
+          </View>
         </View>
       )}
     </View>
@@ -110,7 +114,7 @@ const styles = StyleSheet.create({
   attendanceCard: {
     borderRadius: 10,
     elevation: 10,
-    width: '80%',
+    width: '90%',
     alignSelf: 'center',
     marginTop: 10,
     height: 120,
@@ -119,7 +123,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 20,
   },
-  mainViewTwo: {flex: 1, marginBottom: 10},
+  mainViewTwo: {flex: 1},
   editSectionStyle: {
     width: '70%',
     borderRadius: 10,
@@ -164,4 +168,6 @@ const styles = StyleSheet.create({
   contentText: {color: 'black', fontWeight: 'bold', padding: 5},
   mainContent: {flexDirection: 'row'},
   imageRound: {height: 100, width: 100, borderRadius: 100},
+  containerView: {height: '88%', flex: 1},
+  colonStyle: {padding: 5, fontWeight: 'bold',paddingLeft:0},
 });

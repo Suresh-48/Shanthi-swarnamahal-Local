@@ -21,9 +21,7 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 
 export default function AachariGeneral(props) {
-  const [joiningDate, setJoiningDate] = useState('');
   const [passwordShown, setPasswordShown] = useState(false);
-  const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [aachariDetails, setAachariDetails] = useState(
     props?.route?.params?.aachariDetails,
   );
@@ -57,6 +55,13 @@ export default function AachariGeneral(props) {
       .min(10, 'Enter valid phone number')
       .max(10, 'Enter valid phone number'),
 
+    alterNativeNumber: yup
+      .string()
+      .matches(phoneRegExp, 'Alternative Phone number is not valid')
+      .min(10, 'Enter valid Alternative phone number')
+      .max(10, 'Enter valid Alternative phone number')
+      .nullable('Enter valid Alternative phone number'),
+
     password: yup
       .string()
       .matches(
@@ -74,30 +79,18 @@ export default function AachariGeneral(props) {
     //   )
     //   .required('Confirm Password Is Required'),
     jobTitle: yup.string().required('Job Title is required'),
-    department: yup.string().required('Department is required'),
     address: yup.string().required('Address is required'),
     image: imageUrl ? null : yup.string().required('Image is required'),
     aadhar: yup.string().required('Aadhar card number is required'),
     panCard: yup.string().required('Pan card number is required'),
-    // resignedDate: yup.string().required('Resigned date is required'),
+    panCard: yup.string().required('Pan card number is required'),
+    gst: yup.string().required('GST number is required'),
+    tan: yup.string().required('TAN number is required'),
+    seal: yup.string().required('Seal is required'),
   });
 
   const passwordVisibility = () => {
     setPasswordShown(!passwordShown);
-  };
-
-  //Date
-  const showDatePicker = () => {
-    setDatePickerVisibility(true);
-  };
-
-  const hideDatePicker = () => {
-    setDatePickerVisibility(false);
-  };
-
-  const handleDateConfirm = date => {
-    setJoiningDate(date);
-    hideDatePicker();
   };
 
   const imageUpload = () => {
@@ -137,15 +130,16 @@ export default function AachariGeneral(props) {
       email: values.email,
       gender: values.gender,
       phone: values.phoneNumber,
+      alterNativeNumber: values.alterNativeNumber,
       password: values.password,
       // confirmPassword: values.confirmPassword,
       jobTitle: values.jobTitle,
-      department: values.department,
       address: values.address,
       aadharCard: values.aadhar,
       panCard: values.panCard,
-      joiningDate: joiningDate,
-      // resignedDate: values.resignedDate,
+      gst: values.gst,
+      tan: values.tan,
+      seal: values.seal,
     }).then(res => {
       alert(res?.data?.message);
       Api.put('/api/v1/user/image/upload', {
@@ -164,16 +158,17 @@ export default function AachariGeneral(props) {
           email: aachariDetails.email,
           gender: aachariDetails.gender,
           phoneNumber: aachariDetails.phone,
+          alterNativeNumber: aachariDetails.alterNativeNumber,
           password: aachariDetails.password,
           // confirmPassword: aachariDetails.confirmPassword,
           jobTitle: aachariDetails.jobTitle,
-          department: aachariDetails.department,
           address: aachariDetails.address,
           image: aachariDetails.imageUrl ? aachariDetails.imageUrl : '',
           aadhar: aachariDetails.aadharCard,
           panCard: aachariDetails.panCard,
-          joiningDate: aachariDetails.joiningDate,
-          // resignedDate: aachariDetails.resignedDate,
+          gst: aachariDetails.gst,
+          tan: aachariDetails.tan,
+          seal: aachariDetails.seal,
         }}
         validationSchema={errorHandlingSchema}
         onSubmit={values => {
@@ -189,7 +184,7 @@ export default function AachariGeneral(props) {
           setFieldValue,
           touched,
         }) => (
-          <View >
+          <View>
             <ScrollView keyboardShouldPersistTaps="handled">
               <View style={styles.topStyle}>
                 <KeyboardAvoidingView enabled>
@@ -261,7 +256,7 @@ export default function AachariGeneral(props) {
                       onChangeText={handleChange('phoneNumber')}
                       onBlur={handleBlur('phoneNumber')}
                       value={values.phoneNumber}
-                      keyboardType='numeric'
+                      keyboardType="numeric"
                       maxLength={10}
                     />
                   </View>
@@ -270,6 +265,26 @@ export default function AachariGeneral(props) {
                     visible={errors.phoneNumber}
                     style={styles.errorText}>
                     {touched.phoneNumber && errors.phoneNumber}
+                  </HelperText>
+
+                  <Text style={styles.label}>Alternative Phone Number</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Alternative Phone Number"
+                      name="alterNativeNumber"
+                      onChangeText={handleChange('alterNativeNumber')}
+                      onBlur={handleBlur('alterNativeNumber')}
+                      value={values.alterNativeNumber}
+                      keyboardType="numeric"
+                      maxLength={10}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.alterNativeNumber}
+                    style={styles.errorText}>
+                    {touched.alterNativeNumber && errors.alterNativeNumber}
                   </HelperText>
 
                   <Text style={styles.label}>Password</Text>
@@ -313,24 +328,6 @@ export default function AachariGeneral(props) {
                     visible={errors.jobTitle}
                     style={styles.errorText}>
                     {touched.jobTitle && errors.jobTitle}
-                  </HelperText>
-
-                  <Text style={styles.label}>Department</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Department"
-                      name="department"
-                      onChangeText={handleChange('department')}
-                      onBlur={handleBlur('department')}
-                      value={values.department}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.department}
-                    style={styles.errorText}>
-                    {touched.department && errors.department}
                   </HelperText>
 
                   <Text style={styles.addressLabel}>Address</Text>
@@ -464,59 +461,59 @@ export default function AachariGeneral(props) {
                     {touched.panCard && errors.panCard}
                   </HelperText>
 
-                  <Text style={styles.label}>Joining Date</Text>
-                  <View style={styles.SectionStyle}>
-                    <TouchableOpacity
-                      style={styles.dateInputStyle}
-                      onPress={showDatePicker}>
-                      <Icon name="calendar" size={22} color="#0D59A9" />
-                      <Text
-                        style={
-                          !joiningDate
-                            ? {paddingLeft: 10, color: 'black', fontSize: 15}
-                            : {
-                                paddingLeft: 10,
-                                color: 'black',
-                                fontSize: 15,
-                              }
-                        }>
-                        {` ${
-                          joiningDate
-                            ? moment(joiningDate).format('DD MMM YYYY')
-                            : aachariDetails.joiningDate
-                            ? moment(aachariDetails.joiningDate).format(
-                                'DD MMM YYYY',
-                              )
-                            : 'Select date'
-                        }`}
-                      </Text>
-                      <DateTimePickerModal
-                        isVisible={isDatePickerVisible}
-                        mode="date"
-                        onConfirm={handleDateConfirm}
-                        onCancel={hideDatePicker}
-                        value={values.joiningDate}
-                      />
-                    </TouchableOpacity>
-                  </View>
-
-                  {/* <Text style={styles.label}>Resigned Date</Text>
+                  <Text style={styles.label}>GST</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
                       style={styles.inputStyle}
-                      placeholder="Resigned Date"
-                      name="resignedDate"
-                      onChangeText={handleChange('resignedDate')}
-                      onBlur={handleBlur('resignedDate')}
-                      value={values.resignedDate}
+                      placeholder="GST"
+                      name="gst"
+                      onChangeText={handleChange('gst')}
+                      onBlur={handleBlur('gst')}
+                      value={values.gst}
                     />
                   </View>
                   <HelperText
                     type="error"
-                    visible={errors.resignedDate}
+                    visible={errors.gst}
                     style={styles.errorText}>
-                    {touched.resignedDate && errors.resignedDate}
-                  </HelperText> */}
+                    {touched.gst && errors.gst}
+                  </HelperText>
+
+                  <Text style={styles.label}>TAN</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="TAN"
+                      name="tan"
+                      onChangeText={handleChange('tan')}
+                      onBlur={handleBlur('tan')}
+                      value={values.tan}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.tan}
+                    style={styles.errorText}>
+                    {touched.tan && errors.tan}
+                  </HelperText>
+
+                  <Text style={styles.label}>Seal</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Seal"
+                      name="seal"
+                      onChangeText={handleChange('seal')}
+                      onBlur={handleBlur('seal')}
+                      value={values.seal}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.seal}
+                    style={styles.errorText}>
+                    {touched.seal && errors.seal}
+                  </HelperText>
 
                   <View style={styles.createSectionStyle}>
                     <TouchableOpacity
@@ -714,7 +711,7 @@ const styles = StyleSheet.create({
   },
   uploadButton: {
     width: 100,
-    backgroundColor: 'blue',
+    backgroundColor: '#0D59A9',
     height: 40,
     alignItems: 'center',
     alignContent: 'center',
@@ -723,7 +720,7 @@ const styles = StyleSheet.create({
   },
   removeButton: {
     width: 100,
-    backgroundColor: 'red',
+    backgroundColor: '#D22B2B',
     height: 40,
     alignItems: 'center',
     alignContent: 'center',
@@ -736,4 +733,3 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
 });
-
