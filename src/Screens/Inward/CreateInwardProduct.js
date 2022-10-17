@@ -266,9 +266,7 @@ const styles = StyleSheet.create({
     color: 'gray',
     padding: 10,
   },
-  imageWidth: {
-    width: '100%',
-  },
+
   productSection: {
     marginTop: '10%',
     width: '100%',
@@ -297,11 +295,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 5,
   },
-  uploadText: {
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 13,
-  },
+
   uploadImageStyle: {
     width: '100%',
     padding: 15,

@@ -18,6 +18,7 @@ import {EMPLOYEE} from '../../Constants/role';
 
 export default function EmployeeList({navigation}) {
   const [employeeData, setEmployeeData] = useState([]);
+  const [empData, setEmpData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -26,22 +27,36 @@ export default function EmployeeList({navigation}) {
 
   const role = EMPLOYEE;
 
-  const isFocused = useIsFocused();
-
-  const getEmployeeData = values => {
+  const getEmployeeData = () => {
     Api.get(`api/v1/user/employee/list`, {
       params: {
         role: role,
-        text: values,
       },
     }).then(res => {
       const employeeData = res?.data?.userData;
-      setEmployeeData(...employeeData);
+      setEmployeeData(employeeData);
+      setEmpData(employeeData);
       setIsLoading(false);
       setRefreshing(false);
       setLoadMore(false);
     });
   };
+
+  const searchFilterFunction = text => {
+    const newData = empData.filter(item => {
+      const itemData = `${item.name.toUpperCase()} ${item.phone.toUpperCase()} ${item.department.toUpperCase()} ${item.jobTitle.toUpperCase()}`;
+      const textData = text.toUpperCase();
+
+      return itemData.indexOf(textData) > -1;
+    });
+    setEmployeeData(newData);
+  };
+
+  useEffect(() => {
+    if (isFocused) {
+      getEmployeeData();
+      }
+      },[])
 
   //load more
   const renderLoader = () => {
@@ -72,6 +87,7 @@ export default function EmployeeList({navigation}) {
     }
   }, [isFocused]);
 
+
   return (
     <View style={styles.mainView}>
       {isLoading ? (
@@ -95,7 +111,7 @@ export default function EmployeeList({navigation}) {
               <TextInput
                 placeholder="Search Employee..."
                 onChangeText={values => {
-                  getEmployeeData(values);
+                  searchFilterFunction(values);
                   setSearchValue(values);
                 }}
                 value={searchValue}

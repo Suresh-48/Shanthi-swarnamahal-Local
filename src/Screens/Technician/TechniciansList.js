@@ -16,6 +16,7 @@ import IconUser from 'react-native-vector-icons/FontAwesome5';
 
 export default function TechnicianList({navigation}) {
   const [technicianData, setTechnicianData] = useState([]);
+  const [searchData, setSearchData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -29,13 +30,28 @@ export default function TechnicianList({navigation}) {
       },
     }).then(res => {
       const data = res?.data?.technicianData;
-      setTechnicianData(...data);
+      setTechnicianData(data);
+      setSearchData(data);
       setIsLoading(false);
       setRefreshing(false);
       setLoadMore(false);
     });
   };
 
+
+  const searchFilterFunction = text => {
+    const newData = searchData.filter(item => {
+      const itemData = `${item.name.toUpperCase()} ${item.phone.toUpperCase()} ${item.typeOfService.toUpperCase()} ${item.remarks.toUpperCase()}`;
+      const textData = text.toUpperCase();
+
+      return itemData.indexOf(textData) > -1;
+    });
+    setTechnicianData(newData);
+  };
+
+  useEffect(() => {
+    if (isFocused) {
+      getTechniciansData();
   //load more
   const renderLoader = () => {
     return (
@@ -82,7 +98,7 @@ export default function TechnicianList({navigation}) {
               <TextInput
                 placeholder="Search Technician..."
                 onChangeText={values => {
-                  getTechniciansData(values);
+                  searchFilterFunction(values);
                   setSearchValue(values);
                 }}
                 value={searchValue}

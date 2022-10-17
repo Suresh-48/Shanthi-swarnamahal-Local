@@ -7,6 +7,7 @@ import {
   TextInput,
   TouchableOpacity,
   KeyboardAvoidingView,
+  Image,
 } from 'react-native';
 import {Formik} from 'formik';
 import * as yup from 'yup';
@@ -18,10 +19,19 @@ import moment from 'moment';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import Api from '../../Api';
 
-export default function CreateOutwardProduct({navigation}) {
+export default function CreateOutwardProduct(props) {
+  const [outwardData, setOutwardData] = useState(props?.route?.params?.product);
+  const [productId, setProductId] = useState(
+    props.route.params.product.productId._id,
+  );
+  const [productData, setProductData] = useState(props?.route?.params?.product);
+
+  const [productInwardData, setProductInwardData] = useState([]);
+  const [imageUrl, setImageUrl] = useState(
+    props.route.params.product.productId.imageUrl,
+  );
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [selectedDate, setSelectedDate] = useState('');
-  const [productInwardData, setProductInwardData] = useState([]);
 
   const productInwardSchema = yup.object().shape({
     productName: yup
@@ -31,16 +41,6 @@ export default function CreateOutwardProduct({navigation}) {
     quantity: yup.string().required('Product Quantity Is Required'),
     selectedDate: yup.string().required('Product Billing Date is required'),
   });
-
-  const getInwardProducts = () => {
-    Api.get(`api/v1/product/list`).then(res => {
-      setProductInwardData(res.data.data);
-    });
-  };
-
-  useEffect(() => {
-    getInwardProducts();
-  }, []);
 
   //Date
   const showDatePicker = () => {
@@ -59,14 +59,17 @@ export default function CreateOutwardProduct({navigation}) {
     const userId = await AsyncStorage.getItem('userId');
 
     Api.post('api/v1/outward/product/create', {
-      productName: values.productName,
+      productName: productId,
       quantity: values.quantity,
       date: values.selectedDate,
       createdBy: userId,
     })
       .then(res => {
         if (res?.data?.status == 'Created') {
-          navigation.navigate('product_outward_list');
+          props.navigation.navigate('product_outward_list');
+
+          alert(res.data.message);
+        } else {
           alert(res.data.message);
         }
       })
@@ -84,133 +87,152 @@ export default function CreateOutwardProduct({navigation}) {
 
   return (
     <View style={styles.mainView}>
-      <ScrollView keyboardShouldPersistTaps="handled">
-        <Formik
-          initialValues={{
-            productName: '',
-            quantity: '',
-            selectedDate: '',
-          }}
-          validationSchema={productInwardSchema}
-          onSubmit={(values, {resetForm}) => {
-            submit(values, {resetForm});
-          }}>
-          {({
-            handleChange,
-            handleBlur,
-            handleSubmit,
-            values,
-            errors,
-            touched,
-            setFieldValue,
-          }) => (
-            <View>
+      <Formik
+        initialValues={{
+          productName: outwardData?.productId?.productName
+            ? outwardData?.productId?.productName
+            : '',
+          image: imageUrl ? imageUrl : '',
+          quantity: outwardData?.quantity,
+          selectedDate: outwardData?.date,
+        }}
+        validationSchema={productInwardSchema}
+        onSubmit={(values, {resetForm}) => {
+          submit(values, {resetForm});
+        }}>
+        {({
+          handleChange,
+          handleBlur,
+          handleSubmit,
+          values,
+          errors,
+          touched,
+          setFieldValue,
+        }) => (
+          <View style={{flex: 1}}>
+            <ScrollView keyboardShouldPersistTaps="handled">
+              <View style={styles.editSectionStyle}>
+                <TouchableOpacity
+                  onPress={() =>
+                    props.navigation.navigate('outward_product_report', {
+                      product: productData,
+                    })
+                  }
+                  style={styles.editButton}>
+                  <Text style={styles.createButtonText}>History</Text>
+                </TouchableOpacity>
+              </View>
               <View>
-                <View style={{height: 663}}>
-                  <KeyboardAvoidingView enabled>
-                    <View style={styles.productSection}>
-                      <Text style={styles.label}>Select Product</Text>
-                      <View style={styles.pickerSelectView}>
-                        <RNPickerSelect
-                          placeholder={{
-                            label: 'Select Product',
-                            value: null,
-                            color: 'gray',
-                          }}
-                          style={{placeholder: {color: 'gray'}}}
-                          items={productInwardData?.map(list => ({
-                            label: list?.productName,
-                            value: list?.id,
-                          }))}
-                          onValueChange={(itemValue, itemIndex) => {
-                            setFieldValue('productName', itemValue);
-                          }}
-                          name="productName"
-                          useNativeAndroidPickerStyle={true}
-                          value={values.productName}
-                        />
-                      </View>
-                      <Text
-                        type="error"
-                        style={styles.errorText}
-                        visible={errors.productName}>
-                        {touched.productName && errors.productName}
-                      </Text>
-                    </View>
-
-                    <Text style={styles.label}>Products Quantity</Text>
-                    <View style={styles.SectionStyle}>
-                      <TextInput
-                        style={styles.textInputBoxStyle}
-                        placeholder="Number of Product Quantity"
-                        name="quantity"
-                        value={values.quantity}
-                        onChangeText={handleChange('quantity')}
-                        onBlur={handleBlur('quantity')}></TextInput>
+                <KeyboardAvoidingView enabled>
+                  <View style={styles.productSection}>
+                    <Text style={styles.label}>Select Product</Text>
+                    <View style={styles.pickerSelectView}>
+                      <RNPickerSelect
+                        placeholder={{
+                          label: values.productName,
+                          value: productId,
+                        }}
+                        style={{placeholder: {color: 'black'}}}
+                        items={productInwardData.map(list => ({
+                          label: list?.productName,
+                          value: list?.id,
+                        }))}
+                        onValueChange={(itemValue, itemIndex) => {
+                          setFieldValue('productName', itemValue);
+                        }}
+                        disabled={true}
+                        name="productName"
+                        value={values.productName}
+                        useNativeAndroidPickerStyle={true}
+                      />
                     </View>
                     <Text
                       type="error"
                       style={styles.errorText}
-                      visible={errors.quantity}>
-                      {touched.quantity && errors.quantity}
+                      visible={errors.productName}>
+                      {touched.productName && errors.productName}
                     </Text>
+                  </View>
 
-                    <Text style={styles.label}>Date</Text>
-                    <View style={styles.SectionStyle}>
-                      <TouchableOpacity
-                        style={styles.inputStyle}
-                        onPress={showDatePicker}>
-                        <IconCalendar
-                          name="calendar"
-                          size={22}
-                          color="#0D59A9"
-                        />
-                        <Text
-                          style={
-                            !selectedDate
-                              ? {paddingLeft: 10, color: 'gray', fontSize: 15}
-                              : {
-                                  paddingLeft: 10,
-                                  color: 'black',
-                                  fontSize: 15,
-                                }
-                          }>
-                          {` ${
-                            selectedDate
-                              ? moment(selectedDate).format('DD MMM YYYY')
-                              : 'Select date'
-                          }`}
-                        </Text>
-                        <DateTimePickerModal
-                          isVisible={isDatePickerVisible}
-                          mode="date"
-                          onConfirm={handleDateConfirm}
-                          onCancel={hideDatePicker}
-                          value={(values.selectedDate = selectedDate)}
-                        />
-                      </TouchableOpacity>
-                    </View>
-                    <HelperText
-                      type="error"
-                      visible={!selectedDate ? errors.selectedDate : null}
-                      style={styles.errorText}>
-                      {touched.selectedDate && errors.selectedDate}
-                    </HelperText>
+                  <Text style={styles.label}>Image</Text>
+                  <View style={styles.imageCard}>
+                    <TouchableOpacity>
+                      <Image
+                        source={{uri: imageUrl}}
+                        style={styles.imageView}
+                      />
+                    </TouchableOpacity>
+                  </View>
 
-                    <View style={styles.createSectionStyle}>
-                      <TouchableOpacity
-                        style={styles.createButton}
-                        onPress={handleSubmit}>
-                        <Text style={styles.createButtonText}>Create</Text>
-                      </TouchableOpacity>
-                    </View>
-                  </KeyboardAvoidingView>
-                </View>
+                  <Text style={styles.label}>Products Quantity</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.textInputBoxStyle}
+                      placeholder="Number of Product Quantity"
+                      name="quantity"
+                      value={values.quantity}
+                      onChangeText={handleChange('quantity')}
+                      onBlur={handleBlur('quantity')}></TextInput>
+                  </View>
+
+                  <Text
+                    type="error"
+                    style={styles.errorText}
+                    visible={errors.quantity}>
+                    {touched.quantity && errors.quantity}
+                  </Text>
+
+                  <Text style={styles.label}>Date</Text>
+                  <View style={styles.SectionStyle}>
+                    <TouchableOpacity
+                      style={styles.inputStyle}
+                      onPress={showDatePicker}>
+                      <IconCalendar name="calendar" size={22} color="#0D59A9" />
+                      <Text
+                        style={
+                          !selectedDate
+                            ? {paddingLeft: 10, color: 'gray', fontSize: 15}
+                            : {
+                                paddingLeft: 10,
+                                color: 'black',
+                                fontSize: 15,
+                              }
+                        }>
+                        {` ${
+                          selectedDate
+                            ? moment(selectedDate).format('DD MMM YYYY')
+                            : 'Select date'
+                        }`}
+                      </Text>
+                      <DateTimePickerModal
+                        isVisible={isDatePickerVisible}
+                        mode="date"
+                        onConfirm={handleDateConfirm}
+                        onCancel={hideDatePicker}
+                        value={(values.selectedDate = selectedDate)}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={!selectedDate ? errors.selectedDate : null}
+                    style={styles.errorText}>
+                    {touched.selectedDate && errors.selectedDate}
+                  </HelperText>
+
+                  <View style={styles.createSectionStyle}>
+                    <TouchableOpacity
+                      style={styles.createButton}
+                      onPress={handleSubmit}>
+                      <Text style={styles.createButtonText}>Create</Text>
+                    </TouchableOpacity>
+                  </View>
+                </KeyboardAvoidingView>
               </View>
-            </View>
-          )}
-        </Formik>
-      </ScrollView>
+            </ScrollView>
+          </View>
+        )}
+      </Formik>
     </View>
   );
 }
@@ -223,8 +245,22 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     fontSize: 15,
     paddingLeft: 20,
-    marginTop: '4%',
     color: '#0D59A9',
+    marginTop: '4%',
+  },
+
+  imageCard: {
+    elevation: 5,
+    borderRadius: 10,
+    width: '85%',
+    height: 200,
+    alignSelf: 'center',
+    marginTop: 20,
+  },
+  imageView: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 10,
   },
   errorText: {
     fontSize: 12,
@@ -282,7 +318,6 @@ const styles = StyleSheet.create({
   },
   createSectionStyle: {
     width: '100%',
-    marginTop: '50%',
     borderRadius: 15,
     padding: 20,
   },
@@ -294,5 +329,23 @@ const styles = StyleSheet.create({
     height: 45,
     padding: 10,
     flexDirection: 'row',
+  },
+  editSectionStyle: {
+    borderRadius: 10,
+    padding: 19,
+    paddingBottom: 2,
+    paddingTop: 10,
+    justifyContent: 'center',
+    alignSelf: 'flex-end',
+    alignItems: 'flex-end',
+  },
+  editButton: {
+    backgroundColor: '#0D59A9',
+    width: 150,
+    height: 40,
+    borderRadius: 5,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });

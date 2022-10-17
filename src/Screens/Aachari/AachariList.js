@@ -18,6 +18,7 @@ import {useIsFocused} from '@react-navigation/native';
 
 export default function AachariList({navigation}) {
   const [aachariData, setAachariData] = useState([]);
+  const [aachariSearchData, setAachariSearchData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -32,16 +33,26 @@ export default function AachariList({navigation}) {
     Api.get(`api/v1/user/employee/list`, {
       params: {
         role: role,
-        text: values,
       },
     }).then(res => {
       const aachariData = res?.data?.userData;
-      setAachariData(...aachariData);
+      setAachariData(aachariData);
+      setAachariSearchData(aachariData);
       setIsLoading(false);
       setRefreshing(false);
       setLoadMore(false);
     });
   };
+
+
+  const searchFilterFunction = text => {
+    const newData = aachariSearchData.filter(item => {
+      const itemData = `${item.name.toUpperCase()} ${item.phone.toUpperCase()} ${item.department.toUpperCase()} ${item.jobTitle.toUpperCase()}`;
+      const textData = text.toUpperCase();
+
+      return itemData.indexOf(textData) > -1;
+    });
+    setAachariData(newData);
 
   //load more
   const renderLoader = () => {
@@ -64,6 +75,7 @@ export default function AachariList({navigation}) {
         setLoadMore(false);
       }, 2000);
     }
+
   };
 
   useEffect(() => {
@@ -95,7 +107,7 @@ export default function AachariList({navigation}) {
               <TextInput
                 placeholder="Search Aachari..."
                 onChangeText={values => {
-                  getAachariData(values);
+                  searchFilterFunction(values);
                   setSearchValue(values);
                 }}
                 value={searchValue}
@@ -105,6 +117,54 @@ export default function AachariList({navigation}) {
           </View>
 
           <View style={styles.containerView}>
+
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{padding: 20, paddingTop: 5}}>
+              {aachariData?.length > 0 ? (
+                aachariData?.map(list => (
+                  <Card style={styles.technicianCard} elevation={10}>
+                    <TouchableOpacity
+                      style={styles.technicianCardTouchable}
+                      onPress={() => {
+                        navigation.navigate('aachari_tab_root', {
+                          aachariDetails: list,
+                        });
+                      }}>
+                      <View style={styles.imageStyle}>
+                        <Image
+                          style={styles.cardImage}
+                          source={
+                            list.imageUrl
+                              ? {uri: list.imageUrl}
+                              : require('../../Images/NoImg.png')
+                          }
+                        />
+                      </View>
+                      <View style={styles.cardRight}>
+                        <Text
+                          style={styles.technicianDetails}
+                          numberOfLines={1}>
+                          {list.name}
+                        </Text>
+                        <Text
+                          style={styles.technicianDetails}
+                          numberOfLines={1}>
+                          {list.phone}
+                        </Text>
+                        <Text
+                          style={styles.technicianDetails}
+                          numberOfLines={1}>
+                          {list.department}
+                        </Text>
+                        <Text
+                          style={styles.technicianDetails}
+                          numberOfLines={1}>
+                          {list.jobTitle}
+                        </Text>
+                      </View>
+                        <View style={styles.imageStyle}>
+
             {aachariData?.length > 0 ? (
               <FlatList
                 data={aachariData.slice(0, limit)}
@@ -132,6 +192,7 @@ export default function AachariList({navigation}) {
                             });
                           }}>
                           <View style={styles.imageStyle}>
+
                             <Image
                               style={styles.cardImage}
                               source={

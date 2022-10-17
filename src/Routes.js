@@ -30,7 +30,7 @@ import CreateInwardProduct from './Screens/Inward/CreateInwardProduct.js';
 import CreateInwardProductBilling from './Screens/Inward/CreateInwardProductBilling.js';
 import InwardProductList from './Screens/Inward/InwardProductList.js';
 import InwardProductBillingList from './Screens/Inward/InwardProductBillingList.js';
-import EditProductInwardBillingDetails from './Screens/Inward/EditProductInwardBillingDetails.js';
+import EditInwardProductBillingDetails from './Screens/Inward/EditInwardProductBillingDetails.js';
 import EditInwardProduct from './Screens/Inward/EditInwardProduct.js';
 import UserCreation from './Screens/UserCreation';
 import EmployeeGeneral from './Screens/Employee/EditEmployee/EmployeeGeneral';
@@ -56,7 +56,6 @@ import StatusReview from './Screens/JewelMaking/JewelStatus/StatusReview';
 import StatusCompleted from './Screens/JewelMaking/JewelStatus/StatusCompleted';
 import CreateOutwardProduct from './Screens/Outward/CreateOutwardProduct';
 import ProductOutwardList from './Screens/Outward/ProductOutwardList';
-import EditOutwardProduct from './Screens/Outward/EditOutwardProduct';
 import OutwardProductReport from './Screens/Outward/OutwardProductReport';
 
 const Drawer = createDrawerNavigator();
@@ -312,37 +311,6 @@ function ProductInwardTabRoot(props) {
   );
 }
 
-function EditOutwardProductTabRoot(props) {
-  return (
-    <Tab.Navigator
-      initialRouteName="edit_outward_product_details"
-      screenOptions={{
-        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
-        tabBarStyle: {backgroundColor: '#0D59A9'},
-        tabBarActiveTintColor: '#fff',
-        tabBarIndicatorStyle: {
-          backgroundColor: '#fff',
-        },
-      }}>
-      <Tab.Screen
-        name="edit_outward_product"
-        options={{
-          title: 'General',
-        }}>
-        {() => <EditOutwardProduct {...props} />}
-      </Tab.Screen>
-
-      <Tab.Screen
-        name="outward_product_report"
-        options={{
-          title: 'Reports',
-        }}>
-        {() => <OutwardProductReport {...props} />}
-      </Tab.Screen>
-    </Tab.Navigator>
-  );
-}
-
 function DrawerRoot(props) {
   const userRole = props?.route?.params?.role;
 
@@ -465,7 +433,7 @@ function DrawerRoot(props) {
   ) : (
     <Drawer.Navigator
       drawerContent={props => <CustomDrawer {...props} />}
-      initialRouteName="product_outward_list"
+      initialRouteName="home_screen"
       screenOptions={{
         drawerActiveBackgroundColor: '#0D59A9',
         drawerActiveTintColor: '#fff',
@@ -757,7 +725,7 @@ function Routes() {
         <Stack.Screen
           name="create_product_inward"
           options={{
-            title: 'Create Inward Product',
+            title: 'Create Product',
             headerShown: true,
             headerStyle: {
               backgroundColor: '#0D59A9',
@@ -781,7 +749,7 @@ function Routes() {
         <Stack.Screen
           name="product_inward_details"
           options={{
-            title: 'Product Inward Details',
+            title: 'Edit Product',
             headerShown: true,
             headerStyle: {
               backgroundColor: '#0D59A9',
@@ -800,7 +768,7 @@ function Routes() {
             },
             headerTintColor: '#fff',
           }}
-          component={EditProductInwardBillingDetails}
+          component={EditInwardProductBillingDetails}
         />
         <Stack.Screen
           name="edit_employee_tab_root"
@@ -912,19 +880,7 @@ function Routes() {
           }}
           component={JewelStatusTabRoot}
         />
-        <Stack.Screen
-          name="edit_outward_tab_root"
-          options={{
-            title: 'Edit Outward Product',
 
-            headerShown: true,
-            headerStyle: {
-              backgroundColor: '#0D59A9',
-            },
-            headerTintColor: '#fff',
-          }}
-          component={EditOutwardProductTabRoot}
-        />
         <Stack.Screen
           name="create_outward_product"
           options={{
@@ -936,6 +892,18 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={CreateOutwardProduct}
+        />
+        <Stack.Screen
+          name="outward_product_report"
+          options={{
+            title: 'Create Outward Product',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={OutwardProductReport}
         />
       </Stack.Navigator>
     </NavigationContainer>
