@@ -84,12 +84,10 @@ export default function OutwardProductReport(props) {
         productId: productId,
       },
     }).then(res => {
-      console.log('res....', res.data);
       setData(res.data.productData);
     });
   };
   let productData = data?.map(list => {
-    console.log('list....', list);
     return [
       moment(list?.date).format('DD MMM YYYY'),
       list?.productId?.productName,

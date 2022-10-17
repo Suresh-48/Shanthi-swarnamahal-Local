@@ -25,7 +25,6 @@ export default function JewelMaking(props) {
   const [selectedAssignDate, setSelectedAssignDate] = useState('');
   const [isAssignDatePickerVisible, setAssignDatePickerVisibility] =
     useState(false);
-  const [data, setData] = useState([]);
   const [aachariData, setAachariData] = useState([]);
 
   const role = AACHARI;
@@ -93,8 +92,6 @@ export default function JewelMaking(props) {
       grossWeight: values.grossWeight,
       netWeight: values.netWeight,
     }).then(res => {
-      const data = res?.data?.jewelMakingData;
-      setData(data);
       alert('Jewel Making Created Successfully');
       resetForm({values: ''});
       setSelectedDeliveryDate('');
