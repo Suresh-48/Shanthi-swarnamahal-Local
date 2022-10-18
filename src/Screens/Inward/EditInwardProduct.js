@@ -49,6 +49,8 @@ export default function EditInwardProduct(props) {
           uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
         };
         setImagePreview(imagePreview);
+        setImageUrl(source);
+        setImageType(response.assets[0].type);
 
         Api.put('api/v1/inward/product/upload', {
           productId: productId,

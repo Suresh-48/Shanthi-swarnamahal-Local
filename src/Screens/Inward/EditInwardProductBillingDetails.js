@@ -92,6 +92,8 @@ export default function EditInwardProductBillingDetails(props) {
           uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
         };
         setImagePreview(imagePreview);
+        setImageUrl(source);
+        setImageType(response.assets[0].type);
         Api.put('api/v1/inward/product/billing/upload', {
           billingId: billingId,
           image: source,
