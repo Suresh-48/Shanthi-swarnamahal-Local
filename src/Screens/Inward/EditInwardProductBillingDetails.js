@@ -281,7 +281,7 @@ export default function EditInwardProductBillingDetails(props) {
                   </HelperText>
 
                   <View>
-                    <Text style={styles.label}>Upload Product Image</Text>
+                    <Text style={styles.label}>Upload Billing Image</Text>
                     <View style={styles.uploadImage}>
                       {imageUrl === '' ? (
                         <TouchableOpacity
