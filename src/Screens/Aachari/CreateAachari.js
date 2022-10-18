@@ -128,9 +128,9 @@ export default function CreateAachari(props) {
       address: values.address,
       aadhar: values.aadhar,
       panCard: values.panCard,
-      gst:values.gst,
-      tan:values.tan,
-      seal:values.seal,
+      gst: values.gst,
+      tan: values.tan,
+      seal: values.seal,
     }).then(res => {
       const data = res?.data;
       const aachariId = res?.data?.user?.id;
@@ -165,11 +165,11 @@ export default function CreateAachari(props) {
           image: imageUrl ? null : '',
           aadhar: '',
           panCard: '',
-          gst:'',
-          tan:'',
-          seal:'',
+          gst: '',
+          tan: '',
+          seal: '',
         }}
-        // validationSchema={errorHandlingSchema}
+        validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
           submit(values, {resetForm});
         }}>

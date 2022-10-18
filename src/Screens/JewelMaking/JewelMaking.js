@@ -17,7 +17,6 @@ import moment from 'moment';
 import * as yup from 'yup';
 import Api from '../../Api';
 import {AACHARI} from '../../Constants/role';
-import messaging from '@react-native-firebase/messaging';
 
 export default function JewelMaking(props) {
   const [selectedDeliveryDate, setSelectedDeliveryDate] = useState('');
@@ -70,7 +69,7 @@ export default function JewelMaking(props) {
       .required('Aachari is required'),
     netRate: yup.string().required('Net Rate is required'),
     selectedDeliveryDate: yup.string().required('Delivery Date is required'),
-    selectedAssignDate:yup.string().required('Work Assign Date is required'),
+    selectedAssignDate: yup.string().required('Work Assign Date is required'),
     advancePurity: yup.string().required('Type Of Gold is required'),
     status: yup
       .string()
@@ -81,8 +80,6 @@ export default function JewelMaking(props) {
   });
 
   const submit = async (values, {resetForm}) => {
-    await messaging().registerDeviceForRemoteMessages();
-    const fcmToken = await messaging().getToken();
     Api.post('api/v1/jewel/create', {
       type: values.type,
       item: values.item,
@@ -90,11 +87,10 @@ export default function JewelMaking(props) {
       netRate: values.netRate,
       advancePurity: values.advancePurity,
       deliveryDate: values.selectedDeliveryDate,
-      workAssignDate:values.selectedAssignDate,
+      workAssignDate: values.selectedAssignDate,
       status: values.status,
       grossWeight: values.grossWeight,
       netWeight: values.netWeight,
-      fcmToken:fcmToken,
     }).then(res => {
       alert('Jewel Making Created Successfully');
       resetForm({values: ''});
@@ -111,7 +107,7 @@ export default function JewelMaking(props) {
       },
     }).then(res => {
       const aachariData = res?.data?.userData;
-      setAachariData(...aachariData);
+      setAachariData(aachariData);
     });
   };
 
@@ -128,7 +124,7 @@ export default function JewelMaking(props) {
           aachari: '',
           netRate: '',
           selectedDeliveryDate: '',
-          selectedAssignDate:'',
+          selectedAssignDate: '',
           advancePurity: '',
           status: 'Open',
           grossWeight: '',
