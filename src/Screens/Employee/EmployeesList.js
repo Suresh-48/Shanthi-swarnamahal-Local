@@ -27,9 +27,16 @@ export default function EmployeeList({navigation}) {
 
   const role = EMPLOYEE;
 
+  const isFocused = useIsFocused();
+
   const getEmployeeData = values => {
-    Api.get(`api/v1/user/employee/list`).then(res => {
+    Api.get(`api/v1/user/employee/list`, {
+      params: {
+        role: role,
+      },
+    }).then(res => {
       const employeeData = res?.data?.userData;
+      console.log('employeeData', employeeData);
       setEmployeeData(res.data.userData);
       setIsLoading(false);
       setRefreshing(false);
@@ -50,8 +57,8 @@ export default function EmployeeList({navigation}) {
   useEffect(() => {
     if (isFocused) {
       getEmployeeData();
-      }
-      },[])
+    }
+  }, []);
 
   //load more
   const renderLoader = () => {
@@ -81,7 +88,6 @@ export default function EmployeeList({navigation}) {
       getEmployeeData();
     }
   }, [isFocused]);
-
 
   return (
     <View style={styles.mainView}>

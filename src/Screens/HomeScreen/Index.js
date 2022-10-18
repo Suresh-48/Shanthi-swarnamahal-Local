@@ -78,7 +78,7 @@ export default function HomeScreen({navigation}) {
             <View style={styles.modalButtonOne}>
               <TouchableOpacity
                 style={[styles.button, styles.modalCloseButton]}
-                onPress={() => setOpenModal(false)}>
+                onPress={() => navigation.navigate('product_outward_list')}>
                 <Text style={styles.createButtonText}> Outward</Text>
               </TouchableOpacity>
             </View>
@@ -115,8 +115,8 @@ const styles = StyleSheet.create({
   },
   centeredView: {
     flex: 1,
-    alignItems:"center",
-    justifyContent:"center"
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   pageContent: {
     flexDirection: 'row',

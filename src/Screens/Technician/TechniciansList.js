@@ -13,6 +13,7 @@ import {
 import {Card} from 'react-native-paper';
 import Api from '../../Api';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
+import {useIsFocused} from '@react-navigation/native';
 
 export default function TechnicianList({navigation}) {
   const [technicianData, setTechnicianData] = useState([]);
@@ -22,6 +23,8 @@ export default function TechnicianList({navigation}) {
   const [refreshing, setRefreshing] = useState(false);
   const [loadMore, setLoadMore] = useState(false);
   const [limit, setLimit] = useState(10);
+
+  const isFocused = useIsFocused();
 
   const getTechniciansData = values => {
     Api.get('api/v1/technician', {
@@ -38,7 +41,6 @@ export default function TechnicianList({navigation}) {
     });
   };
 
-
   const searchFilterFunction = text => {
     const newData = searchData.filter(item => {
       const itemData = `${item.name.toUpperCase()} ${item.phone.toUpperCase()} ${item.typeOfService.toUpperCase()} ${item.remarks.toUpperCase()}`;
@@ -49,9 +51,6 @@ export default function TechnicianList({navigation}) {
     setTechnicianData(newData);
   };
 
-  useEffect(() => {
-    if (isFocused) {
-      getTechniciansData();
   //load more
   const renderLoader = () => {
     return (
@@ -76,8 +75,10 @@ export default function TechnicianList({navigation}) {
   };
 
   useEffect(() => {
-    getTechniciansData();
-  }, []);
+    if (isFocused) {
+      getTechniciansData();
+    }
+  }, [isFocused]);
 
   return (
     <View style={styles.mainView}>

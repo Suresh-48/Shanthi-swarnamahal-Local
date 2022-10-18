@@ -44,7 +44,6 @@ export default function AachariList({navigation}) {
     });
   };
 
-
   const searchFilterFunction = text => {
     const newData = aachariSearchData.filter(item => {
       const itemData = `${item.name.toUpperCase()} ${item.phone.toUpperCase()} ${item.department.toUpperCase()} ${item.jobTitle.toUpperCase()}`;
@@ -53,7 +52,7 @@ export default function AachariList({navigation}) {
       return itemData.indexOf(textData) > -1;
     });
     setAachariData(newData);
-
+  };
   //load more
   const renderLoader = () => {
     return (
@@ -75,7 +74,6 @@ export default function AachariList({navigation}) {
         setLoadMore(false);
       }, 2000);
     }
-
   };
 
   useEffect(() => {
@@ -117,54 +115,6 @@ export default function AachariList({navigation}) {
           </View>
 
           <View style={styles.containerView}>
-
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              contentContainerStyle={{padding: 20, paddingTop: 5}}>
-              {aachariData?.length > 0 ? (
-                aachariData?.map(list => (
-                  <Card style={styles.technicianCard} elevation={10}>
-                    <TouchableOpacity
-                      style={styles.technicianCardTouchable}
-                      onPress={() => {
-                        navigation.navigate('aachari_tab_root', {
-                          aachariDetails: list,
-                        });
-                      }}>
-                      <View style={styles.imageStyle}>
-                        <Image
-                          style={styles.cardImage}
-                          source={
-                            list.imageUrl
-                              ? {uri: list.imageUrl}
-                              : require('../../Images/NoImg.png')
-                          }
-                        />
-                      </View>
-                      <View style={styles.cardRight}>
-                        <Text
-                          style={styles.technicianDetails}
-                          numberOfLines={1}>
-                          {list.name}
-                        </Text>
-                        <Text
-                          style={styles.technicianDetails}
-                          numberOfLines={1}>
-                          {list.phone}
-                        </Text>
-                        <Text
-                          style={styles.technicianDetails}
-                          numberOfLines={1}>
-                          {list.department}
-                        </Text>
-                        <Text
-                          style={styles.technicianDetails}
-                          numberOfLines={1}>
-                          {list.jobTitle}
-                        </Text>
-                      </View>
-                        <View style={styles.imageStyle}>
-
             {aachariData?.length > 0 ? (
               <FlatList
                 data={aachariData.slice(0, limit)}
@@ -192,7 +142,6 @@ export default function AachariList({navigation}) {
                             });
                           }}>
                           <View style={styles.imageStyle}>
-
                             <Image
                               style={styles.cardImage}
                               source={
@@ -246,6 +195,7 @@ export default function AachariList({navigation}) {
     </View>
   );
 }
+
 const styles = StyleSheet.create({
   mainView: {
     flex: 1,
