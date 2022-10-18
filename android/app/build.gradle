@@ -225,6 +225,14 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        release {
+          
+            storeFile file('shanthi.keystore')
+            storePassword 'shanthi'
+            keyAlias 'shanthi'
+            keyPassword 'shanthi'
+           
+        }
     }
     buildTypes {
         debug {
