@@ -110,8 +110,11 @@ export default function AachariGeneral(props) {
           uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
         };
         setImagePreview(imagePreview);
-        setImageUrl(source);
-        setImageType(response.assets[0].type);
+        Api.put('/api/v1/user/image/upload', {
+          employeeId: aachariId,
+          image: source,
+          imageType: response.assets[0].type,
+        });
       }
     });
   };
@@ -142,11 +145,6 @@ export default function AachariGeneral(props) {
       seal: values.seal,
     }).then(res => {
       alert(res?.data?.message);
-      Api.put('/api/v1/user/image/upload', {
-        employeeId: aachariId,
-        image: imageUrl,
-        imageType: imageType,
-      });
     });
   };
 
