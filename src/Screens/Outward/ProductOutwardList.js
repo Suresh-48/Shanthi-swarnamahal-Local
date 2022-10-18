@@ -9,6 +9,7 @@ import {
   FlatList,
   Image,
   TextInput,
+  ActivityIndicator,
 } from 'react-native';
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
@@ -18,6 +19,7 @@ export default function ProductOutwardList({navigation}) {
   const [productData, setProductData] = useState([]);
   const [outwardProductData, setOutwardProductData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
 
   const isFocused = useIsFocused();
 
@@ -25,12 +27,16 @@ export default function ProductOutwardList({navigation}) {
     if (isFocused) {
       getOutwardProductList();
     }
+    return () => {
+      setIsLoading(true);
+    };
   }, [isFocused]);
 
   const getOutwardProductList = () => {
     Api.get('/api/v1/inward/product/list').then(res => {
       setProductData(res.data.data);
       setOutwardProductData(res.data.data);
+      setIsLoading(false);
     });
   };
 
@@ -49,61 +55,73 @@ export default function ProductOutwardList({navigation}) {
   });
   return (
     <View style={styles.mainBody}>
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.scrollStyle}>
-        <View style={styles.ContainerExplore}>
-          <KeyboardAvoidingView enabled>
-            <View style={styles.topSec}>
-              <IconUser name="search" size={18} color={'#0D59A9'} />
-              <TextInput
-                placeholder="Search Product..."
-                onChangeText={values => {
-                  searchFilterFunction(values);
-                  setSearchValue(values);
-                }}
-                value={searchValue}
-                style={styles.textStyle}
-              />
-            </View>
-            <FlatList
-              data={productListData}
-              renderItem={({item}) => (
-                <View style={styles.cardAlign}>
-                  <TouchableOpacity
-                    onPress={() =>
-                      navigation.navigate('create_outward_product', {
-                        product: item.value,
-                      })
-                    }
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      alignContent: 'center',
-                      borderRadius: 5,
-                    }}>
-                    <Image
-                      source={{uri: item.value.productId.imageUrl}}
-                      style={styles.imageView}
-                    />
-
-                    <View
+      {isLoading ? (
+        <ActivityIndicator size={38} color={'#0D59A9'} />
+      ) : (
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.scrollStyle}>
+          <View style={styles.ContainerExplore}>
+            <KeyboardAvoidingView enabled>
+              <View style={styles.topSec}>
+                <IconUser name="search" size={18} color={'#0D59A9'} />
+                <TextInput
+                  placeholder="Search Product..."
+                  onChangeText={values => {
+                    searchFilterFunction(values);
+                    setSearchValue(values);
+                  }}
+                  value={searchValue}
+                  style={styles.textStyle}
+                />
+              </View>
+              {productListData?.length > 0 ? (
+              <FlatList
+                data={productListData}
+                renderItem={({item}) => (
+                  <View style={styles.cardAlign}>
+                    <TouchableOpacity
+                      onPress={() =>
+                        navigation.navigate('create_outward_product', {
+                          product: item.value,
+                        })
+                      }
                       style={{
-                        position: 'absolute',
-                        justifyContent: 'center',
+                        width: '100%',
+                        height: '100%',
                         alignItems: 'center',
+                        justifyContent: 'center',
+                        alignContent: 'center',
+                        borderRadius: 5,
                       }}>
-                      <Text style={styles.CardText}> {item.key} </Text>
-                    </View>
-                  </TouchableOpacity>
+                      <Image
+                        source={{uri: item.value.productId.imageUrl}}
+                        style={styles.imageView}
+                      />
+
+                      <View
+                        style={{
+                          position: 'absolute',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                        }}>
+                        <Text style={styles.CardText}> {item.key} </Text>
+                      </View>
+                    </TouchableOpacity>
+                  </View>
+                )}
+              />
+              ) : (
+                <View style={styles.noContentView}>
+                  <Text style={styles.noCOntentText}>
+                    Outward Products Yet To Be Created...!
+                  </Text>
                 </View>
               )}
-            />
-          </KeyboardAvoidingView>
-        </View>
-      </ScrollView>
+            </KeyboardAvoidingView>
+          </View>
+        </ScrollView>
+      )}
     </View>
   );
 }
@@ -111,6 +129,8 @@ export default function ProductOutwardList({navigation}) {
 const styles = StyleSheet.create({
   mainBody: {
     flex: 1,
+    justifyContent: 'center',
+    backgroundColor: '#fff',
   },
   ContainerExplore: {
     flex: 1,
@@ -152,5 +172,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingLeft: 15,
     margin: 15,
+  },
+  noCOntentText: {fontSize: 16},
+  noContentView: {
+    height: 500,
+    width: '100%',
+    alignItems: 'center',
+    alignSelf: 'center',
+    justifyContent: 'center',
   },
 });
