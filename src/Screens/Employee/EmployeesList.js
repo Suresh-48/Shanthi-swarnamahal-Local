@@ -36,8 +36,8 @@ export default function EmployeeList({navigation}) {
       },
     }).then(res => {
       const employeeData = res?.data?.userData;
-      console.log('employeeData', employeeData);
-      setEmployeeData(res.data.userData);
+      setEmployeeData(employeeData);
+      setEmpData(employeeData);
       setIsLoading(false);
       setRefreshing(false);
       setLoadMore(false);
@@ -124,7 +124,7 @@ export default function EmployeeList({navigation}) {
           <View style={styles.containerView}>
             {employeeData?.length > 0 ? (
               <FlatList
-                data={employeeData.slice(0, limit)}
+                data={employeeData}
                 keyExtractor={(item, index) => {
                   index.toString();
                 }}
