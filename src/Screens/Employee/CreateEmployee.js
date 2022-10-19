@@ -150,6 +150,7 @@ export default function CreateEmployee(props) {
     await messaging().getToken();
     await messaging().deleteToken();
     const fcmToken = await messaging().getToken();
+
     Api.post('api/v1/user/create', {
       role: role,
       name: values.name,

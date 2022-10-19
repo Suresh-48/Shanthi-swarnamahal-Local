@@ -80,8 +80,8 @@ export default function EditAttendance(props) {
     Api.put('api/v1/attendance/update', {
       id: userAttendanceId,
       date: selectedDate,
-      loginTime: loginTime,
-      logoutTime: logoutTime,
+      loginTime: selectedLoginTime ? loginTime : values.selectedLoginTime,
+      logoutTime: selectedLogoutTime ? logoutTime : values.selectedLogoutTime,
     }).then(res => {
       alert(res?.data?.message);
     });
@@ -95,8 +95,8 @@ export default function EditAttendance(props) {
             ? attendanceDetails?.userId?.name
             : '',
           selectedDate: attendanceDetails?.date ? attendanceDetails?.date : '',
-          selectedLoginTime: '',
-          selectedLogoutTime: '',
+          selectedLoginTime: attendanceDetails?.loginTime ? attendanceDetails?.loginTime : '',
+          selectedLogoutTime: attendanceDetails?.logoutTime ? attendanceDetails?.logoutTime : '',
         }}
         enableReinitialize={true}
         onSubmit={(values, {resetForm}) => {

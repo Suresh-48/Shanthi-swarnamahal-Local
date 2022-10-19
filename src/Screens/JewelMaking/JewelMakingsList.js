@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     elevation: 10,
     width: '90%',
-    height: 200,
+    height: 210,
     margin: 5,
     marginLeft: 0,
     marginRight: 0,
