@@ -36,10 +36,6 @@ export default function CreateAachari(props) {
 
   const errorHandlingSchema = yup.object().shape({
     name: yup.string().required('Name is required'),
-    email: yup
-      .string()
-      .email('Enter valid Email')
-      .required('Email is required'),
     gender: yup
       .string()
       .typeError('Gender is required')

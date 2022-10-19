@@ -46,10 +46,6 @@ export default function EmployeeGeneral(props) {
   const errorHandlingSchema = yup.object().shape({
     name: yup.string().required('Name is required'),
     employeeId: yup.string().required('Employee id is required'),
-    email: yup
-      .string()
-      .email('Enter valid Email')
-      .required('Email is required'),
     gender: yup
       .string()
       .typeError('Gender is required')
@@ -87,7 +83,11 @@ export default function EmployeeGeneral(props) {
     jobTitle: yup.string().required('Job Title is required'),
     department: yup.string().required('Department is required'),
     address: yup.string().required('Address is required'),
-    image: imageUrl ? null : yup.string().required('Image is required'),
+    image: imageUrl
+      ? null
+      : imageUrl === ''
+      ? yup.string().required('Image is required')
+      : null,
     aadhar: yup.string().required('Aadhar card number is required'),
     panCard: yup.string().required('Pan card number is required'),
     salary: yup.string().required('Salary is required'),

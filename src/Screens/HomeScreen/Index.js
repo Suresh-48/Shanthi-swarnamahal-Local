@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   View,
   Modal,
+  ActivityIndicator,
 } from 'react-native';
 import CancelIcon from 'react-native-vector-icons/Feather';
 

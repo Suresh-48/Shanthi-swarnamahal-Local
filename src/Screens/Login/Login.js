@@ -8,6 +8,8 @@ import {
   TouchableOpacity,
   KeyboardAvoidingView,
   Image,
+  ActivityIndicator,
+  Modal,
 } from 'react-native';
 import {Formik} from 'formik';
 import * as yup from 'yup';
@@ -15,10 +17,10 @@ import {TextInput as Input, HelperText} from 'react-native-paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from '../../Api.js';
 import EyeIcon from 'react-native-vector-icons/FontAwesome5';
-import messaging from '@react-native-firebase/messaging';
 
 export default function Login({navigation}) {
   const [passwordShown, setPasswordShown] = useState(false);
+  const [openModal, setOpenModal] = useState(false);
 
   const phoneRegExp =
     /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
@@ -44,17 +46,14 @@ export default function Login({navigation}) {
     setPasswordShown(!passwordShown);
   };
 
-  const loginSubmit = async (values, {resetForm}) => {
-
-    await messaging().getToken();
-    await messaging().deleteToken();
-    const fcmToken = await messaging().getToken();
+  const loginSubmit = (values, {resetForm}) => {
+    setOpenModal(true);
     Api.post('api/v1/user/login', {
       phone: values.phone,
       password: values.password,
-      fcmToken: fcmToken,
     })
       .then(async response => {
+        setOpenModal(false);
         const data = response?.data;
 
         if (data.status == 'Created') {
@@ -70,6 +69,7 @@ export default function Login({navigation}) {
         }
       })
       .catch(error => {
+        setOpenModal(false);
         if (error.response && error.response.status >= 400) {
           let errorMessage;
           const errorRequest = error.response.request;
@@ -174,6 +174,17 @@ export default function Login({navigation}) {
           )}
         </Formik>
       </ScrollView>
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={openModal}
+        onRequestClose={() => setOpenModal(false)}>
+        <View style={styles.centeredView}>
+          <View style={styles.modalView}>
+            <ActivityIndicator size={30} color={'#0D59A9'} />
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -273,5 +284,48 @@ const styles = StyleSheet.create({
     paddingLeft: 20,
     paddingTop: 0,
     paddingBottom: 5,
+  },
+  indicatorSec: {
+    width: 50,
+    height: 50,
+    backgroundColor: 'white',
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 1},
+    shadowOpacity: 0.8,
+    shadowRadius: 2,
+    elevation: 5,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 10,
+    top: 10,
+  },
+  indicatorMain: {
+    width: '100%',
+    alignItems: 'center',
+    height: 60,
+    justifyContent: 'center',
+  },
+  centeredView: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.8,
+  },
+  modalView: {
+    width: 80,
+    height: 80,
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
   },
 });
