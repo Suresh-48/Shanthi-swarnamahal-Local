@@ -17,7 +17,6 @@ import moment from 'moment';
 import * as yup from 'yup';
 import Api from '../../Api';
 import {AACHARI} from '../../Constants/role';
-import messaging from '@react-native-firebase/messaging';
 
 export default function JewelMaking(props) {
   const [selectedDeliveryDate, setSelectedDeliveryDate] = useState('');
@@ -80,9 +79,7 @@ export default function JewelMaking(props) {
     netWeight: yup.string().required('Net Weight is Required'),
   });
 
-  const submit = async (values, {resetForm}) => {
-    await messaging().registerDeviceForRemoteMessages();
-    const fcmToken = await messaging().getToken();
+  const submit = (values, {resetForm}) => {
     Api.post('api/v1/jewel/create', {
       type: values.type,
       item: values.item,
@@ -94,7 +91,6 @@ export default function JewelMaking(props) {
       status: values.status,
       grossWeight: values.grossWeight,
       netWeight: values.netWeight,
-      fcmToken:fcmToken,
     }).then(res => {
       alert('Jewel Making Created Successfully');
       resetForm({values: ''});
@@ -111,7 +107,7 @@ export default function JewelMaking(props) {
       },
     }).then(res => {
       const aachariData = res?.data?.userData;
-      setAachariData(...aachariData);
+      setAachariData(aachariData);
     });
   };
 

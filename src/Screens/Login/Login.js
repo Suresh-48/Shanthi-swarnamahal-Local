@@ -11,9 +11,7 @@ import {
 } from 'react-native';
 import {Formik} from 'formik';
 import * as yup from 'yup';
-import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
-import {NavigationContainer} from '@react-navigation/native';
-import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import {TextInput as Input, HelperText} from 'react-native-paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from '../../Api.js';
 import EyeIcon from 'react-native-vector-icons/FontAwesome5';
@@ -47,7 +45,9 @@ export default function Login({navigation}) {
   };
 
   const loginSubmit = async (values, {resetForm}) => {
-    await messaging().registerDeviceForRemoteMessages();
+
+    await messaging().getToken();
+    await messaging().deleteToken();
     const fcmToken = await messaging().getToken();
     Api.post('api/v1/user/login', {
       phone: values.phone,

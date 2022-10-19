@@ -19,6 +19,7 @@ import {launchImageLibrary} from 'react-native-image-picker';
 import EyeIcon from 'react-native-vector-icons/FontAwesome5';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
+import messaging from '@react-native-firebase/messaging';
 
 export default function CreateEmployee(props) {
   const [role, setRole] = useState(props?.route?.params?.role);
@@ -145,7 +146,10 @@ export default function CreateEmployee(props) {
     });
   };
 
-  const submit = (values, {resetForm}) => {
+  const submit = async (values, {resetForm}) => {
+    await messaging().getToken();
+    await messaging().deleteToken();
+    const fcmToken = await messaging().getToken();
     Api.post('api/v1/user/create', {
       role: role,
       name: values.name,
@@ -166,6 +170,7 @@ export default function CreateEmployee(props) {
       bikeDetails: values.bikeDetails,
       remarks: values.remarks,
       status: values.status,
+      fcmToken: fcmToken,
     }).then(res => {
       const data = res?.data;
       const employeeId = res?.data?.user?.id;
@@ -531,7 +536,7 @@ export default function CreateEmployee(props) {
                       style={styles.inputStyle}
                       placeholder="Enter Salary"
                       placeholderTextColor="gray"
-                      keyboardType='numeric'
+                      keyboardType="numeric"
                     />
                   </View>
                   <HelperText
@@ -899,7 +904,7 @@ const styles = StyleSheet.create({
   },
   removeButton: {
     width: 100,
-    backgroundColor: '#D22B2B', 
+    backgroundColor: '#D22B2B',
     height: 40,
     alignItems: 'center',
     alignContent: 'center',
