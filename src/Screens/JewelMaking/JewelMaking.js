@@ -69,7 +69,7 @@ export default function JewelMaking(props) {
       .required('Aachari is required'),
     netRate: yup.string().required('Net Rate is required'),
     selectedDeliveryDate: yup.string().required('Delivery Date is required'),
-    selectedAssignDate:yup.string().required('Work Assign Date is required'),
+    selectedAssignDate: yup.string().required('Work Assign Date is required'),
     advancePurity: yup.string().required('Type Of Gold is required'),
     status: yup
       .string()
@@ -87,7 +87,7 @@ export default function JewelMaking(props) {
       netRate: values.netRate,
       advancePurity: values.advancePurity,
       deliveryDate: values.selectedDeliveryDate,
-      workAssignDate:values.selectedAssignDate,
+      workAssignDate: values.selectedAssignDate,
       status: values.status,
       grossWeight: values.grossWeight,
       netWeight: values.netWeight,
@@ -124,7 +124,7 @@ export default function JewelMaking(props) {
           aachari: '',
           netRate: '',
           selectedDeliveryDate: '',
-          selectedAssignDate:'',
+          selectedAssignDate: '',
           advancePurity: '',
           status: 'Open',
           grossWeight: '',

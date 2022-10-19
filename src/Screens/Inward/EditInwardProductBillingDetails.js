@@ -94,6 +94,11 @@ export default function EditInwardProductBillingDetails(props) {
         setImagePreview(imagePreview);
         setImageUrl(source);
         setImageType(response.assets[0].type);
+        Api.put('api/v1/inward/product/billing/upload', {
+          billingId: billingId,
+          image: source,
+          imageType: response.assets[0].type,
+        });
       }
     });
   };
@@ -117,11 +122,6 @@ export default function EditInwardProductBillingDetails(props) {
       date: values.selectedDate,
       createdBy: userId,
     }).then(res => {
-      Api.put('api/v1/inward/product/billing/upload', {
-        billingId: billingId,
-        image: imageUrl,
-        imageType: imageType,
-      });
       alert(res.data.message);
       props.navigation.navigate('inward_product_billing_list');
     });
@@ -281,7 +281,7 @@ export default function EditInwardProductBillingDetails(props) {
                   </HelperText>
 
                   <View>
-                    <Text style={styles.label}>Upload Product Image</Text>
+                    <Text style={styles.label}>Upload Billing Image</Text>
                     <View style={styles.uploadImage}>
                       {imageUrl === '' ? (
                         <TouchableOpacity

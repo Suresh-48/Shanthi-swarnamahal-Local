@@ -149,6 +149,11 @@ export default function EmployeeGeneral(props) {
         setImagePreview(imagePreview);
         setImageUrl(source);
         setImageType(response.assets[0].type);
+        Api.put('/api/v1/user/image/upload', {
+          employeeId: employeeId,
+          image: source,
+          imageType: response.assets[0].type,
+        });
       }
     });
   };
@@ -187,11 +192,6 @@ export default function EmployeeGeneral(props) {
         : employeeDetails.relievingDate,
     }).then(res => {
       alert(res?.data?.message);
-      Api.put('/api/v1/user/image/upload', {
-        employeeId: employeeId,
-        image: imageUrl,
-        imageType: imageType,
-      });
     });
   };
 
@@ -560,7 +560,7 @@ export default function EmployeeGeneral(props) {
                       underlineColor="transparent"
                       style={styles.inputStyle}
                       placeholder="Enter Salary"
-                      keyboardType='numeric'
+                      keyboardType="numeric"
                     />
                   </View>
                   <HelperText
@@ -669,12 +669,12 @@ export default function EmployeeGeneral(props) {
                         }>
                         {` ${
                           relievingDate
-                          ? moment(relievingDate).format('DD MMM YYYY')
-                          : employeeDetails.relievingDate
-                          ? moment(employeeDetails.relievingDate).format(
-                              'DD MMM YYYY',
-                            )
-                          : 'Select Resigned date'
+                            ? moment(relievingDate).format('DD MMM YYYY')
+                            : employeeDetails.relievingDate
+                            ? moment(employeeDetails.relievingDate).format(
+                                'DD MMM YYYY',
+                              )
+                            : 'Select Resigned date'
                         }`}
                       </Text>
                       <DateTimePickerModal
@@ -682,7 +682,7 @@ export default function EmployeeGeneral(props) {
                         mode="date"
                         onConfirm={ReliveDateConfirm}
                         onCancel={hideReliveDatePicker}
-                        value={values.relievingDate }
+                        value={values.relievingDate}
                       />
                     </TouchableOpacity>
                   </View>

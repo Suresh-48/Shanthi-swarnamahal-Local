@@ -260,7 +260,7 @@ export default function CreateInwardProduct({navigation}) {
                     {touched.selectedDate && errors.selectedDate}
                   </HelperText>
                   <View>
-                    <Text style={styles.label}>Upload Product Image</Text>
+                    <Text style={styles.label}>Upload Billing Image</Text>
                     <View style={styles.uploadImage}>
                       {imageUrl === '' ? (
                         <TouchableOpacity

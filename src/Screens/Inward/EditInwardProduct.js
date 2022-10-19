@@ -51,9 +51,16 @@ export default function EditInwardProduct(props) {
         setImagePreview(imagePreview);
         setImageUrl(source);
         setImageType(response.assets[0].type);
+
+        Api.put('api/v1/inward/product/upload', {
+          productId: productId,
+          image: source,
+          imageType: response.assets[0].type,
+        });
       }
     });
   };
+
   //delete image
   const deleteImage = () => {
     Api.delete(`/api/v1/inward/product/image/remove/${productId}`).then(res => {
@@ -64,16 +71,10 @@ export default function EditInwardProduct(props) {
 
   const submit = async values => {
     const userId = await AsyncStorage.getItem('userId');
-
     Api.put(`/api/v1/inward/product/${productId}`, {
       productName: values.productName,
       createdBy: userId,
     }).then(res => {
-      Api.put('api/v1/inward/product/upload', {
-        productId: productId,
-        image: imageUrl,
-        imageType: imageType,
-      });
       alert(res.data.message);
       props.navigation.navigate('inward_product_list');
     });

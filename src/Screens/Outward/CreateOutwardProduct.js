@@ -154,7 +154,7 @@ export default function CreateOutwardProduct(props) {
                     </Text>
                   </View>
 
-                  <Text style={styles.label}>Image</Text>
+                  <Text style={styles.label}>Product Image</Text>
                   <View style={styles.imageCard}>
                     <TouchableOpacity>
                       <Image
