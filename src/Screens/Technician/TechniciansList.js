@@ -86,6 +86,9 @@ export default function TechnicianList({navigation}) {
       getTechniciansData();
       getUserRole();
     }
+    return () => {
+      setIsLoading(true);
+    };
   }, [isFocused]);
 
   return (

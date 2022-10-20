@@ -94,6 +94,9 @@ export default function EmployeeList({navigation}) {
       getEmployeeData();
       getUserRole();
     }
+    return () => {
+      setIsLoading(true);
+    };
   }, [isFocused]);
 
   return (

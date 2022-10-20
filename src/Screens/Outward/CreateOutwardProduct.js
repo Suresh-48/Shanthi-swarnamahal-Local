@@ -124,35 +124,33 @@ export default function CreateOutwardProduct(props) {
               </View>
               <View>
                 <KeyboardAvoidingView enabled>
-                  <View style={styles.productSection}>
-                    <Text style={styles.label}>Select Product</Text>
-                    <View style={styles.pickerSelectView}>
-                      <RNPickerSelect
-                        placeholder={{
-                          label: values.productName,
-                          value: productId,
-                        }}
-                        style={{placeholder: {color: 'black'}}}
-                        items={productInwardData.map(list => ({
-                          label: list?.productName,
-                          value: list?.id,
-                        }))}
-                        onValueChange={(itemValue, itemIndex) => {
-                          setFieldValue('productName', itemValue);
-                        }}
-                        disabled={true}
-                        name="productName"
-                        value={values.productName}
-                        useNativeAndroidPickerStyle={true}
-                      />
-                    </View>
-                    <Text
-                      type="error"
-                      style={styles.errorText}
-                      visible={errors.productName}>
-                      {touched.productName && errors.productName}
-                    </Text>
+                  <Text style={styles.label}>Select Product</Text>
+                  <View style={styles.pickerSelectView}>
+                    <RNPickerSelect
+                      placeholder={{
+                        label: values.productName,
+                        value: productId,
+                      }}
+                      style={{placeholder: {color: 'black'}}}
+                      items={productInwardData.map(list => ({
+                        label: list?.productName,
+                        value: list?.id,
+                      }))}
+                      onValueChange={(itemValue, itemIndex) => {
+                        setFieldValue('productName', itemValue);
+                      }}
+                      disabled={true}
+                      name="productName"
+                      value={values.productName}
+                      useNativeAndroidPickerStyle={true}
+                    />
                   </View>
+                  <Text
+                    type="error"
+                    style={styles.errorText}
+                    visible={errors.productName}>
+                    {touched.productName && errors.productName}
+                  </Text>
 
                   <Text style={styles.label}>Product Image</Text>
                   <View style={styles.imageCard}>
@@ -246,16 +244,16 @@ const styles = StyleSheet.create({
     fontSize: 15,
     paddingLeft: 20,
     color: '#0D59A9',
-    marginTop: '4%',
   },
 
   imageCard: {
     elevation: 5,
     borderRadius: 10,
-    width: '85%',
+    width: '90%',
     height: 200,
     alignSelf: 'center',
-    marginTop: 20,
+    marginTop: 2,
+    marginBottom: 20,
   },
   imageView: {
     width: '100%',
@@ -267,10 +265,9 @@ const styles = StyleSheet.create({
     color: 'red',
     paddingLeft: 20,
     paddingTop: 0,
-    paddingBottom: 5,
   },
   pickerSelectView: {
-    width: '89%',
+    width: '90%',
     borderRadius: 5,
     justifyContent: 'center',
     alignSelf: 'center',
@@ -313,7 +310,6 @@ const styles = StyleSheet.create({
   },
 
   productSection: {
-    marginTop: '10%',
     width: '100%',
   },
   createSectionStyle: {
@@ -332,12 +328,11 @@ const styles = StyleSheet.create({
   },
   editSectionStyle: {
     borderRadius: 10,
-    padding: 19,
-    paddingBottom: 2,
-    paddingTop: 10,
+    padding: 20,
     justifyContent: 'center',
     alignSelf: 'flex-end',
     alignItems: 'flex-end',
+    paddingBottom: 0,
   },
   editButton: {
     backgroundColor: '#0D59A9',

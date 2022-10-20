@@ -61,56 +61,58 @@ export default function ProductOutwardList({navigation}) {
         <ScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.scrollStyle}>
+          <View style={styles.topMain}>
+            <View style={styles.topSec}>
+              <IconUser name="search" size={18} color={'#0D59A9'} />
+              <TextInput
+                placeholder="Search Product..."
+                onChangeText={values => {
+                  searchFilterFunction(values);
+                  setSearchValue(values);
+                }}
+                value={searchValue}
+                style={styles.textStyle}
+              />
+            </View>
+          </View>
           <View style={styles.ContainerExplore}>
             <KeyboardAvoidingView enabled>
-              <View style={styles.topSec}>
-                <IconUser name="search" size={18} color={'#0D59A9'} />
-                <TextInput
-                  placeholder="Search Product..."
-                  onChangeText={values => {
-                    searchFilterFunction(values);
-                    setSearchValue(values);
-                  }}
-                  value={searchValue}
-                  style={styles.textStyle}
-                />
-              </View>
               {productListData?.length > 0 ? (
-              <FlatList
-                data={productListData}
-                renderItem={({item}) => (
-                  <View style={styles.cardAlign}>
-                    <TouchableOpacity
-                      onPress={() =>
-                        navigation.navigate('create_outward_product', {
-                          product: item.value,
-                        })
-                      }
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        alignContent: 'center',
-                        borderRadius: 5,
-                      }}>
-                      <Image
-                        source={{uri: item.value.productId.imageUrl}}
-                        style={styles.imageView}
-                      />
-
-                      <View
+                <FlatList
+                  data={productListData}
+                  renderItem={({item}) => (
+                    <View style={styles.cardAlign}>
+                      <TouchableOpacity
+                        onPress={() =>
+                          navigation.navigate('create_outward_product', {
+                            product: item.value,
+                          })
+                        }
                         style={{
-                          position: 'absolute',
-                          justifyContent: 'center',
+                          width: '100%',
+                          height: '100%',
                           alignItems: 'center',
+                          justifyContent: 'center',
+                          alignContent: 'center',
+                          borderRadius: 5,
                         }}>
-                        <Text style={styles.CardText}> {item.key} </Text>
-                      </View>
-                    </TouchableOpacity>
-                  </View>
-                )}
-              />
+                        <Image
+                          source={{uri: item.value.productId.imageUrl}}
+                          style={styles.imageView}
+                        />
+
+                        <View
+                          style={{
+                            position: 'absolute',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                          }}>
+                          <Text style={styles.CardText}> {item.key} </Text>
+                        </View>
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                />
               ) : (
                 <View style={styles.noContentView}>
                   <Text style={styles.noCOntentText}>
@@ -135,7 +137,7 @@ const styles = StyleSheet.create({
   ContainerExplore: {
     flex: 1,
     padding: 10,
-    paddingTop: 30,
+    paddingBottom: 0,
   },
   scrollStyle: {
     flex: 1,
@@ -156,6 +158,13 @@ const styles = StyleSheet.create({
     margin: 10,
     borderRadius: 5,
   },
+  topMain: {
+    padding: 20,
+    paddingBottom: 0,
+    alignItems: 'center',
+    alignSelf: 'center',
+    width: '100%',
+  },
   imageView: {
     width: '100%',
     height: '100%',
@@ -164,14 +173,13 @@ const styles = StyleSheet.create({
   },
   topSec: {
     backgroundColor: 'white',
-    width: '95%',
-    height: 40,
+    width: '100%',
     borderRadius: 5,
     elevation: 8,
     flexDirection: 'row',
     alignItems: 'center',
     paddingLeft: 15,
-    margin: 15,
+    height: 40,
   },
   noCOntentText: {fontSize: 16},
   noContentView: {

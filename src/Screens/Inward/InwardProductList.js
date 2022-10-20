@@ -61,7 +61,7 @@ export default function InwardProductList({navigation}) {
         <ScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.scrollStyle}>
-          <View>
+          <View style={styles.topMain}>
             <View style={styles.editSectionStyle}>
               <TouchableOpacity
                 onPress={() => navigation.navigate('create_product_inward')}
@@ -145,7 +145,16 @@ const styles = StyleSheet.create({
   ContainerExplore: {
     flex: 1,
     padding: 10,
-    paddingTop: 30,
+    paddingTop: 0,
+    paddingBottom:0,
+  },
+  topMain: {
+    padding: 20,
+    paddingTop: 15,
+    height: 120,
+    alignItems: 'center',
+    alignSelf: 'center',
+    width: '100%',
   },
   scrollStyle: {
     flex: 1,
@@ -168,11 +177,8 @@ const styles = StyleSheet.create({
   },
 
   editSectionStyle: {
-    width: '70%',
+    width: '100%',
     borderRadius: 10,
-    padding: 19,
-    paddingBottom: 2,
-    paddingTop: 10,
     justifyContent: 'center',
     alignSelf: 'flex-end',
     alignItems: 'flex-end',

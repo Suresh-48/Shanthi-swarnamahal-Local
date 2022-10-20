@@ -88,6 +88,9 @@ export default function AachariList({navigation}) {
       getAachariData();
       getUserRole();
     }
+    return () => {
+      setIsLoading(true);
+    };
   }, [isFocused]);
 
   return (

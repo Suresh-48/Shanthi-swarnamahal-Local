@@ -140,6 +140,7 @@ export default function AttendanceReports() {
         <View style={{flex:1}}>
           <View style={styles.filterMain}>
             <View style={styles.topSec}>
+            <IconUser name="search" size={18} color={'#0D59A9'} />
               <TextInput
                 placeholder="Search By Name Or ID"
                 style={styles.textStyle}
@@ -523,6 +524,7 @@ const styles = StyleSheet.create({
     elevation: 8,
     flexDirection: 'row',
     alignItems: 'center',
+    paddingLeft:10
   },
   textStyle: {
     width: '90%',
