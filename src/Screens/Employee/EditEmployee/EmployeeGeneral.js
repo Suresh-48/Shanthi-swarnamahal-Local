@@ -43,6 +43,8 @@ export default function EmployeeGeneral(props) {
   const phoneRegExp =
     /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
 
+  const regexPancard = /([A-Z]){5}([0-9]){4}([A-Z]){1}$/;
+
   const errorHandlingSchema = yup.object().shape({
     name: yup.string().required('Name is required'),
     employeeId: yup.string().required('Employee id is required'),
@@ -88,9 +90,18 @@ export default function EmployeeGeneral(props) {
       : imageUrl === ''
       ? yup.string().required('Image is required')
       : null,
-    aadhar: yup.string().required('Aadhar card number is required'),
-    panCard: yup.string().required('Pan card number is required'),
-    salary: yup.string().required('Salary is required'),
+    aadhar: yup
+      .string()
+      .matches(phoneRegExp, 'Enter valid Aadhar Number')
+      .required('Aadhar number is required'),
+    panCard: yup
+      .string()
+      .matches(regexPancard, 'Enter valid Pan Number')
+      .nullable(),
+    salary: yup
+      .number()
+      .typeError('Enter Numbers Only')
+      .required('Salary is required'),
     bikeDetails: yup.string().required('Bike Details is required'),
     // status: yup
     //   .string()
@@ -502,17 +513,9 @@ export default function EmployeeGeneral(props) {
                       onChangeText={handleChange('aadhar')}
                       onBlur={handleBlur('aadhar')}
                       value={values.aadhar}
-                      mode="outlined"
-                      multiline
-                      numberOfLines={5}
-                      underlineColor="transparent"
                       style={styles.inputStyle}
                       placeholder="Aadhar Card Number"
-                      placeholderTextColor="gray"
-                      theme={{
-                        roundness: 5,
-                        colors: 'black',
-                      }}
+                      maxLength={12}
                     />
                   </View>
                   <HelperText
@@ -521,24 +524,17 @@ export default function EmployeeGeneral(props) {
                     style={styles.errorText}>
                     {touched.aadhar && errors.aadhar}
                   </HelperText>
+
                   <Text style={styles.label}>Pan Card</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
-                      name="Pan Card Number"
+                      name="panCard"
                       onChangeText={handleChange('panCard')}
                       onBlur={handleBlur('panCard')}
                       value={values.panCard}
-                      mode="outlined"
-                      multiline
-                      numberOfLines={5}
-                      underlineColor="transparent"
                       style={styles.inputStyle}
                       placeholder="Pan Card"
-                      placeholderTextColor="gray"
-                      theme={{
-                        roundness: 5,
-                        colors: 'black',
-                      }}
+                      maxLength={10}
                     />
                   </View>
                   <HelperText

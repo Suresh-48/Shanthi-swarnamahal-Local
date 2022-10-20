@@ -21,6 +21,8 @@ export default function EmployeeBankDetails(props) {
 
   const [userBankDetails, setUserBankDetails] = useState();
 
+  const reg = /[A-Z|a-z]{4}[0][a-zA-Z0-9]{6}$/;
+
   const errorHandlingSchema = yup.object().shape({
     bankName: yup.string().required('bank Name is required'),
     accountName: yup.string().required('Account Name is required'),
@@ -29,7 +31,10 @@ export default function EmployeeBankDetails(props) {
       .typeError('Enter valid Account Number')
       .required('Account Number is required'),
     accountType: yup.string().required('Account Type is required'),
-    ifsc: yup.string().required('IFSC is required'),
+    ifsc: yup
+      .string()
+      .matches(reg, 'Enter Valid IFSC Code')
+      .required('IFSC is required'),
     branchName: yup.string().required('Branch Name is required'),
   });
 
@@ -123,6 +128,7 @@ export default function EmployeeBankDetails(props) {
                     onChangeText={handleChange('bankName')}
                     onBlur={handleBlur('bankName')}
                     value={values.bankName}
+                    autoCapitalize={'characters'}
                   />
                 </View>
                 <HelperText
@@ -141,6 +147,7 @@ export default function EmployeeBankDetails(props) {
                     onChangeText={handleChange('accountName')}
                     onBlur={handleBlur('accountName')}
                     value={values.accountName}
+                    autoCapitalize={'characters'}
                   />
                 </View>
                 <HelperText
@@ -177,8 +184,8 @@ export default function EmployeeBankDetails(props) {
                     }}
                     style={{placeholder: {color: 'gray'}}}
                     items={[
-                      {label: 'Savings', value: 'Savings'},
-                      {label: 'Current', value: 'Current'},
+                      {label: 'SAVINGS', value: 'SAVINGS'},
+                      {label: 'CURRENT', value: 'CURRENT'},
                     ]}
                     onValueChange={(itemValue, itemIndex) => {
                       setFieldValue('accountType', itemValue);
@@ -222,6 +229,7 @@ export default function EmployeeBankDetails(props) {
                     onChangeText={handleChange('branchName')}
                     onBlur={handleBlur('branchName')}
                     value={values.branchName}
+                    autoCapitalize={'characters'}
                   />
                 </View>
                 <HelperText

@@ -15,6 +15,7 @@ import Api from '../../Api';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 import {AACHARI} from '../../Constants/role';
 import {useIsFocused} from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function AachariList({navigation}) {
   const [aachariData, setAachariData] = useState([]);
@@ -24,6 +25,7 @@ export default function AachariList({navigation}) {
   const [refreshing, setRefreshing] = useState(false);
   const [loadMore, setLoadMore] = useState(false);
   const [limit, setLimit] = useState(10);
+  const [userRole, setUserRole] = useState('');
 
   const isFocused = useIsFocused();
 
@@ -76,9 +78,15 @@ export default function AachariList({navigation}) {
     }
   };
 
+  const getUserRole = async () => {
+    const userRole = await AsyncStorage.getItem('role');
+    setUserRole(userRole);
+  };
+
   useEffect(() => {
     if (isFocused) {
       getAachariData();
+      getUserRole();
     }
   }, [isFocused]);
 
@@ -88,31 +96,33 @@ export default function AachariList({navigation}) {
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
         <View style={styles.bottomStyle}>
-          <View style={styles.topMain}>
-            <View style={styles.editSectionStyle}>
-              <TouchableOpacity
-                onPress={() =>
-                  navigation.navigate('create_aachari', {
-                    role: role,
-                  })
-                }
-                style={styles.editButton}>
-                <Text style={styles.createButtonText}>Create</Text>
-              </TouchableOpacity>
+          {userRole === 'super_admin' || userRole === 'admin' ? (
+            <View style={styles.topMain}>
+              <View style={styles.editSectionStyle}>
+                <TouchableOpacity
+                  onPress={() =>
+                    navigation.navigate('create_aachari', {
+                      role: role,
+                    })
+                  }
+                  style={styles.editButton}>
+                  <Text style={styles.createButtonText}>Create</Text>
+                </TouchableOpacity>
+              </View>
+              <View style={styles.topSec}>
+                <IconUser name="search" size={18} color={'#0D59A9'} />
+                <TextInput
+                  placeholder="Search Aachari..."
+                  onChangeText={values => {
+                    searchFilterFunction(values);
+                    setSearchValue(values);
+                  }}
+                  value={searchValue}
+                  style={styles.textStyle}
+                />
+              </View>
             </View>
-            <View style={styles.topSec}>
-              <IconUser name="search" size={18} color={'#0D59A9'} />
-              <TextInput
-                placeholder="Search Aachari..."
-                onChangeText={values => {
-                  searchFilterFunction(values);
-                  setSearchValue(values);
-                }}
-                value={searchValue}
-                style={styles.textStyle}
-              />
-            </View>
-          </View>
+          ) : null}
 
           <View style={styles.containerView}>
             {aachariData?.length > 0 ? (

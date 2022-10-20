@@ -154,7 +154,9 @@ export default function JewelMakingsList(props) {
                               numberOfLines={1}>
                               {item?.item?.aachariId?.name}
                             </Text>
-                            <Text style={styles.cardRightText}>
+                            <Text
+                              style={styles.cardRightText}
+                              numberOfLines={1}>
                               {item?.item?.item}
                             </Text>
                             <Text style={styles.cardRightText}>

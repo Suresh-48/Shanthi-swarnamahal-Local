@@ -15,6 +15,7 @@ import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 import {EMPLOYEE} from '../../Constants/role';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function EmployeeList({navigation}) {
   const [employeeData, setEmployeeData] = useState([]);
@@ -24,6 +25,7 @@ export default function EmployeeList({navigation}) {
   const [refreshing, setRefreshing] = useState(false);
   const [loadMore, setLoadMore] = useState(false);
   const [limit, setLimit] = useState(10);
+  const [userRole, setUserRole] = useState('');
 
   const role = EMPLOYEE;
 
@@ -82,10 +84,15 @@ export default function EmployeeList({navigation}) {
       }, 2000);
     }
   };
+  const getUserRole = async () => {
+    const userRole = await AsyncStorage.getItem('role');
+    setUserRole(userRole);
+  };
 
   useEffect(() => {
     if (isFocused) {
       getEmployeeData();
+      getUserRole();
     }
   }, [isFocused]);
 
@@ -95,31 +102,33 @@ export default function EmployeeList({navigation}) {
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
         <View style={styles.bottomStyle}>
-          <View style={styles.topMain}>
-            <View style={styles.editSectionStyle}>
-              <TouchableOpacity
-                onPress={() =>
-                  navigation.navigate('create_employee', {
-                    role: role,
-                  })
-                }
-                style={styles.editButton}>
-                <Text style={styles.createButtonText}>Create</Text>
-              </TouchableOpacity>
+          {userRole === 'super_admin' || userRole === 'admin' ? (
+            <View style={styles.topMain}>
+              <View style={styles.editSectionStyle}>
+                <TouchableOpacity
+                  onPress={() =>
+                    navigation.navigate('create_employee', {
+                      role: role,
+                    })
+                  }
+                  style={styles.editButton}>
+                  <Text style={styles.createButtonText}>Create</Text>
+                </TouchableOpacity>
+              </View>
+              <View style={styles.topSec}>
+                <IconUser name="search" size={18} color={'#0D59A9'} />
+                <TextInput
+                  placeholder="Search Employee..."
+                  onChangeText={values => {
+                    searchFilterFunction(values);
+                    setSearchValue(values);
+                  }}
+                  value={searchValue}
+                  style={styles.textStyle}
+                />
+              </View>
             </View>
-            <View style={styles.topSec}>
-              <IconUser name="search" size={18} color={'#0D59A9'} />
-              <TextInput
-                placeholder="Search Employee..."
-                onChangeText={values => {
-                  searchFilterFunction(values);
-                  setSearchValue(values);
-                }}
-                value={searchValue}
-                style={styles.textStyle}
-              />
-            </View>
-          </View>
+          ) : null}
 
           <View style={styles.containerView}>
             {employeeData?.length > 0 ? (
