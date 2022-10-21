@@ -18,7 +18,7 @@ import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import MultiSelect from 'react-native-multiple-select';
-import moment from 'moment';
+import moment from 'moment-timezone';
 import {useIsFocused} from '@react-navigation/native';
 import {EMPLOYEE} from '../../Constants/role';
 
@@ -105,9 +105,12 @@ export default function CreateAttendance({navigation}) {
   });
 
   const submitAttendance = (values, {resetForm}) => {
+    const date = values.selectedDate;
+    const newDate = moment(date).tz('Asia/Kolkata').format('ll');
+
     Api.post('api/v1/attendance/create', {
       userId: selectedItems,
-      date: values.selectedDate,
+      date: newDate,
       loginTime: values.selectedLoginTime,
       logoutTime: values.selectedLogoutTime,
     }).then(res => {

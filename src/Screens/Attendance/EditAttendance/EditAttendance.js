@@ -20,7 +20,6 @@ export default function EditAttendance(props) {
   const [attendanceDetails, setAttendanceDetails] = useState(
     props?.route?.params?.attendanceDetails,
   );
-
   const [selectedDate, setSelectedDate] = useState();
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [selectedLoginTime, setSelectedLoginTime] = useState();
@@ -30,6 +29,7 @@ export default function EditAttendance(props) {
   const [isLogoutTimePickerVisible, setLogoutTimePickerVisibility] =
     useState(false);
   const [employeeData, setEmployeeData] = useState([]);
+  const [role, setRole] = useState(props?.route?.params?.role);
 
   //Date
   const showDatePicker = () => {
@@ -82,6 +82,7 @@ export default function EditAttendance(props) {
       date: selectedDate,
       loginTime: loginTime,
       logoutTime: logoutTime,
+      type: values.type,
     }).then(res => {
       alert(res?.data?.message);
     });
@@ -97,6 +98,7 @@ export default function EditAttendance(props) {
           selectedDate: attendanceDetails?.date ? attendanceDetails?.date : '',
           selectedLoginTime: '',
           selectedLogoutTime: '',
+          type: attendanceDetails?.type,
         }}
         enableReinitialize={true}
         onSubmit={(values, {resetForm}) => {
@@ -161,11 +163,32 @@ export default function EditAttendance(props) {
                       <DateTimePickerModal
                         isVisible={isDatePickerVisible}
                         mode="date"
+                        minimumDate={role === 'admin' ? Date.now() : null}
                         onConfirm={handleDateConfirm}
                         onCancel={hideDatePicker}
                         value={values.selectedDate}
                       />
                     </TouchableOpacity>
+                  </View>
+                  <Text style={styles.label}>Status</Text>
+                  <View style={styles.pickerSelectView}>
+                    <RNPickerSelect
+                      placeholder={{
+                        label: 'Select Status',
+                        value: null,
+                      }}
+                      style={{placeholder: {color: 'gray'}}}
+                      items={[
+                        {label: 'Present', value: 'present'},
+                        {label: 'Absent', value: 'absent'},
+                      ]}
+                      onValueChange={(itemValue, itemIndex) => {
+                        setFieldValue('type', itemValue);
+                      }}
+                      name="type"
+                      value={values.type}
+                      useNativeAndroidPickerStyle={true}
+                    />
                   </View>
 
                   <Text style={styles.label}>Login Time</Text>

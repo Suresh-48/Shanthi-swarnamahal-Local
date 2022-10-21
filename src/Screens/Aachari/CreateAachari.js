@@ -17,8 +17,6 @@ import Api from '../../Api';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import {launchImageLibrary} from 'react-native-image-picker';
 import EyeIcon from 'react-native-vector-icons/FontAwesome5';
-import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import moment from 'moment';
 import {AACHARI} from '../../Constants/role';
 import messaging from '@react-native-firebase/messaging';
 
@@ -128,10 +126,10 @@ export default function CreateAachari(props) {
       address: values.address,
       aadhar: values.aadhar,
       panCard: values.panCard,
-      gst:values.gst,
-      tan:values.tan,
-      seal:values.seal,
-      fcmToken:fcmToken,
+      gst: values.gst,
+      tan: values.tan,
+      seal: values.seal,
+      fcmToken: fcmToken,
     }).then(res => {
       const data = res?.data;
       const aachariId = res?.data?.user?.id;
