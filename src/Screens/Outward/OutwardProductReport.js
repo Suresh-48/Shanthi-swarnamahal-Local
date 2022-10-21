@@ -38,6 +38,8 @@ export default function OutwardProductReport(props) {
   const header = [
     'Date',
     'Product Name',
+    'Sender Name',
+    'Receiver Name',
     'Outward Product',
     'Balance Quantity',
   ];
@@ -99,8 +101,11 @@ export default function OutwardProductReport(props) {
       const itemData = `${item.productId?.productName.toUpperCase()} 
       ${item.date.toUpperCase()} 
       ${item.outwardQty}
-       ${item.balanceQty} 
+       ${item.balanceQty}
+        ${item.senderName.toUpperCase()}
+         ${item.receiverName.toUpperCase()} 
       `;
+
       const textData = text.toUpperCase();
 
       return itemData.indexOf(textData) > -1;
@@ -112,6 +117,8 @@ export default function OutwardProductReport(props) {
     return [
       moment(list?.date).format('DD MMM YYYY'),
       list?.productId?.productName,
+      list?.senderName,
+      list?.receiverName,
       list?.outwardQty,
       list?.balanceQty,
     ];
@@ -140,10 +147,10 @@ export default function OutwardProductReport(props) {
               data={header}
               style={{backgroundColor: '#0D59A9'}}
               height={40}
-              flexArr={[1, 1, 1, 1]}
+              flexArr={[1, 1, 1, 1, 1, 1]}
               textStyle={{
                 textAlign: 'center',
-                fontSize: 13,
+                fontSize: 12,
                 color: '#fff',
                 fontWeight: 'bold',
               }}
