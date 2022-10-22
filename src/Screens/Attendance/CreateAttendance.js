@@ -10,17 +10,24 @@ import {
   TextInput,
   Button,
   Dimensions,
+  Modal,
+  FlatList,
+  Pressable,
 } from 'react-native';
-import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
+import {Appbar, TextInput as Input, HelperText, Card} from 'react-native-paper';
 import Api from '../../Api';
 import * as yup from 'yup';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
+import Triangle from 'react-native-vector-icons/Octicons';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import MultiSelect from 'react-native-multiple-select';
 import moment from 'moment';
 import {useIsFocused} from '@react-navigation/native';
 import {EMPLOYEE} from '../../Constants/role';
+import CancelIcon from 'react-native-vector-icons/Feather';
+import CheckBox from 'react-native-vector-icons/MaterialCommunityIcons';
+import IconUser from 'react-native-vector-icons/FontAwesome5';
 
 export default function CreateAttendance({navigation}) {
   const [selectedDate, setSelectedDate] = useState('');
@@ -32,21 +39,10 @@ export default function CreateAttendance({navigation}) {
   const [isLogoutTimePickerVisible, setLogoutTimePickerVisibility] =
     useState(false);
   const [data, setData] = useState([]);
-  const [selectedItems, setSelectedItems] = useState([]);
-  const [userError, setUserError] = useState(false);
-
-  const onSelectedItemsChange = selectedItems => {
-    selectedItems.length > 0 ? setUserError(false) : setUserError(true);
-    setSelectedItems(selectedItems);
-  };
-
-  const selectAllUsers = () => {
-    setSelectedItems(userEmployeeData);
-  };
-
-  const clearAllUsers = () => {
-    setSelectedItems();
-  };
+  const [filterData, setFilterData] = useState([]);
+  const [openModal, setOpenModal] = useState(false);
+  const [errorMsg, setErrorMsg] = useState(false);
+  const [searchValue, setSearchValue] = useState('');
 
   const role = EMPLOYEE;
 
@@ -104,9 +100,13 @@ export default function CreateAttendance({navigation}) {
     selectedLogoutTime: yup.string().required('Logout time is required'),
   });
 
+  const demo = data.map(x => x.id);
+  const selected = data.filter(product => product.isChecked);
+  const selectedId = selected.map(x => x.id);
+
   const submitAttendance = (values, {resetForm}) => {
     Api.post('api/v1/attendance/create', {
-      userId: selectedItems,
+      userId: selectedId,
       date: values.selectedDate,
       loginTime: values.selectedLoginTime,
       logoutTime: values.selectedLogoutTime,
@@ -121,6 +121,7 @@ export default function CreateAttendance({navigation}) {
       } else {
         alert(res.data.message);
       }
+      handleChange();
     });
   };
 
@@ -132,9 +133,46 @@ export default function CreateAttendance({navigation}) {
       },
     }).then(res => {
       const employeeData = res?.data?.userData;
-
       setData(employeeData);
+      setFilterData(employeeData);
     });
+  };
+
+  const handleChange = id => {
+    let temp = data.map(product => {
+      if (typeof id === 'string') {
+        if (id === product.id) {
+          return {
+            ...product,
+            isChecked: product.isChecked === true ? false : true,
+          };
+        }
+      } else if (typeof id === 'undefined') {
+        return {...product, isChecked: false};
+      } else {
+        return {
+          ...product,
+          isChecked:
+            typeof id === 'object'
+              ? true
+              : product.isChecked === false
+              ? true
+              : false,
+        };
+      }
+      return product;
+    });
+    setData(temp);
+  };
+
+  const searchFilterFunction = text => {
+    const newData = filterData.filter(item => {
+      const itemData = `${item.name.toUpperCase()} ${item.phone.toUpperCase()} ${item.department.toUpperCase()} ${item.jobTitle.toUpperCase()}`;
+      const textData = text.toUpperCase();
+
+      return itemData.indexOf(textData) > -1;
+    });
+    setData(newData);
   };
 
   useEffect(() => {
@@ -143,9 +181,127 @@ export default function CreateAttendance({navigation}) {
     }
   }, [isFocused]);
 
-  let userEmployeeData = data?.map(list => {
-    return {id: list?.id, name: list?.name};
-  });
+  const renderFlatList = renderData => {
+    return (
+      <View>
+        <View
+          style={{
+            width: '100%',
+            alignItems: 'flex-end',
+            padding: 20,
+            paddingBottom: 0,
+            flexDirection: 'row',
+            justifyContent: 'flex-end',
+          }}>
+          <TouchableOpacity
+            style={{
+              width: '30%',
+              height: 40,
+              backgroundColor: '#e7eaed',
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 5,
+              borderWidth: 1,
+              marginRight: 10,
+            }}
+            onPress={() => handleChange()}>
+            <Text style={{color: 'black', fontSize: 14, fontWeight: 'bold'}}>
+              Clear
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={{
+              width: '33%',
+              height: 40,
+              backgroundColor: '#0D59A9',
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 5,
+            }}
+            onPress={() => handleChange(demo)}>
+            <Text style={{color: '#fff', fontSize: 14, fontWeight: 'bold'}}>
+              Select All
+            </Text>
+          </TouchableOpacity>
+        </View>
+        <View style={styles.topMain}>
+          <View style={styles.topSec}>
+            <IconUser
+              name="search"
+              size={18}
+              color={'#0D59A9'}
+              style={{backgroundColor: '#f4f4f4'}}
+            />
+            <TextInput
+              placeholder="Search Users..."
+              onChangeText={values => {
+                searchFilterFunction(values);
+                setSearchValue(values);
+              }}
+              value={searchValue}
+              style={styles.textStyle}
+            />
+          </View>
+        </View>
+        <FlatList
+          style={{height: '62%', borderBottomWidth: 1}}
+          data={renderData}
+          renderItem={({item}) => (
+            <View style={styles.card}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  flex: 1,
+                  alignItems: 'center',
+                }}>
+                <Pressable onPress={() => handleChange(item.id)}>
+                  <CheckBox
+                    name={
+                      item.isChecked
+                        ? 'checkbox-marked'
+                        : 'checkbox-blank-outline'
+                    }
+                    size={24}
+                    color="#0D59A9"
+                  />
+                </Pressable>
+                <Text
+                  style={{paddingLeft: 20}}
+                  onPress={() => handleChange(item.id)}>
+                  {item.name}
+                </Text>
+              </View>
+            </View>
+          )}
+        />
+        <View
+          style={{
+            width: '100%',
+            alignItems: 'center',
+            padding: 20,
+            paddingBottom: 0,
+          }}>
+          <TouchableOpacity
+            style={{
+              width: '45%',
+              height: 40,
+              backgroundColor: '#0D59A9',
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 5,
+            }}
+            onPress={() => {
+              setOpenModal(false);
+              setErrorMsg(selectedId.length > 0 ? false : true);
+            }}>
+            <Text style={{color: '#fff', fontSize: 14, fontWeight: 'bold'}}>
+              Done
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  };
 
   return (
     <View style={styles.mainView}>
@@ -165,7 +321,7 @@ export default function CreateAttendance({navigation}) {
           }}
           validationSchema={errorHandlingSchema}
           onSubmit={(values, {resetForm}) => {
-            selectedItems.length > 0
+            selectedId.length > 0
               ? submitAttendance(values, {resetForm})
               : null;
           }}>
@@ -183,65 +339,24 @@ export default function CreateAttendance({navigation}) {
               <View>
                 <View style={{height: 663, justifyContent: 'space-around'}}>
                   <View>
-                    <View style={styles.selectAllButtonView}>
-                      <TouchableOpacity
-                        style={styles.selectAllButton}
-                        onPress={clearAllUsers}>
-                        <Text style={styles.createButtonText}>Clear</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        style={styles.selectAllButton}
-                        onPress={selectAllUsers}>
-                        <Text style={styles.createButtonText}>Select All</Text>
-                      </TouchableOpacity>
-                    </View>
                     <Text style={styles.label}>Users</Text>
-                    <View style={styles.pickerSelectView}>
-                      <MultiSelect
-                        hideTags
-                        items={userEmployeeData}
-                        uniqueKey="id"
-                        onSelectedItemsChange={onSelectedItemsChange}
-                        selectedItems={selectedItems}
-                        selectText="Select Users"
-                        searchInputPlaceholderText="Select Users.."
-                        tagRemoveIconColor="#000000"
-                        tagBorderColor="#000000"
-                        tagTextColor="#000000"
-                        selectedItemTextColor="green"
-                        selectedItemIconColor="green"
-                        itemTextColor="red"
-                        displayKey="name"
-                        searchInputStyle={{color: '#000000'}}
-                        submitButtonColor="#0D59A9"
-                        submitButtonText="Done"
-                        styleInputGroup={{
-                          borderWidth: 1,
-                          borderColor: 'black',
-                          borderRadius: 5,
-                          height: 45,
-                          paddingRight: 15,
-                          backgroundColor: '#f2f2f2',
-                        }}
-                        styleDropdownMenuSubsection={{
-                          borderWidth: 1,
-                          borderColor: 'black',
-                          borderRadius: 5,
-                          height: 45,
-                          paddingLeft: 15,
-                          backgroundColor: '#f2f2f2',
-                        }}
-                        styleItemsContainer={{
-                          backgroundColor: '#D3D3D3',
-                          borderRadius: 5,
-                          borderWidth: 1,
-                          marginBottom: 10,
-                          height: 170,
-                        }}
-                      />
+                    <View style={styles.userView}>
+                      <TouchableOpacity
+                        style={styles.userViewSec}
+                        onPress={() => setOpenModal(true)}>
+                        <Text
+                          style={{
+                            color: selectedId.length > 0 ? 'black' : 'gray',
+                          }}>
+                          {selectedId.length > 0
+                            ? `Selected Users (${selectedId.length})`
+                            : 'Select Users'}
+                        </Text>
+                        <Triangle name="triangle-down" size={25} color="gray" />
+                      </TouchableOpacity>
                     </View>
                     <Text style={styles.userErrorText}>
-                      {userError ? 'Please Select User' : ''}
+                      {errorMsg ? 'Please Select User' : ''}
                     </Text>
 
                     <Text style={styles.label}>Date</Text>
@@ -378,9 +493,7 @@ export default function CreateAttendance({navigation}) {
                         style={styles.createButton}
                         onPress={() => {
                           handleSubmit();
-                          selectedItems.length > 0
-                            ? setUserError(false)
-                            : setUserError(true);
+                          selectedId.length > 0 ? null : setErrorMsg(true);
                         }}>
                         <Text style={styles.createButtonText}>
                           Create Attendance
@@ -394,6 +507,30 @@ export default function CreateAttendance({navigation}) {
           )}
         </Formik>
       </ScrollView>
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={openModal}
+        onRequestClose={() => setOpenModal(false)}>
+        <View style={styles.centeredView}>
+          <View style={styles.modalView}>
+            <View style={styles.iconMainStyle}>
+              <CancelIcon
+                name="x-circle"
+                size={30}
+                style={styles.iconStyle}
+                onPress={() => {
+                  setOpenModal(false);
+                  setErrorMsg(selectedId.length > 0 ? false : true);
+                }}
+              />
+            </View>
+            <View style={styles.container}>
+              <View style={{flex: 1}}>{renderFlatList(data)}</View>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -419,7 +556,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: 'red',
     paddingLeft: 20,
-    marginTop: -7,
+    marginTop: 0,
     paddingBottom: 5,
   },
   pickerSelectView: {
@@ -459,21 +596,94 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 15,
   },
-  selectAllButtonView: {
+  userView: {
     width: '100%',
-    justifyContent: 'flex-end',
-    alignItems: 'flex-end',
-    flexDirection: 'row',
-  },
-  selectAllButton: {
-    width: '20%',
-    backgroundColor: '#0D59A9',
-    height: 40,
-    borderRadius: 5,
-    display: 'flex',
+    height: 45,
     justifyContent: 'center',
     alignItems: 'center',
-    margin: 20,
-    marginLeft: 0,
+  },
+  userViewSec: {
+    width: '90%',
+    height: 45,
+    borderRadius: 5,
+    borderWidth: 1,
+    padding: 10,
+    paddingRight: 25,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  iconMainStyle: {
+    alignItems: 'flex-end',
+    justifyContent: 'flex-end',
+    alignSelf: 'flex-end',
+    paddingRight: 10,
+  },
+  iconStyle: {
+    backgroundColor: 'gray',
+    borderRadius: 100,
+    color: 'white',
+  },
+  centeredView: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
+  },
+  modalView: {
+    width: 340,
+    height: 610,
+    backgroundColor: 'white',
+    borderRadius: 10,
+    paddingTop: 10,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  container: {
+    justifyContent: 'center',
+    width: '100%',
+    flex: 1,
+  },
+  card: {
+    padding: 10,
+    paddingLeft: 25,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    backgroundColor: '#f4f4f4',
+  },
+  text: {
+    textAlign: 'center',
+    fontWeight: 'bold',
+  },
+  topMain: {
+    padding: 20,
+    paddingBottom: 0,
+    paddingTop: 5,
+    alignItems: 'center',
+    alignSelf: 'center',
+    width: '100%',
+  },
+  topSec: {
+    backgroundColor: '#f4f4f4',
+    width: '100%',
+    height: 40,
+    borderRadius: 5,
+    elevation: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: 15,
+    margin: 15,
+  },
+  textStyle: {
+    width: '90%',
+    paddingLeft: 15,
+    backgroundColor: '#f4f4f4',
   },
 });
