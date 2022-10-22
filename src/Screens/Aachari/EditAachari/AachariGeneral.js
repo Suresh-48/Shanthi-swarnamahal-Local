@@ -17,8 +17,6 @@ import {launchImageLibrary} from 'react-native-image-picker';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import Api from '../../../Api';
 import EyeIcon from 'react-native-vector-icons/FontAwesome5';
-import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import moment from 'moment';
 
 export default function AachariGeneral(props) {
   const [passwordShown, setPasswordShown] = useState(false);
@@ -40,10 +38,6 @@ export default function AachariGeneral(props) {
 
   const errorHandlingSchema = yup.object().shape({
     name: yup.string().required('Name is required'),
-    email: yup
-      .string()
-      .email('Enter valid Email')
-      .required('Email is required'),
     gender: yup
       .string()
       .typeError('Gender is required')
@@ -80,7 +74,11 @@ export default function AachariGeneral(props) {
     //   .required('Confirm Password Is Required'),
     jobTitle: yup.string().required('Job Title is required'),
     address: yup.string().required('Address is required'),
-    image: imageUrl ? null : yup.string().required('Image is required'),
+    image: imageUrl
+      ? null
+      : imageUrl === ''
+      ? yup.string().required('Image is required')
+      : null,
     aadhar: yup.string().required('Aadhar card number is required'),
     panCard: yup.string().required('Pan card number is required'),
     panCard: yup.string().required('Pan card number is required'),
@@ -112,6 +110,11 @@ export default function AachariGeneral(props) {
         setImagePreview(imagePreview);
         setImageUrl(source);
         setImageType(response.assets[0].type);
+        Api.put('/api/v1/user/image/upload', {
+          employeeId: aachariId,
+          image: source,
+          imageType: response.assets[0].type,
+        });
       }
     });
   };
@@ -142,11 +145,6 @@ export default function AachariGeneral(props) {
       seal: values.seal,
     }).then(res => {
       alert(res?.data?.message);
-      Api.put('/api/v1/user/image/upload', {
-        employeeId: aachariId,
-        image: imageUrl,
-        imageType: imageType,
-      });
     });
   };
 

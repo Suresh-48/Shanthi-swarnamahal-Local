@@ -46,10 +46,6 @@ export default function EmployeeGeneral(props) {
   const errorHandlingSchema = yup.object().shape({
     name: yup.string().required('Name is required'),
     employeeId: yup.string().required('Employee id is required'),
-    email: yup
-      .string()
-      .email('Enter valid Email')
-      .required('Email is required'),
     gender: yup
       .string()
       .typeError('Gender is required')
@@ -87,7 +83,11 @@ export default function EmployeeGeneral(props) {
     jobTitle: yup.string().required('Job Title is required'),
     department: yup.string().required('Department is required'),
     address: yup.string().required('Address is required'),
-    image: imageUrl ? null : yup.string().required('Image is required'),
+    image: imageUrl
+      ? null
+      : imageUrl === ''
+      ? yup.string().required('Image is required')
+      : null,
     aadhar: yup.string().required('Aadhar card number is required'),
     panCard: yup.string().required('Pan card number is required'),
     salary: yup.string().required('Salary is required'),
@@ -149,6 +149,11 @@ export default function EmployeeGeneral(props) {
         setImagePreview(imagePreview);
         setImageUrl(source);
         setImageType(response.assets[0].type);
+        Api.put('/api/v1/user/image/upload', {
+          employeeId: employeeId,
+          image: source,
+          imageType: response.assets[0].type,
+        });
       }
     });
   };
@@ -187,11 +192,6 @@ export default function EmployeeGeneral(props) {
         : employeeDetails.relievingDate,
     }).then(res => {
       alert(res?.data?.message);
-      Api.put('/api/v1/user/image/upload', {
-        employeeId: employeeId,
-        image: imageUrl,
-        imageType: imageType,
-      });
     });
   };
 
@@ -560,7 +560,7 @@ export default function EmployeeGeneral(props) {
                       underlineColor="transparent"
                       style={styles.inputStyle}
                       placeholder="Enter Salary"
-                      keyboardType='numeric'
+                      keyboardType="numeric"
                     />
                   </View>
                   <HelperText
@@ -669,12 +669,12 @@ export default function EmployeeGeneral(props) {
                         }>
                         {` ${
                           relievingDate
-                          ? moment(relievingDate).format('DD MMM YYYY')
-                          : employeeDetails.relievingDate
-                          ? moment(employeeDetails.relievingDate).format(
-                              'DD MMM YYYY',
-                            )
-                          : 'Select Resigned date'
+                            ? moment(relievingDate).format('DD MMM YYYY')
+                            : employeeDetails.relievingDate
+                            ? moment(employeeDetails.relievingDate).format(
+                                'DD MMM YYYY',
+                              )
+                            : 'Select Resigned date'
                         }`}
                       </Text>
                       <DateTimePickerModal
@@ -682,7 +682,7 @@ export default function EmployeeGeneral(props) {
                         mode="date"
                         onConfirm={ReliveDateConfirm}
                         onCancel={hideReliveDatePicker}
-                        value={values.relievingDate }
+                        value={values.relievingDate}
                       />
                     </TouchableOpacity>
                   </View>

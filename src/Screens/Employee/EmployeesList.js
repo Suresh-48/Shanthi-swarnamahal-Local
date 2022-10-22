@@ -27,10 +27,17 @@ export default function EmployeeList({navigation}) {
 
   const role = EMPLOYEE;
 
+  const isFocused = useIsFocused();
+
   const getEmployeeData = values => {
-    Api.get(`api/v1/user/employee/list`).then(res => {
+    Api.get(`api/v1/user/employee/list`, {
+      params: {
+        role: role,
+      },
+    }).then(res => {
       const employeeData = res?.data?.userData;
-      setEmployeeData(res.data.userData);
+      setEmployeeData(employeeData);
+      setEmpData(employeeData);
       setIsLoading(false);
       setRefreshing(false);
       setLoadMore(false);
@@ -50,8 +57,8 @@ export default function EmployeeList({navigation}) {
   useEffect(() => {
     if (isFocused) {
       getEmployeeData();
-      }
-      },[])
+    }
+  }, []);
 
   //load more
   const renderLoader = () => {
@@ -81,7 +88,6 @@ export default function EmployeeList({navigation}) {
       getEmployeeData();
     }
   }, [isFocused]);
-
 
   return (
     <View style={styles.mainView}>
@@ -118,7 +124,7 @@ export default function EmployeeList({navigation}) {
           <View style={styles.containerView}>
             {employeeData?.length > 0 ? (
               <FlatList
-                data={employeeData.slice(0, limit)}
+                data={employeeData}
                 keyExtractor={(item, index) => {
                   index.toString();
                 }}

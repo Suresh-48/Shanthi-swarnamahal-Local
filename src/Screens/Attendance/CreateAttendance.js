@@ -133,7 +133,7 @@ export default function CreateAttendance({navigation}) {
     }).then(res => {
       const employeeData = res?.data?.userData;
 
-      setData(...employeeData);
+      setData(employeeData);
     });
   };
 

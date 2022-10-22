@@ -10,7 +10,7 @@ PushNotification.configure({
 });
 PushNotification.createChannel(
   {
-    channelId: '1234', // (required)
+    channelId: 'SSM_1', // (required)
     channelName: 'My channel', // (required)
     channelDescription: 'A channel to categorise your notifications', // (optional) default: undefined.
     playSound: false, // (optional) default: true
@@ -22,7 +22,7 @@ PushNotification.createChannel(
 );
 export const LocalNotification = () => {
   PushNotification.localNotification({
-    channelId: '1234',
+    channelId: 'SSM_1',
     autoCancel: true,
     bigText:
       'This is local notification demo in React Native app. Only shown, when expanded.',

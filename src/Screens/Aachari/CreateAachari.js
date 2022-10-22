@@ -20,6 +20,7 @@ import EyeIcon from 'react-native-vector-icons/FontAwesome5';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 import {AACHARI} from '../../Constants/role';
+import messaging from '@react-native-firebase/messaging';
 
 export default function CreateAachari(props) {
   const [imageUrl, setImageUrl] = useState('');
@@ -35,10 +36,6 @@ export default function CreateAachari(props) {
 
   const errorHandlingSchema = yup.object().shape({
     name: yup.string().required('Name is required'),
-    email: yup
-      .string()
-      .email('Enter valid Email')
-      .required('Email is required'),
     gender: yup
       .string()
       .typeError('Gender is required')
@@ -114,7 +111,10 @@ export default function CreateAachari(props) {
     });
   };
 
-  const submit = (values, {resetForm}) => {
+  const submit = async (values, {resetForm}) => {
+    await messaging().getToken();
+    await messaging().deleteToken();
+    const fcmToken = await messaging().getToken();
     Api.post('api/v1/user/create', {
       role: role,
       name: values.name,
@@ -131,6 +131,7 @@ export default function CreateAachari(props) {
       gst:values.gst,
       tan:values.tan,
       seal:values.seal,
+      fcmToken:fcmToken,
     }).then(res => {
       const data = res?.data;
       const aachariId = res?.data?.user?.id;
@@ -165,11 +166,11 @@ export default function CreateAachari(props) {
           image: imageUrl ? null : '',
           aadhar: '',
           panCard: '',
-          gst:'',
-          tan:'',
-          seal:'',
+          gst: '',
+          tan: '',
+          seal: '',
         }}
-        // validationSchema={errorHandlingSchema}
+        validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
           submit(values, {resetForm});
         }}>

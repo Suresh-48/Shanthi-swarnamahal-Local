@@ -133,7 +133,7 @@ export default function General(props) {
       },
     }).then(res => {
       const aachariData = res?.data?.userData;
-      setAachariData(...aachariData);
+      setAachariData(aachariData);
     });
   };
 

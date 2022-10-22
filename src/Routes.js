@@ -2,7 +2,7 @@ import React, {useState, useEffect} from 'react';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {createDrawerNavigator} from '@react-navigation/drawer';
-import {StyleSheet, View} from 'react-native';
+import {StyleSheet, TouchableOpacity, View} from 'react-native';
 import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs';
 
 //ICONS
@@ -330,6 +330,23 @@ function DrawerRoot(props) {
         },
       }}>
       <Drawer.Screen
+        name="home_screen"
+        options={{
+          title: 'Home',
+          headerStyle: {
+            backgroundColor: '#0D59A9',
+          },
+          headerTintColor: '#fff',
+          drawerLabel: 'Home',
+          drawerIcon: ({color}) => (
+            <View style={styles.iconWidth}>
+              <IconSettings name="home" size={22} color={color} />
+            </View>
+          ),
+        }}
+        component={HomeScreen}
+      />
+      <Drawer.Screen
         name="employee_list"
         options={{
           title: 'Employee List',
@@ -342,6 +359,15 @@ function DrawerRoot(props) {
             <View style={styles.iconWidth}>
               <IconUser name="user-tie" size={22} color={color} />
             </View>
+          ),
+          headerRight: color => (
+            <TouchableOpacity
+              style={{marginRight: 20}}
+              onPress={() => {
+                props.navigation.navigate('home_screen');
+              }}>
+              <IconSettings name="home" size={23} color={'#fff'} />
+            </TouchableOpacity>
           ),
         }}
         component={EmployeesList}
@@ -363,6 +389,23 @@ function DrawerRoot(props) {
         },
       }}>
       <Drawer.Screen
+        name="home_screen"
+        options={{
+          title: 'Home',
+          headerStyle: {
+            backgroundColor: '#0D59A9',
+          },
+          headerTintColor: '#fff',
+          drawerLabel: 'Home',
+          drawerIcon: ({color}) => (
+            <View style={styles.iconWidth}>
+              <IconSettings name="home" size={22} color={color} />
+            </View>
+          ),
+        }}
+        component={HomeScreen}
+      />
+      <Drawer.Screen
         name="technician_list"
         options={{
           title: 'Technicians List',
@@ -375,6 +418,15 @@ function DrawerRoot(props) {
             <View style={styles.iconWidth}>
               <IconTech name="handyman" size={22} color={color} />
             </View>
+          ),
+          headerRight: color => (
+            <TouchableOpacity
+              style={{marginRight: 20}}
+              onPress={() => {
+                props.navigation.navigate('home_screen');
+              }}>
+              <IconSettings name="home" size={23} color={'#fff'} />
+            </TouchableOpacity>
           ),
         }}
         component={TechniciansList}
@@ -426,6 +478,15 @@ function DrawerRoot(props) {
               <Document name="diamond" size={21} color={color} />
             </View>
           ),
+          headerRight: color => (
+            <TouchableOpacity
+              style={{marginRight: 20}}
+              onPress={() => {
+                props.navigation.navigate('home_screen');
+              }}>
+              <IconSettings name="home" size={23} color={'#fff'} />
+            </TouchableOpacity>
+          ),
         }}
         component={JewelMakingsList}
       />
@@ -476,6 +537,15 @@ function DrawerRoot(props) {
               <IconUser name="user-tie" size={22} color={color} />
             </View>
           ),
+          headerRight: color => (
+            <TouchableOpacity
+              style={{marginRight: 20}}
+              onPress={() => {
+                props.navigation.navigate('home_screen');
+              }}>
+              <IconSettings name="home" size={22} color={'#fff'} />
+            </TouchableOpacity>
+          ),
         }}
         component={EmployeesList}
       />
@@ -492,6 +562,15 @@ function DrawerRoot(props) {
             <View style={styles.iconWidth}>
               <IconTech name="engineering" size={26} color={color} />
             </View>
+          ),
+          headerRight: color => (
+            <TouchableOpacity
+              style={{marginRight: 20}}
+              onPress={() => {
+                props.navigation.navigate('home_screen');
+              }}>
+              <IconSettings name="home" size={22} color={'#fff'} />
+            </TouchableOpacity>
           ),
         }}
         component={AachariList}
@@ -510,6 +589,15 @@ function DrawerRoot(props) {
               <IconTech name="handyman" size={22} color={color} />
             </View>
           ),
+          headerRight: color => (
+            <TouchableOpacity
+              style={{marginRight: 20}}
+              onPress={() => {
+                props.navigation.navigate('home_screen');
+              }}>
+              <IconSettings name="home" size={22} color={'#fff'} />
+            </TouchableOpacity>
+          ),
         }}
         component={TechniciansList}
       />
@@ -526,6 +614,15 @@ function DrawerRoot(props) {
             <View style={styles.iconWidth}>
               <Document name="diamond" size={21} color={color} />
             </View>
+          ),
+          headerRight: color => (
+            <TouchableOpacity
+              style={{marginRight: 20}}
+              onPress={() => {
+                props.navigation.navigate('home_screen');
+              }}>
+              <IconSettings name="home" size={22} color={'#fff'} />
+            </TouchableOpacity>
           ),
         }}
         component={JewelMakingsList}
@@ -544,6 +641,15 @@ function DrawerRoot(props) {
               <IconUser name="clipboard-list" size={22} color={color} />
             </View>
           ),
+          headerRight: color => (
+            <TouchableOpacity
+              style={{marginRight: 20}}
+              onPress={() => {
+                props.navigation.navigate('home_screen');
+              }}>
+              <IconSettings name="home" size={23} color={'#fff'} />
+            </TouchableOpacity>
+          ),
         }}
         component={Attendance}
       />
@@ -560,6 +666,15 @@ function DrawerRoot(props) {
             <View style={styles.iconWidth}>
               <Document name="file-text" size={22} color={color} />
             </View>
+          ),
+          headerRight: color => (
+            <TouchableOpacity
+              style={{marginRight: 20}}
+              onPress={() => {
+                props.navigation.navigate('home_screen');
+              }}>
+              <IconSettings name="home" size={23} color={'#fff'} />
+            </TouchableOpacity>
           ),
         }}
         component={AttendanceReports}
@@ -578,6 +693,15 @@ function DrawerRoot(props) {
               <IconUser name="box" size={20} color={color} />
             </View>
           ),
+          headerRight: color => (
+            <TouchableOpacity
+              style={{marginRight: 20}}
+              onPress={() => {
+                props.navigation.navigate('home_screen');
+              }}>
+              <IconSettings name="home" size={23} color={'#fff'} />
+            </TouchableOpacity>
+          ),
         }}
         component={ProductInwardTabRoot}
       />
@@ -595,11 +719,20 @@ function DrawerRoot(props) {
               <IconUser name="box" size={20} color={color} />
             </View>
           ),
+          headerRight: color => (
+            <TouchableOpacity
+              style={{marginRight: 20}}
+              onPress={() => {
+                props.navigation.navigate('home_screen');
+              }}>
+              <IconSettings name="home" size={23} color={'#fff'} />
+            </TouchableOpacity>
+          ),
         }}
         component={ProductOutwardList}
       />
 
-      <Drawer.Screen
+      {/* <Drawer.Screen
         name="user_creation"
         options={{
           title: 'User Creation',
@@ -613,9 +746,16 @@ function DrawerRoot(props) {
               <IconUser name="user-plus" size={20} color={color} />
             </View>
           ),
+          headerRight: (color) => (
+            <TouchableOpacity style={{marginRight:20}} onPress={()=>{
+              props.navigation.navigate("home_screen")
+            }} >
+              <IconSettings name="home" size={23} color={"#fff"} />
+            </TouchableOpacity>
+          ),
         }}
         component={UserCreation}
-      />
+      /> */}
       <Drawer.Screen
         name="settings"
         options={{
@@ -629,6 +769,15 @@ function DrawerRoot(props) {
             <View style={styles.iconWidth}>
               <IconSettings name="settings" size={22} color={color} />
             </View>
+          ),
+          headerRight: color => (
+            <TouchableOpacity
+              style={{marginRight: 20}}
+              onPress={() => {
+                props.navigation.navigate('home_screen');
+              }}>
+              <IconSettings name="home" size={23} color={'#fff'} />
+            </TouchableOpacity>
           ),
         }}
         component={Settings}
@@ -650,7 +799,7 @@ function Routes() {
   });
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="get_started">
+      <Stack.Navigator initialRouteName="drawer_root">
         <Stack.Screen
           name="get_started"
           options={{
