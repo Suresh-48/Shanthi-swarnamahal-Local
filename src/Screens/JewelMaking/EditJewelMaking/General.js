@@ -109,6 +109,7 @@ export default function General(props) {
       jewelMakingId: jewelMakingId,
       grossWeight: values.grossWeight,
       netWeight: values.netWeight,
+      lessWeight: values.lessWeight,
     }).then(res => {
       alert('Jewel Making Updated Successfully');
     });
@@ -176,6 +177,7 @@ export default function General(props) {
           status: jewelDetails?.status,
           netWeight: jewelDetails?.netWeight,
           grossWeight: jewelDetails?.grossWeight,
+          lessWeight: jewelDetails?.lessWeight,
         }}
         validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
@@ -285,6 +287,13 @@ export default function General(props) {
                       />
                     </View>
                   </View>
+                  <View style={styles.contentMainView}>
+                    <Text style={styles.products}>Less Weight</Text>
+                    <Text style={styles.contentLabel}>:</Text>
+                    <Text style={styles.labels}>
+                      {jewelDetails.lessWeight}{' '}
+                    </Text>
+                  </View>
                   <View style={styles.editSectionStyle}>
                     <TouchableOpacity style={styles.editButton}>
                       <Text style={styles.createButtonText}>Done</Text>
@@ -384,6 +393,7 @@ export default function General(props) {
                           {label: 'Old Silver', value: 'Old Silver'},
                           {label: 'Silver Ornament', value: 'Silver Ornament'},
                           {label: 'Gold Bar 1', value: 'Gold Bar 1'},
+                          {label: 'Customer Stock', value: 'Customer Stock'},
                         ]}
                         onValueChange={(itemValue, itemIndex) => {
                           setFieldValue('advancePurity', itemValue);
@@ -568,6 +578,18 @@ export default function General(props) {
                       style={styles.errorText}>
                       {touched.status && errors.status}
                     </HelperText>
+
+                    <Text style={styles.label}>Less Weight</Text>
+                    <View style={styles.sectionStyle}>
+                      <TextInput
+                        style={styles.inputStyle}
+                        placeholder="Less Weight"
+                        name="lessWeight"
+                        onChangeText={handleChange('lessWeight')}
+                        onBlur={handleBlur('lessWeight')}
+                        value={values.lessWeight}
+                      />
+                    </View>
 
                     <View style={styles.sectionStyle}>
                       <TouchableOpacity

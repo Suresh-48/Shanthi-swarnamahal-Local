@@ -40,6 +40,8 @@ export default function CreateOutwardProduct(props) {
       .required('Product is required'),
     quantity: yup.string().required('Product Quantity Is Required'),
     selectedDate: yup.string().required('Product Billing Date is required'),
+    staffName: yup.string().required('Sender Name Is Required'),
+    receiverName: yup.string().required('Receiver Name Is Required'),
   });
 
   //Date
@@ -62,6 +64,8 @@ export default function CreateOutwardProduct(props) {
       productName: productId,
       quantity: values.quantity,
       date: values.selectedDate,
+      staffName: values.staffName,
+      receiverName: values.receiverName,
       createdBy: userId,
     })
       .then(res => {
@@ -93,8 +97,10 @@ export default function CreateOutwardProduct(props) {
             ? outwardData?.productId?.productName
             : '',
           image: imageUrl ? imageUrl : '',
-          quantity: outwardData?.quantity,
-          selectedDate: outwardData?.date,
+          quantity: '',
+          selectedDate: '',
+          staffName: '',
+          receiverName: '',
         }}
         validationSchema={productInwardSchema}
         onSubmit={(values, {resetForm}) => {
@@ -218,6 +224,42 @@ export default function CreateOutwardProduct(props) {
                     {touched.selectedDate && errors.selectedDate}
                   </HelperText>
 
+                  <Text style={styles.label}>Staff Name</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.textInputBoxStyle}
+                      placeholder="Enter Staff Name"
+                      name="staffName"
+                      value={values.staffName}
+                      onChangeText={handleChange('staffName')}
+                      onBlur={handleBlur('staffName')}></TextInput>
+                  </View>
+
+                  <Text
+                    type="error"
+                    style={styles.errorText}
+                    visible={errors.staffName}>
+                    {touched.staffName && errors.staffName}
+                  </Text>
+
+                  <Text style={styles.label}>Receiving Counter Name</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.textInputBoxStyle}
+                      placeholder="Receiving Counter Name"
+                      name="receiverName"
+                      value={values.receiverName}
+                      onChangeText={handleChange('receiverName')}
+                      onBlur={handleBlur('receiverName')}></TextInput>
+                  </View>
+
+                  <Text
+                    type="error"
+                    style={styles.errorText}
+                    visible={errors.receiverName}>
+                    {touched.receiverName && errors.receiverName}
+                  </Text>
+
                   <View style={styles.createSectionStyle}>
                     <TouchableOpacity
                       style={styles.createButton}
@@ -244,6 +286,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     paddingLeft: 20,
     color: '#0D59A9',
+    marginTop: '1%',
   },
 
   imageCard: {
@@ -279,7 +322,7 @@ const styles = StyleSheet.create({
   SectionStyle: {
     width: '100%',
     padding: 20,
-    paddingTop: 3,
+    paddingTop: 1,
     paddingBottom: 0,
     justifyContent: 'flex-end',
     alignSelf: 'flex-end',
@@ -310,6 +353,7 @@ const styles = StyleSheet.create({
   },
 
   productSection: {
+    marginTop: '5%',
     width: '100%',
   },
   createSectionStyle: {
