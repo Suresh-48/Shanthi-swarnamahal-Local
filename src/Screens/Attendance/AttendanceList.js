@@ -180,7 +180,7 @@ export default function AttendanceList({navigation}) {
             ) : (
               <View style={styles.noContentView}>
                 <Text style={styles.noCOntentText}>
-                  Attendance Yet To Be Created...!
+                  Today Attendance Yet To Be Created...!
                 </Text>
               </View>
             )}

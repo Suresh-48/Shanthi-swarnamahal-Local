@@ -66,13 +66,25 @@ export default function AttendanceReports() {
     setSelectedToDate(date);
     hideToDatePicker();
   };
+  const daysInMonth = (month, year) => {
+    return new Date(year, month, 0).getDate();
+  };
   const getEmployeeData = values => {
+    let date = new Date();
+    let firstDate = new Date(date.getFullYear(), date.getMonth(), 1);
+
+    let lastDate = new Date(
+      date.getFullYear(),
+      date.getMonth(),
+      daysInMonth(date.getMonth() + 1, date.getFullYear()),
+    );
+    const monthStartDate = moment(firstDate).tz('Asia/Kolkata').format('ll');
+    const monthLastDate = moment(lastDate).tz('Asia/Kolkata').format('ll');
+
     Api.get(`api/v1/attendance/all`, {
       params: {
-        text: values,
-        startDate: values?.selectedFromDate,
-        endDate: values?.selectedToDate,
-        userId: values?.user,
+        startDate: monthStartDate,
+        endDate: monthLastDate,
       },
     }).then(res => {
       const data = res?.data?.data?.attendanceData;
@@ -137,7 +149,7 @@ export default function AttendanceReports() {
       {isLoading ? (
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
-        <View style={{flex:1}}>
+        <View style={{flex: 1}}>
           <View style={styles.filterMain}>
             <View style={styles.topSec}>
               <TextInput

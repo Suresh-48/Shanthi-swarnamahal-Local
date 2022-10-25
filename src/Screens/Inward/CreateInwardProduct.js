@@ -21,6 +21,8 @@ export default function CreateInwardProduct({navigation}) {
   const [imageUrl, setImageUrl] = useState('');
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
+  const [userId, setUserId] = useState('');
+  const [userName, setUserName] = useState('');
 
   const productInwardSchema = yup.object().shape({
     productName: yup.string().required('Product Name Is Required'),
@@ -50,8 +52,19 @@ export default function CreateInwardProduct({navigation}) {
     });
   };
 
-  const submit = async values => {
+  const getUserData = async () => {
     const userId = await AsyncStorage.getItem('userId');
+    const name = await AsyncStorage.getItem('name');
+
+    setUserId(userId);
+    setUserName(name);
+  };
+
+  useEffect(() => {
+    getUserData();
+  }, []);
+
+  const submit = async values => {
     Api.post('api/v1/inward/product/create', {
       productName: values.productName,
       createdBy: userId,
@@ -170,6 +183,19 @@ export default function CreateInwardProduct({navigation}) {
                       ) : null}
                     </View>
 
+                    <View style={styles.productSection}>
+                      <Text style={styles.label}>Uploaded By</Text>
+                      <View style={styles.SectionStyle}>
+                        <TextInput
+                          editable={false}
+                          style={styles.textInputBoxStyleNew}
+                          name="userName"
+                          value={userName}
+                          onChangeText={handleChange('userName')}
+                          onBlur={handleBlur('userName')}></TextInput>
+                      </View>
+                    </View>
+
                     <View style={styles.createSectionStyle}>
                       <TouchableOpacity
                         style={styles.createButton}
@@ -237,6 +263,15 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 45,
     padding: 10,
+  },
+  textInputBoxStyleNew: {
+    color: 'gray',
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    fontWeight: '500',
   },
   uploadImage: {
     width: '100%',
