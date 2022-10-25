@@ -105,9 +105,9 @@ export default function OutwardProductReport(props) {
       ${item.date.toUpperCase()} 
       ${item.outwardQty}
        ${item.balanceQty}
-        ${item.senderName.toUpperCase()}
-         ${item.receiverName.toUpperCase()} 
       `;
+      //${item.senderName.toUpperCase()}
+         //${item.receiverName.toUpperCase()} 
 
       const textData = text.toUpperCase();
 
@@ -156,10 +156,10 @@ export default function OutwardProductReport(props) {
                   data={header}
                   style={{backgroundColor: '#0D59A9'}}
                   height={40}
-                  flexArr={[1, 1, 1, 1]}
+                  flexArr={[1, 1, 1, 1, 1, 1]}
                   textStyle={{
                     textAlign: 'center',
-                    fontSize: 13,
+                    fontSize: 12,
                     color: '#fff',
                     fontWeight: 'bold',
                   }}
@@ -172,7 +172,7 @@ export default function OutwardProductReport(props) {
                     data={
                       productData.length > 0 ? productData : noReportContent
                     }
-                    flexArr={[1, 1, 1, 1]}
+                    flexArr={[1, 1, 1, 1, 1, 1]}
                     textStyle={{
                       textAlign: 'center',
                       fontSize: 11,

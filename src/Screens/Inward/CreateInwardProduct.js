@@ -23,7 +23,7 @@ export default function CreateInwardProduct({navigation}) {
   const [imagePreview, setImagePreview] = useState('');
 
   const productInwardSchema = yup.object().shape({
-    productName: yup.string().required('Product Name Is Required'),
+    productName: yup.string().required('Product Name is required'),
     image: imageUrl ? null : yup.string().required('Image is required'),
   });
 

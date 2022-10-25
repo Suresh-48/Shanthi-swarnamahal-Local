@@ -220,10 +220,9 @@ const styles = StyleSheet.create({
   },
   mainViewTwo: {flex: 1},
   editSectionStyle: {
-    width: '70%',
+    width: '100%',
     borderRadius: 10,
-    padding: 40,
-    paddingTop: 10,
+    padding: 20,
     paddingBottom: 10,
     justifyContent: 'center',
     alignSelf: 'flex-end',
@@ -275,5 +274,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingLeft: 15,
     margin: 15,
+  },
+  textStyle: {
+    width: '90%',
+    paddingLeft: 15,
   },
 });

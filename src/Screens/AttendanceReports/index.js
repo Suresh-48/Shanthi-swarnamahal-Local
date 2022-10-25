@@ -122,8 +122,8 @@ export default function AttendanceReports() {
       .string()
       .typeError('User is required')
       .required('User is required'),
-    selectedFromDate: yup.string().required('From date is required'),
-    selectedToDate: yup.string().required('To date is required'),
+    selectedFromDate: yup.string().required('From Date is required'),
+    selectedToDate: yup.string().required('To Date is required'),
   });
 
   useEffect(() => {

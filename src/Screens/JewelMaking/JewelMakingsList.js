@@ -30,7 +30,6 @@ export default function JewelMakingsList(props) {
       setData(data);
       setIsLoading(false);
       setRefreshing(false);
-      setLoadMore(false);
     });
   };
 

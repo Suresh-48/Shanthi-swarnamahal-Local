@@ -31,16 +31,16 @@ export default function Login({navigation}) {
       .string()
       .required('Phone Number is required')
       .matches(phoneRegExp, 'Phone number is not valid')
-      .min(10, 'Enter valid phone number')
-      .max(10, 'Enter valid phone number'),
+      .min(10, 'Enter Valid Phone Number')
+      .max(10, 'Enter Valid Phone Number'),
     password: yup
       .string()
       .matches(
-        '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&])',
-        'Password Should contain Uppercase, Lowercase, Numbers and Special Characters',
+        '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*])',
+        'Password Should Contain Uppercase, Lowercase, Numbers and Special Characters',
       )
-      .min(8, 'Password Required Minimum 8 characters')
-      .required('Password is Required'),
+      .min(8, 'Password Required Minimum 8 Characters')
+      .required('Password is required'),
   });
 
   const passwordVisibility = () => {

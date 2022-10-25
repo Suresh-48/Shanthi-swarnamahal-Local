@@ -51,8 +51,8 @@ export default function EditAttendance(props) {
       .string()
       .typeError('Type Of Permission is required')
       .required('Type Of Permission is required'),
-    selectedOutTime: yup.string().required('Out time is required'),
-    selectedInTime: yup.string().required('In time is required'),
+    selectedOutTime: yup.string().required('Out Time is required'),
+    selectedInTime: yup.string().required('In Time is required'),
   });
 
   //Out Time

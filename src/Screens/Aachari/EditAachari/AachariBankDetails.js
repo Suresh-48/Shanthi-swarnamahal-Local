@@ -24,11 +24,11 @@ export default function AachariBankDetails(props) {
   const reg = /[A-Z|a-z]{4}[0][a-zA-Z0-9]{6}$/;
 
   const errorHandlingSchema = yup.object().shape({
-    bankName: yup.string().required('bank Name is required'),
-    accountName: yup.string().required('Account Name is required'),
+    bankName: yup.string().required('Bank Name is required'),
+    accountName: yup.string().required('Account Holder Name is required'),
     accountNumber: yup
       .number()
-      .typeError('Enter valid Account Number')
+      .typeError('Enter Valid Account Number')
       .required('Account Number is required'),
     accountType: yup.string().required('Account Type is required'),
     ifsc: yup
@@ -138,11 +138,11 @@ export default function AachariBankDetails(props) {
                   {touched.bankName && errors.bankName}
                 </HelperText>
 
-                <Text style={styles.label}>Account Name</Text>
+                <Text style={styles.label}>Account Holder Name</Text>
                 <View style={styles.sectionStyle}>
                   <TextInput
                     style={styles.inputStyle}
-                    placeholder="Account Name"
+                    placeholder="Account Holder Name"
                     name="accountName"
                     onChangeText={handleChange('accountName')}
                     onBlur={handleBlur('accountName')}

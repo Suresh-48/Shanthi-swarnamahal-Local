@@ -189,4 +189,8 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     justifyContent: 'center',
   },
+  textStyle: {
+    width: '90%',
+    paddingLeft: 15,
+  },
 });

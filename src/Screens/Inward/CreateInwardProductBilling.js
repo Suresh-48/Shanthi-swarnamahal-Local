@@ -32,13 +32,12 @@ export default function CreateInwardProduct({navigation}) {
   const productInwardSchema = yup.object().shape({
     productName: yup
       .string()
-      .typeError('Product is required')
       .required('Product is required'),
-    agencyName: yup.string().required('Agency Name Is Required'),
+    agencyName: yup.string().required('Agency Name is required'),
     damageProduct: yup
       .string()
-      .required('Number Of Damage Products Is Required'),
-    quantity: yup.string().required('Product Quantity Is Required'),
+      .required('Number Of Damage Products is required'),
+    quantity: yup.string().required('Product Quantity is required'),
     selectedDate: yup.string().required('Product Billing Date is required'),
   });
 

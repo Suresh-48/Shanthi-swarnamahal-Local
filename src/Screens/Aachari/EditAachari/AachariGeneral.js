@@ -47,31 +47,31 @@ export default function AachariGeneral(props) {
     phoneNumber: yup
       .string()
       .required('Phone Number is required')
-      .matches(phoneRegExp, 'Phone number is not valid')
-      .min(10, 'Enter valid phone number')
-      .max(10, 'Enter valid phone number'),
+      .matches(phoneRegExp, 'Phone Number is not valid')
+      .min(10, 'Enter Valid Phone Number')
+      .max(10, 'Enter Valid Phone Number'),
 
     alterNativeNumber: yup
       .string()
-      .matches(phoneRegExp, 'Alternative Phone number is not valid')
-      .min(10, 'Enter valid Alternative phone number')
-      .max(10, 'Enter valid Alternative phone number')
-      .nullable('Enter valid Alternative phone number'),
+      .matches(phoneRegExp, 'Alternative Phone Number is not valid')
+      .min(10, 'Enter valid Alternative Phone Number')
+      .max(10, 'Enter valid Alternative Phone Number')
+      .nullable('Enter valid Alternative Phone Number'),
 
     password: yup
       .string()
       .matches(
-        '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&])',
-        'Password Should contain Uppercase, Lowercase, Numbers and Special Characters',
+        '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*])',
+        'Password Should Contain Uppercase, Lowercase, Numbers and Special Characters',
       )
       .min(8, 'Password Required Minimum 8 characters')
-      .required('Password Is Required'),
+      .required('Password is required'),
     // confirmPassword: yup
     //   .string()
     //   .oneOf([yup.ref('password'), null], 'Passwords must match')
     //   .matches(
     //     '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&])',
-    //     'Confirm Password Should contain Uppercase, Lowercase, Numbers and Special Characters',
+    //     'Confirm Password Should Contain Uppercase, Lowercase, Numbers and Special Characters',
     //   )
     //   .required('Confirm Password Is Required'),
     jobTitle: yup.string().required('Job Title is required'),
@@ -83,15 +83,15 @@ export default function AachariGeneral(props) {
       : null,
     aadhar: yup
       .string()
-      .matches(phoneRegExp, 'Enter valid Aadhar Number')
-      .required('Aadhar number is required'),
+      .matches(phoneRegExp, 'Enter Valid Aadhar Number')
+      .required('Aadhar Number is required'),
     panCard: yup
       .string()
-      .matches(regexPancard, 'Enter valid Pan Number')
+      .matches(regexPancard, 'Enter Valid Pan Number')
       .nullable(),
-    panCard: yup.string().required('Pan card number is required'),
-    gst: yup.string().required('GST number is required'),
-    tan: yup.string().required('TAN number is required'),
+    panCard: yup.string().required('Pan Card Number is required'),
+    gst: yup.string().required('GST Number is required'),
+    tan: yup.string().required('TAN Number is required'),
     seal: yup.string().required('Seal is required'),
   });
 

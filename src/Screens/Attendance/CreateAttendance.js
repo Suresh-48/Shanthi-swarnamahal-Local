@@ -96,8 +96,8 @@ export default function CreateAttendance({navigation}) {
     //   .typeError('User is required')
     //   .required('User is required'),
     selectedDate: yup.string().required('Date is required'),
-    selectedLoginTime: yup.string().required('Login time is required'),
-    selectedLogoutTime: yup.string().required('Logout time is required'),
+    selectedLoginTime: yup.string().required('Login Time is required'),
+    selectedLogoutTime: yup.string().required('Logout Time is required'),
   });
 
   const demo = data.map(x => x.id);

@@ -43,11 +43,11 @@ export default function EditInwardProductBillingDetails(props) {
       .string()
       .typeError('Product is required')
       .required('Product is required'),
-    agencyName: yup.string().required('Agent Name Is Required'),
+    agencyName: yup.string().required('Agent Name is required'),
     damageProduct: yup
       .string()
-      .required('Number Of Damage Products Is Required'),
-    quantity: yup.string().required('Product Quantity Is Required'),
+      .required('Number Of Damage Products is required'),
+    quantity: yup.string().required('Product Quantity is required'),
     selectedDate: yup.string().required('Product Billing Date is required'),
     image: imageUrl ? null : yup.string().required('Image is required'),
   });

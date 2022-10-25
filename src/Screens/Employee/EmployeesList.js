@@ -136,7 +136,7 @@ export default function EmployeeList({navigation}) {
           <View style={styles.containerView}>
             {employeeData?.length > 0 ? (
               <FlatList
-                data={employeeData}
+                data={employeeData.slice(0,limit)}
                 keyExtractor={(item, index) => {
                   index.toString();
                 }}
@@ -199,7 +199,7 @@ export default function EmployeeList({navigation}) {
                 }}
                 ListFooterComponent={renderLoader}
                 onEndReached={getLoader}
-                onEndReachedThreshold={0.5}
+                onEndReachedThreshold={1}
               />
             ) : (
               <View style={styles.noContentView}>

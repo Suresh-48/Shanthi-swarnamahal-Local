@@ -1045,7 +1045,7 @@ function Routes() {
         <Stack.Screen
           name="outward_product_report"
           options={{
-            title: 'Create Outward Product',
+            title: 'Outward Product History',
             headerShown: true,
             headerStyle: {
               backgroundColor: '#0D59A9',

@@ -48,42 +48,42 @@ export default function CreateEmployee(props) {
     phoneNumber: yup
       .string()
       .required('Phone Number is required')
-      .matches(phoneRegExp, 'Phone number is not valid')
-      .min(10, 'Enter valid phone number')
-      .max(10, 'Enter valid phone number'),
+      .matches(phoneRegExp, 'Phone Number is not valid')
+      .min(10, 'Enter valid Phone Number')
+      .max(10, 'Enter valid Phone Number'),
 
     alterNativeNumber: yup
       .string()
-      .matches(phoneRegExp, 'Alternative number is not valid')
-      .min(10, 'Enter valid Alternative number')
-      .max(10, 'Enter valid Alternative number')
-      .nullable('Enter valid Alternative phone number'),
+      .matches(phoneRegExp, 'Alternative Number is not valid')
+      .min(10, 'Enter valid Alternative Number')
+      .max(10, 'Enter valid Alternative Number')
+      .nullable('Enter valid Alternative Phone Number'),
 
     password: yup
       .string()
       .matches(
-        '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&])',
-        'Password Should contain Uppercase, Lowercase, Numbers and Special Characters',
+        '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*])',
+        'Password Should Contain Uppercase, Lowercase, Numbers and Special Characters',
       )
-      .min(8, 'Password Required Minimum 8 characters')
+      .min(8, 'Password Required Minimum 8 Characters')
       .required('Password Is Required'),
     confirmPassword: yup
       .string()
       .oneOf([yup.ref('password'), null], 'Passwords must match')
       .matches(
-        '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&])',
-        'Confirm Password Should contain Uppercase, Lowercase, Numbers and Special Characters',
+        '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*])',
+        'Confirm Password Should Contain Uppercase, Lowercase, Numbers and Special Characters',
       )
       .required('Confirm Password Is Required'),
     jobTitle: yup.string().required('Job Title is required'),
     address: yup.string().required('Address is required'),
     aadhar: yup
       .string()
-      .matches(phoneRegExp, 'Enter valid Aadhar Number')
-      .required('Aadhar number is required'),
+      .matches(phoneRegExp, 'Enter Valid Aadhar Number')
+      .required('Aadhar Number is required'),
     panCard: yup
       .string()
-      .matches(regexPancard, 'Enter valid Pan Number')
+      .matches(regexPancard, 'Enter Valid Pan Number')
       .nullable(),
     salary: yup
       .number()
@@ -92,7 +92,7 @@ export default function CreateEmployee(props) {
     bikeDetails: yup.string().required('Bike Details is required'),
     image: imageUrl ? null : yup.string().required('Image is required'),
 
-    joiningDate: yup.string().required('Joining date is required'),
+    joiningDate: yup.string().required('Joining Date is required'),
     status: yup
       .string()
       .typeError('Status is required')
