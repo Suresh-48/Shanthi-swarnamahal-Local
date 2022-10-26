@@ -41,7 +41,7 @@ export default function AttendanceReports() {
     'Emp.ID',
     'Name',
     'Working Days',
-    'Leaves Days',
+    'Leave Days',
     'Permission',
     'Absent',
   ];
@@ -185,10 +185,10 @@ export default function AttendanceReports() {
                   data={header}
                   style={{backgroundColor: '#0D59A9'}}
                   height={40}
-                  flexArr={[1, 1, 1, 1]}
+                  flexArr={[1, 1, 1, ,1,1,1]}
                   textStyle={{
                     textAlign: 'center',
-                    fontSize: 13,
+                    fontSize: 11,
                     color: '#fff',
                     fontWeight: 'bold',
                   }}

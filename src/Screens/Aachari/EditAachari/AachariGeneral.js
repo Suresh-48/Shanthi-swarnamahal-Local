@@ -553,6 +553,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingLeft: 8,
     paddingRight: 15,
+    marginTop:3
   },
   SectionStyle: {
     width: '100%',

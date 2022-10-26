@@ -230,7 +230,7 @@ export default function CreateTechnician({navigation}) {
                         {` ${
                           nextDueDate
                             ? moment(nextDueDate).format('DD MMM YYYY')
-                            : 'Select date'
+                            : 'Select Date'
                         }`}
                       </Text>
                       <DateTimePickerModal
@@ -249,11 +249,11 @@ export default function CreateTechnician({navigation}) {
                     {touched.nextDueDate && errors.nextDueDate}
                   </HelperText>
 
-                  <Text style={styles.label}>warranty/Insurance</Text>
+                  <Text style={styles.label}>Warranty/Insurance</Text>
                   <View style={styles.sectionStyle}>
                     <TextInput
                       style={styles.inputStyle}
-                      placeholder="warranty/Insurance"
+                      placeholder="Warranty/Insurance"
                       name="warranty"
                       onChangeText={handleChange('warranty')}
                       onBlur={handleBlur('warranty')}

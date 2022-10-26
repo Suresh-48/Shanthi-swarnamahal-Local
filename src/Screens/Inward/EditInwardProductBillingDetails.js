@@ -261,7 +261,7 @@ export default function EditInwardProductBillingDetails(props) {
                         {` ${
                           selectedDate
                             ? moment(selectedDate).format('DD MMM YYYY')
-                            : 'Select date'
+                            : 'Select Date'
                         }`}
                       </Text>
                       <DateTimePickerModal

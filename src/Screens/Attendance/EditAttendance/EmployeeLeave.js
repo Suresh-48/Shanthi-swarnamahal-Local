@@ -270,7 +270,7 @@ export default function EmployeeLeave(props) {
                         {` ${
                           selectedDate
                             ? moment(selectedDate).format('DD MMM YYYY')
-                            : 'Select date'
+                            : 'Select Date'
                         }`}
                       </Text>
                       <DateTimePickerModal

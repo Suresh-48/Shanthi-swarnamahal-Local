@@ -161,7 +161,7 @@ export default function EditAttendance(props) {
                             ? moment(selectedDate).format('DD MMM YYYY')
                             : values.selectedDate
                             ? moment(values.selectedDate).format('DD MMM YYYY')
-                            : 'Select date'
+                            : 'Select Date'
                         }`}
                       </Text>
                       <DateTimePickerModal
