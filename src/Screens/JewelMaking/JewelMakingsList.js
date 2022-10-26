@@ -8,12 +8,14 @@ import {
   ActivityIndicator,
   FlatList,
   RefreshControl,
+  TextInput,
 } from 'react-native';
 import {Card} from 'react-native-paper';
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
 import moment from 'moment';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import IconUser from 'react-native-vector-icons/FontAwesome5';
 
 export default function JewelMakingsList(props) {
   const isFocused = useIsFocused();
@@ -23,6 +25,8 @@ export default function JewelMakingsList(props) {
   const [refreshing, setRefreshing] = useState(false);
   const [loadMore, setLoadMore] = useState(false);
   const [limit, setLimit] = useState(10);
+  const [searchValue, setSearchValue] = useState('');
+  const [filterData, setFilterData] = useState([]);
 
   const getJewelMakingData = () => {
     Api.get('api/v1/jewel/get/all').then(res => {
@@ -30,6 +34,7 @@ export default function JewelMakingsList(props) {
       setData(data);
       setIsLoading(false);
       setRefreshing(false);
+      setFilterData(data);
     });
   };
 
@@ -38,7 +43,9 @@ export default function JewelMakingsList(props) {
     Api.get(`api/v1/jewel/${userId}`).then(res => {
       const data = res?.data?.jewelMakingList;
       setData(data);
+      setFilterData(data);
       setIsLoading(false);
+      setRefreshing(false);
     });
   };
 
@@ -67,6 +74,16 @@ export default function JewelMakingsList(props) {
     setTimeout(() => {
       setLoadMore(false);
     }, 2000);
+  };
+
+  const searchFilterFunction = text => {
+    const newData = filterData.filter(item => {
+      const itemData = `${item.aachariId.name.toUpperCase()} ${item.status.toUpperCase()} ${item.item.toUpperCase()} ${item.type.toUpperCase()}`;
+      const textData = text.toUpperCase();
+
+      return itemData.indexOf(textData) > -1;
+    });
+    setData(newData);
   };
 
   useEffect(() => {
@@ -100,6 +117,20 @@ export default function JewelMakingsList(props) {
               </TouchableOpacity>
             </View>
           ) : null}
+          <View style={{padding: 20, paddingTop: 0}}>
+            <View style={styles.topSec}>
+              <IconUser name="search" size={18} color={'#0D59A9'} />
+              <TextInput
+                placeholder="Search Jewel Makings..."
+                onChangeText={values => {
+                  searchFilterFunction(values);
+                  setSearchValue(values);
+                }}
+                value={searchValue}
+                style={styles.textStyle}
+              />
+            </View>
+          </View>
           <View style={styles.containerView}>
             {data?.length > 0 ? (
               <FlatList
@@ -261,4 +292,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   noContentText: {fontSize: 16},
+  topSec: {
+    backgroundColor: 'white',
+    paddingLeft: 15,
+    width: '100%',
+    height: 40,
+    borderRadius: 5,
+    elevation: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  textStyle: {
+    width: '90%',
+    paddingLeft: 15,
+  },
 });
