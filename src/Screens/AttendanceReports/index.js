@@ -37,7 +37,14 @@ export default function AttendanceReports() {
 
   const isFocused = useIsFocused();
 
-  const header = ['Emp.ID', 'Name', 'No.of Working Days', 'No.of Leaves'];
+  const header = [
+    'Emp.ID',
+    'Name',
+    'Working Days',
+    'Leaves Days',
+    'Permission',
+    'Absent',
+  ];
 
   //From Date
   const showFromDatePicker = () => {
@@ -81,16 +88,13 @@ export default function AttendanceReports() {
     const monthStartDate = moment(firstDate).tz('Asia/Kolkata').format('ll');
     const monthLastDate = moment(lastDate).tz('Asia/Kolkata').format('ll');
 
-    Api.get(`api/v1/attendance/all`, {
-      params: {
-        startDate: monthStartDate,
-        endDate: monthLastDate,
-      },
-    }).then(res => {
+    Api.get(`api/v1/attendance/report`).then(res => {
+      console.log('data...', res.data.attendanceReport);
       const data = res?.data?.data?.attendanceData;
-      setData(data);
-      setWorkingDays(res.data.data.workingDays);
-      setLeaveDays(res.data.data.leaveDays);
+
+      setData(res.data.attendanceReport);
+      // setWorkingDays(res.data.data.workingDays);
+      // setLeaveDays(res.data.data.leaveDays);
       setOpenModal(false);
       setFilterChange(false);
       setSelectedFromDate('');
@@ -120,10 +124,12 @@ export default function AttendanceReports() {
 
   let employeeData = data?.map(list => {
     return [
-      list?.userId?.empId,
-      list?.userId?.name,
-      workingDays ? workingDays : '-',
-      leaveDays ? leaveDays : '-',
+      list?._id.empId,
+      list?._id.empName,
+      list?.present,
+      list?.absent,
+      list?.permission,
+      list?.leave,
     ];
   });
 
@@ -194,7 +200,7 @@ export default function AttendanceReports() {
                     data={
                       employeeData?.length > 0 ? employeeData : noReportContent
                     }
-                    flexArr={[1, 1, 1, 1]}
+                    flexArr={[1, 1, 1, 1, 1, 1]}
                     textStyle={{
                       textAlign: 'center',
                       fontSize: 11,

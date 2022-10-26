@@ -14,7 +14,7 @@ import * as yup from 'yup';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import moment from 'moment';
+import moment from 'moment-timezone';
 
 export default function EditAttendance(props) {
   const [attendanceDetails, setAttendanceDetails] = useState(
@@ -77,12 +77,16 @@ export default function EditAttendance(props) {
     const loginTime = moment(selectedLoginTime).format('hh:mm A');
     const logoutTime = moment(selectedLogoutTime).format('hh:mm A');
     const userAttendanceId = attendanceDetails?.id;
+    const userId = attendanceDetails.userId._id;
+
+    const newDate = moment(selectedDate).tz('Asia/Kolkata').format('ll');
     Api.put('api/v1/attendance/update', {
       id: userAttendanceId,
-      date: selectedDate,
+      date: newDate,
       loginTime: loginTime,
       logoutTime: logoutTime,
       type: values.type,
+      userId: userId,
     }).then(res => {
       alert(res?.data?.message);
     });
