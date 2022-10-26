@@ -105,10 +105,9 @@ export default function OutwardProductReport(props) {
       ${item.date.toUpperCase()} 
       ${item.outwardQty}
        ${item.balanceQty}
+       ${item.senderName.toUpperCase()}
+         ${item.receiverName.toUpperCase()} 
       `;
-      //${item.senderName.toUpperCase()}
-         //${item.receiverName.toUpperCase()} 
-
       const textData = text.toUpperCase();
 
       return itemData.indexOf(textData) > -1;

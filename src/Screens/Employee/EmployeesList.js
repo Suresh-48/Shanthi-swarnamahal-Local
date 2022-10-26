@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
   createButtonText: {
     color: 'white',
     fontWeight: 'bold',
-    fontSize: 18,
+    fontSize: 15,
   },
   technicianCard: {
     width: '90%',

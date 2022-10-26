@@ -75,9 +75,9 @@ export default function JewelMaking(props) {
       .string()
       .typeError('Status is required')
       .required('Status is required'),
-    grossWeight: yup.string().required('Gross Weight is Required'),
-    netWeight: yup.string().required('Net Weight is Required'),
-  });
+    grossWeight: yup.string().required('Gross Weight is required'),
+    netWeight: yup.string().required('Net Weight is required'),
+  }); 
 
   const submit = (values, {resetForm}) => {
     Api.post('api/v1/jewel/create', {

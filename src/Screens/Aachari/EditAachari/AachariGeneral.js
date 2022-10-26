@@ -89,7 +89,6 @@ export default function AachariGeneral(props) {
       .string()
       .matches(regexPancard, 'Enter Valid Pan Number')
       .nullable(),
-    panCard: yup.string().required('Pan Card Number is required'),
     gst: yup.string().required('GST Number is required'),
     tan: yup.string().required('TAN Number is required'),
     seal: yup.string().required('Seal is required'),

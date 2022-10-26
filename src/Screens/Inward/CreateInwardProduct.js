@@ -87,7 +87,6 @@ export default function CreateInwardProduct({navigation}) {
 
   return (
     <View style={styles.mainView}>
-      <ScrollView keyboardShouldPersistTaps="handled">
         <Formik
           initialValues={{
             productName: '',
@@ -105,9 +104,9 @@ export default function CreateInwardProduct({navigation}) {
             errors,
             touched,
           }) => (
-            <View>
-              <View>
-                <View style={{height: 663}}>
+            <View style={{flex:1,paddingTop:20}}>
+                <View style={{flex:1}}>
+                  <ScrollView keyboardShouldPersistTaps="handled">
                   <KeyboardAvoidingView enabled>
                     <View style={styles.productSection}>
                       <Text style={styles.label}>Product Name</Text>
@@ -204,12 +203,11 @@ export default function CreateInwardProduct({navigation}) {
                       </TouchableOpacity>
                     </View>
                   </KeyboardAvoidingView>
-                </View>
+                  </ScrollView>
               </View>
             </View>
           )}
         </Formik>
-      </ScrollView>
     </View>
   );
 }
@@ -278,13 +276,12 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     padding: 20,
     paddingBottom: 0,
-    paddingTop: 10,
+    paddingTop: 5,
     justifyContent: 'center',
     alignSelf: 'center',
     alignItems: 'center',
   },
   eventImage: {
-    marginTop: 5,
     width: '100%',
     height: 150,
     alignSelf: 'center',
@@ -301,11 +298,6 @@ const styles = StyleSheet.create({
     color: 'gray',
     padding: 10,
   },
-
-  productSection: {
-    marginTop: '10%',
-    width: '100%',
-  },
   createSectionStyle: {
     width: '100%',
     marginTop: '35%',
@@ -314,7 +306,7 @@ const styles = StyleSheet.create({
   },
   uploadButton: {
     width: 100,
-    backgroundColor: 'blue',
+    backgroundColor: '#0D59A9',
     height: 40,
     alignItems: 'center',
     alignContent: 'center',
@@ -323,7 +315,7 @@ const styles = StyleSheet.create({
   },
   removeButton: {
     width: 100,
-    backgroundColor: 'red',
+    backgroundColor: '#D22B2B',
     height: 40,
     alignItems: 'center',
     alignContent: 'center',

@@ -86,13 +86,13 @@ export default function JewelMakingsList(props) {
         <View style={styles.mainSec}>
           {role === 'super_admin' || role === 'admin' ? (
             <View style={styles.editSectionStyle}>
-              <TouchableOpacity
+              {/* <TouchableOpacity
                 onPress={() =>
                   props.navigation.navigate('jewel_status_tab_root')
                 }
                 style={styles.editButton}>
                 <Text style={styles.createButtonText}>Create Repair</Text>
-              </TouchableOpacity>
+              </TouchableOpacity> */}
               <TouchableOpacity
                 onPress={() => props.navigation.navigate('jewel_making')}
                 style={styles.editButton}>
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: '90%',
     borderRadius: 5,
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
     alignItems: 'center',
     alignSelf: 'center',
     padding: 15,
@@ -240,11 +240,11 @@ const styles = StyleSheet.create({
   createButtonText: {
     color: 'white',
     fontWeight: 'bold',
-    fontSize: 14,
+    fontSize: 15,
   },
   editButton: {
     backgroundColor: '#0D59A9',
-    width: 150,
+    width: 160,
     height: 40,
     borderRadius: 5,
     display: 'flex',

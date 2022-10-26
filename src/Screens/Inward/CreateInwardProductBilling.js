@@ -32,6 +32,7 @@ export default function CreateInwardProduct({navigation}) {
   const productInwardSchema = yup.object().shape({
     productName: yup
       .string()
+      .typeError("Select Product Name")
       .required('Product is required'),
     agencyName: yup.string().required('Agency Name is required'),
     damageProduct: yup
@@ -448,7 +449,7 @@ const styles = StyleSheet.create({
   },
   removeButton: {
     width: 100,
-    backgroundColor: 'red',
+    backgroundColor: '#D22B2B',
     height: 40,
     alignItems: 'center',
     alignContent: 'center',
@@ -462,7 +463,7 @@ const styles = StyleSheet.create({
   },
   uploadButton: {
     width: 100,
-    backgroundColor: 'blue',
+    backgroundColor: '#0D59A9',
     height: 40,
     alignItems: 'center',
     alignContent: 'center',

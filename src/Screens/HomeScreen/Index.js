@@ -5,128 +5,125 @@ import {
   Text,
   TouchableOpacity,
   View,
-  Modal,
-  ActivityIndicator,
+  FlatList,
 } from 'react-native';
-import CancelIcon from 'react-native-vector-icons/Feather';
+import Box from 'react-native-vector-icons/FontAwesome5';
 
 export default function HomeScreen({navigation}) {
-  const [openModal, setOpenModal] = useState(false);
+  const dataList = [
+    {
+      key: '1',
+      src: require('../../Images/EmployeesImg.png'),
+      name: 'Employees',
+    },
+    {
+      key: '2',
+      src: require('../../Images/TechnicianImg.png'),
+      name: 'Technicians',
+    },
+    {
+      key: '3',
+      src: require('../../Images/Aachari.png'),
+      name: 'Aachari',
+    },
+    {
+      key: '4',
+      src: '',
+      name: 'Inward',
+    },
+    {
+      key: '5',
+      src: '',
+      name: 'Outward',
+    },
+  ];
+
+  const renderItem = ({item, index}) => {
+    return (
+      <View style={item.empty ? styles.invisibleCard : styles.renderCard}>
+        <TouchableOpacity
+          onPress={() =>
+            item.key === '1'
+              ? navigation.navigate('employee_list')
+              : item.key === '2'
+              ? navigation.navigate('technician_list')
+              : item.key === '3'
+              ? navigation.navigate('aachari_list')
+              : item.key === '4'
+              ? navigation.navigate('product_inward_list')
+              : item.key === '5'
+              ? navigation.navigate('product_outward_list')
+              : null
+          }
+          style={
+            item.empty ? styles.renderCardBtnInvisible : styles.renderCardBtn
+          }>
+          {item.key === '4' ? (
+            <Box name="box" size={40} />
+          ) : item.key === '5' ? (
+            <Box name="box-open" size={40} />
+          ) : (
+            <Image
+              style={
+                item.key === '1'
+                  ? styles.imageStyleOne
+                  : item.key === '2'
+                  ? styles.imageStyleTwo
+                  : item.key === '3'
+                  ? styles.imageStyleThree
+                  : styles.imageStyleTwo
+              }
+              source={item.src}
+            />
+          )}
+          <Text
+            style={{
+              padding: 10,
+              paddingRight: 0,
+              paddingLeft: 0,
+              fontSize: 20,
+              fontWeight: 'bold',
+            }}>
+            {item.name}
+          </Text>
+        </TouchableOpacity>
+      </View>
+    );
+  };
+  const numColumns = 2;
+
+  const formData = (dataList, numColumns) => {
+    const totalRows = Math.floor(dataList.length / numColumns);
+    let totalLastRows = dataList.length - totalRows * numColumns;
+
+    while (totalLastRows !== 0 && totalLastRows !== numColumns) {
+      dataList.push({key: 'blank', empty: true});
+      totalLastRows++;
+    }
+    return dataList;
+  };
 
   return (
     <View style={styles.mainView}>
-      <View style={styles.mainViewSec}>
-        <View style={styles.pageContent}>
-          <View style={styles.cardMainView}>
-            <TouchableOpacity
-              style={styles.cardButton}
-              onPress={() => navigation.navigate('employee_list')}>
-              <Image
-                source={require('../../Images/EmployeesImg.png')}
-                style={styles.imageStyleOne}
-              />
-              <Text style={styles.text}>Employees</Text>
-            </TouchableOpacity>
-          </View>
-          <View style={styles.cardMainView}>
-            <TouchableOpacity
-              style={styles.cardButton}
-              onPress={() => navigation.navigate('technician_list')}>
-              <Image
-                source={require('../../Images/TechnicianImg.png')}
-                style={styles.imageStyleTwo}
-              />
-              <Text style={styles.text}>Technicians</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-        <View style={styles.pageCenter}>
-          <View style={styles.cardMainView}>
-            <TouchableOpacity
-              style={styles.cardButton}
-              onPress={() => setOpenModal(true)}>
-              <Image
-                source={require('../../Images/ProductImg.png')}
-                style={styles.imageStyleThree}
-              />
-              <Text style={styles.text}>Products</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+      <View style={{marginTop: 30, padding: 10, paddingTop: 0}}>
+        <FlatList
+          data={formData(dataList, numColumns)}
+          renderItem={renderItem}
+          keyExtractor={(item, index) => index.toString()}
+          numColumns={numColumns}
+        />
       </View>
-      <Modal
-        animationType="slide"
-        transparent={true}
-        visible={openModal}
-        onRequestClose={() => setOpenModal(false)}>
-        <View style={styles.centeredView}>
-          <View style={styles.modalView}>
-            <View style={styles.iconMainStyle}>
-              <CancelIcon
-                name="x-circle"
-                size={30}
-                style={styles.iconStyle}
-                onPress={() => setOpenModal(false)}
-              />
-            </View>
-            <View style={styles.modalButtonOne}>
-              <TouchableOpacity
-                style={[styles.button, styles.modalCloseButton]}
-                onPress={() => navigation.navigate('product_inward_list')}>
-                <Text style={styles.createButtonText}>Inward</Text>
-              </TouchableOpacity>
-            </View>
-            <View style={styles.modalButtonOne}>
-              <TouchableOpacity
-                style={[styles.button, styles.modalCloseButton]}
-                onPress={() => navigation.navigate('product_outward_list')}>
-                <Text style={styles.createButtonText}> Outward</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   mainView: {
-    alignItems: 'center',
-    alignSelf: 'center',
-    justifyContent: 'center',
-    width: '100%',
-    height: '100%',
-    backgroundColor: 'white',
-  },
-  cardMainView: {
-    backgroundColor: 'white',
-    width: 150,
-    height: 150,
-    alignSelf: 'center',
-    elevation: 7,
-    borderRadius: 10,
-  },
-  cardButton: {
-    alignItems: 'center',
-    alignSelf: 'center',
-    justifyContent: 'center',
-    width: '100%',
-    height: '100%',
-  },
-  centeredView: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pageContent: {
-    flexDirection: 'row',
-    width: '100%',
-    height: 210,
-    justifyContent: 'space-evenly',
+    backgroundColor: '#fff',
   },
   imageStyleOne: {
-    width: 100,
+    width: 125,
     height: 60,
     justifyContent: 'center',
     alignItems: 'center',
@@ -140,79 +137,37 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   imageStyleThree: {
-    width: 45,
-    height: 45,
+    width: 55,
+    height: 70,
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',
   },
-  text: {
-    color: 'black',
-    padding: 5,
-    fontSize: 20,
-    fontWeight: 'bold',
+  renderCard: {
+    flex: 1,
+    margin: 15,
+    height: 150,
+    elevation: 7,
+    borderRadius: 10,
+    backgroundColor: '#d7edf9',
+  },
+  invisibleCard: {
+    flex: 1,
+    margin: 15,
+    height: 150,
+    backgroundColor: 'transparent',
+  },
+  renderCardBtn: {
+    flex: 1,
+    borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
-    alignSelf: 'center',
   },
-
-  mainViewSec: {
-    width: '100%',
-    height: '100%',
-  },
-  pageCenter: {
-    flexDirection: 'row',
-    width: '100%',
-    height: 250,
-    padding: 30,
-    paddingTop: 0,
-  },
-  modalView: {
-    width: 250,
-    height: 200,
-    backgroundColor: 'white',
-    borderRadius: 20,
-    paddingTop: 10,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
-    backgroundColor: '#dfe0e2',
-  },
-  iconMainStyle: {
-    alignItems: 'flex-end',
-    justifyContent: 'flex-end',
-    alignSelf: 'flex-end',
-    paddingRight: 10,
-  },
-  iconStyle: {
-    backgroundColor: 'gray',
-    borderRadius: 100,
-    color: 'white',
-  },
-  modalButtonOne: {
-    paddingTop: 10,
-    paddingBottom: 10,
-  },
-  modalCloseButton: {
+  renderCardBtnInvisible: {
+    flex: 1,
+    borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#0D59A9',
-    width: 200,
-  },
-  createButtonText: {
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 15,
-  },
-  button: {
-    borderRadius: 5,
-    padding: 10,
-    elevation: 2,
+    backgroundColor: 'transparent',
   },
 });

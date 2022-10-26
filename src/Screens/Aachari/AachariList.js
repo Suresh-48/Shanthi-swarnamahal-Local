@@ -48,7 +48,7 @@ export default function AachariList({navigation}) {
 
   const searchFilterFunction = text => {
     const newData = aachariSearchData.filter(item => {
-      const itemData = `${item.name.toUpperCase()} ${item.phone.toUpperCase()} ${item.department.toUpperCase()} ${item.jobTitle.toUpperCase()}`;
+      const itemData = `${item.name.toUpperCase()} ${item.phone.toUpperCase()} ${item.jobTitle.toUpperCase()}`;
       const textData = text.toUpperCase();
 
       return itemData.indexOf(textData) > -1;
@@ -244,7 +244,7 @@ const styles = StyleSheet.create({
   createButtonText: {
     color: 'white',
     fontWeight: 'bold',
-    fontSize: 18,
+    fontSize: 15,
   },
   technicianCard: {
     width: '90%',

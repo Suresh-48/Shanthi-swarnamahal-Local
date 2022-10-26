@@ -716,7 +716,7 @@ function DrawerRoot(props) {
           drawerLabel: 'Outward',
           drawerIcon: ({color}) => (
             <View style={styles.iconWidth}>
-              <IconUser name="box" size={20} color={color} />
+              <IconUser name="box-open" size={20} color={color} />
             </View>
           ),
           headerRight: color => (
