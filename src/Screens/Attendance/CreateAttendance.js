@@ -43,6 +43,7 @@ export default function CreateAttendance({navigation}) {
   const [openModal, setOpenModal] = useState(false);
   const [errorMsg, setErrorMsg] = useState(false);
   const [searchValue, setSearchValue] = useState('');
+  const [userRole,setUserRole] = useState('');
 
   const role = EMPLOYEE;
 
@@ -178,9 +179,15 @@ export default function CreateAttendance({navigation}) {
     setData(newData);
   };
 
+  const getUserRole = async () => {
+    const userRole = await AsyncStorage.getItem('role');
+    setUserRole(userRole);
+  };
+
   useEffect(() => {
     if (isFocused) {
       getUserEmployee();
+      getUserRole();
     }
   }, [isFocused]);
 
@@ -391,6 +398,7 @@ export default function CreateAttendance({navigation}) {
                         <DateTimePickerModal
                           isVisible={isDatePickerVisible}
                           mode="date"
+                          minimumDate={userRole === 'admin' ? Date.now() : null}
                           onConfirm={handleDateConfirm}
                           onCancel={hideDatePicker}
                           value={(values.selectedDate = selectedDate)}
