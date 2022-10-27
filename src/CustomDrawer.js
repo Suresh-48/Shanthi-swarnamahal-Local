@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
     paddingRight: 10,
   },
   imageContent: {
-    borderBottomWidth: 0.5,
+    borderBottomWidth: 0.8,
     borderBottomColor: 'gray',
     justifyContent: 'center',
     alignItems: 'center',
@@ -257,8 +257,8 @@ const styles = StyleSheet.create({
   },
   logoutContent: {
     padding: 20,
-    paddingLeft: 0,
-    borderTopWidth: 0.5,
+    paddingLeft: 5,
+    borderTopWidth: 0.8,
     borderTopColor: 'gray',
   },
   logoutText: {
