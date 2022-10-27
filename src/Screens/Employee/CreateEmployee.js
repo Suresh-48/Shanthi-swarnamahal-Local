@@ -66,7 +66,7 @@ export default function CreateEmployee(props) {
         'Password Should Contain Uppercase, Lowercase, Numbers and Special Characters',
       )
       .min(8, 'Password Required Minimum 8 Characters')
-      .required('Password Is Required'),
+      .required('Password is required'),
     confirmPassword: yup
       .string()
       .oneOf([yup.ref('password'), null], 'Passwords must match')
@@ -74,7 +74,7 @@ export default function CreateEmployee(props) {
         '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*])',
         'Confirm Password Should Contain Uppercase, Lowercase, Numbers and Special Characters',
       )
-      .required('Confirm Password Is Required'),
+      .required('Confirm Password is required'),
     jobTitle: yup.string().required('Job Title is required'),
     address: yup.string().required('Address is required'),
     aadhar: yup

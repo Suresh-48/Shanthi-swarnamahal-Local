@@ -25,8 +25,8 @@ export default function CreateTechnician({navigation}) {
     /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
 
   const errorHandlingSchema = yup.object().shape({
-    agencyName: yup.string().required('Agency name is required'),
-    name: yup.string().required('Technician name is required'),
+    agencyName: yup.string().required('Agency Name is required'),
+    name: yup.string().required('Technician Name is required'),
     phone: yup
       .string()
       .required('Phone Number is required')
@@ -40,8 +40,7 @@ export default function CreateTechnician({navigation}) {
       .max(10, 'Enter valid phone number')
       .nullable('Enter valid phone number'),
     // address: yup.string().required('Address is required'),
-    typeOfService: yup.string().required('Type of service is required'),
-    remarks: yup.string().required('Remarks is required'),
+    typeOfService: yup.string().required('Type Of Service is required'),
     warranty: yup.string().required('Warranty is required'),
   });
 

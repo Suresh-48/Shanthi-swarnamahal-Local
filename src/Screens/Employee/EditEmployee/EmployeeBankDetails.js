@@ -30,7 +30,7 @@ export default function EmployeeBankDetails(props) {
       .number()
       .typeError('Enter Valid Account Number')
       .required('Account Number is required'),
-    accountType: yup.string().required('Account Type is required'),
+    accountType: yup.string().typeError("Account Type is required").required('Account Type is required'),
     ifsc: yup
       .string()
       .matches(reg, 'Enter Valid IFSC Code')

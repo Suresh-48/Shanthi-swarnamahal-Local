@@ -48,7 +48,6 @@ export default function EditTechnician(props) {
       .nullable('Enter valid Alternative phone number'),
     // address: yup.string().required('Address is required'),
     typeOfService: yup.string().required('Service is required'),
-    remarks: yup.string().required('Remarks is required'),
     warranty: yup.string().required('Warranty is required'),
   });
 

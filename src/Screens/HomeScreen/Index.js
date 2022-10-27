@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
   },
   imageStyleThree: {
     width: 55,
-    height: 70,
+    height: 60,
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',

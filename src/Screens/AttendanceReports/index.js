@@ -23,7 +23,7 @@ import {HelperText} from 'react-native-paper';
 import {useIsFocused} from '@react-navigation/native';
 
 export default function AttendanceReports() {
-  const [data, setData] = useState();
+  const [data, setData] = useState([]);
   const [openModal, setOpenModal] = useState(false);
   const [filterChange, setFilterChange] = useState(false);
   const [selectedFromDate, setSelectedFromDate] = useState('');
@@ -34,6 +34,8 @@ export default function AttendanceReports() {
   const [workingDays, setWorkingDays] = useState();
   const [leaveDays, setLeaveDays] = useState();
   const [isLoading, setIsLoading] = useState(true);
+  const [filterData, setFilterData] = useState([]);
+  const [searchValue, setSearchValue] = useState('');
 
   const isFocused = useIsFocused();
 
@@ -89,10 +91,10 @@ export default function AttendanceReports() {
     const monthLastDate = moment(lastDate).tz('Asia/Kolkata').format('ll');
 
     Api.get(`api/v1/attendance/report`).then(res => {
-      console.log('data...', res.data.attendanceReport);
       const data = res?.data?.data?.attendanceData;
 
       setData(res.data.attendanceReport);
+      setFilterData(res.data.attendanceReport);
       // setWorkingDays(res.data.data.workingDays);
       // setLeaveDays(res.data.data.leaveDays);
       setOpenModal(false);
@@ -111,9 +113,11 @@ export default function AttendanceReports() {
       },
     }).then(res => {
       const data = res?.data?.data?.attendanceData;
+      console.log('data', data)
       setData(data);
+      setFilterData(data);
       setWorkingDays(res.data.data.workingDays);
-      setLeaveDays(res.data.data.leaveDays);
+      setLeaveDays(res.data.data.leaveDays); 
       setOpenModal(false);
       setFilterChange(false);
       setSelectedFromDate('');
@@ -122,10 +126,10 @@ export default function AttendanceReports() {
     });
   };
 
-  let employeeData = data?.map(list => {
+  let employeeData = data?.map(list => { 
     return [
-      list?._id.empId,
-      list?._id.empName,
+      list?._id?.empId,
+      list?._id?.empName,
       list?.present,
       list?.absent,
       list?.permission,
@@ -150,6 +154,15 @@ export default function AttendanceReports() {
     }
   }, [isFocused]);
 
+  const searchFilterFunction = text => {
+    const newData = filterData.filter(item => {
+      const itemData = `${item._id.empName.toUpperCase()} ${item._id.empId.toUpperCase()}`;
+      const textData = text.toUpperCase();
+      return itemData.indexOf(textData) > -1;
+    });
+    setData(newData);
+  };
+
   return (
     <View style={styles.contentMain}>
       {isLoading ? (
@@ -158,11 +171,15 @@ export default function AttendanceReports() {
         <View style={{flex: 1}}>
           <View style={styles.filterMain}>
             <View style={styles.topSec}>
-            <IconUser name="search" size={18} color={'#0D59A9'} />
+              <IconUser name="search" size={18} color={'#0D59A9'} />
               <TextInput
                 placeholder="Search By Name Or ID"
                 style={styles.textStyle}
-                onChangeText={values => getEmployeeData(values)}
+                onChangeText={values => {
+                  searchFilterFunction(values);
+                  setSearchValue(values);
+                }}
+                value={searchValue}
               />
             </View>
             <TouchableOpacity
@@ -185,7 +202,7 @@ export default function AttendanceReports() {
                   data={header}
                   style={{backgroundColor: '#0D59A9'}}
                   height={40}
-                  flexArr={[1, 1, 1, ,1,1,1]}
+                  flexArr={[1, 1, 1, 1, 1, 1]}
                   textStyle={{
                     textAlign: 'center',
                     fontSize: 11,
@@ -267,8 +284,8 @@ export default function AttendanceReports() {
                           }}
                           style={{placeholder: {color: 'gray'}}}
                           items={data?.map(list => ({
-                            label: list?.userId?.name,
-                            value: list?.userId?._id,
+                            label: list?._id?.empName,
+                            value: list?._id?.userId,
                           }))}
                           onValueChange={(itemValue, itemIndex) => {
                             setFieldValue('user', itemValue);
@@ -482,7 +499,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  container: {flex: 1, padding: 16, backgroundColor: '#fff'},
+  container: {
+    flex: 1,
+    padding: 15,
+    backgroundColor: '#fff',
+    paddingBottom: 0,
+    paddingTop: 0,
+  },
   wrapper: {
     flexDirection: 1,
   },
@@ -542,7 +565,7 @@ const styles = StyleSheet.create({
     elevation: 8,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingLeft:10
+    paddingLeft: 10,
   },
   textStyle: {
     width: '90%',

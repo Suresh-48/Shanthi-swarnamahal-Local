@@ -38,10 +38,10 @@ export default function CreateOutwardProduct(props) {
       .string()
       .typeError('Product is required')
       .required('Product is required'),
-    quantity: yup.string().required('Product Quantity Is Required'),
+    quantity: yup.number().typeError("This Field Contain Numbers Only").required('Product Quantity is required'),
     selectedDate: yup.string().required('Product Billing Date is required'),
-    staffName: yup.string().required('Sender Name Is Required'),
-    receiverName: yup.string().required('Receiver Name Is Required'),
+    staffName: yup.string().required('Sender Name is required'),
+    receiverName: yup.string().required('Receiver Name is required'),
   });
 
   //Date

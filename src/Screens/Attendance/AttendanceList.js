@@ -130,7 +130,6 @@ export default function AttendanceList({navigation}) {
                   return (
                     <View style={styles.cardContent}>
                       <Card style={styles.attendanceCard}>
-                        {console.log('item...', item.item)}
                         <TouchableOpacity
                           style={
                             item.item.type === 'present'
