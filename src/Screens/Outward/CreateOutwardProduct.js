@@ -162,7 +162,7 @@ export default function CreateOutwardProduct(props) {
                     </TouchableOpacity>
                   </View>
 
-                  <Text style={styles.label}>Products Quantity</Text>
+                  <Text style={styles.label}>Product Quantity</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
                       style={styles.textInputBoxStyle}

@@ -38,7 +38,7 @@ export default function CreateInwardProduct({navigation}) {
     damageProduct: yup
       .string()
       .required('Number Of Damage Products is required'),
-    quantity: yup.string().required('Product Quantity is required'),
+    quantity: yup.number().typeError("This Field Contain Numbers Only").required('Product Quantity is required'),
     selectedDate: yup.string().required('Product Billing Date is required'),
   });
 
@@ -205,7 +205,7 @@ export default function CreateInwardProduct({navigation}) {
                     {touched.damageProduct && errors.damageProduct}
                   </Text>
 
-                  <Text style={styles.label}>Products Quantity</Text>
+                  <Text style={styles.label}>Product Quantity</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
                       style={styles.textInputBoxStyle}

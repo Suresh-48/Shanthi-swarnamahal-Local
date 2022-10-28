@@ -434,7 +434,7 @@ export default function JewelMaking(props) {
                     />
                   </View>
 
-                  <View style={styles.sectionStyle}>
+                  <View style={styles.sectionStyleBtn}>
                     <TouchableOpacity
                       style={styles.createButton}
                       onPress={handleSubmit}>
@@ -461,7 +461,7 @@ const styles = StyleSheet.create({
     color: '#0D59A9',
   },
   pickerSelectView: {
-    width: '89%',
+    width: '90%',
     borderRadius: 5,
     justifyContent: 'center',
     alignSelf: 'center',
@@ -475,7 +475,16 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     padding: 20,
     paddingTop: 0,
-    paddingBottom: 10,
+    paddingBottom: 0,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+  },
+  sectionStyleBtn: {
+    width: '100%',
+    borderRadius: 15,
+    padding: 20,
+    paddingTop: 20,
     justifyContent: 'center',
     alignSelf: 'center',
     alignItems: 'center',

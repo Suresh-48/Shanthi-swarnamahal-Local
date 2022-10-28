@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 5,
   },
-  containerView: {height: '88%', flex: 1},
+  containerView: {height: '88%', flex: 1,paddingTop:15},
   editButton: {
     backgroundColor: '#0D59A9',
     width: 150,
@@ -308,7 +308,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     width: '100%',
-    marginBottom:10
   },
   topSec: {
     backgroundColor: 'white',

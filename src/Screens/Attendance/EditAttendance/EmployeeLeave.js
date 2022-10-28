@@ -51,7 +51,7 @@ export default function EmployeeLeave(props) {
   };
 
   const errorHandlingSchema = yup.object().shape({
-    typeOfLeave: yup.string().required('Type of leave is required'),
+    typeOfLeave: yup.string().required('Type Of Leave is required'),
     reason: yup.string().required('Reason is required'),
     status: yup
       .string()
@@ -301,7 +301,7 @@ export default function EmployeeLeave(props) {
                       numberOfLines={5}
                       underlineColor="transparent"
                       style={styles.addressTextInput}
-                      placeholder="reason"
+                      placeholder="Reason"
                       placeholderTextColor="gray"
                       theme={{
                         roundness: 5,

@@ -1,4 +1,5 @@
-import React, {useState} from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, {useEffect, useState} from 'react';
 import {
   Image,
   StyleSheet,
@@ -8,35 +9,55 @@ import {
   FlatList,
 } from 'react-native';
 import Box from 'react-native-vector-icons/FontAwesome5';
+import Document from 'react-native-vector-icons/FontAwesome';
+
 
 export default function HomeScreen({navigation}) {
-  const dataList = [
-    {
-      key: '1',
-      src: require('../../Images/EmployeesImg.png'),
-      name: 'Employees',
-    },
-    {
-      key: '2',
-      src: require('../../Images/TechnicianImg.png'),
-      name: 'Technicians',
-    },
-    {
-      key: '3',
-      src: require('../../Images/Aachari.png'),
-      name: 'Aachari',
-    },
-    {
-      key: '4',
-      src: '',
-      name: 'Inward',
-    },
-    {
-      key: '5',
-      src: '',
-      name: 'Outward',
-    },
-  ];
+  const [userRole, setUserRole] = useState('');
+
+  const dataList =
+    userRole === 'aachari'
+      ? [
+          {
+            name: 'Jewel Makings',
+            role: 'aachari',
+          },
+        ]
+      : userRole === 'employee'
+      ? [
+          {
+            src: require('../../Images/EmployeesImg.png'),
+            name: 'Employee',
+            role: 'employee',
+          },
+        ]
+      : [
+          {
+            key: '1',
+            src: require('../../Images/EmployeesImg.png'),
+            name: 'Employees',
+          },
+          {
+            key: '2',
+            src: require('../../Images/TechnicianImg.png'),
+            name: 'Technicians',
+          },
+          {
+            key: '3',
+            src: require('../../Images/Aachari.png'),
+            name: 'Aachari',
+          },
+          {
+            key: '4',
+            src: '',
+            name: 'Inward',
+          },
+          {
+            key: '5',
+            src: '',
+            name: 'Outward',
+          },
+        ];
 
   const renderItem = ({item, index}) => {
     return (
@@ -53,6 +74,10 @@ export default function HomeScreen({navigation}) {
               ? navigation.navigate('product_inward_list')
               : item.key === '5'
               ? navigation.navigate('product_outward_list')
+              : item.role === 'aachari'
+              ? navigation.navigate('jewel_makings_list')
+              : item.role === 'employee'
+              ? navigation.navigate('employee_list')
               : null
           }
           style={
@@ -62,6 +87,10 @@ export default function HomeScreen({navigation}) {
             <Box name="box" size={45} />
           ) : item.key === '5' ? (
             <Box name="box-open" size={40} />
+          ) : item.role === 'aachari' ? (
+            <Document name="diamond" size={40} />
+          ) : item.role === 'employee' ? (
+            <Box name="user-tie" size={40} />
           ) : (
             <Image
               style={
@@ -103,11 +132,23 @@ export default function HomeScreen({navigation}) {
     return dataList;
   };
 
+  const getUserRole = async () => {
+    const userRole = await AsyncStorage.getItem('role');
+    setUserRole(userRole);
+  };
+  useEffect(() => {
+    getUserRole();
+  }, []);
+
   return (
     <View style={styles.mainView}>
       <View style={{marginTop: 30, padding: 10, paddingTop: 0}}>
         <FlatList
-          data={formData(dataList, numColumns)}
+          data={
+            userRole === 'aachari' || userRole === 'employee'
+              ? dataList
+              : formData(dataList, numColumns)
+          }
           renderItem={renderItem}
           keyExtractor={(item, index) => index.toString()}
           numColumns={numColumns}
@@ -138,7 +179,7 @@ const styles = StyleSheet.create({
   },
   imageStyleThree: {
     width: 55,
-    height: 60,
+    height: 55,
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',
