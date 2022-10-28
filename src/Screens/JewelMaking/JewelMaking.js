@@ -75,9 +75,9 @@ export default function JewelMaking(props) {
       .string()
       .typeError('Status is required')
       .required('Status is required'),
-    grossWeight: yup.string().required('Gross Weight is Required'),
-    netWeight: yup.string().required('Net Weight is Required'),
-  });
+    grossWeight: yup.string().required('Gross Weight is required'),
+    netWeight: yup.string().required('Net Weight is required'),
+  }); 
 
   const submit = (values, {resetForm}) => {
     Api.post('api/v1/jewel/create', {
@@ -91,6 +91,7 @@ export default function JewelMaking(props) {
       status: values.status,
       grossWeight: values.grossWeight,
       netWeight: values.netWeight,
+      lessWeight: values.lessWeight,
     }).then(res => {
       alert('Jewel Making Created Successfully');
       resetForm({values: ''});
@@ -129,6 +130,7 @@ export default function JewelMaking(props) {
           status: 'Open',
           grossWeight: '',
           netWeight: '',
+          lessWeight: '',
         }}
         validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
@@ -238,6 +240,7 @@ export default function JewelMaking(props) {
                         {label: 'Old Silver', value: 'Old Silver'},
                         {label: 'Silver Ornament', value: 'Silver Ornament'},
                         {label: 'Gold Bar 1', value: 'Gold Bar 1'},
+                        {label: 'Customer Stock', value: 'Customer Stock'},
                       ]}
                       onValueChange={(itemValue, itemIndex) => {
                         setFieldValue('advancePurity', itemValue);
@@ -418,6 +421,18 @@ export default function JewelMaking(props) {
                     style={styles.errorText}>
                     {touched.status && errors.status}
                   </HelperText>
+
+                  <Text style={styles.label}>Less Weight</Text>
+                  <View style={styles.sectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Less Weight"
+                      name="lessWeight"
+                      onChangeText={handleChange('lessWeight')}
+                      onBlur={handleBlur('lessWeight')}
+                      value={values.lessWeight}
+                    />
+                  </View>
 
                   <View style={styles.sectionStyle}>
                     <TouchableOpacity

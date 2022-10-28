@@ -248,7 +248,7 @@ function EditAttendanceTabRoot(props) {
     <Tab.Navigator
       initialRouteName="edit_attendance"
       screenOptions={{
-        tabBarLabelStyle: {fontSize: 12, fontWeight: 'bold'},
+        tabBarLabelStyle: {fontSize: 11, fontWeight: 'bold'},
         tabBarStyle: {backgroundColor: '#0D59A9'},
         tabBarActiveTintColor: '#fff',
         tabBarIndicatorStyle: {
@@ -716,7 +716,7 @@ function DrawerRoot(props) {
           drawerLabel: 'Outward',
           drawerIcon: ({color}) => (
             <View style={styles.iconWidth}>
-              <IconUser name="box" size={20} color={color} />
+              <IconUser name="box-open" size={20} color={color} />
             </View>
           ),
           headerRight: color => (
@@ -799,7 +799,7 @@ function Routes() {
   });
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="drawer_root">
+      <Stack.Navigator initialRouteName="get_started">
         <Stack.Screen
           name="get_started"
           options={{
@@ -1045,7 +1045,7 @@ function Routes() {
         <Stack.Screen
           name="outward_product_report"
           options={{
-            title: 'Create Outward Product',
+            title: 'Outward Product History',
             headerShown: true,
             headerStyle: {
               backgroundColor: '#0D59A9',

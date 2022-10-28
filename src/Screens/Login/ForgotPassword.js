@@ -22,29 +22,29 @@ export default function ForgotPassword({navigation}) {
   const errorHandlingSchema = yup.object().shape({
     phoneNumber: yup
       .number()
-      .typeError('Enter valid number')
+      .typeError('Enter Valid Name')
       .test(
         'len',
-        'Enter valid number',
+        'Enter Valid Name',
         val => val && val.toString().length === 10,
       )
-      .required('Phone number is required'),
+      .required('Phone Number is required'),
     newPassword: yup
       .string()
       .matches(
-        '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&])',
-        'Password Should contain Uppercase, Lowercase, Numbers and Special Characters',
+        '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*])',
+        'Password Should Contain Uppercase, Lowercase, Numbers and Special Characters',
       )
-      .min(8, 'Password Required Minimum 8 characters')
-      .required('Password Is Required'),
+      .min(8, 'Password Required Minimum 8 Characters')
+      .required('Password is required'),
     confirmPassword: yup
       .string()
       .oneOf([yup.ref('newPassword'), null], 'Passwords must match')
       .matches(
-        '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&])',
-        'Confirm Password Should contain Uppercase, Lowercase, Numbers and Special Characters',
+        '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*])',
+        'Confirm Password Should Contain Uppercase, Lowercase, Numbers and Special Characters',
       )
-      .required('Confirm Password Is Required'),
+      .required('Confirm Password is required'),
   });
 
   const newPasswordVisibility = () => {

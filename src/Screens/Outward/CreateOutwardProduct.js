@@ -38,8 +38,10 @@ export default function CreateOutwardProduct(props) {
       .string()
       .typeError('Product is required')
       .required('Product is required'),
-    quantity: yup.string().required('Product Quantity Is Required'),
+    quantity: yup.number().typeError("This Field Contain Numbers Only").required('Product Quantity is required'),
     selectedDate: yup.string().required('Product Billing Date is required'),
+    staffName: yup.string().required('Sender Name is required'),
+    receiverName: yup.string().required('Receiver Name is required'),
   });
 
   //Date
@@ -62,6 +64,8 @@ export default function CreateOutwardProduct(props) {
       productName: productId,
       quantity: values.quantity,
       date: values.selectedDate,
+      staffName: values.staffName,
+      receiverName: values.receiverName,
       createdBy: userId,
     })
       .then(res => {
@@ -93,8 +97,10 @@ export default function CreateOutwardProduct(props) {
             ? outwardData?.productId?.productName
             : '',
           image: imageUrl ? imageUrl : '',
-          quantity: outwardData?.quantity,
-          selectedDate: outwardData?.date,
+          quantity: '',
+          selectedDate: '',
+          staffName: '',
+          receiverName: '',
         }}
         validationSchema={productInwardSchema}
         onSubmit={(values, {resetForm}) => {
@@ -124,35 +130,33 @@ export default function CreateOutwardProduct(props) {
               </View>
               <View>
                 <KeyboardAvoidingView enabled>
-                  <View style={styles.productSection}>
-                    <Text style={styles.label}>Select Product</Text>
-                    <View style={styles.pickerSelectView}>
-                      <RNPickerSelect
-                        placeholder={{
-                          label: values.productName,
-                          value: productId,
-                        }}
-                        style={{placeholder: {color: 'black'}}}
-                        items={productInwardData.map(list => ({
-                          label: list?.productName,
-                          value: list?.id,
-                        }))}
-                        onValueChange={(itemValue, itemIndex) => {
-                          setFieldValue('productName', itemValue);
-                        }}
-                        disabled={true}
-                        name="productName"
-                        value={values.productName}
-                        useNativeAndroidPickerStyle={true}
-                      />
-                    </View>
-                    <Text
-                      type="error"
-                      style={styles.errorText}
-                      visible={errors.productName}>
-                      {touched.productName && errors.productName}
-                    </Text>
+                  <Text style={styles.label}>Select Product</Text>
+                  <View style={styles.pickerSelectView}>
+                    <RNPickerSelect
+                      placeholder={{
+                        label: values.productName,
+                        value: productId,
+                      }}
+                      style={{placeholder: {color: 'black'}}}
+                      items={productInwardData.map(list => ({
+                        label: list?.productName,
+                        value: list?.id,
+                      }))}
+                      onValueChange={(itemValue, itemIndex) => {
+                        setFieldValue('productName', itemValue);
+                      }}
+                      disabled={true}
+                      name="productName"
+                      value={values.productName}
+                      useNativeAndroidPickerStyle={true}
+                    />
                   </View>
+                  <Text
+                    type="error"
+                    style={styles.errorText}
+                    visible={errors.productName}>
+                    {touched.productName && errors.productName}
+                  </Text>
 
                   <Text style={styles.label}>Product Image</Text>
                   <View style={styles.imageCard}>
@@ -201,7 +205,7 @@ export default function CreateOutwardProduct(props) {
                         {` ${
                           selectedDate
                             ? moment(selectedDate).format('DD MMM YYYY')
-                            : 'Select date'
+                            : 'Select Date'
                         }`}
                       </Text>
                       <DateTimePickerModal
@@ -219,6 +223,42 @@ export default function CreateOutwardProduct(props) {
                     style={styles.errorText}>
                     {touched.selectedDate && errors.selectedDate}
                   </HelperText>
+
+                  <Text style={styles.label}>Staff Name</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.textInputBoxStyle}
+                      placeholder="Enter Staff Name"
+                      name="staffName"
+                      value={values.staffName}
+                      onChangeText={handleChange('staffName')}
+                      onBlur={handleBlur('staffName')}></TextInput>
+                  </View>
+
+                  <Text
+                    type="error"
+                    style={styles.errorText}
+                    visible={errors.staffName}>
+                    {touched.staffName && errors.staffName}
+                  </Text>
+
+                  <Text style={styles.label}>Receiving Counter Name</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.textInputBoxStyle}
+                      placeholder="Receiving Counter Name"
+                      name="receiverName"
+                      value={values.receiverName}
+                      onChangeText={handleChange('receiverName')}
+                      onBlur={handleBlur('receiverName')}></TextInput>
+                  </View>
+
+                  <Text
+                    type="error"
+                    style={styles.errorText}
+                    visible={errors.receiverName}>
+                    {touched.receiverName && errors.receiverName}
+                  </Text>
 
                   <View style={styles.createSectionStyle}>
                     <TouchableOpacity
@@ -246,16 +286,17 @@ const styles = StyleSheet.create({
     fontSize: 15,
     paddingLeft: 20,
     color: '#0D59A9',
-    marginTop: '4%',
+    marginTop: '1%',
   },
 
   imageCard: {
     elevation: 5,
     borderRadius: 10,
-    width: '85%',
+    width: '90%',
     height: 200,
     alignSelf: 'center',
-    marginTop: 20,
+    marginTop: 2,
+    marginBottom: 20,
   },
   imageView: {
     width: '100%',
@@ -267,10 +308,9 @@ const styles = StyleSheet.create({
     color: 'red',
     paddingLeft: 20,
     paddingTop: 0,
-    paddingBottom: 5,
   },
   pickerSelectView: {
-    width: '89%',
+    width: '90%',
     borderRadius: 5,
     justifyContent: 'center',
     alignSelf: 'center',
@@ -282,7 +322,7 @@ const styles = StyleSheet.create({
   SectionStyle: {
     width: '100%',
     padding: 20,
-    paddingTop: 3,
+    paddingTop: 1,
     paddingBottom: 0,
     justifyContent: 'flex-end',
     alignSelf: 'flex-end',
@@ -313,7 +353,7 @@ const styles = StyleSheet.create({
   },
 
   productSection: {
-    marginTop: '10%',
+    marginTop: '5%',
     width: '100%',
   },
   createSectionStyle: {
@@ -332,12 +372,11 @@ const styles = StyleSheet.create({
   },
   editSectionStyle: {
     borderRadius: 10,
-    padding: 19,
-    paddingBottom: 2,
-    paddingTop: 10,
+    padding: 20,
     justifyContent: 'center',
     alignSelf: 'flex-end',
     alignItems: 'flex-end',
+    paddingBottom: 0,
   },
   editButton: {
     backgroundColor: '#0D59A9',

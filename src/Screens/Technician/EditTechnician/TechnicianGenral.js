@@ -48,7 +48,6 @@ export default function EditTechnician(props) {
       .nullable('Enter valid Alternative phone number'),
     // address: yup.string().required('Address is required'),
     typeOfService: yup.string().required('Service is required'),
-    remarks: yup.string().required('Remarks is required'),
     warranty: yup.string().required('Warranty is required'),
   });
 
@@ -86,7 +85,7 @@ export default function EditTechnician(props) {
       alterNativeNumber: values.alternativeNumber,
       typeOfService: values.typeOfService,
       nextDueDate: nextDueDate ? nextDueDate : technicianData?.nextDueDate,
-      warrenty: values.warrenty,
+      warranty: values.warranty,
       // address: values.address,
       remarks: values.remarks,
     }).then(res => {
@@ -241,7 +240,7 @@ export default function EditTechnician(props) {
                             ? moment(nextDueDate).format('DD MMM YYYY')
                             : values.nextDueDate
                             ? moment(values.nextDueDate).format('DD MMM YYYY')
-                            : 'Select date'
+                            : 'Select Date'
                         }`}
                       </Text>
                       <DateTimePickerModal
@@ -260,11 +259,11 @@ export default function EditTechnician(props) {
                     {touched.nextDueDate && errors.nextDueDate}
                   </HelperText>
 
-                  <Text style={styles.label}>warranty/Insurance</Text>
+                  <Text style={styles.label}>Warranty/Insurance</Text>
                   <View style={styles.sectionStyle}>
                     <TextInput
                       style={styles.inputStyle}
-                      placeholder="warranty/Insurance"
+                      placeholder="Warranty/Insurance"
                       name="warranty"
                       onChangeText={handleChange('warranty')}
                       onBlur={handleBlur('warranty')}

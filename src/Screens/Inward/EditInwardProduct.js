@@ -28,7 +28,7 @@ export default function EditInwardProduct(props) {
   const [imagePreview, setImagePreview] = useState('');
 
   const productInwardEditSchema = yup.object().shape({
-    productName: yup.string().required('Product Name Is Required'),
+    productName: yup.string().required('Product Name is required'),
     image: imageUrl ? null : yup.string().required('Image is required'),
   });
 
@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
   },
   uploadButton: {
     width: 100,
-    backgroundColor: 'blue',
+    backgroundColor: '#0D59A9',
     height: 40,
     alignItems: 'center',
     alignContent: 'center',
@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
   },
   removeButton: {
     width: 100,
-    backgroundColor: 'red',
+    backgroundColor: '#D22B2B',
     height: 40,
     alignItems: 'center',
     alignContent: 'center',

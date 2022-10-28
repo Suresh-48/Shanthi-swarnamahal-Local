@@ -8,11 +8,14 @@ import {
   View,
   ActivityIndicator,
   FlatList,
+  TextInput,
   RefreshControl,
 } from 'react-native';
 import {Card} from 'react-native-paper';
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
+import IconUser from 'react-native-vector-icons/FontAwesome5';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function AttendanceList({navigation}) {
   const [attendanceData, setAttendanceData] = useState([]);
@@ -20,21 +23,38 @@ export default function AttendanceList({navigation}) {
   const [refreshing, setRefreshing] = useState(false);
   const [loadMore, setLoadMore] = useState(false);
   const [limit, setLimit] = useState(10);
+  const [searchData, setSearchData] = useState([]);
+  const [searchValue, setSearchValue] = useState('');
+  const [role, setRole] = useState();
 
   const isFocused = useIsFocused();
 
-  const getUserAttendance = () => {
+  const getUserAttendance = async () => {
+    const userRole = await AsyncStorage.getItem('role');
+    setRole(userRole);
     Api.get('api/v1/attendance/list').then(res => {
       const data = res?.data?.userData;
       setAttendanceData(data);
+      setSearchData(data);
       setIsLoading(false);
       setRefreshing(false);
       setLoadMore(false);
     });
   };
 
-   //load more
-   const renderLoader = () => {
+  const searchFilterFunction = text => {
+    const newData = searchData.filter(item => {
+      const itemData = `${item.empName.toUpperCase()}`;
+
+      const textData = text.toUpperCase();
+
+      return itemData.indexOf(textData) > -1;
+    });
+    setAttendanceData(newData);
+  };
+
+  //load more
+  const renderLoader = () => {
     return (
       <View style={{alignItems: 'center', marginVertical: 15}}>
         {attendanceData?.length < 10
@@ -47,11 +67,11 @@ export default function AttendanceList({navigation}) {
   };
 
   const getLoader = () => {
-      setLimit(limit + 10);
-      setLoadMore(true);
-      setTimeout(() => {
-        setLoadMore(false);
-      }, 2000);
+    setLimit(limit + 10);
+    setLoadMore(true);
+    setTimeout(() => {
+      setLoadMore(false);
+    }, 2000);
   };
 
   useEffect(() => {
@@ -77,9 +97,22 @@ export default function AttendanceList({navigation}) {
             </TouchableOpacity>
           </View>
 
+          <View style={styles.topSec}>
+            <IconUser name="search" size={18} color={'#0D59A9'} />
+            <TextInput
+              placeholder="Search Product..."
+              onChangeText={values => {
+                searchFilterFunction(values);
+                setSearchValue(values);
+              }}
+              value={searchValue}
+              style={styles.textStyle}
+            />
+          </View>
+
           <View style={styles.containerView}>
-              {attendanceData?.length > 0 ? (
-                <FlatList
+            {attendanceData?.length > 0 ? (
+              <FlatList
                 data={attendanceData.slice(0, limit)}
                 keyExtractor={(item, index) => {
                   index.toString();
@@ -96,53 +129,61 @@ export default function AttendanceList({navigation}) {
                 renderItem={item => {
                   return (
                     <View style={styles.cardContent}>
-                  <Card style={styles.attendanceCard}>
-                    <TouchableOpacity
-                      style={styles.attendanceCardTouchable}
-                      onPress={() =>
-                        navigation.navigate('edit_attendance_tab_root', {
-                          attendanceDetails: item?.item,
-                        })
-                      }>
-                      <View style={styles.mainContent}>
-                        <View style={styles.contentBottom}>
-                          <Text style={styles.contentText}>Name</Text>
-                          <Text style={styles.contentText}>Date</Text>
-                          <Text style={styles.contentText}>Working Time</Text>
-                        </View>
-                        <View style={{padding: 5}}>
-                          <Text style={styles.colonStyle}> :</Text>
-                          <Text style={styles.colonStyle}> :</Text>
-                          <Text style={styles.colonStyle}> :</Text>
-                        </View>
-                        <View style={styles.contentBottom}>
-                          <Text style={styles.contentBottomOne}>
-                            {item?.item?.userId?.name}
-                          </Text>
-                          <Text style={styles.contentBottomOne}>
-                            {moment(item?.item?.date).format('DD MMM YYYY')}
-                          </Text>
-                          <Text style={styles.contentBottomOne}>
-                            {item?.item?.loginTime} - {item?.item?.logoutTime}
-                          </Text>
-                        </View>
-                      </View>
-                    </TouchableOpacity>
-                  </Card>
-                  </View>
+                      <Card style={styles.attendanceCard}>
+                        <TouchableOpacity
+                          style={
+                            item.item.type === 'present'
+                              ? styles.attendancePresentCard
+                              : styles.attendanceAbsentCard
+                          }
+                          onPress={() =>
+                            navigation.navigate('edit_attendance_tab_root', {
+                              attendanceDetails: item?.item,
+                              role: role,
+                            })
+                          }>
+                          <View style={styles.mainContent}>
+                            <View style={styles.contentBottom}>
+                              <Text style={styles.contentText}>Name</Text>
+                              <Text style={styles.contentText}>Date</Text>
+                              <Text style={styles.contentText}>
+                                Working Time
+                              </Text>
+                            </View>
+                            <View style={{padding: 5}}>
+                              <Text style={styles.colonStyle}> :</Text>
+                              <Text style={styles.colonStyle}> :</Text>
+                              <Text style={styles.colonStyle}> :</Text>
+                            </View>
+                            <View style={styles.contentBottom}>
+                              <Text style={styles.contentBottomOne}>
+                                {item?.item?.userId?.name}
+                              </Text>
+                              <Text style={styles.contentBottomOne}>
+                                {moment(item?.item?.date).format('DD MMM YYYY')}
+                              </Text>
+                              <Text style={styles.contentBottomOne}>
+                                {item?.item?.loginTime} -{' '}
+                                {item?.item?.logoutTime}
+                              </Text>
+                            </View>
+                          </View>
+                        </TouchableOpacity>
+                      </Card>
+                    </View>
                   );
                 }}
                 ListFooterComponent={renderLoader}
                 onEndReached={getLoader}
                 onEndReachedThreshold={0.5}
               />
-              ) : (
-                <View style={styles.noContentView}>
-                  <Text style={styles.noCOntentText}>
-                    Attendance Yet To Be Created...!
-                  </Text>
-                </View>
-              )}
+            ) : (
+              <View style={styles.noContentView}>
+                <Text style={styles.noCOntentText}>
+                  Today Attendance Yet To Be Created...!
+                </Text>
+              </View>
+            )}
           </View>
         </View>
       )}
@@ -158,24 +199,30 @@ const styles = StyleSheet.create({
   },
   attendanceCard: {
     borderRadius: 10,
-    elevation: 10,
+    elevation: 5,
     width: '90%',
     alignSelf: 'center',
     marginTop: 10,
     height: 120,
   },
-  attendanceCardTouchable: {
+  attendancePresentCard: {
     flex: 1,
     borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
   },
+  attendanceAbsentCard: {
+    flex: 1,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#DCDCDC',
+  },
   mainViewTwo: {flex: 1},
   editSectionStyle: {
-    width: '70%',
+    width: '100%',
     borderRadius: 10,
-    padding: 40,
-    paddingTop: 10,
+    padding: 20,
     paddingBottom: 10,
     justifyContent: 'center',
     alignSelf: 'flex-end',
@@ -217,4 +264,19 @@ const styles = StyleSheet.create({
   imageRound: {height: 100, width: 100, borderRadius: 100},
   containerView: {height: '88%', flex: 1},
   colonStyle: {padding: 5, fontWeight: 'bold', paddingLeft: 0},
+  topSec: {
+    backgroundColor: 'white',
+    width: '92%',
+    height: 40,
+    borderRadius: 5,
+    elevation: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: 15,
+    margin: 15,
+  },
+  textStyle: {
+    width: '90%',
+    paddingLeft: 15,
+  },
 });

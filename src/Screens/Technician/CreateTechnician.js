@@ -25,8 +25,8 @@ export default function CreateTechnician({navigation}) {
     /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
 
   const errorHandlingSchema = yup.object().shape({
-    agencyName: yup.string().required('Agency name is required'),
-    name: yup.string().required('Technician name is required'),
+    agencyName: yup.string().required('Agency Name is required'),
+    name: yup.string().required('Technician Name is required'),
     phone: yup
       .string()
       .required('Phone Number is required')
@@ -40,8 +40,7 @@ export default function CreateTechnician({navigation}) {
       .max(10, 'Enter valid phone number')
       .nullable('Enter valid phone number'),
     // address: yup.string().required('Address is required'),
-    typeOfService: yup.string().required('Type of service is required'),
-    remarks: yup.string().required('Remarks is required'),
+    typeOfService: yup.string().required('Type Of Service is required'),
     warranty: yup.string().required('Warranty is required'),
   });
 
@@ -230,7 +229,7 @@ export default function CreateTechnician({navigation}) {
                         {` ${
                           nextDueDate
                             ? moment(nextDueDate).format('DD MMM YYYY')
-                            : 'Select date'
+                            : 'Select Date'
                         }`}
                       </Text>
                       <DateTimePickerModal
@@ -249,11 +248,11 @@ export default function CreateTechnician({navigation}) {
                     {touched.nextDueDate && errors.nextDueDate}
                   </HelperText>
 
-                  <Text style={styles.label}>warranty/Insurance</Text>
+                  <Text style={styles.label}>Warranty/Insurance</Text>
                   <View style={styles.sectionStyle}>
                     <TextInput
                       style={styles.inputStyle}
-                      placeholder="warranty/Insurance"
+                      placeholder="Warranty/Insurance"
                       name="warranty"
                       onChangeText={handleChange('warranty')}
                       onBlur={handleBlur('warranty')}

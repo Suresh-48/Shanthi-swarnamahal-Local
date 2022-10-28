@@ -21,9 +21,11 @@ export default function CreateInwardProduct({navigation}) {
   const [imageUrl, setImageUrl] = useState('');
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
+  const [userId, setUserId] = useState('');
+  const [userName, setUserName] = useState('');
 
   const productInwardSchema = yup.object().shape({
-    productName: yup.string().required('Product Name Is Required'),
+    productName: yup.string().required('Product Name is required'),
     image: imageUrl ? null : yup.string().required('Image is required'),
   });
 
@@ -50,8 +52,19 @@ export default function CreateInwardProduct({navigation}) {
     });
   };
 
-  const submit = async values => {
+  const getUserData = async () => {
     const userId = await AsyncStorage.getItem('userId');
+    const name = await AsyncStorage.getItem('name');
+
+    setUserId(userId);
+    setUserName(name);
+  };
+
+  useEffect(() => {
+    getUserData();
+  }, []);
+
+  const submit = async values => {
     Api.post('api/v1/inward/product/create', {
       productName: values.productName,
       createdBy: userId,
@@ -74,7 +87,6 @@ export default function CreateInwardProduct({navigation}) {
 
   return (
     <View style={styles.mainView}>
-      <ScrollView keyboardShouldPersistTaps="handled">
         <Formik
           initialValues={{
             productName: '',
@@ -92,9 +104,9 @@ export default function CreateInwardProduct({navigation}) {
             errors,
             touched,
           }) => (
-            <View>
-              <View>
-                <View style={{height: 663}}>
+            <View style={{flex:1,paddingTop:20}}>
+                <View style={{flex:1}}>
+                  <ScrollView keyboardShouldPersistTaps="handled">
                   <KeyboardAvoidingView enabled>
                     <View style={styles.productSection}>
                       <Text style={styles.label}>Product Name</Text>
@@ -170,6 +182,19 @@ export default function CreateInwardProduct({navigation}) {
                       ) : null}
                     </View>
 
+                    <View style={styles.productSection}>
+                      <Text style={styles.label}>Uploaded By</Text>
+                      <View style={styles.SectionStyle}>
+                        <TextInput
+                          editable={false}
+                          style={styles.textInputBoxStyleNew}
+                          name="userName"
+                          value={userName}
+                          onChangeText={handleChange('userName')}
+                          onBlur={handleBlur('userName')}></TextInput>
+                      </View>
+                    </View>
+
                     <View style={styles.createSectionStyle}>
                       <TouchableOpacity
                         style={styles.createButton}
@@ -178,12 +203,11 @@ export default function CreateInwardProduct({navigation}) {
                       </TouchableOpacity>
                     </View>
                   </KeyboardAvoidingView>
-                </View>
+                  </ScrollView>
               </View>
             </View>
           )}
         </Formik>
-      </ScrollView>
     </View>
   );
 }
@@ -238,18 +262,26 @@ const styles = StyleSheet.create({
     height: 45,
     padding: 10,
   },
+  textInputBoxStyleNew: {
+    color: 'gray',
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    fontWeight: '500',
+  },
   uploadImage: {
     width: '100%',
     borderRadius: 15,
     padding: 20,
     paddingBottom: 0,
-    paddingTop: 10,
+    paddingTop: 5,
     justifyContent: 'center',
     alignSelf: 'center',
     alignItems: 'center',
   },
   eventImage: {
-    marginTop: 5,
     width: '100%',
     height: 150,
     alignSelf: 'center',
@@ -266,11 +298,6 @@ const styles = StyleSheet.create({
     color: 'gray',
     padding: 10,
   },
-
-  productSection: {
-    marginTop: '10%',
-    width: '100%',
-  },
   createSectionStyle: {
     width: '100%',
     marginTop: '35%',
@@ -279,7 +306,7 @@ const styles = StyleSheet.create({
   },
   uploadButton: {
     width: 100,
-    backgroundColor: 'blue',
+    backgroundColor: '#0D59A9',
     height: 40,
     alignItems: 'center',
     alignContent: 'center',
@@ -288,7 +315,7 @@ const styles = StyleSheet.create({
   },
   removeButton: {
     width: 100,
-    backgroundColor: 'red',
+    backgroundColor: '#D22B2B',
     height: 40,
     alignItems: 'center',
     alignContent: 'center',

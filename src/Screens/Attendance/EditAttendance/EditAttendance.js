@@ -14,13 +14,12 @@ import * as yup from 'yup';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import moment from 'moment';
+import moment from 'moment-timezone';
 
 export default function EditAttendance(props) {
   const [attendanceDetails, setAttendanceDetails] = useState(
     props?.route?.params?.attendanceDetails,
   );
-
   const [selectedDate, setSelectedDate] = useState();
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [selectedLoginTime, setSelectedLoginTime] = useState();
@@ -30,6 +29,7 @@ export default function EditAttendance(props) {
   const [isLogoutTimePickerVisible, setLogoutTimePickerVisibility] =
     useState(false);
   const [employeeData, setEmployeeData] = useState([]);
+  const [role, setRole] = useState(props?.route?.params?.role);
 
   //Date
   const showDatePicker = () => {
@@ -77,11 +77,16 @@ export default function EditAttendance(props) {
     const loginTime = moment(selectedLoginTime).format('hh:mm A');
     const logoutTime = moment(selectedLogoutTime).format('hh:mm A');
     const userAttendanceId = attendanceDetails?.id;
+    const userId = attendanceDetails.userId._id;
+
+    const newDate = moment(selectedDate).tz('Asia/Kolkata').format('ll');
     Api.put('api/v1/attendance/update', {
       id: userAttendanceId,
-      date: selectedDate,
-      loginTime: loginTime,
-      logoutTime: logoutTime,
+      date: newDate,
+      loginTime: selectedLoginTime ? loginTime : values.selectedLoginTime,
+      logoutTime: selectedLogoutTime ? logoutTime : values.selectedLogoutTime,
+      type: values.type,
+      userId: userId,
     }).then(res => {
       alert(res?.data?.message);
     });
@@ -95,8 +100,9 @@ export default function EditAttendance(props) {
             ? attendanceDetails?.userId?.name
             : '',
           selectedDate: attendanceDetails?.date ? attendanceDetails?.date : '',
-          selectedLoginTime: '',
-          selectedLogoutTime: '',
+          selectedLoginTime: attendanceDetails?.loginTime ? attendanceDetails?.loginTime : '',
+          selectedLogoutTime: attendanceDetails?.logoutTime ? attendanceDetails?.logoutTime : '',
+          type: attendanceDetails?.type,
         }}
         enableReinitialize={true}
         onSubmit={(values, {resetForm}) => {
@@ -155,17 +161,38 @@ export default function EditAttendance(props) {
                             ? moment(selectedDate).format('DD MMM YYYY')
                             : values.selectedDate
                             ? moment(values.selectedDate).format('DD MMM YYYY')
-                            : 'Select date'
+                            : 'Select Date'
                         }`}
                       </Text>
                       <DateTimePickerModal
                         isVisible={isDatePickerVisible}
                         mode="date"
+                        minimumDate={role === 'admin' ? Date.now() : null}
                         onConfirm={handleDateConfirm}
                         onCancel={hideDatePicker}
                         value={values.selectedDate}
                       />
                     </TouchableOpacity>
+                  </View>
+                  <Text style={styles.label}>Status</Text>
+                  <View style={styles.pickerSelectView}>
+                    <RNPickerSelect
+                      placeholder={{
+                        label: 'Select Status',
+                        value: null,
+                      }}
+                      style={{placeholder: {color: 'gray'}}}
+                      items={[
+                        {label: 'Present', value: 'present'},
+                        {label: 'Absent', value: 'absent'},
+                      ]}
+                      onValueChange={(itemValue, itemIndex) => {
+                        setFieldValue('type', itemValue);
+                      }}
+                      name="type"
+                      value={values.type}
+                      useNativeAndroidPickerStyle={true}
+                    />
                   </View>
 
                   <Text style={styles.label}>Login Time</Text>

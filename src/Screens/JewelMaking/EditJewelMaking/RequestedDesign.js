@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
   },
   buttonTextStyle: {
     color: '#fff',
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: 'bold',
   },
 

@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import moment from 'moment';
+import moment from 'moment-timezone';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import {Formik} from 'formik';
 import * as yup from 'yup';
@@ -51,8 +51,8 @@ export default function EditAttendance(props) {
       .string()
       .typeError('Type Of Permission is required')
       .required('Type Of Permission is required'),
-    selectedOutTime: yup.string().required('Out time is required'),
-    selectedInTime: yup.string().required('In time is required'),
+    selectedOutTime: yup.string().required('Out Time is required'),
+    selectedInTime: yup.string().required('In Time is required'),
   });
 
   //Out Time
@@ -115,6 +115,7 @@ export default function EditAttendance(props) {
 
   const submit = (values, {resetForm}) => {
     const userId = attendanceDetails?.userId?._id;
+    const newDate = moment(values.selectedDate).tz('Asia/Kolkata').format('ll');
     Api.post('api/v1/user/permission/create', {
       userId: userId,
       type:
@@ -127,7 +128,7 @@ export default function EditAttendance(props) {
           : values.typeOfPermission === 'halfDay'
           ? '6'
           : '',
-      date: values.selectedDate,
+      date: newDate,
       outTime: values.selectedOutTime,
       inTime: values.selectedInTime,
       status: values.status,
@@ -320,7 +321,7 @@ export default function EditAttendance(props) {
                         {` ${
                           selectedDate
                             ? moment(selectedDate).format('DD MMM YYYY')
-                            : 'Select date'
+                            : 'Select Date'
                         }`}
                       </Text>
                       <DateTimePickerModal

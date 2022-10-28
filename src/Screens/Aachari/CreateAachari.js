@@ -17,8 +17,6 @@ import Api from '../../Api';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import {launchImageLibrary} from 'react-native-image-picker';
 import EyeIcon from 'react-native-vector-icons/FontAwesome5';
-import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import moment from 'moment';
 import {AACHARI} from '../../Constants/role';
 import messaging from '@react-native-firebase/messaging';
 
@@ -34,6 +32,8 @@ export default function CreateAachari(props) {
   const phoneRegExp =
     /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
 
+  const regexPancard = /([A-Z]){5}([0-9]){4}([A-Z]){1}$/;
+
   const errorHandlingSchema = yup.object().shape({
     name: yup.string().required('Name is required'),
     gender: yup
@@ -43,40 +43,46 @@ export default function CreateAachari(props) {
     phoneNumber: yup
       .string()
       .required('Phone Number is required')
-      .matches(phoneRegExp, 'Phone number is not valid')
-      .min(10, 'Enter valid phone number')
-      .max(10, 'Enter valid phone number'),
+      .matches(phoneRegExp, 'Phone Number is not valid')
+      .min(10, 'Enter valid Phone Number')
+      .max(10, 'Enter valid Phone Number'),
 
     alterNativeNumber: yup
       .string()
-      .matches(phoneRegExp, 'Alternative number is not valid')
-      .min(10, 'Enter valid Alternative number')
-      .max(10, 'Enter valid Alternative number')
-      .nullable('Enter valid Alternative phone number'),
+      .matches(phoneRegExp, 'Alternative Number is not valid')
+      .min(10, 'Enter Valid Alternative Number')
+      .max(10, 'Enter Valid Alternative Number')
+      .nullable('Enter Valid Alternative Phone Number'),
 
     password: yup
       .string()
       .matches(
-        '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&])',
-        'Password Should contain Uppercase, Lowercase, Numbers and Special Characters',
+        '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*])',
+        'Password Should Contain Uppercase, Lowercase, Numbers and Special Characters',
       )
-      .min(8, 'Password Required Minimum 8 characters')
-      .required('Password Is Required'),
+      .min(8, 'Password Required Minimum 8 Characters')
+      .required('Password is required'),
     confirmPassword: yup
       .string()
       .oneOf([yup.ref('password'), null], 'Passwords must match')
       .matches(
-        '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&])',
+        '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*])',
         'Confirm Password Should contain Uppercase, Lowercase, Numbers and Special Characters',
       )
-      .required('Confirm Password Is Required'),
+      .required('Confirm Password is required'),
     jobTitle: yup.string().required('Job Title is required'),
     address: yup.string().required('Address is required'),
-    aadhar: yup.string().required('Aadhar card number is required'),
+    aadhar: yup
+      .string()
+      .matches(phoneRegExp, 'Enter Valid Aadhar Number')
+      .required('Aadhar Number is required'),
     image: imageUrl ? null : yup.string().required('Image is required'),
-    panCard: yup.string().required('Pan card number is required'),
-    gst: yup.string().required('GST number is required'),
-    tan: yup.string().required('TAN number is required'),
+    panCard: yup
+      .string()
+      .matches(regexPancard, 'Enter Valid Pan Number')
+      .nullable(),
+    gst: yup.string().required('GST Number is required'),
+    tan: yup.string().required('TAN Number is required'),
     seal: yup.string().required('Seal is required'),
   });
 
@@ -128,10 +134,10 @@ export default function CreateAachari(props) {
       address: values.address,
       aadhar: values.aadhar,
       panCard: values.panCard,
-      gst:values.gst,
-      tan:values.tan,
-      seal:values.seal,
-      fcmToken:fcmToken,
+      gst: values.gst,
+      tan: values.tan,
+      seal: values.seal,
+      fcmToken: fcmToken,
     }).then(res => {
       const data = res?.data;
       const aachariId = res?.data?.user?.id;
@@ -435,17 +441,9 @@ export default function CreateAachari(props) {
                       onChangeText={handleChange('aadhar')}
                       onBlur={handleBlur('aadhar')}
                       value={values.aadhar}
-                      mode="outlined"
-                      multiline
-                      numberOfLines={5}
-                      underlineColor="transparent"
                       style={styles.inputStyle}
                       placeholder="Aadhar Card Number"
-                      placeholderTextColor="gray"
-                      theme={{
-                        roundness: 5,
-                        colors: 'black',
-                      }}
+                      maxLength={12}
                     />
                   </View>
                   <HelperText
@@ -454,24 +452,17 @@ export default function CreateAachari(props) {
                     style={styles.errorText}>
                     {touched.aadhar && errors.aadhar}
                   </HelperText>
+
                   <Text style={styles.label}>Pan Card</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
-                      name="Pan Card Number"
+                      name="panCard"
                       onChangeText={handleChange('panCard')}
                       onBlur={handleBlur('panCard')}
                       value={values.panCard}
-                      mode="outlined"
-                      multiline
-                      numberOfLines={5}
-                      underlineColor="transparent"
                       style={styles.inputStyle}
                       placeholder="Pan Card"
-                      placeholderTextColor="gray"
-                      theme={{
-                        roundness: 5,
-                        colors: 'black',
-                      }}
+                      maxLength={10}
                     />
                   </View>
                   <HelperText
@@ -583,6 +574,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingLeft: 8,
     paddingRight: 15,
+    marginTop:3
   },
   SectionStyle: {
     width: '100%',
