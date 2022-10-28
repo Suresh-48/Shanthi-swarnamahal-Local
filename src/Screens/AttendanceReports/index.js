@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
   ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import IconUser from 'react-native-vector-icons/FontAwesome';
 import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
@@ -33,9 +34,12 @@ export default function AttendanceReports() {
   const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
   const [workingDays, setWorkingDays] = useState();
   const [leaveDays, setLeaveDays] = useState();
+  const [permissionDays, setPermissionDays] = useState();
+  const [absentDays, setAbsentDays] = useState();
   const [isLoading, setIsLoading] = useState(true);
   const [filterData, setFilterData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
 
   const isFocused = useIsFocused();
 
@@ -80,60 +84,58 @@ export default function AttendanceReports() {
   };
   const getEmployeeData = values => {
     let date = new Date();
-    let firstDate = new Date(date.getFullYear(), date.getMonth(), 1);
 
-    let lastDate = new Date(
-      date.getFullYear(),
-      date.getMonth(),
-      daysInMonth(date.getMonth() + 1, date.getFullYear()),
-    );
-    
     Api.get(`api/v1/attendance/report`).then(res => {
       const data = res.data.attendanceReport;
       setData(data);
       setFilterData(data);
-      // setWorkingDays(res.data.data.workingDays);
-      // setLeaveDays(res.data.data.leaveDays);
       setOpenModal(false);
       setFilterChange(false);
       setSelectedFromDate('');
       setSelectedToDate('');
       setIsLoading(false);
+      setRefreshing(false);
     });
   };
   const getEmployeeDataSearch = values => {
-    const strtDate = moment( values.selectedFromDate).tz('Asia/Kolkata').format('ll');
-    const endDate = moment(values.selectedToDate).tz('Asia/Kolkata').format('ll');
+    const strtDate = moment(values.selectedFromDate)
+      .tz('Asia/Kolkata')
+      .format('ll');
+    const endDate = moment(values.selectedToDate)
+      .tz('Asia/Kolkata')
+      .format('ll');
 
     Api.get(`api/v1/attendance/all`, {
       params: {
-        startDate:strtDate,
+        startDate: strtDate,
         endDate: endDate,
         userId: values?.user,
       },
     }).then(res => {
       const data = res?.data?.data?.attendanceData;
-      console.log('data', data)
+
       setData(data);
       setFilterData(data);
-      setWorkingDays(res.data.data.workingDays);
-      setLeaveDays(res.data.data.leaveDays); 
+      setWorkingDays(res.data.data.noOfPresent);
+      setLeaveDays(res.data.data.noOfLeaves);
+      setPermissionDays(res.data.data.noOfPermission);
+      setAbsentDays(res.data.data.noOfAbsent);
       setOpenModal(false);
       setFilterChange(false);
       setSelectedFromDate('');
       setSelectedToDate('');
       setIsLoading(false);
-    });
+    }); 
   };
 
-  let employeeData = data?.map(list => { 
+  let employeeData = data?.map(list => {
     return [
-      list?._id?.empId,
-      list?._id?.empName,
-      list?.present,
-      list?.absent,
-      list?.permission,
-      list?.leave,
+      list?.empId ? list?.empId : list?._id?.empId,
+      list?.empName ? list?.empName : list?._id?.empName,
+      workingDays ? workingDays : list.present ? list.present : 0,
+      leaveDays ? leaveDays : list.leave ? list.leave : 0,
+      permissionDays ? permissionDays : list?.permission ? list.permission : 0,
+      absentDays ? absentDays : list?.absent ? list?.absent : 0,
     ];
   });
 
@@ -196,7 +198,19 @@ export default function AttendanceReports() {
             </TouchableOpacity>
           </View>
           <View style={styles.container}>
-            <ScrollView keyboardShouldPersistTaps="handled">
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              refreshControl={
+                <RefreshControl
+                  refreshing={refreshing}
+                  onRefresh={() => {
+                    setRefreshing(true);
+                    getEmployeeData();
+                  }}
+                  colors={['#0D59A9']}
+                  progressBackgroundColor="#fff"
+                />
+              }>
               <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
                 <Row
                   data={header}
@@ -470,7 +484,7 @@ const styles = StyleSheet.create({
   },
   filterMain: {
     padding: 20,
-    paddingTop:20,
+    paddingTop: 20,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -479,7 +493,7 @@ const styles = StyleSheet.create({
     width: '100%',
     padding: 20,
     paddingBottom: 0,
-    paddingTop:3
+    paddingTop: 3,
   },
   inputStyle: {
     borderRadius: 5,

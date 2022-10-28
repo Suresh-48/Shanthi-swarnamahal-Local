@@ -59,7 +59,7 @@ export default function HomeScreen({navigation}) {
             item.empty ? styles.renderCardBtnInvisible : styles.renderCardBtn
           }>
           {item.key === '4' ? (
-            <Box name="box" size={40} />
+            <Box name="box" size={45} />
           ) : item.key === '5' ? (
             <Box name="box-open" size={40} />
           ) : (
