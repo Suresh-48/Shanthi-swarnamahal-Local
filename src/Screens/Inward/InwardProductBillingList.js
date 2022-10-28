@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   ContainerExplore: {
     flex: 1,
     padding: 10,
-    paddingTop: 0,
+    paddingTop: 5,
     paddingBottom:0,
   },
   topMain: {
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
   cardAlign: {
     flex: 1,
     backgroundColor: 'white',
-    elevation: 18,
+    elevation: 8,
     justifyContent: 'center',
     alignItems: 'center',
     height: 190,
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
   topSec: {
     backgroundColor: 'white',
     width: '100%',
-    height: 40,
+    height: 45,
     borderRadius: 5,
     elevation: 8,
     flexDirection: 'row',

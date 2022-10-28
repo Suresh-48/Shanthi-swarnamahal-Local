@@ -117,7 +117,7 @@ export default function CreateInwardProduct({navigation}) {
                           name="productName"
                           value={values.productName}
                           onChangeText={handleChange('productName')}
-                          onBlur={handleBlur('productName')}></TextInput>
+                          onBlur={handleBlur('productName')}/>
                       </View>
                       <Text
                         type="error"
@@ -191,7 +191,7 @@ export default function CreateInwardProduct({navigation}) {
                           name="userName"
                           value={userName}
                           onChangeText={handleChange('userName')}
-                          onBlur={handleBlur('userName')}></TextInput>
+                          onBlur={handleBlur('userName')}/>
                       </View>
                     </View>
 
@@ -263,13 +263,15 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   textInputBoxStyleNew: {
-    color: 'gray',
+    color: 'black',
     borderRadius: 5,
     borderWidth: 1,
     width: '100%',
     height: 45,
     padding: 10,
     fontWeight: '500',
+    backgroundColor:"#dddddd",
+    fontSize:16
   },
   uploadImage: {
     width: '100%',
@@ -279,7 +281,7 @@ const styles = StyleSheet.create({
     paddingTop: 5,
     justifyContent: 'center',
     alignSelf: 'center',
-    alignItems: 'center',
+    alignItems: 'center', 
   },
   eventImage: {
     width: '100%',

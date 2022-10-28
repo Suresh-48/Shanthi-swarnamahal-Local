@@ -872,12 +872,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     alignItems: 'center',
   },
-  uploadImageStyle: {
-    width: '100%',
-    padding: 15,
-    height: 200,
-    borderRadius: 10,
-  },
   eventImage: {
     marginTop: 5,
     width: '100%',
@@ -909,9 +903,9 @@ const styles = StyleSheet.create({
   },
   uploadImageStyle: {
     width: '100%',
-    padding: 15,
     height: 200,
     borderRadius: 10,
+    marginTop:5,
   },
   imageView: {
     flexDirection: 'row',

@@ -412,7 +412,7 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     padding: 20,
     paddingBottom: 0,
-    paddingTop: 10,
+    paddingTop: 5,
     justifyContent: 'center',
     alignSelf: 'center',
     alignItems: 'center',
@@ -424,7 +424,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   eventImage: {
-    marginTop: 5,
     width: '100%',
     height: 150,
     alignSelf: 'center',

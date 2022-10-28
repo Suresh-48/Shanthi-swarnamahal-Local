@@ -197,13 +197,15 @@ const styles = StyleSheet.create({
   },
   filterMain: {
     padding: 20,
+    paddingBottom:10,
+    paddingTop:10,
     alignItems: 'center',
   },
   container: {flex: 1, padding: 20, paddingTop: 0, backgroundColor: '#fff'},
   topSec: {
     backgroundColor: 'white',
     width: '100%',
-    height: 40,
+    height: 45,
     borderRadius: 5,
     elevation: 8,
     flexDirection: 'row',

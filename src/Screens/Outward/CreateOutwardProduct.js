@@ -38,7 +38,10 @@ export default function CreateOutwardProduct(props) {
       .string()
       .typeError('Product is required')
       .required('Product is required'),
-    quantity: yup.number().typeError("This Field Contain Numbers Only").required('Product Quantity is required'),
+    quantity: yup
+      .number()
+      .typeError('This Field Contain Numbers Only')
+      .required('Product Quantity is required'),
     selectedDate: yup.string().required('Product Billing Date is required'),
     staffName: yup.string().required('Sender Name is required'),
     receiverName: yup.string().required('Receiver Name is required'),
@@ -131,24 +134,15 @@ export default function CreateOutwardProduct(props) {
               <View>
                 <KeyboardAvoidingView enabled>
                   <Text style={styles.label}>Select Product</Text>
-                  <View style={styles.pickerSelectView}>
-                    <RNPickerSelect
-                      placeholder={{
-                        label: values.productName,
-                        value: productId,
-                      }}
-                      style={{placeholder: {color: 'black'}}}
-                      items={productInwardData.map(list => ({
-                        label: list?.productName,
-                        value: list?.id,
-                      }))}
-                      onValueChange={(itemValue, itemIndex) => {
-                        setFieldValue('productName', itemValue);
-                      }}
-                      disabled={true}
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.textInputBoxStyleNew}
+                      placeholder={values.productName}
                       name="productName"
                       value={values.productName}
-                      useNativeAndroidPickerStyle={true}
+                      onChangeText={handleChange('productName')}
+                      onBlur={handleBlur('productName')}
+                      editable={false}
                     />
                   </View>
                   <Text
@@ -176,9 +170,8 @@ export default function CreateOutwardProduct(props) {
                       name="quantity"
                       value={values.quantity}
                       onChangeText={handleChange('quantity')}
-                      onBlur={handleBlur('quantity')}></TextInput>
+                      onBlur={handleBlur('quantity')}/>
                   </View>
-
                   <Text
                     type="error"
                     style={styles.errorText}
@@ -232,9 +225,8 @@ export default function CreateOutwardProduct(props) {
                       name="staffName"
                       value={values.staffName}
                       onChangeText={handleChange('staffName')}
-                      onBlur={handleBlur('staffName')}></TextInput>
+                      onBlur={handleBlur('staffName')}/>
                   </View>
-
                   <Text
                     type="error"
                     style={styles.errorText}
@@ -250,9 +242,8 @@ export default function CreateOutwardProduct(props) {
                       name="receiverName"
                       value={values.receiverName}
                       onChangeText={handleChange('receiverName')}
-                      onBlur={handleBlur('receiverName')}></TextInput>
+                      onBlur={handleBlur('receiverName')}/>
                   </View>
-
                   <Text
                     type="error"
                     style={styles.errorText}
@@ -288,7 +279,17 @@ const styles = StyleSheet.create({
     color: '#0D59A9',
     marginTop: '1%',
   },
-
+  textInputBoxStyleNew: {
+    color: 'black',
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    fontWeight: '500',
+    backgroundColor: '#dddddd',
+    fontSize: 16,
+  },
   imageCard: {
     elevation: 5,
     borderRadius: 10,

@@ -48,11 +48,11 @@ const CustomDrawer = props => {
         setImageUrl(source);
         setImageType(response.assets[0].type);
 
-        Api.put('/api/v1/user/image/upload', {
+        Api.put('/api/v1/user/image/upload', {  
           employeeId: userId,
-          image: imageUrl,
-          imageType: imageType,
-        }).then((res)=>{
+          image: source,
+          imageType: response.assets[0].type,
+        }).then((res)=>{ 
           alert("Image Uploaded successfully")
         });
       }

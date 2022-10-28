@@ -683,7 +683,7 @@ const styles = StyleSheet.create({
   topSec: {
     backgroundColor: '#f4f4f4',
     width: '100%',
-    height: 40,
+    height: 45,
     borderRadius: 5,
     elevation: 8,
     flexDirection: 'row',

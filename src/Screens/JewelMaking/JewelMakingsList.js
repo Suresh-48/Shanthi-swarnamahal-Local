@@ -117,7 +117,7 @@ export default function JewelMakingsList(props) {
               </TouchableOpacity>
             </View>
           ) : null}
-          <View style={{padding: 20, paddingTop: 0}}>
+          <View style={{padding: 20,paddingBottom:15, paddingTop: 0}}>
             <View style={styles.topSec}>
               <IconUser name="search" size={18} color={'#0D59A9'} />
               <TextInput
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
   },
   cardLeftText: {padding: 7, paddingLeft: 15, fontSize: 14, fontWeight: 'bold'},
   colonStyle: {padding: 7, fontSize: 15, fontWeight: 'bold'},
-  cardRightText: {padding: 7, paddingLeft: 10, fontSize: 14},
+  cardRightText: {padding: 7.5, paddingLeft: 10, fontSize: 14},
   editSectionStyle: {
     flexDirection: 'row',
     width: '90%',
@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     paddingLeft: 15,
     width: '100%',
-    height: 40,
+    height: 45,
     borderRadius: 5,
     elevation: 8,
     flexDirection: 'row',

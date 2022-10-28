@@ -453,7 +453,7 @@ export default function JewelMaking(props) {
 
 const styles = StyleSheet.create({
   mainView: {flex: 1},
-  mainViewSec: {paddingTop: 10, paddingBottom: 5},
+  mainViewSec: {paddingTop: 10},
   label: {
     fontWeight: '500',
     fontSize: 15,
@@ -472,12 +472,13 @@ const styles = StyleSheet.create({
   },
   sectionStyle: {
     width: '100%',
+    borderRadius: 15,
     padding: 20,
-    paddingTop: 3,
-    paddingBottom: 0,
-    justifyContent: 'flex-end',
-    alignSelf: 'flex-end',
-    alignItems: 'flex-end',
+    paddingTop: 0,
+    paddingBottom: 10,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
   },
   inputStyle: {
     borderRadius: 5,

@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingLeft: 15,
-    height: 40,
+    height: 45,
   },
   noCOntentText: {fontSize: 16},
   noContentView: {

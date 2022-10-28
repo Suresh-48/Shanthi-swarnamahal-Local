@@ -87,14 +87,11 @@ export default function AttendanceReports() {
       date.getMonth(),
       daysInMonth(date.getMonth() + 1, date.getFullYear()),
     );
-    const monthStartDate = moment(firstDate).tz('Asia/Kolkata').format('ll');
-    const monthLastDate = moment(lastDate).tz('Asia/Kolkata').format('ll');
-
+    
     Api.get(`api/v1/attendance/report`).then(res => {
-      const data = res?.data?.data?.attendanceData;
-
-      setData(res.data.attendanceReport);
-      setFilterData(res.data.attendanceReport);
+      const data = res.data.attendanceReport;
+      setData(data);
+      setFilterData(data);
       // setWorkingDays(res.data.data.workingDays);
       // setLeaveDays(res.data.data.leaveDays);
       setOpenModal(false);
@@ -105,10 +102,13 @@ export default function AttendanceReports() {
     });
   };
   const getEmployeeDataSearch = values => {
+    const strtDate = moment( values.selectedFromDate).tz('Asia/Kolkata').format('ll');
+    const endDate = moment(values.selectedToDate).tz('Asia/Kolkata').format('ll');
+
     Api.get(`api/v1/attendance/all`, {
       params: {
-        startDate: values?.selectedFromDate,
-        endDate: values?.selectedToDate,
+        startDate:strtDate,
+        endDate: endDate,
         userId: values?.user,
       },
     }).then(res => {
@@ -469,8 +469,8 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   filterMain: {
-    padding: 15,
-    height: 100,
+    padding: 20,
+    paddingTop:20,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -478,8 +478,8 @@ const styles = StyleSheet.create({
   SectionStyle: {
     width: '100%',
     padding: 20,
-    paddingTop: 3,
     paddingBottom: 0,
+    paddingTop:3
   },
   inputStyle: {
     borderRadius: 5,
@@ -492,7 +492,7 @@ const styles = StyleSheet.create({
   filterBtn: {
     backgroundColor: 'white',
     width: 50,
-    height: 40,
+    height: 45,
     borderRadius: 5,
     elevation: 8,
     flexDirection: 'row',
@@ -501,9 +501,9 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    padding: 15,
+    padding: 20,
     backgroundColor: '#fff',
-    paddingBottom: 0,
+    paddingBottom: 3,
     paddingTop: 0,
   },
   wrapper: {
@@ -560,7 +560,7 @@ const styles = StyleSheet.create({
   topSec: {
     backgroundColor: 'white',
     width: '82%',
-    height: 40,
+    height: 45,
     borderRadius: 5,
     elevation: 8,
     flexDirection: 'row',
