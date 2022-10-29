@@ -29,6 +29,7 @@ export default function EmployeeAttachment(props) {
   const [openModal, setOpenModal] = useState(false);
   const [imagePreview, setImagePreview] = useState();
   const [isLoading, setIsLoading] = useState(true);
+  const [userRole, setUserRole] = useState('');
 
   const checkPermission = async () => {
     if (Platform === 'ios') {
@@ -87,8 +88,14 @@ export default function EmployeeAttachment(props) {
     return /[.]/.exec(filename) ? /[^.]+$/.exec(filename) : undefined;
   };
 
+  const getUserRole = async () => {
+    const userRole = await AsyncStorage.getItem('role');
+    setUserRole(userRole);
+  };
+
   useEffect(() => {
     getKycDocument();
+    getUserRole();
   }, []);
 
   const getKycDocument = async () => {
@@ -99,7 +106,6 @@ export default function EmployeeAttachment(props) {
   };
 
   const imageUpload = async () => {
-    const userId = await AsyncStorage.getItem('userId');
     let options = {
       storageOPtions: {
         path: 'images',
@@ -138,8 +144,8 @@ export default function EmployeeAttachment(props) {
   return (
     <View style={styles.mainBody}>
       {isLoading ? (
-        <View style={{flex:1,justifyContent:"center"}}>
-        <ActivityIndicator size={38} color={'#0D59A9'} />
+        <View style={{flex: 1, justifyContent: 'center'}}>
+          <ActivityIndicator size={38} color={'#0D59A9'} />
         </View>
       ) : (
         <ScrollView
@@ -179,14 +185,16 @@ export default function EmployeeAttachment(props) {
           )}
         </ScrollView>
       )}
-      <View style={styles.sectionStyle}>
-        <TouchableOpacity
-          style={styles.buttonStyle}
-          activeOpacity={0.5}
-          onPress={() => imageUpload()}>
-          <Text style={styles.buttonTextStyle}>Upload Documents</Text>
-        </TouchableOpacity>
-      </View>
+      {userRole === 'employee' ? null : (
+        <View style={styles.sectionStyle}>
+          <TouchableOpacity
+            style={styles.buttonStyle}
+            activeOpacity={0.5}
+            onPress={() => imageUpload()}>
+            <Text style={styles.buttonTextStyle}>Upload Documents</Text>
+          </TouchableOpacity>
+        </View>
+      )}
       <Modal
         animationType="fade"
         transparent={true}
@@ -207,10 +215,7 @@ export default function EmployeeAttachment(props) {
             />
           </View>
           <View style={styles.modalView}>
-            <Image
-              source={{uri: imagePreview}}
-              style={styles.empDoc}
-            />
+            <Image source={{uri: imagePreview}} style={styles.empDoc} />
           </View>
           <View style={styles.sectionStyle}>
             <TouchableOpacity
@@ -237,13 +242,13 @@ const styles = StyleSheet.create({
     height: '100%',
     borderRadius: 10,
   },
-  empDoc:{
+  empDoc: {
     width: '100%',
     height: '100%',
     borderRadius: 10,
     resizeMode: 'stretch',
   },
-  noText:{fontWeight:"bold",fontSize: 20},
+  noText: {fontWeight: 'bold', fontSize: 20},
   noItem: {
     height: 300,
     alignItems: 'center',

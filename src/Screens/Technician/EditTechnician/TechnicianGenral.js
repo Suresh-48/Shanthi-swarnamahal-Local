@@ -37,15 +37,15 @@ export default function EditTechnician(props) {
     phone: yup
       .string()
       .required('Phone Number is required')
-      .matches(phoneRegExp, 'Phone number is not valid')
-      .min(10, 'Enter valid phone number')
-      .max(10, 'Enter valid phone number'),
+      .matches(phoneRegExp, 'Phone Number is not valid')
+      .min(10, 'Enter valid Phone Number')
+      .max(10, 'Enter valid Phone Number'),
     alternativeNumber: yup
       .string()
-      .matches(phoneRegExp, 'Alternative Phone number is not valid')
-      .min(10, 'Enter valid Alternative phone number')
-      .max(10, 'Enter valid Alternative phone number')
-      .nullable('Enter valid Alternative phone number'),
+      .matches(phoneRegExp, 'Alternative Phone Number is not valid')
+      .min(10, 'Enter valid Alternative Phone Number')
+      .max(10, 'Enter valid Alternative Phone Number')
+      .nullable('Enter valid Alternative Phone Number'),
     // address: yup.string().required('Address is required'),
     typeOfService: yup.string().required('Service is required'),
     warranty: yup.string().required('Warranty is required'),

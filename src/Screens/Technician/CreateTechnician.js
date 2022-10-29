@@ -30,15 +30,15 @@ export default function CreateTechnician({navigation}) {
     phone: yup
       .string()
       .required('Phone Number is required')
-      .matches(phoneRegExp, 'Phone number is not valid')
-      .min(10, 'Enter valid phone number')
-      .max(10, 'Enter valid phone number'),
+      .matches(phoneRegExp, 'Phone Number is not valid')
+      .min(10, 'Enter valid Phone Number')
+      .max(10, 'Enter valid Phone Number'),
       alternativeNumber: yup
       .string()
-      .matches(phoneRegExp, 'Phone number is not valid')
-      .min(10, 'Enter valid phone number')
-      .max(10, 'Enter valid phone number')
-      .nullable('Enter valid phone number'),
+      .matches(phoneRegExp, 'Phone Number is not valid')
+      .min(10, 'Enter valid Phone Number')
+      .max(10, 'Enter valid Phone Number')
+      .nullable('Enter valid Phone Number'),
     // address: yup.string().required('Address is required'),
     typeOfService: yup.string().required('Type Of Service is required'),
     warranty: yup.string().required('Warranty is required'),

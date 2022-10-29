@@ -314,6 +314,17 @@ function ProductInwardTabRoot(props) {
 function DrawerRoot(props) {
   const userRole = props?.route?.params?.role;
 
+  const [role, setRole] = useState();
+
+  const getUserRole = async () => {
+    const userRole = await AsyncStorage.getItem('role');
+    setRole(userRole);
+  };
+
+  useEffect(() => {
+    getUserRole();
+  }, []);
+
   return userRole === 'employee' ? (
     <Drawer.Navigator
       drawerContent={props => <CustomDrawer {...props} />}
@@ -354,7 +365,7 @@ function DrawerRoot(props) {
             backgroundColor: '#0D59A9',
           },
           headerTintColor: '#fff',
-          drawerLabel: 'Employees',
+          drawerLabel: role === 'employee' ? 'Employee' : 'Employees',
           drawerIcon: ({color}) => (
             <View style={styles.iconWidth}>
               <IconUser name="user-tie" size={22} color={color} />
@@ -796,7 +807,7 @@ function Routes() {
 
   useEffect(() => {
     getUserRole();
-  });
+  }, []);
   return (
     <NavigationContainer>
       <Stack.Navigator initialRouteName="get_started">

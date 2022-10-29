@@ -216,7 +216,7 @@ export default function AttendanceReports() {
                   data={header}
                   style={{backgroundColor: '#0D59A9'}}
                   height={40}
-                  flexArr={[1, 1, 1, 1, 1, 1]}
+                  flexArr={[1, 1, 1, 1, 1, 0.8]}
                   textStyle={{
                     textAlign: 'center',
                     fontSize: 11,
@@ -232,7 +232,7 @@ export default function AttendanceReports() {
                     data={
                       employeeData?.length > 0 ? employeeData : noReportContent
                     }
-                    flexArr={[1, 1, 1, 1, 1, 1]}
+                    flexArr={[1, 1, 1, 1, 1, 0.8]}
                     textStyle={{
                       textAlign: 'center',
                       fontSize: 11,

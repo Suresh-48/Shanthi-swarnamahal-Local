@@ -105,7 +105,7 @@ export default function General(props) {
       workAssignDate: values.selectedAssignDate
         ? values.selectedAssignDate
         : jewelDetails?.workAssignDate,
-      status: values.status,
+      status: status ? status : values.status,
       jewelMakingId: jewelMakingId,
       grossWeight: values.grossWeight,
       netWeight: values.netWeight,
@@ -242,6 +242,13 @@ export default function General(props) {
                       </Text>
                     </View>
                     <View style={styles.contentMainView}>
+                      <Text style={styles.products}>Less Weight</Text>
+                      <Text style={styles.contentLabel}>:</Text>
+                      <Text style={styles.labels}>
+                        {jewelDetails.lessWeight}{' '}
+                      </Text>
+                    </View>
+                    <View style={styles.contentMainView}>
                       <Text style={styles.products}>Net Rate</Text>
                       <Text style={styles.contentLabel}>:</Text>
                       <Text style={styles.labels}>{jewelDetails.netRate} </Text>
@@ -287,16 +294,16 @@ export default function General(props) {
                       />
                     </View>
                   </View>
-                  <View style={styles.contentMainView}>
-                    <Text style={styles.products}>Less Weight</Text>
-                    <Text style={styles.contentLabel}>:</Text>
-                    <Text style={styles.labels}>
-                      {jewelDetails.lessWeight}{' '}
-                    </Text>
-                  </View>
                   <View style={styles.editSectionStyle}>
-                    <TouchableOpacity style={styles.editButton}>
-                      <Text style={styles.createButtonText}>Done</Text>
+                    <TouchableOpacity
+                      style={
+                        status === 'Open'
+                          ? styles.editButtonDis
+                          : styles.editButton
+                      }
+                      disabled={status === 'Open' ? true : false}
+                      onPress={handleSubmit}>
+                      <Text style={status === 'Open' ? styles.createButtonTextDis : styles.createButtonText}>Done</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -665,7 +672,7 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
   pickerSelectView: {
-    width: '89%',
+    width: '90%',
     borderRadius: 5,
     justifyContent: 'center',
     alignSelf: 'center',
@@ -759,6 +766,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderColor: '#0D59A9',
   },
+  editButtonDis: {
+    backgroundColor: '#dddddd',
+    width: 150,
+    height: 40,
+    borderRadius: 5,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderColor: '#0D59A9',
+  },
   statusEditButton: {
     // backgroundColor: '#0D59A9',
     width: 150,
@@ -772,6 +789,11 @@ const styles = StyleSheet.create({
   },
   createButtonText: {
     color: 'white',
+    fontWeight: 'bold',
+    fontSize: 15,
+  },
+  createButtonTextDis: {
+    color: 'black',
     fontWeight: 'bold',
     fontSize: 15,
   },
