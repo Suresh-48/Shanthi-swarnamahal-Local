@@ -58,6 +58,8 @@ export default function ProductOutwardList({navigation}) {
       {isLoading ? (
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
+        <View style={{flex:1}}>
+        {productListData?.length > 0 ? (
         <ScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.scrollStyle}>
@@ -77,7 +79,6 @@ export default function ProductOutwardList({navigation}) {
           </View>
           <View style={styles.ContainerExplore}>
             <KeyboardAvoidingView enabled>
-              {productListData?.length > 0 ? (
                 <FlatList
                   data={productListData}
                   renderItem={({item}) => (
@@ -113,16 +114,17 @@ export default function ProductOutwardList({navigation}) {
                     </View>
                   )}
                 />
-              ) : (
-                <View style={styles.noContentView}>
-                  <Text style={styles.noCOntentText}>
-                    Outward Products Yet To Be Created...!
-                  </Text>
-                </View>
-              )}
             </KeyboardAvoidingView>
           </View>
         </ScrollView>
+        ): (
+          <View style={styles.noContentView}>
+            <Text style={styles.noCOntentText}>
+              Outward Products Yet To Be Created...!
+            </Text>
+          </View>
+        )}
+        </View>
       )}
     </View>
   );
