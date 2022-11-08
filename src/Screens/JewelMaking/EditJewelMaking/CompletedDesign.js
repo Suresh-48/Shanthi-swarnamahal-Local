@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useState, useRef} from 'react';
 import {
   Text,
   View,
@@ -18,11 +18,21 @@ import {Card} from 'react-native-paper';
 import Api from '../../../Api';
 import CancelIcon from 'react-native-vector-icons/Feather';
 import RNFetchBlob from 'rn-fetch-blob';
+import AudioRecorderPlayer, {
+  AVEncoderAudioQualityIOSType,
+  AVEncodingOption,
+  AudioEncoderAndroidType,
+  AudioSet,
+  AudioSourceAndroidType,
+} from 'react-native-audio-recorder-player';
+import Pause from 'react-native-vector-icons/FontAwesome';
+import Triangle from 'react-native-vector-icons/Entypo';
+import {useIsFocused} from '@react-navigation/native';
 
 export default function CompletedDesign(props) {
   const [imageUrl, setImageUrl] = useState();
   const [imageName, setImageName] = useState();
-  const [attchtmentData, setAttachmentData] = useState([]);
+  const [attachtmentData, setAttachmentData] = useState([]);
   const [jewelMakingId, setJewelMakingId] = useState(
     props?.route?.params?.jewelDetails?.id,
   );
@@ -30,7 +40,27 @@ export default function CompletedDesign(props) {
   const [openModal, setOpenModal] = useState(false);
   const [imagePreview, setImagePreview] = useState();
   const [isLoading, setIsLoading] = useState(true);
-  const [role,setRole] = useState();
+  const [role, setRole] = useState();
+  const [recordSeconds, setRecordSeconds] = useState(0);
+  const [recordTime, SetRecordTime] = useState('00:00:00');
+  const [isPlay, setIsPlay] = useState(true);
+  const [isPause, setIsPause] = useState(false);
+  const [isResume, setIsResume] = useState(false);
+  const [audioResult, setAudioResult] = useState('');
+  const [completeDesignId, setCompleteDesignId] = useState('');
+  const [isRecordPlay, setIsRecordPlay] = useState(true);
+  const [isRecordPause, setIsRecordPause] = useState(false);
+  const [isRecordResume, setIsRecordResume] = useState(false);
+  const [openAudioModal, setOpenAudioModal] = useState(false);
+  const [recordIndex, setRecordIndex] = useState('');
+  const [playIndex, setPlayIndex] = useState('');
+  const [playTime, setPlayTime] = useState('00:00:00');
+  const [duration, setDuration] = useState('00:00:00');
+  const [openDeleteModal, setOpenDeleteModal] = useState(false);
+  const [deleteId, setDeleteId] = useState('');
+  const isFocused = useIsFocused();
+
+  const audioRecorderPlayer = useRef(new AudioRecorderPlayer()).current;
 
   const checkPermission = async () => {
     if (Platform === 'ios') {
@@ -94,10 +124,126 @@ export default function CompletedDesign(props) {
     setRole(userRole);
   };
 
-  useEffect(() => {
-    getUserRole();
-    getImageDocumnet();
-  }, []);
+  const onStartRecord = async (item, index) => {
+    onStopPlay();
+    setRecordIndex(index);
+    setCompleteDesignId(item.id);
+    setIsPlay(false);
+    setIsPause(true);
+    const dirs = RNFetchBlob.fs.dirs;
+    const path = Platform.select({
+      ios: 'hello.m4a',
+      android: `${dirs.CacheDir}/hello.mp3`,
+    });
+    const audioSet = {
+      AudioEncoderAndroid: AudioEncoderAndroidType.AAC,
+      AudioSourceAndroid: AudioSourceAndroidType.MIC,
+      AVEncoderAudioQualityKeyIOS: AVEncoderAudioQualityIOSType.high,
+      AVNumberOfChannelsKeyIOS: 2,
+      AVFormatIDKeyIOS: AVEncodingOption.aac,
+    };
+    const uri = await audioRecorderPlayer.startRecorder(path, audioSet);
+    setAudioResult(uri);
+    audioRecorderPlayer.addRecordBackListener(e => {
+      setRecordSeconds(e.currentPosition);
+      SetRecordTime(audioRecorderPlayer.mmssss(Math.floor(e.currentPosition)));
+    });
+  };
+  const onPauseRecord = async () => {
+    setIsPause(false);
+    setIsResume(true);
+    await audioRecorderPlayer.pauseRecorder();
+  };
+  const onResumeRecord = async () => {
+    setIsPause(true);
+    setIsResume(false);
+    await audioRecorderPlayer.resumeRecorder();
+  };
+
+  const onSendRecord = async () => {
+    setIsPlay(true);
+    const result = await audioRecorderPlayer.stopRecorder();
+    audioRecorderPlayer.removeRecordBackListener();
+    setRecordSeconds(0);
+    SetRecordTime('00:00:00');
+    setAudioResult(result);
+    fetchAudio();
+  };
+
+  const onCancelRecord = async () => {
+    setIsPlay(true);
+    const result = await audioRecorderPlayer.stopRecorder();
+    audioRecorderPlayer.removeRecordBackListener();
+    setRecordSeconds(0);
+    SetRecordTime('00:00:00');
+    setAudioResult('');
+  };
+
+  const onStartPlay = async (item, index) => {
+    audioRecorderPlayer.stopPlayer();
+    audioRecorderPlayer.removePlayBackListener();
+    onCancelRecord();
+    setPlayIndex(index);
+    setIsRecordPlay(false);
+    setIsRecordPause(true);
+    const uri = item.audioFile;
+    const msg = await audioRecorderPlayer.startPlayer(uri);
+    audioRecorderPlayer.setVolume(1.0);
+    audioRecorderPlayer.addPlayBackListener(e => {
+      if (e.currentPosition === e.duration) {
+        setIsRecordPlay(true);
+      }
+      setPlayTime(audioRecorderPlayer.mmssss(Math.floor(e.currentPosition)));
+      setDuration(audioRecorderPlayer.mmssss(Math.floor(e.duration)));
+    });
+  };
+
+  const onPausePlay = async (item, index) => {
+    setIsRecordPause(false);
+    setIsRecordResume(true);
+    audioRecorderPlayer.pausePlayer();
+  };
+
+  const onResumePlay = async (item, index) => {
+    setIsRecordResume(false);
+    setIsRecordPause(true);
+    audioRecorderPlayer.resumePlayer();
+  };
+
+  const onStopPlay = async (item, index) => {
+    setIsRecordPlay(true);
+    audioRecorderPlayer.stopPlayer();
+    audioRecorderPlayer.removePlayBackListener();
+    setPlayTime('00:00:00');
+    setDuration('00:00:00');
+  };
+
+  const fetchAudio = async () => {
+    setIsLoading(true);
+    const data = new FormData();
+    data.append('completeDesignId', completeDesignId);
+    data.append('fileUpload', {
+      name: 'audio',
+      type: 'audio/mpeg',
+      uri: audioResult,
+      completeDesignId: completeDesignId,
+    });
+
+    await fetch(
+      `https://cce6-157-49-77-193.ngrok.io/api/v1/jewel/complete/design/audio/upload/${completeDesignId}`,
+      {
+        method: 'post',
+        body: data,
+        headers: {
+          accept: 'application/json',
+          'content-type': 'multipart/form-data',
+        },
+      },
+    ).then(res => {
+      getImageDocumnet();
+      setIsLoading(false);
+    });
+  };
 
   const getImageDocumnet = async () => {
     Api.get(`/api/v1/jewel/complete/design/${jewelMakingId}`).then(res => {
@@ -139,10 +285,22 @@ export default function CompletedDesign(props) {
   };
   //delete image
   const deleteImage = jewelMakingId => {
+    setIsLoading(true);
     Api.delete(`/api/v1/jewel/complete/design/${jewelMakingId}`).then(res => {
       getImageDocumnet();
+      setIsLoading(false);
     });
   };
+
+  useEffect(() => {
+    if (isFocused) {
+      getUserRole();
+      getImageDocumnet();
+    }
+    return () => {
+      setIsLoading(true);
+    };
+  }, [isFocused]);
   return (
     <View style={styles.mainBody}>
       {isLoading ? (
@@ -152,9 +310,9 @@ export default function CompletedDesign(props) {
       ) : (
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          style={{height: '90%', flex: 1, marginTop: 10}}>
-          {attchtmentData.length > 0 ? (
-            attchtmentData.map(list => (
+          style={{height: '90%', flex: 1}}>
+          {attachtmentData?.length > 0 ? (
+            attachtmentData?.map((list, index) => (
               <>
                 <View style={styles.imageCard}>
                   <TouchableOpacity
@@ -169,14 +327,188 @@ export default function CompletedDesign(props) {
                   </TouchableOpacity>
                 </View>
                 <View style={styles.imageNameAndRemoveButton}>
-                  <Text name="image" style={styles.imageNameText}>
+                  {/* <Text name="image" style={styles.imageNameText}>
                     {list.name}
-                  </Text>
-                  <TouchableOpacity
-                    style={styles.removeButton}
-                    onPress={() => deleteImage(list.id)}>
-                    <Text style={styles.removeButtonText}>Remove</Text>
-                  </TouchableOpacity>
+                  </Text> */}
+                  {role === 'aachari' ? (
+                    <View
+                      style={{
+                        justifyContent: 'center',
+                        borderRightWidth: 1,
+                        alignItems: 'center',
+                      }}>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          padding:
+                            audioResult && recordIndex === index ? 5 : 10,
+                          paddingTop: 0,
+                          paddingBottom: 0,
+                        }}>
+                        <TouchableOpacity
+                          key={index}
+                          onPress={() =>
+                            isPlay
+                              ? onStartRecord(list, index)
+                              : isPause && recordIndex === index
+                              ? onPauseRecord(list, index)
+                              : isResume && recordIndex === index
+                              ? onResumeRecord(list, index)
+                              : onStartRecord(list, index)
+                          }
+                          style={{
+                            backgroundColor: '#0D59A9',
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: 50,
+                            borderRadius: 30,
+                            height: 40,
+                            marginRight:
+                              audioResult && recordIndex === index ? 5 : 0,
+                          }}>
+                          {isPlay ? (
+                            <Pause
+                              name="microphone"
+                              color={'white'}
+                              size={20}
+                            />
+                          ) : isPause && recordIndex === index ? (
+                            <Pause name="pause" color={'white'} size={13} />
+                          ) : isResume && recordIndex === index ? (
+                            <Pause
+                              name="microphone"
+                              color={'white'}
+                              size={20}
+                            />
+                          ) : (
+                            <Pause
+                              name="microphone"
+                              color={'white'}
+                              size={20}
+                            />
+                          )}
+                        </TouchableOpacity>
+                        {audioResult && recordIndex === index ? (
+                          <TouchableOpacity
+                            onPress={() => {
+                              recordIndex === index ? onPauseRecord() : null;
+                              recordIndex === index
+                                ? setOpenAudioModal(true)
+                                : null;
+                            }}
+                            style={{
+                              backgroundColor: '#D22B2B',
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              width: 50,
+                              borderRadius: 30,
+                              height: 40,
+                            }}>
+                            <Pause name="square" color={'white'} size={13} />
+                          </TouchableOpacity>
+                        ) : null}
+                      </View>
+                      <View>
+                        <Text style={{fontWeight: '500', fontSize: 12}}>
+                          {recordIndex === index ? recordTime : '00:00:00'}
+                        </Text>
+                      </View>
+                    </View>
+                  ) : null}
+                  {list.audioFile ? (
+                    <View
+                      style={{
+                        borderRightWidth: role === 'aachari' ? 1 : 0,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          paddingTop: 0,
+                          paddingBottom: 0,
+                        }}>
+                        <TouchableOpacity
+                          onPress={() =>
+                            isRecordPlay
+                              ? onStartPlay(list, index)
+                              : isRecordPause && playIndex === index
+                              ? onPausePlay(list, index)
+                              : isRecordResume && playIndex === index
+                              ? onResumePlay(list, index)
+                              : onStartPlay(list, index)
+                          }
+                          style={{
+                            backgroundColor: '#50C878',
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: 50,
+                            borderRadius: 30,
+                            height: 40,
+                            marginRight: 5,
+                          }}>
+                          {isRecordPlay ? (
+                            <Triangle
+                              name="triangle-right"
+                              color={'white'}
+                              size={25}
+                            />
+                          ) : isRecordPause && playIndex === index ? (
+                            <Pause name="pause" color={'white'} size={13} />
+                          ) : isRecordResume && playIndex === index ? (
+                            <Triangle
+                              name="triangle-right"
+                              color={'white'}
+                              size={25}
+                            />
+                          ) : (
+                            <Triangle
+                              name="triangle-right"
+                              color={'white'}
+                              size={25}
+                            />
+                          )}
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() =>
+                            playIndex === index ? onStopPlay(list, index) : null
+                          }
+                          style={{
+                            backgroundColor: 'gray',
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: 50,
+                            borderRadius: 30,
+                            height: 40,
+                            marginRight:
+                              audioResult && recordIndex === index ? 3 : 10,
+                          }}>
+                          <Pause name="square" color={'white'} size={13} />
+                        </TouchableOpacity>
+                      </View>
+                      <View style={{width: '100%'}}>
+                        <Text style={{fontWeight: '500', fontSize: 12}}>
+                          {playIndex === index
+                            ? `${playTime}/${duration}`
+                            : `${'00:00:00'}/${'00:00:00'}`}
+                        </Text>
+                      </View>
+                    </View>
+                  ) : null}
+                  {role === 'aachari' ? (
+                    <TouchableOpacity
+                      style={styles.removeButton}
+                      onPress={() => {
+                        setDeleteId(list.id);
+                        setOpenDeleteModal(true);
+                      }}>
+                      <Text style={styles.removeButtonText}>Remove</Text>
+                    </TouchableOpacity>
+                  ) : null}
                 </View>
               </>
             ))
@@ -245,6 +577,97 @@ export default function CompletedDesign(props) {
           </View>
         </View>
       </Modal>
+
+      <Modal animationType="slide" transparent={true} visible={openAudioModal}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <Text style={{color: 'black', fontSize: 18, fontWeight: 'bold'}}>
+              Are you sure want to send Audio ?
+            </Text>
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: 'gray',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginRight: 10,
+                }}
+                onPress={() => {
+                  setOpenAudioModal(false);
+                  onCancelRecord();
+                }}>
+                <Text style={{color: '#fff'}}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#0D59A9',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginLeft: 10,
+                }}
+                onPress={() => {
+                  setOpenAudioModal(false);
+                  onSendRecord();
+                }}>
+                <Text style={{color: '#fff'}}>Ok</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal animationType="slide" transparent={true} visible={openDeleteModal}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <Text style={{color: 'black', fontSize: 18, fontWeight: 'bold'}}>
+              Are you sure want to Remove Image ?
+            </Text>
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: 'gray',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginRight: 10,
+                }}
+                onPress={() => {
+                  setOpenDeleteModal(false);
+                }}>
+                <Text style={{color: '#fff'}}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#D22B2B',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginLeft: 10,
+                }}
+                onPress={() => {
+                  setOpenDeleteModal(false);
+                  deleteImage(deleteId);
+                }}>
+                <Text style={{color: '#fff'}}>Delete</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -278,9 +701,9 @@ const styles = StyleSheet.create({
 
   sectionStyle: {
     width: '100%',
-    height: '10%',
     padding: 30,
-    marginBottom: 30,
+    paddingTop: 10,
+    paddingBottom: 10,
   },
   imageCard: {
     elevation: 5,
@@ -299,10 +722,9 @@ const styles = StyleSheet.create({
   },
   imageNameAndRemoveButton: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginLeft: 27,
-    marginRight: 28,
+    justifyContent: 'space-evenly',
     marginTop: 10,
+    margin: 10,
   },
   imageNameText: {
     fontWeight: '500',
@@ -351,5 +773,28 @@ const styles = StyleSheet.create({
     backgroundColor: 'gray',
     borderRadius: 100,
     color: 'black',
+  },
+  modalViewAudio: {
+    width: 300,
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    paddingTop: 30,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
