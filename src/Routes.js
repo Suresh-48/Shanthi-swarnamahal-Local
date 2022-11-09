@@ -57,6 +57,7 @@ import StatusCompleted from './Screens/JewelMaking/JewelStatus/StatusCompleted';
 import CreateOutwardProduct from './Screens/Outward/CreateOutwardProduct';
 import ProductOutwardList from './Screens/Outward/ProductOutwardList';
 import OutwardProductReport from './Screens/Outward/OutwardProductReport';
+import EmployeeReport from './Screens/EmployeeReport/EmployeeReport';
 
 const Drawer = createDrawerNavigator();
 
@@ -559,6 +560,32 @@ function DrawerRoot(props) {
           ),
         }}
         component={EmployeesList}
+      />
+       <Drawer.Screen
+        name="employee_report"
+        options={{
+          title: 'Employees Report',
+          headerStyle: {
+            backgroundColor: '#0D59A9',
+          },
+          headerTintColor: '#fff',
+          drawerLabel: 'Employee Report',
+          drawerIcon: ({color}) => (
+            <View style={styles.iconWidth}>
+               <Document name="file-text" size={22} color={color} />
+            </View>
+          ),
+          headerRight: color => (
+            <TouchableOpacity
+              style={{marginRight: 20}}
+              onPress={() => {
+                props.navigation.navigate('home_screen');
+              }}>
+              <IconSettings name="home" size={22} color={'#fff'} />
+            </TouchableOpacity>
+          ),
+        }}
+        component={EmployeeReport}
       />
       <Drawer.Screen
         name="aachari_list"

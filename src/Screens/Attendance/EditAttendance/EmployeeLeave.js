@@ -17,9 +17,9 @@ import * as yup from 'yup';
 import Api from '../../../Api';
 import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
 import {useIsFocused} from '@react-navigation/native';
-import {EMPLOYEE} from '../../../Constants/role';
 import CancelIcon from 'react-native-vector-icons/Feather';
 import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function EmployeeLeave(props) {
   const [attendanceDetails, setAttendanceDetails] = useState(
@@ -30,11 +30,11 @@ export default function EmployeeLeave(props) {
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [openModal, setOpenModal] = useState(false);
   const [userLeaveDetails, setUserLeaveDetails] = useState([]);
+  const [role, setRole] = useState('');
 
   const header = ['Date', 'Name', 'Type Of Leave', 'Status', 'Reason'];
 
   const isFocused = useIsFocused();
-  const role = EMPLOYEE;
 
   //Date
   const showDatePicker = () => {
@@ -110,9 +110,15 @@ export default function EmployeeLeave(props) {
 
   const noLeaveContent = [['No Leaves To Display...!']];
 
+  const getUserRole = async () => {
+    const userRole = await AsyncStorage.getItem('role');
+    setRole(userRole);
+  };
+
   useEffect(() => {
     if (isFocused) {
       getUserLeveDetails();
+      getUserRole();
     }
   }, [isFocused]);
 
@@ -317,7 +323,12 @@ export default function EmployeeLeave(props) {
                   </HelperText>
 
                   <Text style={styles.label}>Status</Text>
-                  <View style={styles.pickerSelectView}>
+                  <View
+                    style={
+                      role === 'admin'
+                        ? styles.adminPickerSelectView
+                        : styles.pickerSelectView
+                    }>
                     <RNPickerSelect
                       placeholder={{
                         label: 'Pending',
@@ -335,6 +346,7 @@ export default function EmployeeLeave(props) {
                       name="status"
                       value={values.status}
                       useNativeAndroidPickerStyle={true}
+                      disabled={role === 'admin' ? true : false}
                     />
                   </View>
                   <HelperText
@@ -410,6 +422,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     height: 45,
     marginTop: 2,
+  },
+  adminPickerSelectView: {
+    width: '89%',
+    borderRadius: 5,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    height: 45,
+    marginTop: 2,
+    backgroundColor: 'gray',
   },
   errorText: {
     fontSize: 12,

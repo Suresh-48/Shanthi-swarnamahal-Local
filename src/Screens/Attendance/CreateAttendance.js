@@ -21,7 +21,6 @@ import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import Triangle from 'react-native-vector-icons/Octicons';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import MultiSelect from 'react-native-multiple-select';
 import moment from 'moment-timezone';
 import {useIsFocused} from '@react-navigation/native';
 import {EMPLOYEE} from '../../Constants/role';

@@ -11,10 +11,8 @@ import {
   PermissionsAndroid,
   ActivityIndicator,
 } from 'react-native';
-import {Formik} from 'formik';
-import {launchImageLibrary} from 'react-native-image-picker';
+import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {Card} from 'react-native-paper';
 import Api from '../../../Api';
 import CancelIcon from 'react-native-vector-icons/Feather';
 import RNFetchBlob from 'rn-fetch-blob';
@@ -58,6 +56,8 @@ export default function RequestedDesign(props) {
   const [duration, setDuration] = useState('00:00:00');
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [deleteId, setDeleteId] = useState('');
+  const [launchModalOpen, setLaunchModalOpen] = useState(false);
+
   const isFocused = useIsFocused();
 
   const audioRecorderPlayer = useRef(new AudioRecorderPlayer()).current;
@@ -231,7 +231,7 @@ export default function RequestedDesign(props) {
     });
 
     await fetch(
-      `https://746b-117-251-44-160.ngrok.io/api/v1/jewel/request/design/audio/upload/${requestDesignId}`,
+      `https://6353-117-251-44-160.ngrok.io/api/v1/jewel/request/design/audio/upload/${requestDesignId}`,
       {
         method: 'post',
         body: data,
@@ -254,15 +254,50 @@ export default function RequestedDesign(props) {
     });
   };
 
-  const imageUpload = async () => {
+  const openGallery = async () => {
     let options = {
-      storageOPtions: {
+      storageOptions: {
         path: 'images',
-        mediaType: 'photo',
       },
+      maxWidth: 500,
+      maxHeight: 500,
+      quality: 1.5,
       includeBase64: true,
     };
     launchImageLibrary(options, response => {
+      if (response.didCancel) {
+        null;
+      } else {
+        setIsLoading(true);
+        const source = response.assets[0].base64;
+
+        setImageUrl(source);
+        setImageName(response.assets[0].fileName);
+        setImageType(response.assets[0].type);
+
+        Api.put('/api/v1/jewel/request/design/upload', {
+          name: response.assets[0].fileName,
+          image: source,
+          imageType: imageType,
+          jewelMakingId: jewelMakingId,
+        }).then(res => {
+          getImageDocumnet();
+        });
+      }
+    });
+  };
+
+  const openCamera = () => {
+    let options = {
+      storageOptions: {
+        path: 'images',
+      },
+      maxWidth: 500,
+      maxHeight: 500,
+      quality: 1.5,
+      includeBase64: true,
+    };
+    launchCamera(options, response => {
       if (response.didCancel) {
         null;
       } else {
@@ -535,7 +570,7 @@ export default function RequestedDesign(props) {
           <TouchableOpacity
             style={styles.buttonStyle}
             activeOpacity={0.5}
-            onPress={() => imageUpload()}>
+            onPress={() => setLaunchModalOpen(true)}>
             <Text style={styles.buttonTextStyle}>Upload Documents</Text>
           </TouchableOpacity>
         </View>
@@ -598,12 +633,13 @@ export default function RequestedDesign(props) {
                   borderRadius: 10,
                   margin: 30,
                   marginRight: 10,
+                  marginBottom: 0,
                 }}
                 onPress={() => {
                   setOpenAudioModal(false);
                   onCancelRecord();
                 }}>
-                <Text style={{color: '#fff'}}>Cancel</Text>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={{
@@ -615,12 +651,13 @@ export default function RequestedDesign(props) {
                   borderRadius: 10,
                   margin: 30,
                   marginLeft: 10,
+                  marginBottom: 0,
                 }}
                 onPress={() => {
                   setOpenAudioModal(false);
                   onSendRecord();
                 }}>
-                <Text style={{color: '#fff'}}>Ok</Text>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Ok</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -644,11 +681,12 @@ export default function RequestedDesign(props) {
                   borderRadius: 10,
                   margin: 30,
                   marginRight: 10,
+                  marginBottom: 0,
                 }}
                 onPress={() => {
                   setOpenDeleteModal(false);
                 }}>
-                <Text style={{color: '#fff'}}>Cancel</Text>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={{
@@ -660,12 +698,59 @@ export default function RequestedDesign(props) {
                   borderRadius: 10,
                   margin: 30,
                   marginLeft: 10,
+                  marginBottom: 0,
                 }}
                 onPress={() => {
                   setOpenDeleteModal(false);
                   deleteImage(deleteId);
                 }}>
-                <Text style={{color: '#fff'}}>Delete</Text>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Delete</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={launchModalOpen}
+        onRequestClose={() => setLaunchModalOpen(false)}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <View style={{alignItems: 'center'}}>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: 'gray',
+                  borderRadius: 10,
+                  margin: 10,
+                }}
+                onPress={() => {
+                  openCamera();
+                  setLaunchModalOpen(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Camera</Text>
+              </TouchableOpacity>
+              <Text style={{fontWeight: 'bold'}}>OR</Text>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#0D59A9',
+                  borderRadius: 10,
+                  margin: 10,
+                }}
+                onPress={() => {
+                  openGallery();
+                  setLaunchModalOpen(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Gallery</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -793,11 +878,13 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 5,
     backgroundColor: '#dfe0e2',
-    paddingTop: 30,
+    padding: 30,
   },
   centeredViewAudio: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
   },
 });

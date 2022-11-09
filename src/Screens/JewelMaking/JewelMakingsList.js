@@ -78,7 +78,12 @@ export default function JewelMakingsList(props) {
 
   const searchFilterFunction = text => {
     const newData = filterData.filter(item => {
-      const itemData = `${item.aachariId.name.toUpperCase()} ${item.status.toUpperCase()} ${item.item.toUpperCase()} ${item.type.toUpperCase()}`;
+      const itemData = `${item.aachariId.name.toUpperCase()}
+       ${item.status.toUpperCase()}
+       ${item.item.toUpperCase()}
+       ${item.type.toUpperCase()}
+       ${item.referenceNumber.toUpperCase()}
+       `;
       const textData = text.toUpperCase();
 
       return itemData.indexOf(textData) > -1;
@@ -117,7 +122,7 @@ export default function JewelMakingsList(props) {
               </TouchableOpacity>
             </View>
           ) : null}
-          <View style={{padding: 20,paddingBottom:15, paddingTop: 15}}>
+          <View style={{padding: 20, paddingBottom: 15, paddingTop: 15}}>
             <View style={styles.topSec}>
               <IconUser name="search" size={18} color={'#0D59A9'} />
               <TextInput
@@ -162,6 +167,9 @@ export default function JewelMakingsList(props) {
                             <Text style={styles.cardLeftText}>Name</Text>
                             <Text style={styles.cardLeftText}>Item</Text>
                             <Text style={styles.cardLeftText}>
+                              Reference Number
+                            </Text>
+                            <Text style={styles.cardLeftText}>
                               Work Assign Date
                             </Text>
                             <Text style={styles.cardLeftText}>
@@ -171,6 +179,7 @@ export default function JewelMakingsList(props) {
                             <Text style={styles.cardLeftText}>Type</Text>
                           </View>
                           <View style={{padding: 10}}>
+                            <Text style={styles.colonStyle}> :</Text>
                             <Text style={styles.colonStyle}> :</Text>
                             <Text style={styles.colonStyle}> :</Text>
                             <Text style={styles.colonStyle}> :</Text>
@@ -188,6 +197,11 @@ export default function JewelMakingsList(props) {
                               style={styles.cardRightText}
                               numberOfLines={1}>
                               {item?.item?.item}
+                            </Text>
+                            <Text
+                              style={styles.cardRightText}
+                              numberOfLines={1}>
+                              {item?.item?.referenceNumber}
                             </Text>
                             <Text style={styles.cardRightText}>
                               {moment(item?.item?.workAssignDate).format(
@@ -240,7 +254,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     elevation: 10,
     width: '90%',
-    height: 210,
+    height: 240,
     margin: 5,
     marginLeft: 0,
     marginRight: 0,
@@ -251,7 +265,7 @@ const styles = StyleSheet.create({
   },
   cardLeftText: {padding: 7, paddingLeft: 15, fontSize: 14, fontWeight: 'bold'},
   colonStyle: {padding: 7, fontSize: 15, fontWeight: 'bold'},
-  cardRightText: {padding: 7.5, paddingLeft: 10, fontSize: 14},
+  cardRightText: {padding: 7.8, paddingLeft: 10, fontSize: 14},
   editSectionStyle: {
     flexDirection: 'row',
     width: '90%',
@@ -262,7 +276,7 @@ const styles = StyleSheet.create({
     padding: 15,
     paddingRight: 0,
     paddingLeft: 0,
-    paddingBottom:0
+    paddingBottom: 0,
   },
   cardBtn: {
     flexDirection: 'row',

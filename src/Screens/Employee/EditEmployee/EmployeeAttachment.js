@@ -12,7 +12,7 @@ import {
   PermissionsAndroid,
   ActivityIndicator,
 } from 'react-native';
-import {launchImageLibrary} from 'react-native-image-picker';
+import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from '../../../Api';
 import CancelIcon from 'react-native-vector-icons/Feather';
@@ -30,6 +30,9 @@ export default function EmployeeAttachment(props) {
   const [imagePreview, setImagePreview] = useState();
   const [isLoading, setIsLoading] = useState(true);
   const [userRole, setUserRole] = useState('');
+  const [openDeleteModal, setOpenDeleteModal] = useState(false);
+  const [deleteId, setDeleteId] = useState('');
+  const [launchModalOpen, setLaunchModalOpen] = useState(false);
 
   const checkPermission = async () => {
     if (Platform === 'ios') {
@@ -105,12 +108,47 @@ export default function EmployeeAttachment(props) {
     });
   };
 
-  const imageUpload = async () => {
+  const openCamera = () => {
     let options = {
-      storageOPtions: {
+      storageOptions: {
         path: 'images',
-        mediaType: 'photo',
       },
+      maxWidth: 500,
+      maxHeight: 500,
+      quality: 1.5,
+      includeBase64: true,
+    };
+    launchCamera(options, response => {
+      if (response.didCancel) {
+        null;
+      } else {
+        setIsLoading(true);
+        const source = response.assets[0].base64;
+
+        setImageUrl(source);
+        setImageName(response.assets[0].fileName);
+        setImageType(response.assets[0].type);
+
+        Api.post('/api/v1/employee/attachment/upload', {
+          name: response.assets[0].fileName,
+          image: source,
+          imageType: imageType,
+          userId: employeeId,
+        }).then(res => {
+          getKycDocument();
+        });
+      }
+    });
+  };
+
+  const openGallery = async () => {
+    let options = {
+      storageOptions: {
+        path: 'images',
+      },
+      maxWidth: 500,
+      maxHeight: 500,
+      quality: 1.5,
       includeBase64: true,
     };
     launchImageLibrary(options, response => {
@@ -137,8 +175,10 @@ export default function EmployeeAttachment(props) {
   };
   //delete image
   const deleteImage = imageId => {
+    setIsLoading(true);
     Api.delete(`api/v1/employee/attachment/${imageId}`).then(res => {
       getKycDocument();
+      setIsLoading(false);
     });
   };
   return (
@@ -151,8 +191,8 @@ export default function EmployeeAttachment(props) {
         <ScrollView
           keyboardShouldPersistTaps="handled"
           style={{height: '90%', flex: 1, marginTop: 10}}>
-          {attchtmentData.length > 0 ? (
-            attchtmentData.map(list => (
+          {attchtmentData?.length > 0 ? (
+            attchtmentData?.map(list => (
               <>
                 <View style={styles.imageCard}>
                   <TouchableOpacity
@@ -172,7 +212,10 @@ export default function EmployeeAttachment(props) {
                   </Text>
                   <TouchableOpacity
                     style={styles.removeButton}
-                    onPress={() => deleteImage(list.id)}>
+                    onPress={() => {
+                      setOpenDeleteModal(true);
+                      setDeleteId(list.id);
+                    }}>
                     <Text style={styles.removeButtonText}>Remove</Text>
                   </TouchableOpacity>
                 </View>
@@ -190,7 +233,7 @@ export default function EmployeeAttachment(props) {
           <TouchableOpacity
             style={styles.buttonStyle}
             activeOpacity={0.5}
-            onPress={() => imageUpload()}>
+            onPress={() => setLaunchModalOpen()}>
             <Text style={styles.buttonTextStyle}>Upload Documents</Text>
           </TouchableOpacity>
         </View>
@@ -224,6 +267,97 @@ export default function EmployeeAttachment(props) {
               onPress={checkPermission}>
               <Text style={styles.buttonTextStyle}>Download</Text>
             </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal animationType="slide" transparent={true} visible={openDeleteModal}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <Text style={{color: 'black', fontSize: 18, fontWeight: 'bold'}}>
+              Are you sure want to Delete Image ?
+            </Text>
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: 'gray',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginRight: 10,
+                }}
+                onPress={() => {
+                  setOpenDeleteModal(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#D22B2B',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginLeft: 10,
+                }}
+                onPress={() => {
+                  setOpenDeleteModal(false);
+                  deleteImage(deleteId);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Delete</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={launchModalOpen}
+        onRequestClose={() => setLaunchModalOpen(false)}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <View style={{alignItems: 'center'}}>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: 'gray',
+                  borderRadius: 10,
+                  margin: 10,
+                }}
+                onPress={() => {
+                  openCamera();
+                  setLaunchModalOpen(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Camera</Text>
+              </TouchableOpacity>
+              <Text style={{fontWeight: 'bold'}}>OR</Text>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#0D59A9',
+                  borderRadius: 10,
+                  margin: 10,
+                }}
+                onPress={() => {
+                  openGallery();
+                  setLaunchModalOpen(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Gallery</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </Modal>
@@ -344,5 +478,30 @@ const styles = StyleSheet.create({
     backgroundColor: 'gray',
     borderRadius: 100,
     color: 'black',
+  },
+  modalViewAudio: {
+    width: 300,
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
   },
 });

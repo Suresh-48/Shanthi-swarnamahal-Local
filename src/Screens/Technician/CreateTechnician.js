@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   KeyboardAvoidingView,
   Image,
+  Modal,
 } from 'react-native';
 import {TextInput as Input, HelperText} from 'react-native-paper';
 import Icon from 'react-native-vector-icons/FontAwesome';
@@ -20,6 +21,7 @@ import moment from 'moment';
 export default function CreateTechnician({navigation}) {
   const [nextDueDate, setNextDueDate] = useState('');
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+  const [alertModalOpen, setAlertModalOpen] = useState(false);
 
   const phoneRegExp =
     /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
@@ -33,7 +35,7 @@ export default function CreateTechnician({navigation}) {
       .matches(phoneRegExp, 'Phone Number is not valid')
       .min(10, 'Enter valid Phone Number')
       .max(10, 'Enter valid Phone Number'),
-      alternativeNumber: yup
+    alternativeNumber: yup
       .string()
       .matches(phoneRegExp, 'Phone Number is not valid')
       .min(10, 'Enter valid Phone Number')
@@ -59,29 +61,33 @@ export default function CreateTechnician({navigation}) {
   };
 
   const submit = (values, {resetForm}) => {
-    Api.post(`api/v1/technician/create`, {
-      agencyName: values.agencyName,
-      name: values.name,
-      phone: values.phone,
-      alterNativeNumber:values.alternativeNumber,
-      typeOfService: values.typeOfService,
-      nextDueDate: values.nextDueDate,
-      warranty:values.warranty,
-      // address: values.address,
-      remarks: values.remarks,
-    }).then(response => {
-      const data = response?.data;
-      const technicianId = response?.data?.technicianData?.id;
+    if (values.phone === values.alternativeNumber) {
+      setAlertModalOpen(true);
+    } else {
+      Api.post(`api/v1/technician/create`, {
+        agencyName: values.agencyName,
+        name: values.name,
+        phone: values.phone,
+        alterNativeNumber: values.alternativeNumber,
+        typeOfService: values.typeOfService,
+        nextDueDate: values.nextDueDate,
+        warranty: values.warranty,
+        // address: values.address,
+        remarks: values.remarks,
+      }).then(response => {
+        const data = response?.data;
+        const technicianId = response?.data?.technicianData?.id;
 
-      if (data.status == 'Created') {
-        resetForm({values: ''});
-        setNextDueDate('');
-        alert(data.message);
-        navigation.navigate('technician_list');
-      } else {
-        alert(data.message);
-      }
-    });
+        if (data.status == 'Created') {
+          resetForm({values: ''});
+          setNextDueDate('');
+          alert(data.message);
+          navigation.navigate('technician_list');
+        } else {
+          alert(data.message);
+        }
+      });
+    }
   };
 
   return (
@@ -91,14 +97,14 @@ export default function CreateTechnician({navigation}) {
           agencyName: '',
           name: '',
           phone: '',
-          alternativeNumber:'',
+          alternativeNumber: '',
           typeOfService: '',
           nextDueDate: '',
-          warranty:'',
+          warranty: '',
           // address: '',
           remarks: '',
         }}
-        validationSchema={errorHandlingSchema}
+        // validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
           submit(values, {resetForm});
         }}>
@@ -161,7 +167,7 @@ export default function CreateTechnician({navigation}) {
                       onChangeText={handleChange('phone')}
                       onBlur={handleBlur('phone')}
                       value={values.phone}
-                      keyboardType='numeric'
+                      keyboardType="numeric"
                       maxLength={10}
                     />
                   </View>
@@ -181,7 +187,7 @@ export default function CreateTechnician({navigation}) {
                       onChangeText={handleChange('alternativeNumber')}
                       onBlur={handleBlur('alternativeNumber')}
                       value={values.alternativeNumber}
-                      keyboardType='numeric'
+                      keyboardType="numeric"
                       maxLength={10}
                     />
                   </View>
@@ -333,6 +339,33 @@ export default function CreateTechnician({navigation}) {
           </View>
         )}
       </Formik>
+      <Modal animationType="slide" transparent={true} visible={alertModalOpen}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <Text style={{color: 'black', fontSize: 14, fontWeight: 'bold'}}>
+              "Phone Number" and "Alternative Phone Number" should not be
+              same...!!!
+            </Text>
+            <View>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#0D59A9',
+                  borderRadius: 10,
+                  margin: 30,
+                }}
+                onPress={() => {
+                  setAlertModalOpen(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Ok</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -428,5 +461,31 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingTop: 3,
     paddingBottom: 0,
+  },
+  modalViewAudio: {
+    width: 300,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    paddingTop: 30,
+    padding: 10,
+    paddingBottom: 0,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
   },
 });

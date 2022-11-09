@@ -9,7 +9,7 @@ import {
   KeyboardAvoidingView,
   ScrollView,
 } from 'react-native';
-import {HelperText} from 'react-native-paper';
+import {HelperText, TextInput as Input} from 'react-native-paper';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
@@ -63,6 +63,10 @@ export default function JewelMaking(props) {
       .typeError('Status is required')
       .required('Status is required'),
     item: yup.string().required('Item is required'),
+    referenceNumber: yup
+      .number()
+      .typeError('Reference Number is required')
+      .required('Reference Number is required'),
     aachari: yup
       .string()
       .typeError('Aachari is required')
@@ -77,11 +81,12 @@ export default function JewelMaking(props) {
       .required('Status is required'),
     grossWeight: yup.string().required('Gross Weight is required'),
     netWeight: yup.string().required('Net Weight is required'),
-  }); 
+  });
 
   const submit = (values, {resetForm}) => {
     Api.post('api/v1/jewel/create', {
       type: values.type,
+      referenceNumber: values.referenceNumber,
       item: values.item,
       aachariId: values.aachari,
       netRate: values.netRate,
@@ -92,6 +97,7 @@ export default function JewelMaking(props) {
       grossWeight: values.grossWeight,
       netWeight: values.netWeight,
       lessWeight: values.lessWeight,
+      remarks: values.remarks,
     }).then(res => {
       alert('Jewel Making Created Successfully');
       resetForm({values: ''});
@@ -121,6 +127,7 @@ export default function JewelMaking(props) {
       <Formik
         initialValues={{
           type: '',
+          referenceNumber: '',
           item: '',
           aachari: '',
           netRate: '',
@@ -131,6 +138,7 @@ export default function JewelMaking(props) {
           grossWeight: '',
           netWeight: '',
           lessWeight: '',
+          remarks: '',
         }}
         validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
@@ -193,6 +201,25 @@ export default function JewelMaking(props) {
                     visible={errors.item}
                     style={styles.errorText}>
                     {touched.item && errors.item}
+                  </HelperText>
+
+                  <Text style={styles.label}>Reference Number</Text>
+                  <View style={styles.sectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Reference Number"
+                      name="referenceNumber"
+                      onChangeText={handleChange('referenceNumber')}
+                      onBlur={handleBlur('referenceNumber')}
+                      value={values.referenceNumber}
+                      keyboardType="numeric"
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.referenceNumber}
+                    style={styles.errorText}>
+                    {touched.referenceNumber && errors.referenceNumber}
                   </HelperText>
 
                   <Text style={styles.label}>Type</Text>
@@ -423,7 +450,7 @@ export default function JewelMaking(props) {
                   </HelperText>
 
                   <Text style={styles.label}>Less Weight</Text>
-                  <View style={styles.sectionStyle}>
+                  <View style={styles.lessSectionStyle}>
                     <TextInput
                       style={styles.inputStyle}
                       placeholder="Less Weight"
@@ -433,6 +460,33 @@ export default function JewelMaking(props) {
                       value={values.lessWeight}
                     />
                   </View>
+
+                  <Text style={styles.label}>Remarks</Text>
+                  <View style={styles.createSectionStyle}>
+                    <Input
+                      name="remarks"
+                      onChangeText={handleChange('remarks')}
+                      onBlur={handleBlur('remarks')}
+                      value={values.remarks}
+                      mode="outlined"
+                      multiline
+                      numberOfLines={5}
+                      underlineColor="transparent"
+                      style={styles.addressTextInput}
+                      placeholder="Remarks"
+                      placeholderTextColor="gray"
+                      theme={{
+                        roundness: 5,
+                        colors: 'black',
+                      }}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.remarks}
+                    style={styles.errorText}>
+                    {touched.remarks && errors.remarks}
+                  </HelperText>
 
                   <View style={styles.sectionStyleBtn}>
                     <TouchableOpacity
@@ -476,6 +530,16 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingTop: 0,
     paddingBottom: 0,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+  },
+  lessSectionStyle: {
+    width: '100%',
+    borderRadius: 15,
+    padding: 20,
+    paddingTop: 0,
+    paddingBottom: 20,
     justifyContent: 'center',
     alignSelf: 'center',
     alignItems: 'center',
@@ -525,5 +589,14 @@ const styles = StyleSheet.create({
     paddingLeft: 20,
     paddingTop: 0,
     paddingBottom: 5,
+  },
+  addressTextInput: {
+    width: '90%',
+  },
+  createSectionStyle: {
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: -5,
   },
 });

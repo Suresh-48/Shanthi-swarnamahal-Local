@@ -27,6 +27,7 @@ const CustomDrawer = props => {
   const [imageType, setImageType] = useState('');
   const [userId, setUserId] = useState('');
   const [imagePreview, setImagePreview] = useState('');
+  const [openLogoutModal, setOpenLogoutModal] = useState(false);
 
   const imageUpload = () => {
     let options = {
@@ -48,12 +49,12 @@ const CustomDrawer = props => {
         setImageUrl(source);
         setImageType(response.assets[0].type);
 
-        Api.put('/api/v1/user/image/upload', {  
+        Api.put('/api/v1/user/image/upload', {
           employeeId: userId,
           image: source,
           imageType: response.assets[0].type,
-        }).then((res)=>{ 
-          alert("Image Uploaded successfully")
+        }).then(res => {
+          alert('Image Uploaded successfully');
         });
       }
     });
@@ -71,6 +72,11 @@ const CustomDrawer = props => {
       setImageUrl(res.data.userData.imageUrl);
       setUserName(res.data.userData.name);
     });
+  };
+
+  const userLogout = async () => {
+    props.navigation.navigate('login');
+    await AsyncStorage.clear();
   };
 
   useEffect(() => {
@@ -119,9 +125,8 @@ const CustomDrawer = props => {
         <View style={styles.logOutStyle}>
           <TouchableOpacity
             style={styles.logOutButton}
-            onPress={async () => {
-              props.navigation.navigate('login');
-              await AsyncStorage.clear();
+            onPress={() => {
+              setOpenLogoutModal(true);
             }}>
             <LogoutIcon name="power-off" size={22} color="black" />
             <Text style={styles.logoutText}>Log Out</Text>
@@ -169,6 +174,53 @@ const CustomDrawer = props => {
                 style={[styles.button, styles.modalCloseButton]}
                 onPress={() => setOpenModal(false)}>
                 <Text style={styles.createButtonText}>Cancel</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal animationType="slide" transparent={true} visible={openLogoutModal}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <Text style={{color: 'black', fontSize: 18, fontWeight: 'bold'}}>
+              Are you sure want to "Logout" ?
+            </Text>
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: 'gray',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginRight: 10,
+                  marginBottom: 0,
+                }}
+                onPress={() => {
+                  setOpenLogoutModal(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#D22B2B',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginLeft: 10,
+                  marginBottom: 0,
+                }}
+                onPress={() => {
+                  userLogout();
+                  setOpenLogoutModal(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>ok</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -293,5 +345,30 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontFamily: 'Roboto-Medium',
     fontWeight: 'bold',
+  },
+  modalViewAudio: {
+    width: 300,
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
   },
 });

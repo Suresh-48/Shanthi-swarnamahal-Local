@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   StyleSheet,
   KeyboardAvoidingView,
@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   TextInput,
   Image,
+  Modal,
 } from 'react-native';
 import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
 import {Formik, Form} from 'formik';
@@ -15,14 +16,13 @@ import * as yup from 'yup';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import Api from '../../Api';
 import Icon from 'react-native-vector-icons/FontAwesome';
-import {launchImageLibrary} from 'react-native-image-picker';
+import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import EyeIcon from 'react-native-vector-icons/FontAwesome5';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 import messaging from '@react-native-firebase/messaging';
 
 export default function CreateEmployee(props) {
-  const [role, setRole] = useState(props?.route?.params?.role);
   const [imageUrl, setImageUrl] = useState('');
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
@@ -33,6 +33,9 @@ export default function CreateEmployee(props) {
     useState(false);
   const [passwordShown, setPasswordShown] = useState(false);
   const [confirmPasswordShown, setConfirmPasswordShown] = useState(false);
+  const [alertModalOpen, setAlertModalOpen] = useState(false);
+  const [launchModalOpen, setLaunchModalOpen] = useState(false);
+  const [userRole, setUserRole] = useState('');
 
   const phoneRegExp =
     /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
@@ -45,6 +48,10 @@ export default function CreateEmployee(props) {
       .string()
       .typeError('Gender is required')
       .required('Gender is required'),
+    role: yup
+      .string()
+      .typeError('Role is required')
+      .required('Role is required'),
     phoneNumber: yup
       .string()
       .required('Phone Number is required')
@@ -89,6 +96,10 @@ export default function CreateEmployee(props) {
       .number()
       .typeError('Enter Numbers Only')
       .required('Salary is required'),
+    amount: yup
+      .number()
+      .typeError('Enter Numbers Only')
+      .required('Amount (Bank Salary) is required'),
     bikeDetails: yup.string().required('Bike Details is required'),
     image: imageUrl ? null : yup.string().required('Image is required'),
 
@@ -135,12 +146,14 @@ export default function CreateEmployee(props) {
     hideReliveDatePicker();
   };
 
-  const imageUpload = () => {
+  const openGallery = () => {
     let options = {
-      storageOPtions: {
+      storageOptions: {
         path: 'images',
-        mediaType: 'photo',
       },
+      maxWidth: 500,
+      maxHeight: 500,
+      quality: 1.5,
       includeBase64: true,
     };
     launchImageLibrary(options, response => {
@@ -158,49 +171,86 @@ export default function CreateEmployee(props) {
     });
   };
 
-  const submit = async (values, {resetForm}) => {
-    await messaging().getToken();
-    await messaging().deleteToken();
-    const fcmToken = await messaging().getToken();
-
-    Api.post('api/v1/user/create', {
-      role: role,
-      name: values.name,
-      email: values.email,
-      gender: values.gender,
-      phone: values.phoneNumber,
-      alterNativeNumber: values.alterNativeNumber,
-      password: values.password,
-      confirmPassword: values.confirmPassword,
-      jobTitle: values.jobTitle,
-      department: values.department,
-      address: values.address,
-      aadhar: values.aadhar,
-      panCard: values.panCard,
-      joiningDate: values.joiningDate,
-      relievingDate: values.relievingDate,
-      salary: values.salary,
-      bikeDetails: values.bikeDetails,
-      remarks: values.remarks,
-      status: values.status,
-      fcmToken: fcmToken,
-    }).then(res => {
-      const data = res?.data;
-      const employeeId = res?.data?.user?.id;
-      Api.put('api/v1/user/image/upload', {
-        employeeId: employeeId,
-        image: imageUrl,
-        imageType: imageType,
-      });
-      if (data?.status == 'Created') {
-        resetForm({values: ''});
-        alert(data.message);
-        props.navigation.navigate('employee_list');
+  const openCamera = () => {
+    let options = {
+      storageOptions: {
+        path: 'images',
+      },
+      maxWidth: 500,
+      maxHeight: 500,
+      quality: 1.5,
+      includeBase64: true,
+    };
+    launchCamera(options, response => {
+      if (response.didCancel) {
+        null;
       } else {
-        alert(data.message);
+        const source = response.assets[0].base64;
+        const imagePreview = {
+          uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
+        };
+        setImagePreview(imagePreview);
+        setImageUrl(source);
+        setImageType(response.assets[0].type);
       }
     });
   };
+
+  const submit = async (values, {resetForm}) => {
+    if (values.phoneNumber === values.alterNativeNumber) {
+      setAlertModalOpen(true);
+    } else {
+      await messaging().getToken();
+      await messaging().deleteToken();
+      const fcmToken = await messaging().getToken();
+      Api.post('api/v1/user/create', {
+        role: values.role,
+        name: values.name,
+        email: values.email,
+        gender: values.gender,
+        phone: values.phoneNumber,
+        alterNativeNumber: values.alterNativeNumber,
+        password: values.password,
+        confirmPassword: values.confirmPassword,
+        jobTitle: values.jobTitle,
+        department: values.department,
+        address: values.address,
+        aadhar: values.aadhar,
+        panCard: values.panCard,
+        joiningDate: values.joiningDate,
+        relievingDate: values.relievingDate,
+        salary: values.salary,
+        amount: values.amount,
+        bikeDetails: values.bikeDetails,
+        remarks: values.remarks,
+        status: values.status,
+        fcmToken: fcmToken,
+      }).then(res => {
+        const data = res?.data;
+        const employeeId = res?.data?.user?.id;
+        Api.put('api/v1/user/image/upload', {
+          employeeId: employeeId,
+          image: imageUrl,
+          imageType: imageType,
+        });
+        if (data?.status == 'Created') {
+          resetForm({values: ''});
+          alert(data.message);
+          props.navigation.navigate('employee_list');
+        } else {
+          alert(data.message);
+        }
+      });
+    }
+  };
+  const getUserRole = async () => {
+    const userRole = await AsyncStorage.getItem('role');
+    setUserRole(userRole);
+  };
+
+  useEffect(() => {
+    getUserRole();
+  }, []);
 
   return (
     <View style={styles.mainView}>
@@ -222,9 +272,11 @@ export default function CreateEmployee(props) {
           joiningDate: '',
           relievingDate: '',
           salary: '',
+          amount: '',
           bikeDetails: '',
           remarks: '',
           status: true,
+          role: '',
         }}
         validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
@@ -450,7 +502,7 @@ export default function CreateEmployee(props) {
                       <TouchableOpacity
                         name="image"
                         onPress={() => {
-                          imageUpload();
+                          setLaunchModalOpen(true);
                         }}
                         style={styles.eventImage}>
                         <Icon name="cloud-upload" size={40} color="#0D59A9" />
@@ -469,7 +521,7 @@ export default function CreateEmployee(props) {
                         <View style={styles.imageView}>
                           <TouchableOpacity
                             style={styles.uploadButton}
-                            onPress={() => imageUpload()}>
+                            onPress={() => setLaunchModalOpen(true)}>
                             <Text style={styles.imageUpload}>Upload Image</Text>
                           </TouchableOpacity>
                           <TouchableOpacity
@@ -551,6 +603,28 @@ export default function CreateEmployee(props) {
                     {touched.salary && errors.salary}
                   </HelperText>
 
+                  <Text style={styles.label}>Amount (Bank Salary)</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      name="amount"
+                      onChangeText={handleChange('amount')}
+                      onBlur={handleBlur('amount')}
+                      value={values.amount}
+                      mode="outlined"
+                      underlineColor="transparent"
+                      style={styles.inputStyle}
+                      placeholder="Enter Amount"
+                      placeholderTextColor="gray"
+                      keyboardType="numeric"
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.amount}
+                    style={styles.errorText}>
+                    {touched.amount && errors.amount}
+                  </HelperText>
+
                   <Text style={styles.label}>Bike Details</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
@@ -569,6 +643,37 @@ export default function CreateEmployee(props) {
                     visible={errors.bikeDetails}
                     style={styles.errorText}>
                     {touched.bikeDetails && errors.bikeDetails}
+                  </HelperText>
+
+                  <Text style={styles.label}>Role</Text>
+                  <View style={styles.pickerSelectView}>
+                    <RNPickerSelect
+                      placeholder={{
+                        label: 'Select Role',
+                        value: null,
+                      }}
+                      style={{placeholder: {color: 'gray'}}}
+                      items={
+                        userRole === 'admin'
+                          ? [{label: 'Employee', value: 'employee'}]
+                          : [
+                              {label: 'Employee', value: 'employee'},
+                              {label: 'Admin', value: 'admin'},
+                            ]
+                      }
+                      onValueChange={(itemValue, itemIndex) => {
+                        setFieldValue('role', itemValue);
+                      }}
+                      name="role"
+                      value={values.role}
+                      useNativeAndroidPickerStyle={true}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.role}
+                    style={styles.errorText}>
+                    {touched.role && errors.role}
                   </HelperText>
 
                   <Text style={styles.label}>Status</Text>
@@ -705,6 +810,81 @@ export default function CreateEmployee(props) {
           </View>
         )}
       </Formik>
+
+      <Modal animationType="slide" transparent={true} visible={alertModalOpen}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <Text style={{color: 'black', fontSize: 14, fontWeight: 'bold'}}>
+              "Phone Number" and "Alternative Phone Number" should not be
+              same...!!!
+            </Text>
+            <View>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#0D59A9',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginBottom: 0,
+                }}
+                onPress={() => {
+                  setAlertModalOpen(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Ok</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={launchModalOpen}
+        onRequestClose={() => setLaunchModalOpen(false)}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <View style={{alignItems: 'center'}}>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: 'gray',
+                  borderRadius: 10,
+                  margin: 10,
+                }}
+                onPress={() => {
+                  openCamera();
+                  setLaunchModalOpen(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Camera</Text>
+              </TouchableOpacity>
+              <Text style={{fontWeight: 'bold'}}>OR</Text>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#0D59A9',
+                  borderRadius: 10,
+                  margin: 10,
+                }}
+                onPress={() => {
+                  openGallery();
+                  setLaunchModalOpen(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Gallery</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -740,7 +920,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingLeft: 8,
     paddingRight: 15,
-    marginTop:3
+    marginTop: 3,
   },
   SectionStyle: {
     width: '100%',
@@ -886,7 +1066,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 200,
     borderRadius: 10,
-    marginTop:5,
+    marginTop: 5,
   },
   imageView: {
     flexDirection: 'row',
@@ -915,5 +1095,30 @@ const styles = StyleSheet.create({
     color: 'white',
     fontWeight: 'bold',
     fontSize: 13,
+  },
+  modalViewAudio: {
+    width: 300,
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
   },
 });
