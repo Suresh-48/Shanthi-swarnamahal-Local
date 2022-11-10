@@ -56,9 +56,7 @@ const CustomDrawer = props => {
           employeeId: userId,
           image: source,
           imageType: response.assets[0].type,
-        }).then(res => {
-          alert('Image Uploaded successfully');
-        });
+        }).then(res => {});
       }
     });
   };
@@ -113,9 +111,7 @@ const CustomDrawer = props => {
             employeeId: userId,
             image: source,
             imageType: response.assets[0].type,
-          }).then(res => {
-            alert('Image Uploaded successfully');
-          });
+          }).then(res => {});
         }
       });
     } else {
