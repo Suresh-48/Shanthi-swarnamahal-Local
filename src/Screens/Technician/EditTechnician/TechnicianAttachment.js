@@ -141,41 +141,68 @@ export default function TechnicianAttachment(props) {
     });
   };
 
-  const openCamera = () => {
-    let options = {
-      storageOptions: {
-        path: 'images',
+  const openCamera = async () => {
+    const grantedcamera = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.CAMERA,
+      {
+        title: 'App Camera Permission',
+        message: 'App needs access to your camera ',
+        buttonNeutral: 'Ask Me Later',
+        buttonNegative: 'Cancel',
+        buttonPositive: 'OK',
       },
-      maxWidth: 500,
-      maxHeight: 500,
-      quality: 1.5,
-      includeBase64: true,
-    };
-    launchCamera(options, response => {
-      if (response.didCancel) {
-        null;
-      } else {
-        setIsLoading(true);
-        const userId = technicianId;
-        const source = response.assets[0].base64;
-        setImageUrl(source);
-        setImageName(response.assets[0].fileName);
-        setImageType(response.assets[0].type);
+    );
+    const grantedstorage = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+      {
+        title: 'App Camera Permission',
+        message: 'App needs access to your camera ',
+        buttonNeutral: 'Ask Me Later',
+        buttonNegative: 'Cancel',
+        buttonPositive: 'OK',
+      },
+    );
+    if (
+      grantedcamera === PermissionsAndroid.RESULTS.GRANTED &&
+      grantedstorage === PermissionsAndroid.RESULTS.GRANTED
+    ) {
+      let options = {
+        storageOptions: {
+          path: 'images',
+        },
+        maxWidth: 500,
+        maxHeight: 500,
+        quality: 1.5,
+        includeBase64: true,
+      };
+      launchCamera(options, response => {
+        if (response.didCancel) {
+          null;
+        } else {
+          setIsLoading(true);
+          const userId = technicianId;
+          const source = response.assets[0].base64;
+          setImageUrl(source);
+          setImageName(response.assets[0].fileName);
+          setImageType(response.assets[0].type);
 
-        Api.post('/api/v1/technician/attachment/upload', {
-          name: response.assets[0].fileName,
-          image: source,
-          imageType: imageType,
-          userId: technicianId,
-        }).then(res => {
-          const technicianAttachmentId = res?.data?.attachmentData?.id;
-          getKycDocument();
-          Api.put(`api/v1/technician/${userId}`, {
-            technicianAttachmentId: technicianAttachmentId,
+          Api.post('/api/v1/technician/attachment/upload', {
+            name: response.assets[0].fileName,
+            image: source,
+            imageType: imageType,
+            userId: technicianId,
+          }).then(res => {
+            const technicianAttachmentId = res?.data?.attachmentData?.id;
+            getKycDocument();
+            Api.put(`api/v1/technician/${userId}`, {
+              technicianAttachmentId: technicianAttachmentId,
+            });
           });
-        });
-      }
-    });
+        }
+      });
+    } else {
+      console.log('Camera permission denied');
+    }
   };
   //delete image
   const deleteImage = imageId => {

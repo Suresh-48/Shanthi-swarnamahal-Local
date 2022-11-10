@@ -108,37 +108,64 @@ export default function EmployeeAttachment(props) {
     });
   };
 
-  const openCamera = () => {
-    let options = {
-      storageOptions: {
-        path: 'images',
+  const openCamera = async () => {
+    const grantedcamera = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.CAMERA,
+      {
+        title: 'App Camera Permission',
+        message: 'App needs access to your camera ',
+        buttonNeutral: 'Ask Me Later',
+        buttonNegative: 'Cancel',
+        buttonPositive: 'OK',
       },
-      maxWidth: 500,
-      maxHeight: 500,
-      quality: 1.5,
-      includeBase64: true,
-    };
-    launchCamera(options, response => {
-      if (response.didCancel) {
-        null;
-      } else {
-        setIsLoading(true);
-        const source = response.assets[0].base64;
+    );
+    const grantedstorage = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+      {
+        title: 'App Camera Permission',
+        message: 'App needs access to your camera ',
+        buttonNeutral: 'Ask Me Later',
+        buttonNegative: 'Cancel',
+        buttonPositive: 'OK',
+      },
+    );
+    if (
+      grantedcamera === PermissionsAndroid.RESULTS.GRANTED &&
+      grantedstorage === PermissionsAndroid.RESULTS.GRANTED
+    ) {
+      let options = {
+        storageOptions: {
+          path: 'images',
+        },
+        maxWidth: 500,
+        maxHeight: 500,
+        quality: 1.5,
+        includeBase64: true,
+      };
+      launchCamera(options, response => {
+        if (response.didCancel) {
+          null;
+        } else {
+          setIsLoading(true);
+          const source = response.assets[0].base64;
 
-        setImageUrl(source);
-        setImageName(response.assets[0].fileName);
-        setImageType(response.assets[0].type);
+          setImageUrl(source);
+          setImageName(response.assets[0].fileName);
+          setImageType(response.assets[0].type);
 
-        Api.post('/api/v1/employee/attachment/upload', {
-          name: response.assets[0].fileName,
-          image: source,
-          imageType: imageType,
-          userId: employeeId,
-        }).then(res => {
-          getKycDocument();
-        });
-      }
-    });
+          Api.post('/api/v1/employee/attachment/upload', {
+            name: response.assets[0].fileName,
+            image: source,
+            imageType: imageType,
+            userId: employeeId,
+          }).then(res => {
+            getKycDocument();
+          });
+        }
+      });
+    } else {
+      console.log('Camera permission denied');
+    }
   };
 
   const openGallery = async () => {

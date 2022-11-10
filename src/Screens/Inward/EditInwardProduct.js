@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   KeyboardAvoidingView,
   Modal,
+  PermissionsAndroid,
 } from 'react-native';
 import {Formik} from 'formik';
 import * as yup from 'yup';
@@ -66,35 +67,62 @@ export default function EditInwardProduct(props) {
     });
   };
 
-  const openCamera = () => {
-    let options = {
-      storageOptions: {
-        path: 'images',
+  const openCamera = async () => {
+    const grantedcamera = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.CAMERA,
+      {
+        title: 'App Camera Permission',
+        message: 'App needs access to your camera ',
+        buttonNeutral: 'Ask Me Later',
+        buttonNegative: 'Cancel',
+        buttonPositive: 'OK',
       },
-      maxWidth: 500,
-      maxHeight: 500,
-      quality: 1.5,
-      includeBase64: true,
-    };
-    launchCamera(options, response => {
-      if (response.didCancel) {
-        null;
-      } else {
-        const source = response.assets[0].base64;
-        const imagePreview = {
-          uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
-        };
-        setImagePreview(imagePreview);
-        setImageUrl(source);
-        setImageType(response.assets[0].type);
+    );
+    const grantedstorage = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+      {
+        title: 'App Camera Permission',
+        message: 'App needs access to your camera ',
+        buttonNeutral: 'Ask Me Later',
+        buttonNegative: 'Cancel',
+        buttonPositive: 'OK',
+      },
+    );
+    if (
+      grantedcamera === PermissionsAndroid.RESULTS.GRANTED &&
+      grantedstorage === PermissionsAndroid.RESULTS.GRANTED
+    ) {
+      let options = {
+        storageOptions: {
+          path: 'images',
+        },
+        maxWidth: 500,
+        maxHeight: 500,
+        quality: 1.5,
+        includeBase64: true,
+      };
+      launchCamera(options, response => {
+        if (response.didCancel) {
+          null;
+        } else {
+          const source = response.assets[0].base64;
+          const imagePreview = {
+            uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
+          };
+          setImagePreview(imagePreview);
+          setImageUrl(source);
+          setImageType(response.assets[0].type);
 
-        Api.put('api/v1/inward/product/upload', {
-          productId: productId,
-          image: source,
-          imageType: response.assets[0].type,
-        });
-      }
-    });
+          Api.put('api/v1/inward/product/upload', {
+            productId: productId,
+            image: source,
+            imageType: response.assets[0].type,
+          });
+        }
+      });
+    } else {
+      console.log('Camera permission denied');
+    }
   };
   //delete image
   const deleteImage = () => {

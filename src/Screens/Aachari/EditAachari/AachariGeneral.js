@@ -9,6 +9,7 @@ import {
   TextInput,
   Image,
   Modal,
+  PermissionsAndroid,
 } from 'react-native';
 import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
 import {Formik, Form} from 'formik';
@@ -132,7 +133,31 @@ export default function AachariGeneral(props) {
     });
   };
 
-  const openCamera = () => {
+  const openCamera = async () => {
+    const grantedcamera = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.CAMERA,
+      {
+        title: 'App Camera Permission',
+        message: 'App needs access to your camera ',
+        buttonNeutral: 'Ask Me Later',
+        buttonNegative: 'Cancel',
+        buttonPositive: 'OK',
+      },
+    );
+    const grantedstorage = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+      {
+        title: 'App Camera Permission',
+        message: 'App needs access to your camera ',
+        buttonNeutral: 'Ask Me Later',
+        buttonNegative: 'Cancel',
+        buttonPositive: 'OK',
+      },
+    );
+    if (
+      grantedcamera === PermissionsAndroid.RESULTS.GRANTED &&
+      grantedstorage === PermissionsAndroid.RESULTS.GRANTED
+    ) {
     let options = {
       storageOptions: {
         path: 'images',
@@ -160,6 +185,9 @@ export default function AachariGeneral(props) {
         });
       }
     });
+  } else {
+    console.log('Camera permission denied');
+  }
   };
   //delete image
   const deleteImage = () => {

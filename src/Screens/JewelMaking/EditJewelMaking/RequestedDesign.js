@@ -231,7 +231,7 @@ export default function RequestedDesign(props) {
     });
 
     await fetch(
-      `https://6353-117-251-44-160.ngrok.io/api/v1/jewel/request/design/audio/upload/${requestDesignId}`,
+      `https://1610-117-209-55-222.ngrok.io/api/v1/jewel/request/design/audio/upload/${requestDesignId}`,
       {
         method: 'post',
         body: data,
@@ -287,37 +287,64 @@ export default function RequestedDesign(props) {
     });
   };
 
-  const openCamera = () => {
-    let options = {
-      storageOptions: {
-        path: 'images',
+  const openCamera = async () => {
+    const grantedcamera = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.CAMERA,
+      {
+        title: 'App Camera Permission',
+        message: 'App needs access to your camera ',
+        buttonNeutral: 'Ask Me Later',
+        buttonNegative: 'Cancel',
+        buttonPositive: 'OK',
       },
-      maxWidth: 500,
-      maxHeight: 500,
-      quality: 1.5,
-      includeBase64: true,
-    };
-    launchCamera(options, response => {
-      if (response.didCancel) {
-        null;
-      } else {
-        setIsLoading(true);
-        const source = response.assets[0].base64;
+    );
+    const grantedstorage = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+      {
+        title: 'App Camera Permission',
+        message: 'App needs access to your camera ',
+        buttonNeutral: 'Ask Me Later',
+        buttonNegative: 'Cancel',
+        buttonPositive: 'OK',
+      },
+    );
+    if (
+      grantedcamera === PermissionsAndroid.RESULTS.GRANTED &&
+      grantedstorage === PermissionsAndroid.RESULTS.GRANTED
+    ) {
+      let options = {
+        storageOptions: {
+          path: 'images',
+        },
+        maxWidth: 500,
+        maxHeight: 500,
+        quality: 1.5,
+        includeBase64: true,
+      };
+      launchCamera(options, response => {
+        if (response.didCancel) {
+          null;
+        } else {
+          setIsLoading(true);
+          const source = response.assets[0].base64;
 
-        setImageUrl(source);
-        setImageName(response.assets[0].fileName);
-        setImageType(response.assets[0].type);
+          setImageUrl(source);
+          setImageName(response.assets[0].fileName);
+          setImageType(response.assets[0].type);
 
-        Api.put('/api/v1/jewel/request/design/upload', {
-          name: response.assets[0].fileName,
-          image: source,
-          imageType: imageType,
-          jewelMakingId: jewelMakingId,
-        }).then(res => {
-          getImageDocumnet();
-        });
-      }
-    });
+          Api.put('/api/v1/jewel/request/design/upload', {
+            name: response.assets[0].fileName,
+            image: source,
+            imageType: imageType,
+            jewelMakingId: jewelMakingId,
+          }).then(res => {
+            getImageDocumnet();
+          });
+        }
+      });
+    } else {
+      console.log('Camera permission denied');
+    }
   };
   //delete image
   const deleteImage = jewelMakingId => {
