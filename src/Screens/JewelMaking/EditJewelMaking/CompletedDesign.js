@@ -230,7 +230,7 @@ export default function CompletedDesign(props) {
     });
 
     await fetch(
-      `https://1610-117-209-55-222.ngrok.io/api/v1/jewel/complete/design/audio/upload/${completeDesignId}`,
+      `https://shanthi-jewel.herokuapp.com/api/v1/jewel/complete/design/audio/upload/${completeDesignId}`,
       {
         method: 'post',
         body: data,

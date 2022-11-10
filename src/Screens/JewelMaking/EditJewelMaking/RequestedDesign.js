@@ -231,7 +231,7 @@ export default function RequestedDesign(props) {
     });
 
     await fetch(
-      `https://1610-117-209-55-222.ngrok.io/api/v1/jewel/request/design/audio/upload/${requestDesignId}`,
+      `https://shanthi-jewel.herokuapp.com/api/v1/jewel/request/design/audio/upload/${requestDesignId}`,
       {
         method: 'post',
         body: data,
