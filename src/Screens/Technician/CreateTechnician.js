@@ -104,7 +104,7 @@ export default function CreateTechnician({navigation}) {
           // address: '',
           remarks: '',
         }}
-        // validationSchema={errorHandlingSchema}
+        validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
           submit(values, {resetForm});
         }}>
