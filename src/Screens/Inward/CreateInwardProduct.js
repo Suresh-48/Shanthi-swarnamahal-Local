@@ -125,14 +125,10 @@ export default function CreateInwardProduct({navigation}) {
     Api.post('api/v1/inward/product/create', {
       productName: values.productName,
       createdBy: userId,
+      image: imageUrl,
+      imageType: imageType,
     }).then(res => {
       const data = res.data.productData;
-
-      Api.put('api/v1/inward/product/upload', {
-        productId: data.productId,
-        image: imageUrl,
-        imageType: imageType,
-      });
       if (res?.data?.status == 'Created') {
         navigation.navigate('inward_product_list');
         alert(res.data.message);

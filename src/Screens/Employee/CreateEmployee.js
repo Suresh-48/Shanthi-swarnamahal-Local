@@ -253,20 +253,16 @@ export default function CreateEmployee(props) {
         remarks: values.remarks,
         status: values.status,
         fcmToken: fcmToken,
+        image: imageUrl,
+        imageType: imageType,
       }).then(res => {
         const data = res?.data;
-        const employeeId = res?.data?.user?.id;
-        Api.put('api/v1/user/image/upload', {
-          employeeId: employeeId,
-          image: imageUrl,
-          imageType: imageType,
-        });
-        if (data?.status == 'Created') {
+        if (res?.data?.status == 'Created') {
           resetForm({values: ''});
-          alert(data.message);
+          alert(res?.data?.message);
           props.navigation.navigate('employee_list');
         } else {
-          alert(data.message);
+          alert(res?.data?.message);
         }
       });
     }
@@ -920,6 +916,7 @@ export default function CreateEmployee(props) {
 const styles = StyleSheet.create({
   mainView: {
     flex: 1,
+    backgroundColor:"#fff"
   },
   label: {
     fontWeight: '500',

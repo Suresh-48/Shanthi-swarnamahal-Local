@@ -371,7 +371,7 @@ export default function CreateTechnician({navigation}) {
 }
 
 const styles = StyleSheet.create({
-  mainView: {flex: 1},
+  mainView: {flex: 1,backgroundColor:"#fff"},
   label: {
     fontWeight: '500',
     fontSize: 15,

@@ -38,7 +38,6 @@ export default function EditInwardProductBillingDetails(props) {
   const [imagePreview, setImagePreview] = useState('');
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
-  const [openDeleteModal, setOpenDeleteModal] = useState(false);
 
   // validation
 
@@ -164,15 +163,6 @@ export default function EditInwardProductBillingDetails(props) {
     } else {
       console.log('Camera permission denied');
     }
-  };
-  //delete image
-  const deleteImage = () => {
-    Api.delete(`/api/v1/inward/product/billing/image/remove/${billingId}`).then(
-      res => {
-        setImageUrl('');
-        setImageType('');
-      },
-    );
   };
 
   const submit = async values => {
@@ -379,7 +369,7 @@ export default function EditInwardProductBillingDetails(props) {
                             <TouchableOpacity
                               style={styles.removeButton}
                               onPress={() => {
-                                setOpenDeleteModal(true);
+                                setImageUrl('');
                               }}>
                               <Text style={styles.imageUpload}>
                                 Remove Image
@@ -412,55 +402,6 @@ export default function EditInwardProductBillingDetails(props) {
           )}
         </Formik>
       </ScrollView>
-
-      <Modal
-        animationType="slide"
-        transparent={true}
-        visible={openDeleteModal}
-        onRequestClose={() => setOpenDeleteModal(false)}>
-        <View style={styles.centeredViewAudio}>
-          <View style={styles.modalViewAudio}>
-            <Text style={{color: 'black', fontSize: 18, fontWeight: 'bold'}}>
-              Are you sure want to Delete Image ?
-            </Text>
-            <View style={{flexDirection: 'row'}}>
-              <TouchableOpacity
-                style={{
-                  width: 80,
-                  height: 40,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: 'gray',
-                  borderRadius: 10,
-                  margin: 30,
-                  marginRight: 10,
-                }}
-                onPress={() => {
-                  setOpenDeleteModal(false);
-                }}>
-                <Text style={{color: '#fff', fontWeight: 'bold'}}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={{
-                  width: 80,
-                  height: 40,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: '#D22B2B',
-                  borderRadius: 10,
-                  margin: 30,
-                  marginLeft: 10,
-                }}
-                onPress={() => {
-                  deleteImage();
-                  setOpenDeleteModal(false);
-                }}>
-                <Text style={{color: '#fff', fontWeight: 'bold'}}>Delete</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
 
       <Modal
         animationType="slide"

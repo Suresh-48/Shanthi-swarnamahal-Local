@@ -148,31 +148,31 @@ export default function CreateAachari(props) {
       grantedcamera === PermissionsAndroid.RESULTS.GRANTED &&
       grantedstorage === PermissionsAndroid.RESULTS.GRANTED
     ) {
-    let options = {
-      storageOptions: {
-        path: 'images',
-      },
-      maxWidth: 500,
-      maxHeight: 500,
-      quality: 1.5,
-      includeBase64: true,
-    };
-    launchCamera(options, response => {
-      if (response.didCancel) {
-        null;
-      } else {
-        const source = response.assets[0].base64;
-        const imagePreview = {
-          uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
-        };
-        setImagePreview(imagePreview);
-        setImageUrl(source);
-        setImageType(response.assets[0].type);
-      }
-    });
-  } else {
-    console.log('Camera permission denied');
-  }
+      let options = {
+        storageOptions: {
+          path: 'images',
+        },
+        maxWidth: 500,
+        maxHeight: 500,
+        quality: 1.5,
+        includeBase64: true,
+      };
+      launchCamera(options, response => {
+        if (response.didCancel) {
+          null;
+        } else {
+          const source = response.assets[0].base64;
+          const imagePreview = {
+            uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
+          };
+          setImagePreview(imagePreview);
+          setImageUrl(source);
+          setImageType(response.assets[0].type);
+        }
+      });
+    } else {
+      console.log('Camera permission denied');
+    }
   };
 
   const submit = async (values, {resetForm}) => {
@@ -199,20 +199,15 @@ export default function CreateAachari(props) {
         tan: values.tan,
         seal: values.seal,
         fcmToken: fcmToken,
+        image: imageUrl,
+        imageType: imageType,
       }).then(res => {
-        const data = res?.data;
-        const aachariId = res?.data?.user?.id;
-        Api.put('api/v1/user/image/upload', {
-          employeeId: aachariId,
-          image: imageUrl,
-          imageType: imageType,
-        });
-        if (data?.status == 'Created') {
+        if (res?.data?.status == 'Created') {
           resetForm({values: ''});
-          alert(data.message);
+          alert(res?.data?.message);
           props.navigation.navigate('aachari_list');
         } else {
-          alert(data.message);
+          alert(res?.data?.message);
         }
       });
     }
@@ -623,7 +618,7 @@ export default function CreateAachari(props) {
                 onPress={() => {
                   setAlertModalOpen(false);
                 }}>
-                <Text style={{color: '#fff',fontWeight:"bold"}}>Ok</Text>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Ok</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -682,6 +677,7 @@ export default function CreateAachari(props) {
 const styles = StyleSheet.create({
   mainView: {
     flex: 1,
+    backgroundColor:"#fff"
   },
   label: {
     fontWeight: '500',

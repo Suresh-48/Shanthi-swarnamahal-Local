@@ -36,7 +36,6 @@ export default function AachariGeneral(props) {
   const [imagePreview, setImagePreview] = useState('');
   const [alertModalOpen, setAlertModalOpen] = useState(false);
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
-  const [openDeleteModal, setOpenDeleteModal] = useState(false);
 
   const phoneRegExp =
     /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
@@ -188,13 +187,6 @@ export default function AachariGeneral(props) {
   } else {
     console.log('Camera permission denied');
   }
-  };
-  //delete image
-  const deleteImage = () => {
-    Api.delete(`api/v1/user/image/remove/${aachariId}`).then(res => {
-      setImageUrl('');
-      setImageType('');
-    });
   };
 
   const submit = values => {
@@ -463,7 +455,7 @@ export default function AachariGeneral(props) {
                           <TouchableOpacity
                             style={styles.removeButton}
                             onPress={() => {
-                              setOpenDeleteModal();
+                              setImageUrl('');
                             }}>
                             <Text style={styles.imageUpload}>Remove Image</Text>
                           </TouchableOpacity>
@@ -617,55 +609,6 @@ export default function AachariGeneral(props) {
       <Modal
         animationType="slide"
         transparent={true}
-        visible={openDeleteModal}
-        onRequestClose={() => setOpenDeleteModal(false)}>
-        <View style={styles.centeredViewAudio}>
-          <View style={styles.modalViewAudio}>
-            <Text style={{color: 'black', fontSize: 18, fontWeight: 'bold'}}>
-              Are you sure want to Delete Image ?
-            </Text>
-            <View style={{flexDirection: 'row'}}>
-              <TouchableOpacity
-                style={{
-                  width: 80,
-                  height: 40,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: 'gray',
-                  borderRadius: 10,
-                  margin: 30,
-                  marginRight: 10,
-                }}
-                onPress={() => {
-                  setOpenDeleteModal(false);
-                }}>
-                <Text style={{color: '#fff', fontWeight: 'bold'}}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={{
-                  width: 80,
-                  height: 40,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: '#D22B2B',
-                  borderRadius: 10,
-                  margin: 30,
-                  marginLeft: 10,
-                }}
-                onPress={() => {
-                  deleteImage();
-                  setOpenDeleteModal(false);
-                }}>
-                <Text style={{color: '#fff', fontWeight: 'bold'}}>Delete</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
-
-      <Modal
-        animationType="slide"
-        transparent={true}
         visible={launchModalOpen}
         onRequestClose={() => setLaunchModalOpen(false)}>
         <View style={styles.centeredViewAudio}>
@@ -715,6 +658,7 @@ export default function AachariGeneral(props) {
 const styles = StyleSheet.create({
   mainView: {
     flex: 1,
+    backgroundColor:"#fff"
   },
   label: {
     fontWeight: '500',
