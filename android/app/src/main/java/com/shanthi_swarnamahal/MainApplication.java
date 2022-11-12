@@ -15,6 +15,9 @@ import java.util.List;
 import com.dieam.reactnativepushnotification.ReactNativePushNotificationPackage;
 import com.dooboolab.audiorecorderplayer.RNAudioRecorderPlayerPackage;
 import com.zmxv.RNSound.RNSoundPackage;
+import com.christopherdro.htmltopdf.RNHTMLtoPDFPackage;
+import com.facebook.react.shell.MainReactPackage;
+import com.vinzscam.reactnativefileviewer.RNFileViewerPackage;
 
 public class MainApplication extends Application implements ReactApplication {
 
@@ -34,6 +37,9 @@ public class MainApplication extends Application implements ReactApplication {
           new ReactNativePushNotificationPackage();
           new RNAudioRecorderPlayerPackage();
           new RNSoundPackage();
+          new MainReactPackage();
+          new RNHTMLtoPDFPackage();
+          new RNFileViewerPackage();
           return packages;
         }
 
