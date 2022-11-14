@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {
   RefreshControl,
-  ScrollView,
+  ScrollView, 
   StyleSheet,
   View,
   Alert,
@@ -102,19 +102,13 @@ export default function EmployeeReport() {
   const fileDocs = async () => {
     let options = {
       html: tableData,
-      fileName: 'test',
+      fileName: 'Employees List', 
       base64: true,
     };
 
     try {
       const results = await RNHTMLtoPDF.convert(options);
-      console.log('resultssss', results);
-      Alert.alert('Alert Title', 'My Alert Msg', [
-        {
-          text: 'Cancel',
-        },
-        {text: 'OK', onPress: () => fetchPdf(results.filePath)},
-      ]);
+      fileVIew(results.filePath);
     } catch (err) {
       console.error(err);
     }
@@ -142,15 +136,15 @@ export default function EmployeeReport() {
     });
   };
 
-  // const fileVIew = filePath => {
-  //   const path = FileViewer.open(filePath) // absolute-path-to-my-local-file.
-  //     .then(() => {
-  //       // success
-  //     })
-  //     .catch(error => {
-  //       // error
-  //     });
-  // };
+  const fileVIew = filePath => {
+    const path = FileViewer.open(filePath) // absolute-path-to-my-local-file.
+      .then(() => {
+        // success 
+      })
+      .catch(error => {
+        // error
+      });
+  };
 
   useEffect(() => {
     getUserEmployee();
@@ -176,7 +170,7 @@ export default function EmployeeReport() {
           <TouchableOpacity
             style={styles.editButton}
             onPress={() => fileDocs()}>
-            <Text style={styles.createButtonText}>Download Pdf</Text>
+            <Text style={styles.createButtonText}>View PDF</Text>
           </TouchableOpacity>
           <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
             <Row
