@@ -56,12 +56,6 @@ export default function EditInwardProduct(props) {
         setImagePreview(imagePreview);
         setImageUrl(source);
         setImageType(response.assets[0].type);
-
-        Api.put('api/v1/inward/product/upload', {
-          productId: productId,
-          image: source,
-          imageType: response.assets[0].type,
-        });
       }
     });
   };
@@ -111,12 +105,6 @@ export default function EditInwardProduct(props) {
           setImagePreview(imagePreview);
           setImageUrl(source);
           setImageType(response.assets[0].type);
-
-          Api.put('api/v1/inward/product/upload', {
-            productId: productId,
-            image: source,
-            imageType: response.assets[0].type,
-          });
         }
       });
     } else {
@@ -129,6 +117,8 @@ export default function EditInwardProduct(props) {
     Api.put(`/api/v1/inward/product/${productId}`, {
       productName: values.productName,
       createdBy: userId,
+      image: imageUrl,
+      imageType: imageType,
     }).then(res => {
       alert(res.data.message);
       props.navigation.navigate('inward_product_list');
