@@ -81,13 +81,9 @@ export default function CreateInwardProduct({navigation}) {
       quantity: values.quantity,
       date: values.selectedDate,
       createdBy: userId,
-    }).then(res => {
-      const billingId = res?.data?.productData?.id;
-      Api.put('api/v1/inward/product/billing/upload', {
-        billingId: billingId,
-        image: imageUrl,
+      image: imageUrl,
         imageType: imageType,
-      });
+    }).then(res => {
       if (res?.data?.status == 'Created') {
         navigation.navigate('inward_product_billing_list');
         alert(res.data.message);
