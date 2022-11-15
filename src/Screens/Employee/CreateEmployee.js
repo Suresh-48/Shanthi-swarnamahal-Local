@@ -22,6 +22,7 @@ import EyeIcon from 'react-native-vector-icons/FontAwesome5';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 import messaging from '@react-native-firebase/messaging';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function CreateEmployee(props) {
   const [imageUrl, setImageUrl] = useState('');

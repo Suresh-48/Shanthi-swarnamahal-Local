@@ -99,11 +99,6 @@ export default function EditInwardProductBillingDetails(props) {
         setImagePreview(imagePreview);
         setImageUrl(source);
         setImageType(response.assets[0].type);
-        Api.put('api/v1/inward/product/billing/upload', {
-          billingId: billingId,
-          image: source,
-          imageType: response.assets[0].type,
-        });
       }
     });
   };
@@ -153,11 +148,6 @@ export default function EditInwardProductBillingDetails(props) {
           setImagePreview(imagePreview);
           setImageUrl(source);
           setImageType(response.assets[0].type);
-          Api.put('api/v1/inward/product/billing/upload', {
-            billingId: billingId,
-            image: source,
-            imageType: response.assets[0].type,
-          });
         }
       });
     } else {
@@ -174,6 +164,8 @@ export default function EditInwardProductBillingDetails(props) {
       quantity: values.quantity,
       date: values.selectedDate,
       createdBy: userId,
+      image: imageUrl,
+      imageType: imageType,
     }).then(res => {
       alert(res.data.message);
       props.navigation.navigate('inward_product_billing_list');

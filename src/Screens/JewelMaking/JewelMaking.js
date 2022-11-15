@@ -320,6 +320,18 @@ export default function JewelMaking(props) {
                     {touched.netWeight && errors.netWeight}
                   </HelperText>
 
+                  <Text style={styles.label}>Less Weight</Text>
+                  <View style={styles.lessSectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Less Weight"
+                      name="lessWeight"
+                      onChangeText={handleChange('lessWeight')}
+                      onBlur={handleBlur('lessWeight')}
+                      value={values.lessWeight}
+                    />
+                  </View>
+
                   <Text style={styles.label}>Net Rate</Text>
                   <View style={styles.sectionStyle}>
                     <TextInput
@@ -448,18 +460,6 @@ export default function JewelMaking(props) {
                     style={styles.errorText}>
                     {touched.status && errors.status}
                   </HelperText>
-
-                  <Text style={styles.label}>Less Weight</Text>
-                  <View style={styles.lessSectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Less Weight"
-                      name="lessWeight"
-                      onChangeText={handleChange('lessWeight')}
-                      onBlur={handleBlur('lessWeight')}
-                      value={values.lessWeight}
-                    />
-                  </View>
 
                   <Text style={styles.label}>Remarks</Text>
                   <View style={styles.createSectionStyle}>

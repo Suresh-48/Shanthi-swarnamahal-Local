@@ -495,6 +495,18 @@ export default function General(props) {
                       {touched.netWeight && errors.netWeight}
                     </HelperText>
 
+                    <Text style={styles.label}>Less Weight</Text>
+                    <View style={styles.lessSectionStyle}>
+                      <TextInput
+                        style={styles.inputStyle}
+                        placeholder="Less Weight"
+                        name="lessWeight"
+                        onChangeText={handleChange('lessWeight')}
+                        onBlur={handleBlur('lessWeight')}
+                        value={values.lessWeight}
+                      />
+                    </View>
+
                     <Text style={styles.label}>Net Rate</Text>
                     <View style={styles.sectionStyle}>
                       <TextInput
@@ -627,18 +639,6 @@ export default function General(props) {
                       style={styles.errorText}>
                       {touched.status && errors.status}
                     </HelperText>
-
-                    <Text style={styles.label}>Less Weight</Text>
-                    <View style={styles.lessSectionStyle}>
-                      <TextInput
-                        style={styles.inputStyle}
-                        placeholder="Less Weight"
-                        name="lessWeight"
-                        onChangeText={handleChange('lessWeight')}
-                        onBlur={handleBlur('lessWeight')}
-                        value={values.lessWeight}
-                      />
-                    </View>
 
                     <Text style={styles.label}>Remarks</Text>
                     <View style={styles.createSectionStyle}>
@@ -775,6 +775,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 45,
     padding: 10,
+    color: 'black',
   },
   dateInputStyle: {
     borderRadius: 5,

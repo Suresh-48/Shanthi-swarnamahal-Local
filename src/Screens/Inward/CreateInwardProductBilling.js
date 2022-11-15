@@ -82,7 +82,7 @@ export default function CreateInwardProduct({navigation}) {
       date: values.selectedDate,
       createdBy: userId,
       image: imageUrl,
-        imageType: imageType,
+      imageType: imageType,
     }).then(res => {
       if (res?.data?.status == 'Created') {
         navigation.navigate('inward_product_billing_list');
@@ -200,7 +200,7 @@ export default function CreateInwardProduct({navigation}) {
                   <View style={styles.productSection}>
                     <Text style={styles.label}>Select Product</Text>
                     <View style={styles.pickerSelectView}>
-                      <RNPickerSelect
+                      <RNPickerSelect 
                         placeholder={{
                           label: 'Select Product',
                           value: null,
@@ -449,7 +449,7 @@ const styles = StyleSheet.create({
     paddingBottom: 5,
   },
   pickerSelectView: {
-    width: '89%',
+    width: '90%',
     borderRadius: 5,
     justifyContent: 'center',
     alignSelf: 'center',

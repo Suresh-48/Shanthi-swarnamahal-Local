@@ -171,11 +171,6 @@ export default function EmployeeGeneral(props) {
         setImagePreview(imagePreview);
         setImageUrl(source);
         setImageType(response.assets[0].type);
-        Api.put('/api/v1/user/image/upload', {
-          employeeId: employeeId,
-          image: source,
-          imageType: response.assets[0].type,
-        });
       }
     });
   };
@@ -225,11 +220,6 @@ export default function EmployeeGeneral(props) {
           setImagePreview(imagePreview);
           setImageUrl(source);
           setImageType(response.assets[0].type);
-          Api.put('/api/v1/user/image/upload', {
-            employeeId: employeeId,
-            image: source,
-            imageType: response.assets[0].type,
-          });
         }
       });
     } else {
@@ -266,6 +256,8 @@ export default function EmployeeGeneral(props) {
         relievingDate: relievingDate
           ? relievingDate
           : employeeDetails.relievingDate,
+          image: imageUrl,
+            imageType: imageType,
       }).then(res => {
         alert(res?.data?.message);
       });
