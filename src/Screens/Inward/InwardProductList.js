@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   ContainerExplore: {
     flex: 1,
     padding: 10,
-    paddingTop: 0,
+    paddingTop: 5,
     paddingBottom:0,
   },
   topMain: {
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
   topSec: {
     backgroundColor: 'white',
     width: '100%',
-    height: 40,
+    height: 45,
     borderRadius: 5,
     elevation: 8,
     flexDirection: 'row',
@@ -221,5 +221,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     justifyContent: 'center',
+  },
+  textStyle: {
+    width: '90%',
+    paddingLeft: 15,
   },
 });

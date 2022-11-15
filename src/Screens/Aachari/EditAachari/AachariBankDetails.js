@@ -81,7 +81,7 @@ export default function AachariBankDetails(props) {
   }, []);
 
   return (
-    <View style={{flex: 1}}>
+    <View style={styles.mainView}>
       <Formik
         enableReinitialize={true}
         initialValues={{
@@ -260,7 +260,7 @@ export default function AachariBankDetails(props) {
 }
 
 const styles = StyleSheet.create({
-  mainView: {flex: 1},
+  mainView: {flex: 1,backgroundColor:"#fff"},
   label: {
     fontWeight: '500',
     fontSize: 15,

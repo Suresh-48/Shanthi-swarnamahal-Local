@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   KeyboardAvoidingView,
   Image,
+  Modal,
 } from 'react-native';
 import {TextInput as Input, HelperText} from 'react-native-paper';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
@@ -27,6 +28,7 @@ export default function EditTechnician(props) {
   );
   const [nextDueDate, setNextDueDate] = useState('');
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+  const [alertModalOpen, setAlertModalOpen] = useState(false);
 
   const phoneRegExp =
     /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
@@ -37,15 +39,15 @@ export default function EditTechnician(props) {
     phone: yup
       .string()
       .required('Phone Number is required')
-      .matches(phoneRegExp, 'Phone number is not valid')
-      .min(10, 'Enter valid phone number')
-      .max(10, 'Enter valid phone number'),
+      .matches(phoneRegExp, 'Phone Number is not valid')
+      .min(10, 'Enter valid Phone Number')
+      .max(10, 'Enter valid Phone Number'),
     alternativeNumber: yup
       .string()
-      .matches(phoneRegExp, 'Alternative Phone number is not valid')
-      .min(10, 'Enter valid Alternative phone number')
-      .max(10, 'Enter valid Alternative phone number')
-      .nullable('Enter valid Alternative phone number'),
+      .matches(phoneRegExp, 'Alternative Phone Number is not valid')
+      .min(10, 'Enter valid Alternative Phone Number')
+      .max(10, 'Enter valid Alternative Phone Number')
+      .nullable('Enter valid Alternative Phone Number'),
     // address: yup.string().required('Address is required'),
     typeOfService: yup.string().required('Service is required'),
     warranty: yup.string().required('Warranty is required'),
@@ -78,19 +80,23 @@ export default function EditTechnician(props) {
 
   const submit = values => {
     const userId = technicianId;
-    Api.put(`api/v1/technician/${userId}`, {
-      agencyName: values.agencyName,
-      name: values.name,
-      phone: values.phone,
-      alterNativeNumber: values.alternativeNumber,
-      typeOfService: values.typeOfService,
-      nextDueDate: nextDueDate ? nextDueDate : technicianData?.nextDueDate,
-      warranty: values.warranty,
-      // address: values.address,
-      remarks: values.remarks,
-    }).then(res => {
-      alert(res?.data?.message);
-    });
+    if (values.phone === values.alternativeNumber) {
+      setAlertModalOpen(true);
+    } else {
+      Api.put(`api/v1/technician/${userId}`, {
+        agencyName: values.agencyName,
+        name: values.name,
+        phone: values.phone,
+        alterNativeNumber: values.alternativeNumber,
+        typeOfService: values.typeOfService,
+        nextDueDate: nextDueDate ? nextDueDate : technicianData?.nextDueDate,
+        warranty: values.warranty,
+        // address: values.address,
+        remarks: values.remarks,
+      }).then(res => {
+        alert(res?.data?.message);
+      });
+    }
   };
 
   return (
@@ -344,12 +350,40 @@ export default function EditTechnician(props) {
           </View>
         )}
       </Formik>
+
+      <Modal animationType="slide" transparent={true} visible={alertModalOpen}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <Text style={{color: 'black', fontSize: 14, fontWeight: 'bold'}}>
+              "Phone Number" and "Alternative Phone Number" should not be
+              same...!!!
+            </Text>
+            <View>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#0D59A9',
+                  borderRadius: 10,
+                  margin: 30,
+                }}
+                onPress={() => {
+                  setAlertModalOpen(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Ok</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  mainView: {flex: 1},
+  mainView: {flex: 1,backgroundColor:"#fff"},
   label: {
     fontWeight: '500',
     fontSize: 15,
@@ -439,5 +473,31 @@ const styles = StyleSheet.create({
     paddingLeft: 20,
     paddingTop: 0,
     paddingBottom: 5,
+  },
+  modalViewAudio: {
+    width: 300,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    paddingTop: 30,
+    padding: 10,
+    paddingBottom: 0,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
   },
 });

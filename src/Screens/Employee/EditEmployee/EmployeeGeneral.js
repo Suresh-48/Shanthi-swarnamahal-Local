@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   StyleSheet,
   KeyboardAvoidingView,
@@ -8,17 +8,20 @@ import {
   TouchableOpacity,
   TextInput,
   Image,
+  Modal,
+  PermissionsAndroid,
 } from 'react-native';
 import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
 import {Formik, Form} from 'formik';
 import * as yup from 'yup';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
-import {launchImageLibrary} from 'react-native-image-picker';
+import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import Api from '../../../Api';
 import EyeIcon from 'react-native-vector-icons/FontAwesome5';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function EmployeeGeneral(props) {
   const [joiningDate, setJoiningDate] = useState('');
@@ -36,9 +39,11 @@ export default function EmployeeGeneral(props) {
   );
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
-
   const [relievingDatePickerVisibility, setRelievingDatePickerVisibility] =
     useState(false);
+  const [userRole, setUserRole] = useState('');
+  const [alertModalOpen, setAlertModalOpen] = useState(false);
+  const [launchModalOpen, setLaunchModalOpen] = useState(false);
 
   const phoneRegExp =
     /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
@@ -102,6 +107,10 @@ export default function EmployeeGeneral(props) {
       .number()
       .typeError('Enter Numbers Only')
       .required('Salary is required'),
+    amount: yup
+      .number()
+      .typeError('Enter Numbers Only')
+      .required('Amount (Bank Salary) is required'),
     bikeDetails: yup.string().required('Bike Details is required'),
     // status: yup
     //   .string()
@@ -141,12 +150,14 @@ export default function EmployeeGeneral(props) {
     hideReliveDatePicker();
   };
 
-  const imageUpload = () => {
+  const openGallery = () => {
     let options = {
-      storageOPtions: {
+      storageOptions: {
         path: 'images',
-        mediaType: 'photo',
       },
+      maxWidth: 500,
+      maxHeight: 500,
+      quality: 1.5,
       includeBase64: true,
     };
     launchImageLibrary(options, response => {
@@ -168,43 +179,107 @@ export default function EmployeeGeneral(props) {
       }
     });
   };
-  //delete image
-  const deleteImage = () => {
-    Api.delete(`api/v1/user/image/remove/${employeeId}`).then(res => {
-      setImageUrl('');
-      setImageType('');
-    });
+
+  const openCamera = async () => {
+    const grantedcamera = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.CAMERA,
+      {
+        title: 'App Camera Permission',
+        message: 'App needs access to your camera ',
+        buttonNeutral: 'Ask Me Later',
+        buttonNegative: 'Cancel',
+        buttonPositive: 'OK',
+      },
+    );
+    const grantedstorage = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+      {
+        title: 'App Camera Permission',
+        message: 'App needs access to your camera ',
+        buttonNeutral: 'Ask Me Later',
+        buttonNegative: 'Cancel',
+        buttonPositive: 'OK',
+      },
+    );
+    if (
+      grantedcamera === PermissionsAndroid.RESULTS.GRANTED &&
+      grantedstorage === PermissionsAndroid.RESULTS.GRANTED
+    ) {
+      let options = {
+        storageOptions: {
+          path: 'images',
+        },
+        maxWidth: 500,
+        maxHeight: 500,
+        quality: 1.5,
+        includeBase64: true,
+      };
+      launchCamera(options, response => {
+        if (response.didCancel) {
+          null;
+        } else {
+          const source = response.assets[0].base64;
+          const imagePreview = {
+            uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
+          };
+          setImagePreview(imagePreview);
+          setImageUrl(source);
+          setImageType(response.assets[0].type);
+          Api.put('/api/v1/user/image/upload', {
+            employeeId: employeeId,
+            image: source,
+            imageType: response.assets[0].type,
+          });
+        }
+      });
+    } else {
+      console.log('Camera permission denied');
+    }
   };
 
   const submit = values => {
     const userId = employeeId;
-
-    Api.put(`api/v1/user/${userId}`, {
-      empId: values.employeeId,
-      name: values.name,
-      email: values.email,
-      gender: values.gender,
-      phone: values.phoneNumber,
-      alterNativeNumber: values.alterNativeNumber,
-      password: values.password,
-      // confirmPassword: values.confirmPassword,
-      jobTitle: values.jobTitle,
-      department: values.department,
-      address: values.address,
-      aadharCard: values.aadhar,
-      panCard: values.panCard,
-      salary: values.salary,
-      bikeDetails: values.bikeDetails,
-      remarks: values.remarks,
-      status: values.status,
-      joiningDate: joiningDate ? joiningDate : employeeDetails.joiningDate,
-      relievingDate: relievingDate
-        ? relievingDate
-        : employeeDetails.relievingDate,
-    }).then(res => {
-      alert(res?.data?.message);
-    });
+    if (values.phoneNumber === values.alterNativeNumber) {
+      setAlertModalOpen(true);
+    } else {
+      Api.put(`api/v1/user/${userId}`, {
+        empId: values.employeeId,
+        name: values.name,
+        email: values.email,
+        gender: values.gender,
+        phone: values.phoneNumber,
+        alterNativeNumber: values.alterNativeNumber,
+        password: values.password,
+        // confirmPassword: values.confirmPassword,
+        jobTitle: values.jobTitle,
+        department: values.department,
+        address: values.address,
+        aadharCard: values.aadhar,
+        panCard: values.panCard,
+        salary: values.salary,
+        bikeDetails: values.bikeDetails,
+        remarks: values.remarks,
+        status: values.status,
+        role: values.role,
+        amount: values.amount,
+        joiningDate: joiningDate ? joiningDate : employeeDetails.joiningDate,
+        relievingDate: relievingDate
+          ? relievingDate
+          : employeeDetails.relievingDate,
+      }).then(res => {
+        alert(res?.data?.message);
+      });
+    }
   };
+
+  const getUserRole = async () => {
+    const userRole = await AsyncStorage.getItem('role');
+    setUserRole(userRole);
+  };
+
+  useEffect(() => {
+    getUserRole();
+  }, []);
 
   return (
     <View style={styles.mainView}>
@@ -225,11 +300,13 @@ export default function EmployeeGeneral(props) {
           aadhar: employeeDetails.aadharCard,
           panCard: employeeDetails.panCard,
           salary: employeeDetails.salary,
+          amount: employeeDetails.amount,
           bikeDetails: employeeDetails.bikeDetails,
           remarks: employeeDetails.remarks,
           status: employeeDetails.status,
           joiningDate: employeeDetails.joiningDate,
           relievingDate: employeeDetails.relievingDate,
+          role: employeeDetails.role,
         }}
         validationSchema={errorHandlingSchema}
         onSubmit={values => {
@@ -252,12 +329,17 @@ export default function EmployeeGeneral(props) {
                   <Text style={styles.label}>Name</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
-                      style={styles.inputStyle}
+                      style={
+                        userRole === 'employee'
+                          ? styles.inputStyleDis
+                          : styles.inputStyle
+                      }
                       placeholder="Name"
                       name="name"
                       onChangeText={handleChange('name')}
                       onBlur={handleBlur('name')}
                       value={values.name}
+                      editable={userRole === 'employee' ? false : true}
                     />
                   </View>
                   <HelperText
@@ -270,7 +352,11 @@ export default function EmployeeGeneral(props) {
                   <Text style={styles.label}>Employee ID</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
-                      style={styles.inputStyle}
+                      style={
+                        userRole === 'employee'
+                          ? styles.inputStyleDis
+                          : styles.inputStyle
+                      }
                       placeholder="Employee ID"
                       name="employeeId"
                       onChangeText={handleChange('employeeId')}
@@ -289,12 +375,17 @@ export default function EmployeeGeneral(props) {
                   <Text style={styles.label}>Email</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
-                      style={styles.inputStyle}
+                      style={
+                        userRole === 'employee'
+                          ? styles.inputStyleDis
+                          : styles.inputStyle
+                      }
                       placeholder="Email"
                       name="email"
                       onChangeText={handleChange('email')}
                       onBlur={handleBlur('email')}
                       value={values.email}
+                      editable={userRole === 'employee' ? false : true}
                     />
                   </View>
                   <HelperText
@@ -305,7 +396,12 @@ export default function EmployeeGeneral(props) {
                   </HelperText>
 
                   <Text style={styles.label}>Gender</Text>
-                  <View style={styles.pickerSelectView}>
+                  <View
+                    style={
+                      userRole === 'employee'
+                        ? styles.pickerSelectViewDis
+                        : styles.pickerSelectView
+                    }>
                     <RNPickerSelect
                       placeholder={{
                         label: 'Male',
@@ -319,6 +415,7 @@ export default function EmployeeGeneral(props) {
                       name="gender"
                       value={values.gender}
                       useNativeAndroidPickerStyle={true}
+                      disabled={userRole === 'employee' ? true : false}
                     />
                   </View>
                   <HelperText
@@ -330,7 +427,11 @@ export default function EmployeeGeneral(props) {
                   <Text style={styles.label}>Phone Number</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
-                      style={styles.inputStyle}
+                      style={
+                        userRole === 'employee'
+                          ? styles.inputStyleDis
+                          : styles.inputStyle
+                      }
                       placeholder="Phone Number"
                       name="phoneNumber"
                       onChangeText={handleChange('phoneNumber')}
@@ -338,6 +439,7 @@ export default function EmployeeGeneral(props) {
                       value={values.phoneNumber}
                       keyboardType="numeric"
                       maxLength={10}
+                      editable={userRole === 'employee' ? false : true}
                     />
                   </View>
                   <HelperText
@@ -350,7 +452,11 @@ export default function EmployeeGeneral(props) {
                   <Text style={styles.label}>Alternative Phone Number</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
-                      style={styles.inputStyle}
+                      style={
+                        userRole === 'employee'
+                          ? styles.inputStyleDis
+                          : styles.inputStyle
+                      }
                       placeholder="Alternative Phone Number"
                       name="alterNativeNumber"
                       onChangeText={handleChange('alterNativeNumber')}
@@ -358,6 +464,7 @@ export default function EmployeeGeneral(props) {
                       value={values.alterNativeNumber}
                       keyboardType="numeric"
                       maxLength={10}
+                      editable={userRole === 'employee' ? false : true}
                     />
                   </View>
                   <HelperText
@@ -368,7 +475,12 @@ export default function EmployeeGeneral(props) {
                   </HelperText>
 
                   <Text style={styles.label}>Password</Text>
-                  <View style={styles.passwordSection}>
+                  <View
+                    style={
+                      userRole === 'employee'
+                        ? styles.passwordSectionDis
+                        : styles.passwordSection
+                    }>
                     <TextInput
                       style={styles.passwordText}
                       name="password"
@@ -377,6 +489,7 @@ export default function EmployeeGeneral(props) {
                       secureTextEntry={passwordShown ? false : true}
                       onChangeText={handleChange('password')}
                       onBlur={handleBlur('password')}
+                      editable={userRole === 'employee' ? false : true}
                     />
                     <EyeIcon
                       name={passwordShown ? 'eye-slash' : 'eye'}
@@ -395,12 +508,17 @@ export default function EmployeeGeneral(props) {
                   <Text style={styles.label}>Job Title</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
-                      style={styles.inputStyle}
+                      style={
+                        userRole === 'employee'
+                          ? styles.inputStyleDis
+                          : styles.inputStyle
+                      }
                       placeholder="Job Title"
                       name="jobTitle"
                       onChangeText={handleChange('jobTitle')}
                       onBlur={handleBlur('jobTitle')}
                       value={values.jobTitle}
+                      editable={userRole === 'employee' ? false : true}
                     />
                   </View>
                   <HelperText
@@ -413,12 +531,17 @@ export default function EmployeeGeneral(props) {
                   <Text style={styles.label}>Department</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
-                      style={styles.inputStyle}
+                      style={
+                        userRole === 'employee'
+                          ? styles.inputStyleDis
+                          : styles.inputStyle
+                      }
                       placeholder="Department"
                       name="department"
                       onChangeText={handleChange('department')}
                       onBlur={handleBlur('department')}
                       value={values.department}
+                      editable={userRole === 'employee' ? false : true}
                     />
                   </View>
                   <HelperText
@@ -439,13 +562,18 @@ export default function EmployeeGeneral(props) {
                       multiline
                       numberOfLines={5}
                       underlineColor="transparent"
-                      style={styles.addressTextInput}
+                      style={
+                        userRole === 'employee'
+                          ? styles.addressTextInputDis
+                          : styles.addressTextInput
+                      }
                       placeholder="Address"
                       placeholderTextColor="gray"
                       theme={{
                         roundness: 5,
                         colors: 'black',
                       }}
+                      disabled={userRole === 'employee' ? true : false}
                     />
                   </View>
                   <HelperText
@@ -456,12 +584,17 @@ export default function EmployeeGeneral(props) {
                   </HelperText>
 
                   <Text style={styles.label}>Upload Image</Text>
-                  <View style={styles.uploadImage}>
+                  <View
+                    style={
+                      userRole === 'employee'
+                        ? styles.uploadImageDis
+                        : styles.uploadImage
+                    }>
                     {imageUrl === '' ? (
                       <TouchableOpacity
                         name="image"
                         onPress={() => {
-                          imageUpload();
+                          setLaunchModalOpen(true);
                         }}
                         style={styles.eventImage}>
                         <Icon name="cloud-upload" size={40} color="#0D59A9" />
@@ -479,21 +612,26 @@ export default function EmployeeGeneral(props) {
                             style={styles.uploadImageStyle}
                           />
                         </TouchableOpacity>
-                        <View style={styles.imageView}>
-                          <TouchableOpacity
-                            style={styles.uploadButton}
-                            onPress={() => imageUpload()}>
-                            <Text style={styles.imageUpload}>Upload Image</Text>
-                          </TouchableOpacity>
-                          <TouchableOpacity
-                            style={styles.removeButton}
-                            onPress={() => {
-                              setImageUrl('');
-                              deleteImage();
-                            }}>
-                            <Text style={styles.imageUpload}>Remove Image</Text>
-                          </TouchableOpacity>
-                        </View>
+                        {userRole === 'employee' ? null : (
+                          <View style={styles.imageView}>
+                            <TouchableOpacity
+                              style={styles.uploadButton}
+                              onPress={() => setLaunchModalOpen(true)}>
+                              <Text style={styles.imageUpload}>
+                                Upload Image
+                              </Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                              style={styles.removeButton}
+                              onPress={() => {
+                                setImageUrl('');
+                              }}>
+                              <Text style={styles.imageUpload}>
+                                Remove Image
+                              </Text>
+                            </TouchableOpacity>
+                          </View>
+                        )}
                       </View>
                     )}
                   </View>
@@ -513,9 +651,14 @@ export default function EmployeeGeneral(props) {
                       onChangeText={handleChange('aadhar')}
                       onBlur={handleBlur('aadhar')}
                       value={values.aadhar}
-                      style={styles.inputStyle}
+                      style={
+                        userRole === 'employee'
+                          ? styles.inputStyleDis
+                          : styles.inputStyle
+                      }
                       placeholder="Aadhar Card Number"
                       maxLength={12}
+                      editable={userRole === 'employee' ? false : true}
                     />
                   </View>
                   <HelperText
@@ -532,9 +675,14 @@ export default function EmployeeGeneral(props) {
                       onChangeText={handleChange('panCard')}
                       onBlur={handleBlur('panCard')}
                       value={values.panCard}
-                      style={styles.inputStyle}
+                      style={
+                        userRole === 'employee'
+                          ? styles.inputStyleDis
+                          : styles.inputStyle
+                      }
                       placeholder="Pan Card"
                       maxLength={10}
+                      editable={userRole === 'employee' ? false : true}
                     />
                   </View>
                   <HelperText
@@ -554,9 +702,14 @@ export default function EmployeeGeneral(props) {
                       mode="outlined"
                       numberOfLines={5}
                       underlineColor="transparent"
-                      style={styles.inputStyle}
+                      style={
+                        userRole === 'employee'
+                          ? styles.inputStyleDis
+                          : styles.inputStyle
+                      }
                       placeholder="Enter Salary"
                       keyboardType="numeric"
+                      editable={userRole === 'employee' ? false : true}
                     />
                   </View>
                   <HelperText
@@ -564,6 +717,29 @@ export default function EmployeeGeneral(props) {
                     visible={errors.salary}
                     style={styles.errorText}>
                     {touched.salary && errors.salary}
+                  </HelperText>
+
+                  <Text style={styles.label}>Amount (Bank Salary)</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      name="amount"
+                      onChangeText={handleChange('amount')}
+                      onBlur={handleBlur('amount')}
+                      value={values.amount}
+                      mode="outlined"
+                      underlineColor="transparent"
+                      style={styles.inputStyle}
+                      placeholder="Enter Amount"
+                      placeholderTextColor="gray"
+                      keyboardType="numeric"
+                      editable={userRole === 'employee' ? false : true}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.amount}
+                    style={styles.errorText}>
+                    {touched.amount && errors.amount}
                   </HelperText>
 
                   <Text style={styles.label}>Bike Details</Text>
@@ -576,8 +752,13 @@ export default function EmployeeGeneral(props) {
                       mode="outlined"
                       numberOfLines={5}
                       underlineColor="transparent"
-                      style={styles.inputStyle}
+                      style={
+                        userRole === 'employee'
+                          ? styles.inputStyleDis
+                          : styles.inputStyle
+                      }
                       placeholder="Enter Bike Details"
+                      editable={userRole === 'employee' ? false : true}
                     />
                   </View>
                   <HelperText
@@ -587,8 +768,50 @@ export default function EmployeeGeneral(props) {
                     {touched.bikeDetails && errors.bikeDetails}
                   </HelperText>
 
-                  <Text style={styles.label}>Active</Text>
-                  <View style={styles.pickerSelectView}>
+                  <Text style={styles.label}>Role</Text>
+                  <View
+                    style={
+                      userRole === 'employee'
+                        ? styles.pickerSelectViewDis
+                        : styles.pickerSelectView
+                    }>
+                    <RNPickerSelect
+                      placeholder={{
+                        label: 'Select Role',
+                        value: null,
+                      }}
+                      style={{placeholder: {color: 'gray'}}}
+                      items={
+                        userRole === 'admin'
+                          ? [{label: 'Employee', value: 'employee'}]
+                          : [
+                              {label: 'Employee', value: 'employee'},
+                              {label: 'Admin', value: 'admin'},
+                            ]
+                      }
+                      onValueChange={(itemValue, itemIndex) => {
+                        setFieldValue('role', itemValue);
+                      }}
+                      name="role"
+                      value={values.role}
+                      useNativeAndroidPickerStyle={true}
+                      disabled={userRole === 'employee' ? true : false}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.role}
+                    style={styles.errorText}>
+                    {touched.role && errors.role}
+                  </HelperText>
+
+                  <Text style={styles.label}>Status</Text>
+                  <View
+                    style={
+                      userRole === 'employee'
+                        ? styles.pickerSelectViewDis
+                        : styles.pickerSelectView
+                    }>
                     <RNPickerSelect
                       placeholder={{
                         label: 'Active',
@@ -602,6 +825,7 @@ export default function EmployeeGeneral(props) {
                       name="status"
                       value={values.status}
                       useNativeAndroidPickerStyle={true}
+                      disabled={userRole === 'employee' ? true : false}
                     />
                   </View>
                   <HelperText
@@ -614,8 +838,13 @@ export default function EmployeeGeneral(props) {
                   <Text style={styles.label}>Joining Date</Text>
                   <View style={styles.panSectionStyle}>
                     <TouchableOpacity
-                      style={styles.dateInputStyle}
-                      onPress={showDatePicker}>
+                      style={
+                        userRole === 'employee'
+                          ? styles.dateInputStyleDis
+                          : styles.dateInputStyle
+                      }
+                      onPress={showDatePicker}
+                      disabled={userRole === 'employee' ? true : false}>
                       <Icon name="calendar" size={22} color="#0D59A9" />
                       <Text
                         style={
@@ -650,8 +879,13 @@ export default function EmployeeGeneral(props) {
                   <Text style={styles.label}>Resigned Date</Text>
                   <View style={styles.resignSectionStyle}>
                     <TouchableOpacity
-                      style={styles.dateInputStyle}
-                      onPress={showRelieveDatePicker}>
+                      style={
+                        userRole === 'employee'
+                          ? styles.dateInputStyleDis
+                          : styles.dateInputStyle
+                      }
+                      onPress={showRelieveDatePicker}
+                      disabled={userRole === 'employee' ? true : false}>
                       <Icon name="calendar" size={22} color="#0D59A9" />
                       <Text
                         style={
@@ -694,13 +928,18 @@ export default function EmployeeGeneral(props) {
                       multiline
                       numberOfLines={5}
                       underlineColor="transparent"
-                      style={styles.addressTextInput}
+                      style={
+                        userRole === 'employee'
+                          ? styles.addressTextInputDis
+                          : styles.addressTextInput
+                      }
                       placeholder="Remarks"
                       placeholderTextColor="gray"
                       theme={{
                         roundness: 5,
                         colors: 'black',
                       }}
+                      disabled={userRole === 'employee' ? true : false}
                     />
                   </View>
                   <HelperText
@@ -709,20 +948,97 @@ export default function EmployeeGeneral(props) {
                     style={styles.errorText}>
                     {touched.remarks && errors.remarks}
                   </HelperText>
-
-                  <View style={styles.createSectionStyle}>
-                    <TouchableOpacity
-                      style={styles.createButton}
-                      onPress={handleSubmit}>
-                      <Text style={styles.createButtonText}>Save Changes</Text>
-                    </TouchableOpacity>
-                  </View>
+                  {userRole === 'employee' ? null : (
+                    <View style={styles.createSectionStyle}>
+                      <TouchableOpacity
+                        style={styles.createButton}
+                        onPress={handleSubmit}>
+                        <Text style={styles.createButtonText}>
+                          Save Changes
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
                 </KeyboardAvoidingView>
               </View>
             </ScrollView>
           </View>
         )}
       </Formik>
+
+      <Modal animationType="slide" transparent={true} visible={alertModalOpen}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <Text style={{color: 'black', fontSize: 14, fontWeight: 'bold'}}>
+              "Phone Number" and "Alternative Phone Number" should not be
+              same...!!!
+            </Text>
+            <View>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#0D59A9',
+                  borderRadius: 10,
+                  margin: 30,
+                }}
+                onPress={() => {
+                  setAlertModalOpen(false);
+                }}>
+                <Text style={{color: '#fff'}}>Ok</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={launchModalOpen}
+        onRequestClose={() => setLaunchModalOpen(false)}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <View style={{alignItems: 'center'}}>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: 'gray',
+                  borderRadius: 10,
+                  margin: 10,
+                }}
+                onPress={() => {
+                  openCamera();
+                  setLaunchModalOpen(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Camera</Text>
+              </TouchableOpacity>
+              <Text style={{fontWeight: 'bold'}}>OR</Text>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#0D59A9',
+                  borderRadius: 10,
+                  margin: 10,
+                }}
+                onPress={() => {
+                  openGallery();
+                  setLaunchModalOpen(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Gallery</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -730,6 +1046,7 @@ export default function EmployeeGeneral(props) {
 const styles = StyleSheet.create({
   mainView: {
     flex: 1,
+    backgroundColor: '#fff',
   },
   label: {
     fontWeight: '500',
@@ -745,7 +1062,7 @@ const styles = StyleSheet.create({
     color: '#0D59A9',
     marginBottom: -5,
   },
-  passwordText: {width: 280},
+  passwordText: {width: 280, color: 'black'},
   passwordSection: {
     borderWidth: 1,
     borderColor: 'black',
@@ -758,7 +1075,22 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingLeft: 8,
     paddingRight: 15,
-    marginTop:3
+    marginTop: 3,
+  },
+  passwordSectionDis: {
+    borderWidth: 1,
+    borderColor: 'black',
+    height: 45,
+    width: '90%',
+    borderRadius: 5,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    alignSelf: 'center',
+    paddingLeft: 8,
+    paddingRight: 15,
+    marginTop: 3,
+    backgroundColor: '#dddddd',
   },
   SectionStyle: {
     width: '100%',
@@ -796,6 +1128,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     color: 'black',
   },
+  inputStyleDis: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    flexDirection: 'row',
+    color: 'black',
+    backgroundColor: '#dddddd',
+  },
   dateInputStyle: {
     borderRadius: 5,
     borderWidth: 1,
@@ -803,6 +1145,15 @@ const styles = StyleSheet.create({
     height: 45,
     padding: 10,
     flexDirection: 'row',
+  },
+  dateInputStyleDis: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    flexDirection: 'row',
+    backgroundColor: '#dddddd',
   },
   editButton: {
     backgroundColor: '#0D59A9',
@@ -835,6 +1186,10 @@ const styles = StyleSheet.create({
   addressTextInput: {
     width: '100%',
   },
+  addressTextInputDis: {
+    width: '100%',
+    backgroundColor: '#dddddd',
+  },
   createSectionStyle: {
     width: '100%',
     borderRadius: 15,
@@ -846,7 +1201,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   pickerSelectView: {
-    width: '89%',
+    width: '90%',
     borderRadius: 5,
     justifyContent: 'center',
     alignSelf: 'center',
@@ -854,6 +1209,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     height: 45,
     marginTop: 2,
+  },
+  pickerSelectViewDis: {
+    width: '90%',
+    borderRadius: 5,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    height: 45,
+    marginTop: 2,
+    backgroundColor: '#dddddd',
   },
   errorText: {
     fontSize: 12,
@@ -872,11 +1238,15 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     alignItems: 'center',
   },
-  uploadImageStyle: {
+  uploadImageDis: {
     width: '100%',
-    padding: 15,
-    height: 200,
-    borderRadius: 10,
+    borderRadius: 15,
+    padding: 20,
+    paddingBottom: 20,
+    paddingTop: 0,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
   },
   eventImage: {
     marginTop: 5,
@@ -909,9 +1279,9 @@ const styles = StyleSheet.create({
   },
   uploadImageStyle: {
     width: '100%',
-    padding: 15,
     height: 200,
     borderRadius: 10,
+    marginTop: 5,
   },
   imageView: {
     flexDirection: 'row',
@@ -940,5 +1310,30 @@ const styles = StyleSheet.create({
     color: 'white',
     fontWeight: 'bold',
     fontSize: 13,
+  },
+  modalViewAudio: {
+    width: 300,
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
   },
 });

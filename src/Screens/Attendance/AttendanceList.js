@@ -95,8 +95,7 @@ export default function AttendanceList({navigation}) {
               onPress={() => navigation.navigate('create_attendance')}>
               <Text style={styles.createButtonText}>+ Add Attendance</Text>
             </TouchableOpacity>
-          </View>
-
+          </View> 
           <View style={styles.topSec}>
             <IconUser name="search" size={18} color={'#0D59A9'} />
             <TextInput
@@ -223,7 +222,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 10,
     padding: 20,
-    paddingBottom: 10,
+    paddingBottom: 0,
     justifyContent: 'center',
     alignSelf: 'flex-end',
     alignItems: 'flex-end',
@@ -265,15 +264,15 @@ const styles = StyleSheet.create({
   containerView: {height: '88%', flex: 1},
   colonStyle: {padding: 5, fontWeight: 'bold', paddingLeft: 0},
   topSec: {
-    backgroundColor: 'white',
-    width: '92%',
-    height: 40,
+    backgroundColor: '#fff',
+    height: 45,
     borderRadius: 5,
     elevation: 8,
     flexDirection: 'row',
     alignItems: 'center',
     paddingLeft: 15,
-    margin: 15,
+    margin: 20,
+    marginBottom:10,
   },
   textStyle: {
     width: '90%',

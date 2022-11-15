@@ -9,7 +9,7 @@ import {
   KeyboardAvoidingView,
   ScrollView,
 } from 'react-native';
-import {HelperText, Modal} from 'react-native-paper';
+import {HelperText, Modal, TextInput as Input} from 'react-native-paper';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
@@ -77,6 +77,10 @@ export default function General(props) {
       .typeError('Status is required')
       .required('Status is required'),
     item: yup.string().required('Item Modal is required'),
+    referenceNumber: yup
+      .number()
+      .typeError('Reference Number is required')
+      .required('Reference Number is required'),
     aachari: yup
       .string()
       .typeError('Aachari is required')
@@ -95,6 +99,7 @@ export default function General(props) {
     const jewelMakingId = jewelDetails?.id;
     Api.put('api/v1/jewel/update', {
       type: values.type,
+      referenceNumber: values.referenceNumber,
       item: values.item,
       userId: values.aachari,
       netRate: values.netRate,
@@ -105,11 +110,12 @@ export default function General(props) {
       workAssignDate: values.selectedAssignDate
         ? values.selectedAssignDate
         : jewelDetails?.workAssignDate,
-      status: values.status,
+      status: status ? status : values.status,
       jewelMakingId: jewelMakingId,
       grossWeight: values.grossWeight,
       netWeight: values.netWeight,
       lessWeight: values.lessWeight,
+      remarks: values.remarks,
     }).then(res => {
       alert('Jewel Making Updated Successfully');
     });
@@ -168,6 +174,7 @@ export default function General(props) {
       <Formik
         initialValues={{
           type: jewelDetails?.type,
+          referenceNumber: jewelDetails?.referenceNumber,
           item: jewelDetails?.item,
           aachari: jewelDetails?.aachariId?._id,
           netRate: jewelDetails?.netRate,
@@ -178,6 +185,7 @@ export default function General(props) {
           netWeight: jewelDetails?.netWeight,
           grossWeight: jewelDetails?.grossWeight,
           lessWeight: jewelDetails?.lessWeight,
+          remarks: jewelDetails?.remarks,
         }}
         validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
@@ -221,6 +229,13 @@ export default function General(props) {
                       <Text style={styles.labels}>{jewelDetails.item}</Text>
                     </View>
                     <View style={styles.contentMainView}>
+                      <Text style={styles.products}>Reference Number</Text>
+                      <Text style={styles.contentLabel}>:</Text>
+                      <Text style={styles.labels}>
+                        {jewelDetails.referenceNumber}
+                      </Text>
+                    </View>
+                    <View style={styles.contentMainView}>
                       <Text style={styles.products}>Type Of Gold</Text>
                       <Text style={styles.contentLabel}>:</Text>
                       <Text style={styles.labels}>
@@ -239,6 +254,13 @@ export default function General(props) {
                       <Text style={styles.contentLabel}>:</Text>
                       <Text style={styles.labels}>
                         {jewelDetails.netWeight}{' '}
+                      </Text>
+                    </View>
+                    <View style={styles.contentMainView}>
+                      <Text style={styles.products}>Less Weight</Text>
+                      <Text style={styles.contentLabel}>:</Text>
+                      <Text style={styles.labels}>
+                        {jewelDetails.lessWeight}{' '}
                       </Text>
                     </View>
                     <View style={styles.contentMainView}>
@@ -287,16 +309,23 @@ export default function General(props) {
                       />
                     </View>
                   </View>
-                  <View style={styles.contentMainView}>
-                    <Text style={styles.products}>Less Weight</Text>
-                    <Text style={styles.contentLabel}>:</Text>
-                    <Text style={styles.labels}>
-                      {jewelDetails.lessWeight}{' '}
-                    </Text>
-                  </View>
                   <View style={styles.editSectionStyle}>
-                    <TouchableOpacity style={styles.editButton}>
-                      <Text style={styles.createButtonText}>Done</Text>
+                    <TouchableOpacity
+                      style={
+                        status === 'Open'
+                          ? styles.editButtonDis
+                          : styles.editButton
+                      }
+                      disabled={status === 'Open' ? true : false}
+                      onPress={handleSubmit}>
+                      <Text
+                        style={
+                          status === 'Open'
+                            ? styles.createButtonTextDis
+                            : styles.createButtonText
+                        }>
+                        Done
+                      </Text>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -346,6 +375,26 @@ export default function General(props) {
                       visible={errors.item}
                       style={styles.errorText}>
                       {touched.item && errors.item}
+                    </HelperText>
+
+                    <Text style={styles.label}>Reference Number</Text>
+                    <View style={styles.sectionStyle}>
+                      <TextInput
+                        style={styles.inputStyle}
+                        placeholder="Reference Number"
+                        name="referenceNumber"
+                        onChangeText={handleChange('referenceNumber')}
+                        onBlur={handleBlur('referenceNumber')}
+                        value={values.referenceNumber}
+                        keyboardType="numeric"
+                        editable={false}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.referenceNumber}
+                      style={styles.errorText}>
+                      {touched.referenceNumber && errors.referenceNumber}
                     </HelperText>
 
                     <Text style={styles.label}>Type</Text>
@@ -580,7 +629,7 @@ export default function General(props) {
                     </HelperText>
 
                     <Text style={styles.label}>Less Weight</Text>
-                    <View style={styles.sectionStyle}>
+                    <View style={styles.lessSectionStyle}>
                       <TextInput
                         style={styles.inputStyle}
                         placeholder="Less Weight"
@@ -590,6 +639,33 @@ export default function General(props) {
                         value={values.lessWeight}
                       />
                     </View>
+
+                    <Text style={styles.label}>Remarks</Text>
+                    <View style={styles.createSectionStyle}>
+                      <Input
+                        name="remarks"
+                        onChangeText={handleChange('remarks')}
+                        onBlur={handleBlur('remarks')}
+                        value={values.remarks}
+                        mode="outlined"
+                        multiline
+                        numberOfLines={5}
+                        underlineColor="transparent"
+                        style={styles.addressTextInput}
+                        placeholder="Remarks"
+                        placeholderTextColor="gray"
+                        theme={{
+                          roundness: 5,
+                          colors: 'black',
+                        }}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.remarks}
+                      style={styles.errorText}>
+                      {touched.remarks && errors.remarks}
+                    </HelperText>
 
                     <View style={styles.sectionStyle}>
                       <TouchableOpacity
@@ -665,7 +741,7 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
   pickerSelectView: {
-    width: '89%',
+    width: '90%',
     borderRadius: 5,
     justifyContent: 'center',
     alignSelf: 'center',
@@ -682,6 +758,16 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     alignSelf: 'flex-end',
     alignItems: 'flex-end',
+  },
+  lessSectionStyle: {
+    width: '100%',
+    borderRadius: 15,
+    padding: 20,
+    paddingTop: 0,
+    paddingBottom: 20,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
   },
   inputStyle: {
     borderRadius: 5,
@@ -759,6 +845,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderColor: '#0D59A9',
   },
+  editButtonDis: {
+    backgroundColor: '#dddddd',
+    width: 150,
+    height: 40,
+    borderRadius: 5,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderColor: '#0D59A9',
+  },
   statusEditButton: {
     // backgroundColor: '#0D59A9',
     width: 150,
@@ -772,6 +868,11 @@ const styles = StyleSheet.create({
   },
   createButtonText: {
     color: 'white',
+    fontWeight: 'bold',
+    fontSize: 15,
+  },
+  createButtonTextDis: {
+    color: 'black',
     fontWeight: 'bold',
     fontSize: 15,
   },
@@ -806,5 +907,14 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'flex-end',
+  },
+  addressTextInput: {
+    width: '90%',
+  },
+  createSectionStyle: {
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: -5,
   },
 });

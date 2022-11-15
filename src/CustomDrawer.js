@@ -3,6 +3,7 @@ import {
   Image,
   ImageBackground,
   Modal,
+  PermissionsAndroid,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -21,19 +22,22 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from './Api';
 
 const CustomDrawer = props => {
-  const [openModal, setOpenModal] = useState(false);
   const [imageUrl, setImageUrl] = useState('');
   const [userName, setUserName] = useState('');
   const [imageType, setImageType] = useState('');
   const [userId, setUserId] = useState('');
   const [imagePreview, setImagePreview] = useState('');
+  const [openLogoutModal, setOpenLogoutModal] = useState(false);
+  const [launchModalOpen, setLaunchModalOpen] = useState(false);
 
-  const imageUpload = () => {
+  const openGallery = () => {
     let options = {
-      storageOPtions: {
+      storageOptions: {
         path: 'images',
-        mediaType: 'photo',
       },
+      maxWidth: 500,
+      maxHeight: 500,
+      quality: 1.5,
       includeBase64: true,
     };
     launchImageLibrary(options, response => {
@@ -50,13 +54,69 @@ const CustomDrawer = props => {
 
         Api.put('/api/v1/user/image/upload', {
           employeeId: userId,
-          image: imageUrl,
-          imageType: imageType,
-        }).then((res)=>{
-          alert("Image Uploaded successfully")
-        });
+          image: source,
+          imageType: response.assets[0].type,
+        }).then(res => {});
       }
     });
+  };
+
+  const openCamera = async () => {
+    const grantedcamera = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.CAMERA,
+      {
+        title: 'App Camera Permission',
+        message: 'App needs access to your camera ',
+        buttonNeutral: 'Ask Me Later',
+        buttonNegative: 'Cancel',
+        buttonPositive: 'OK',
+      },
+    );
+    const grantedstorage = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+      {
+        title: 'App Camera Permission',
+        message: 'App needs access to your camera ',
+        buttonNeutral: 'Ask Me Later',
+        buttonNegative: 'Cancel',
+        buttonPositive: 'OK',
+      },
+    );
+    if (
+      grantedcamera === PermissionsAndroid.RESULTS.GRANTED &&
+      grantedstorage === PermissionsAndroid.RESULTS.GRANTED
+    ) {
+      let options = {
+        storageOptions: {
+          path: 'images',
+        },
+        maxWidth: 500,
+        maxHeight: 500,
+        quality: 1.5,
+        includeBase64: true,
+      };
+      launchCamera(options, response => {
+        if (response.didCancel) {
+          null;
+        } else {
+          const source = response.assets[0].base64;
+          const imagePreview = {
+            uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
+          };
+          setImagePreview(imagePreview);
+          setImageUrl(source);
+          setImageType(response.assets[0].type);
+
+          Api.put('/api/v1/user/image/upload', {
+            employeeId: userId,
+            image: source,
+            imageType: response.assets[0].type,
+          }).then(res => {});
+        }
+      });
+    } else {
+      console.log('Camera permission denied');
+    }
   };
   //delete image
   const deleteImage = () => {
@@ -71,6 +131,11 @@ const CustomDrawer = props => {
       setImageUrl(res.data.userData.imageUrl);
       setUserName(res.data.userData.name);
     });
+  };
+
+  const userLogout = async () => {
+    props.navigation.navigate('login');
+    await AsyncStorage.clear();
   };
 
   useEffect(() => {
@@ -101,7 +166,7 @@ const CustomDrawer = props => {
               style={styles.iconAlign}
               color="black"
               onPress={() => {
-                setOpenModal(true);
+                setLaunchModalOpen(true);
               }}
             />
           </View>
@@ -119,9 +184,8 @@ const CustomDrawer = props => {
         <View style={styles.logOutStyle}>
           <TouchableOpacity
             style={styles.logOutButton}
-            onPress={async () => {
-              props.navigation.navigate('login');
-              await AsyncStorage.clear();
+            onPress={() => {
+              setOpenLogoutModal(true);
             }}>
             <LogoutIcon name="power-off" size={22} color="black" />
             <Text style={styles.logoutText}>Log Out</Text>
@@ -131,44 +195,118 @@ const CustomDrawer = props => {
       <Modal
         animationType="slide"
         transparent={true}
-        visible={openModal}
-        onRequestClose={() => setOpenModal(false)}>
-        <View style={styles.centeredView}>
-          <View style={styles.modalView}>
-            <View style={styles.iconMainStyle}>
-              <CancelIcon
-                name="x-circle"
-                size={30}
-                style={styles.iconStyle}
-                onPress={() => setOpenModal(false)}
-              />
-            </View>
-            <View style={styles.modalButtonOne}>
+        visible={launchModalOpen}
+        onRequestClose={() => setLaunchModalOpen(false)}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <View style={{alignItems: 'center'}}>
               <TouchableOpacity
-                style={[styles.button, styles.modalCloseButton]}
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: 'gray',
+                  borderRadius: 10,
+                  margin: 10,
+                }}
                 onPress={() => {
-                  imageUpload();
-                  setOpenModal(false);
+                  openCamera();
+                  setLaunchModalOpen(false);
                 }}>
-                <Text style={styles.createButtonText}>Choose Profile</Text>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Camera</Text>
               </TouchableOpacity>
-            </View>
-            <View style={styles.modalButtonOne}>
+              <Text style={{fontWeight: 'bold'}}>OR</Text>
               <TouchableOpacity
-                style={[styles.button, styles.modalCloseButton]}
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#0D59A9',
+                  borderRadius: 10,
+                  margin: 10,
+                }}
                 onPress={() => {
-                  setImageUrl('');
-                  deleteImage();
-                  setOpenModal(false);
+                  openGallery();
+                  setLaunchModalOpen(false);
                 }}>
-                <Text style={styles.createButtonText}>Remove Profile</Text>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Gallery</Text>
               </TouchableOpacity>
+              {imagePreview || imageUrl ? (
+                <View style={{alignItems: 'center', justifyContent: 'center'}}>
+                  <Text
+                    style={{
+                      fontWeight: 'bold',
+                    }}>
+                    OR
+                  </Text>
+                  <TouchableOpacity
+                    style={{
+                      width: 120,
+                      height: 40,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: '#D22B2B',
+                      borderRadius: 10,
+                      margin: 10,
+                    }}
+                    onPress={() => {
+                      deleteImage();
+                      setLaunchModalOpen(false);
+                    }}>
+                    <Text style={{color: '#fff', fontWeight: 'bold'}}>
+                      Delete Profile
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              ) : null}
             </View>
-            <View style={styles.modalButtonOne}>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal animationType="slide" transparent={true} visible={openLogoutModal}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <Text style={{color: 'black', fontSize: 18, fontWeight: 'bold'}}>
+              Are you sure want to "Logout" ?
+            </Text>
+            <View style={{flexDirection: 'row'}}>
               <TouchableOpacity
-                style={[styles.button, styles.modalCloseButton]}
-                onPress={() => setOpenModal(false)}>
-                <Text style={styles.createButtonText}>Cancel</Text>
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: 'gray',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginRight: 10,
+                  marginBottom: 0,
+                }}
+                onPress={() => {
+                  setOpenLogoutModal(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#D22B2B',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginLeft: 10,
+                  marginBottom: 0,
+                }}
+                onPress={() => {
+                  userLogout();
+                  setOpenLogoutModal(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>ok</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -210,41 +348,15 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 5,
   },
-  modalButtonOne: {
-    paddingTop: 10,
-    paddingBottom: 10,
-  },
   createButtonText: {
     color: 'black',
     fontWeight: 'bold',
     fontSize: 15,
   },
-  modalCloseButton: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    width: 200,
-    alignSelf: 'center',
-    borderWidth: 0.7,
-    borderColor: '#ccc8c8',
-    justifyContent: 'center',
-    marginBottom: 5,
-    borderRadius: 20,
-  },
   button: {
     borderRadius: 20,
     padding: 10,
     elevation: 2,
-  },
-  iconStyle: {
-    backgroundColor: 'gray',
-    borderRadius: 100,
-    color: 'white',
-  },
-  iconMainStyle: {
-    alignItems: 'flex-end',
-    justifyContent: 'flex-end',
-    alignSelf: 'flex-end',
-    paddingRight: 10,
   },
   imageContent: {
     borderBottomWidth: 0.8,
@@ -293,5 +405,30 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontFamily: 'Roboto-Medium',
     fontWeight: 'bold',
+  },
+  modalViewAudio: {
+    width: 300,
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
   },
 });

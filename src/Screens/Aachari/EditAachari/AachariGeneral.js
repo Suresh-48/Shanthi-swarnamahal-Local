@@ -8,12 +8,14 @@ import {
   TouchableOpacity,
   TextInput,
   Image,
+  Modal,
+  PermissionsAndroid,
 } from 'react-native';
 import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
 import {Formik, Form} from 'formik';
 import * as yup from 'yup';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
-import {launchImageLibrary} from 'react-native-image-picker';
+import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import Api from '../../../Api';
 import EyeIcon from 'react-native-vector-icons/FontAwesome5';
@@ -32,6 +34,8 @@ export default function AachariGeneral(props) {
   );
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
+  const [alertModalOpen, setAlertModalOpen] = useState(false);
+  const [launchModalOpen, setLaunchModalOpen] = useState(false);
 
   const phoneRegExp =
     /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
@@ -98,12 +102,14 @@ export default function AachariGeneral(props) {
     setPasswordShown(!passwordShown);
   };
 
-  const imageUpload = () => {
+  const openGallery = () => {
     let options = {
-      storageOPtions: {
+      storageOptions: {
         path: 'images',
-        mediaType: 'photo',
       },
+      maxWidth: 500,
+      maxHeight: 500,
+      quality: 1.5,
       includeBase64: true,
     };
     launchImageLibrary(options, response => {
@@ -125,34 +131,88 @@ export default function AachariGeneral(props) {
       }
     });
   };
-  //delete image
-  const deleteImage = () => {
-    Api.delete(`api/v1/user/image/remove/${aachariId}`).then(res => {
-      setImageUrl('');
-      setImageType('');
+
+  const openCamera = async () => {
+    const grantedcamera = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.CAMERA,
+      {
+        title: 'App Camera Permission',
+        message: 'App needs access to your camera ',
+        buttonNeutral: 'Ask Me Later',
+        buttonNegative: 'Cancel',
+        buttonPositive: 'OK',
+      },
+    );
+    const grantedstorage = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+      {
+        title: 'App Camera Permission',
+        message: 'App needs access to your camera ',
+        buttonNeutral: 'Ask Me Later',
+        buttonNegative: 'Cancel',
+        buttonPositive: 'OK',
+      },
+    );
+    if (
+      grantedcamera === PermissionsAndroid.RESULTS.GRANTED &&
+      grantedstorage === PermissionsAndroid.RESULTS.GRANTED
+    ) {
+    let options = {
+      storageOptions: {
+        path: 'images',
+      },
+      maxWidth: 500,
+      maxHeight: 500,
+      quality: 1.5,
+      includeBase64: true,
+    };
+    launchCamera(options, response => {
+      if (response.didCancel) {
+        null;
+      } else {
+        const source = response.assets[0].base64;
+        const imagePreview = {
+          uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
+        };
+        setImagePreview(imagePreview);
+        setImageUrl(source);
+        setImageType(response.assets[0].type);
+        Api.put('/api/v1/user/image/upload', {
+          employeeId: aachariId,
+          image: source,
+          imageType: response.assets[0].type,
+        });
+      }
     });
+  } else {
+    console.log('Camera permission denied');
+  }
   };
 
   const submit = values => {
     const userId = aachariId;
-    Api.put(`api/v1/user/${userId}`, {
-      name: values.name,
-      email: values.email,
-      gender: values.gender,
-      phone: values.phoneNumber,
-      alterNativeNumber: values.alterNativeNumber,
-      password: values.password,
-      // confirmPassword: values.confirmPassword,
-      jobTitle: values.jobTitle,
-      address: values.address,
-      aadharCard: values.aadhar,
-      panCard: values.panCard,
-      gst: values.gst,
-      tan: values.tan,
-      seal: values.seal,
-    }).then(res => {
-      alert(res?.data?.message);
-    });
+    if (values.phoneNumber === values.alterNativeNumber) {
+      setAlertModalOpen(true);
+    } else {
+      Api.put(`api/v1/user/${userId}`, {
+        name: values.name,
+        email: values.email,
+        gender: values.gender,
+        phone: values.phoneNumber,
+        alterNativeNumber: values.alterNativeNumber,
+        password: values.password,
+        // confirmPassword: values.confirmPassword,
+        jobTitle: values.jobTitle,
+        address: values.address,
+        aadharCard: values.aadhar,
+        panCard: values.panCard,
+        gst: values.gst,
+        tan: values.tan,
+        seal: values.seal,
+      }).then(res => {
+        alert(res?.data?.message);
+      });
+    }
   };
 
   return (
@@ -368,7 +428,7 @@ export default function AachariGeneral(props) {
                       <TouchableOpacity
                         name="image"
                         onPress={() => {
-                          imageUpload();
+                          setLaunchModalOpen(true);
                         }}
                         style={styles.eventImage}>
                         <Icon name="cloud-upload" size={40} color="#0D59A9" />
@@ -389,14 +449,13 @@ export default function AachariGeneral(props) {
                         <View style={styles.imageView}>
                           <TouchableOpacity
                             style={styles.uploadButton}
-                            onPress={() => imageUpload()}>
+                            onPress={() => setLaunchModalOpen(true)}>
                             <Text style={styles.imageUpload}>Upload Image</Text>
                           </TouchableOpacity>
                           <TouchableOpacity
                             style={styles.removeButton}
                             onPress={() => {
                               setImageUrl('');
-                              deleteImage();
                             }}>
                             <Text style={styles.imageUpload}>Remove Image</Text>
                           </TouchableOpacity>
@@ -518,6 +577,80 @@ export default function AachariGeneral(props) {
           </View>
         )}
       </Formik>
+
+      <Modal animationType="slide" transparent={true} visible={alertModalOpen}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <Text style={{color: 'black', fontSize: 14, fontWeight: 'bold'}}>
+              "Phone Number" and "Alternative Phone Number" should not be
+              same...!!!
+            </Text>
+            <View>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#0D59A9',
+                  borderRadius: 10,
+                  margin: 30,
+                }}
+                onPress={() => {
+                  setAlertModalOpen(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Ok</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={launchModalOpen}
+        onRequestClose={() => setLaunchModalOpen(false)}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <View style={{alignItems: 'center'}}>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: 'gray',
+                  borderRadius: 10,
+                  margin: 10,
+                }}
+                onPress={() => {
+                  openCamera();
+                  setLaunchModalOpen(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Camera</Text>
+              </TouchableOpacity>
+              <Text style={{fontWeight: 'bold'}}>OR</Text>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#0D59A9',
+                  borderRadius: 10,
+                  margin: 10,
+                }}
+                onPress={() => {
+                  openGallery();
+                  setLaunchModalOpen(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Gallery</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -525,6 +658,7 @@ export default function AachariGeneral(props) {
 const styles = StyleSheet.create({
   mainView: {
     flex: 1,
+    backgroundColor:"#fff"
   },
   label: {
     fontWeight: '500',
@@ -553,7 +687,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingLeft: 8,
     paddingRight: 15,
-    marginTop:3
+    marginTop: 3,
   },
   SectionStyle: {
     width: '100%',
@@ -656,9 +790,9 @@ const styles = StyleSheet.create({
   },
   uploadImageStyle: {
     width: '100%',
-    padding: 15,
     height: 200,
     borderRadius: 10,
+    marginTop: 5,
   },
   eventImage: {
     marginTop: 5,
@@ -689,12 +823,6 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
     alignItems: 'flex-end',
   },
-  uploadImageStyle: {
-    width: '100%',
-    padding: 15,
-    height: 200,
-    borderRadius: 10,
-  },
   imageView: {
     flexDirection: 'row',
     justifyContent: 'space-evenly',
@@ -722,5 +850,30 @@ const styles = StyleSheet.create({
     color: 'white',
     fontWeight: 'bold',
     fontSize: 13,
+  },
+  modalViewAudio: {
+    width: 300,
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
   },
 });

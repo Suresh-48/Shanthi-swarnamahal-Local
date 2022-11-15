@@ -56,12 +56,6 @@ export default function EmployeeList({navigation}) {
     setEmployeeData(newData);
   };
 
-  useEffect(() => {
-    if (isFocused) {
-      getEmployeeData();
-    }
-  }, []);
-
   //load more
   const renderLoader = () => {
     return (
@@ -84,14 +78,25 @@ export default function EmployeeList({navigation}) {
       }, 2000);
     }
   };
+
+  const getUserData = async () => {
+    const userId = await AsyncStorage.getItem('userId');
+    Api.get(`api/v1/user/employee/${userId}`).then(res => {
+      const employeeData = res?.data?.userData;
+      setEmployeeData(employeeData);
+      setIsLoading(false);
+      setRefreshing(false);
+    });
+  };
+
   const getUserRole = async () => {
     const userRole = await AsyncStorage.getItem('role');
+    userRole === 'employee' ? getUserData() : getEmployeeData();
     setUserRole(userRole);
   };
 
   useEffect(() => {
     if (isFocused) {
-      getEmployeeData();
       getUserRole();
     }
     return () => {
@@ -134,9 +139,9 @@ export default function EmployeeList({navigation}) {
           ) : null}
 
           <View style={styles.containerView}>
-            {employeeData?.length > 0 ? (
+            { employeeData?.length > 0 ? (
               <FlatList
-                data={employeeData.slice(0,limit)}
+                data={employeeData.slice(0, limit)}
                 keyExtractor={(item, index) => {
                   index.toString();
                 }}
@@ -225,7 +230,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 5,
   },
-  containerView: {height: '88%', flex: 1},
+  containerView: {height: '88%', flex: 1, paddingTop: 15},
   editButton: {
     backgroundColor: '#0D59A9',
     width: 150,
@@ -312,7 +317,7 @@ const styles = StyleSheet.create({
   topSec: {
     backgroundColor: 'white',
     width: '100%',
-    height: 40,
+    height: 45,
     borderRadius: 5,
     elevation: 8,
     flexDirection: 'row',
