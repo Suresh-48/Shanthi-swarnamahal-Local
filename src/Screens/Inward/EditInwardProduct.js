@@ -117,11 +117,10 @@ export default function EditInwardProduct(props) {
     Api.put(`/api/v1/inward/product/${productId}`, {
       productName: values.productName,
       createdBy: userId,
-      image: imageUrl,
-      imageType: imageType,
+      image: imageUrl ,
+      imageType: imageType ,
     }).then(res => {
       alert(res.data.message);
-      props.navigation.navigate('inward_product_list');
     });
   };
 

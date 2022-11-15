@@ -165,10 +165,9 @@ export default function EditInwardProductBillingDetails(props) {
       date: values.selectedDate,
       createdBy: userId,
       image: imageUrl,
-      imageType: imageType,
+      imageType: imageType, 
     }).then(res => {
       alert(res.data.message);
-      props.navigation.navigate('inward_product_billing_list');
     });
   };
 

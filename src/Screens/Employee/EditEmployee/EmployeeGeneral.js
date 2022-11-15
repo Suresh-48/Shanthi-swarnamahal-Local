@@ -256,8 +256,8 @@ export default function EmployeeGeneral(props) {
         relievingDate: relievingDate
           ? relievingDate
           : employeeDetails.relievingDate,
-          image: imageUrl,
-            imageType: imageType,
+          image: imageUrl ,
+          imageType: imageType ,
       }).then(res => {
         alert(res?.data?.message);
       });
