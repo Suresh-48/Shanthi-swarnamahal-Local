@@ -32,7 +32,7 @@ export default function AachariList({navigation}) {
   const role = AACHARI;
 
   const getAachariData = values => {
-    Api.get(`api/v1/user/employee/list`, {
+    Api.get(`api/v1/user/aachari/data`, {
       params: {
         role: role,
       },
