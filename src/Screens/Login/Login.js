@@ -1,4 +1,4 @@
-import React, {useState, createRef} from 'react';
+import React, {useState, createRef, useRef} from 'react';
 import {
   StyleSheet,
   TextInput,
@@ -18,6 +18,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from '../../Api.js';
 import EyeIcon from 'react-native-vector-icons/FontAwesome5';
 import messaging from '@react-native-firebase/messaging';
+import AudioRecorderPlayer, {
+  AVEncoderAudioQualityIOSType,
+  AVEncodingOption,
+  AudioEncoderAndroidType,
+  AudioSet,
+  AudioSourceAndroidType,
+} from 'react-native-audio-recorder-player';
 
 export default function Login({navigation}) {
   const [passwordShown, setPasswordShown] = useState(false);
@@ -47,6 +54,14 @@ export default function Login({navigation}) {
     setPasswordShown(!passwordShown);
   };
 
+  const audioRecorderPlayer = useRef(new AudioRecorderPlayer()).current;
+
+  const getStoragePermission = async () => {
+    await audioRecorderPlayer.startRecorder();
+    await audioRecorderPlayer.stopRecorder();
+    audioRecorderPlayer.removeRecordBackListener();
+  };
+
   const loginSubmit = async (values, {resetForm}) => {
     setOpenModal(true);
     await messaging().getToken();
@@ -69,6 +84,7 @@ export default function Login({navigation}) {
           const role = ['role', data?.user?.role];
 
           await AsyncStorage.multiSet([userId, name, email, phone, role]);
+          getStoragePermission(); //Get Permission For Internal and External Storage
           navigation.navigate('drawer_root', {role: data?.user?.role});
           resetForm({values: ''});
         }

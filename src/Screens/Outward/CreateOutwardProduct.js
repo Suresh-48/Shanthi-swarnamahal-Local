@@ -170,7 +170,8 @@ export default function CreateOutwardProduct(props) {
                       name="quantity"
                       value={values.quantity}
                       onChangeText={handleChange('quantity')}
-                      onBlur={handleBlur('quantity')}/>
+                      onBlur={handleBlur('quantity')}
+                    />
                   </View>
                   <Text
                     type="error"
@@ -207,6 +208,7 @@ export default function CreateOutwardProduct(props) {
                         onConfirm={handleDateConfirm}
                         onCancel={hideDatePicker}
                         value={(values.selectedDate = selectedDate)}
+                        minimumDate={Date.now()}
                       />
                     </TouchableOpacity>
                   </View>
@@ -225,7 +227,8 @@ export default function CreateOutwardProduct(props) {
                       name="staffName"
                       value={values.staffName}
                       onChangeText={handleChange('staffName')}
-                      onBlur={handleBlur('staffName')}/>
+                      onBlur={handleBlur('staffName')}
+                    />
                   </View>
                   <Text
                     type="error"
@@ -242,7 +245,8 @@ export default function CreateOutwardProduct(props) {
                       name="receiverName"
                       value={values.receiverName}
                       onChangeText={handleChange('receiverName')}
-                      onBlur={handleBlur('receiverName')}/>
+                      onBlur={handleBlur('receiverName')}
+                    />
                   </View>
                   <Text
                     type="error"

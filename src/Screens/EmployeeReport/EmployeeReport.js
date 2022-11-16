@@ -18,14 +18,13 @@ import RNFetchBlob from 'rn-fetch-blob';
 export default function EmployeeReport() {
   const [data, setData] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
-  const header = ['Emp.ID', 'Name', 'ACC.No', 'Amount'];
+  const header = ['Emp.ID', 'Name', 'Acc.No', 'Amount'];
 
   const noReportContent = [['No Reports To Display...!']];
 
   const role = EMPLOYEE;
 
   let employeeData = data?.map(list => {
-    console.log('list', list);
     return [
       list?.empId ? list?.empId : '-',
       list?.name ? list?.name : '-',

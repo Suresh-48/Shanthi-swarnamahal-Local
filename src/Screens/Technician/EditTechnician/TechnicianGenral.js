@@ -94,7 +94,7 @@ export default function EditTechnician(props) {
         // address: values.address,
         remarks: values.remarks,
       }).then(res => {
-        alert(res?.data?.message);
+        alert("Technician Updated Successfully...!!!");
       });
     }
   };

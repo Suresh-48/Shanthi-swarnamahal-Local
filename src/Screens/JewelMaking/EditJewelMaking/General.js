@@ -386,7 +386,6 @@ export default function General(props) {
                         onChangeText={handleChange('referenceNumber')}
                         onBlur={handleBlur('referenceNumber')}
                         value={values.referenceNumber}
-                        keyboardType="numeric"
                         editable={false}
                       />
                     </View>

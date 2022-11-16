@@ -10,6 +10,7 @@ import {
   Image,
   Modal,
   PermissionsAndroid,
+  ActivityIndicator,
 } from 'react-native';
 import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
 import {Formik, Form} from 'formik';
@@ -30,6 +31,7 @@ export default function CreateAachari(props) {
   const [confirmPasswordShown, setConfirmPasswordShown] = useState(false);
   const [alertModalOpen, setAlertModalOpen] = useState(false);
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
+  const [openCreateModal, setOpenCreateModal] = useState(false);
 
   const role = AACHARI;
 
@@ -176,7 +178,9 @@ export default function CreateAachari(props) {
   };
 
   const submit = async (values, {resetForm}) => {
+    setOpenCreateModal(true);
     if (values.phoneNumber === values.alterNativeNumber) {
+      setOpenCreateModal(false);
       setAlertModalOpen(true);
     } else {
       await messaging().getToken();
@@ -202,9 +206,10 @@ export default function CreateAachari(props) {
         image: imageUrl,
         imageType: imageType,
       }).then(res => {
+        setOpenCreateModal(false);
         if (res?.data?.status == 'Created') {
           resetForm({values: ''});
-          alert(res?.data?.message);
+          alert("Aachari Created Successfully...!!!");
           props.navigation.navigate('aachari_list');
         } else {
           alert(res?.data?.message);
@@ -670,6 +675,18 @@ export default function CreateAachari(props) {
           </View>
         </View>
       </Modal>
+
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={openCreateModal}
+        onRequestClose={() => setOpenCreateModal(false)}>
+        <View style={styles.centeredView}>
+          <View style={styles.modalView}>
+            <ActivityIndicator size={30} color={'#0D59A9'} />
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -677,7 +694,7 @@ export default function CreateAachari(props) {
 const styles = StyleSheet.create({
   mainView: {
     flex: 1,
-    backgroundColor:"#fff"
+    backgroundColor: '#fff',
   },
   label: {
     fontWeight: '500',
@@ -894,5 +911,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'gray',
     opacity: 0.9,
+  },
+  centeredView: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.8,
+  },
+  modalView: {
+    width: 80,
+    height: 80,
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
   },
 });

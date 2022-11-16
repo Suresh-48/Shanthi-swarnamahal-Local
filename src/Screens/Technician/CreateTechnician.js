@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Image,
   Modal,
+  ActivityIndicator,
 } from 'react-native';
 import {TextInput as Input, HelperText} from 'react-native-paper';
 import Icon from 'react-native-vector-icons/FontAwesome';
@@ -22,6 +23,7 @@ export default function CreateTechnician({navigation}) {
   const [nextDueDate, setNextDueDate] = useState('');
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [alertModalOpen, setAlertModalOpen] = useState(false);
+  const [openCreateModal, setOpenCreateModal] = useState(false);
 
   const phoneRegExp =
     /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
@@ -61,7 +63,9 @@ export default function CreateTechnician({navigation}) {
   };
 
   const submit = (values, {resetForm}) => {
+    setOpenCreateModal(true);
     if (values.phone === values.alternativeNumber) {
+      setOpenCreateModal(false);
       setAlertModalOpen(true);
     } else {
       Api.post(`api/v1/technician/create`, {
@@ -75,6 +79,7 @@ export default function CreateTechnician({navigation}) {
         // address: values.address,
         remarks: values.remarks,
       }).then(response => {
+        setOpenCreateModal(false);
         const data = response?.data;
         const technicianId = response?.data?.technicianData?.id;
 
@@ -366,12 +371,24 @@ export default function CreateTechnician({navigation}) {
           </View>
         </View>
       </Modal>
+
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={openCreateModal}
+        onRequestClose={() => setOpenCreateModal(false)}>
+        <View style={styles.centeredView}>
+          <View style={styles.modalView}>
+            <ActivityIndicator size={30} color={'#0D59A9'} />
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  mainView: {flex: 1,backgroundColor:"#fff"},
+  mainView: {flex: 1, backgroundColor: '#fff'},
   label: {
     fontWeight: '500',
     fontSize: 15,
@@ -487,5 +504,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'gray',
     opacity: 0.9,
+  },
+  centeredView: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.8,
+  },
+  modalView: {
+    width: 80,
+    height: 80,
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
   },
 });

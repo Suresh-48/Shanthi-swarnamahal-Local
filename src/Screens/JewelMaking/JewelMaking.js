@@ -8,6 +8,8 @@ import {
   TouchableOpacity,
   KeyboardAvoidingView,
   ScrollView,
+  ActivityIndicator,
+  Modal,
 } from 'react-native';
 import {HelperText, TextInput as Input} from 'react-native-paper';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
@@ -26,6 +28,7 @@ export default function JewelMaking(props) {
   const [isAssignDatePickerVisible, setAssignDatePickerVisibility] =
     useState(false);
   const [aachariData, setAachariData] = useState([]);
+  const [openCreateModal, setOpenCreateModal] = useState(false);
 
   const role = AACHARI;
 
@@ -64,7 +67,7 @@ export default function JewelMaking(props) {
       .required('Status is required'),
     item: yup.string().required('Item is required'),
     referenceNumber: yup
-      .number()
+      .string()
       .typeError('Reference Number is required')
       .required('Reference Number is required'),
     aachari: yup
@@ -84,6 +87,7 @@ export default function JewelMaking(props) {
   });
 
   const submit = (values, {resetForm}) => {
+    setOpenCreateModal(true);
     Api.post('api/v1/jewel/create', {
       type: values.type,
       referenceNumber: values.referenceNumber,
@@ -99,11 +103,12 @@ export default function JewelMaking(props) {
       lessWeight: values.lessWeight,
       remarks: values.remarks,
     }).then(res => {
-      alert('Jewel Making Created Successfully');
+      setOpenCreateModal(false);
+      alert('Jewel Making Created Successfully...!!!');
+      props.navigation.navigate('jewel_makings_list');
       resetForm({values: ''});
       setSelectedDeliveryDate('');
       setSelectedAssignDate('');
-      props.navigation.navigate('jewel_makings_list');
     });
   };
 
@@ -212,7 +217,6 @@ export default function JewelMaking(props) {
                       onChangeText={handleChange('referenceNumber')}
                       onBlur={handleBlur('referenceNumber')}
                       value={values.referenceNumber}
-                      keyboardType="numeric"
                     />
                   </View>
                   <HelperText
@@ -501,6 +505,18 @@ export default function JewelMaking(props) {
           </View>
         )}
       </Formik>
+
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={openCreateModal}
+        onRequestClose={() => setOpenCreateModal(false)}>
+        <View style={styles.centeredView}>
+          <View style={styles.modalView}>
+            <ActivityIndicator size={30} color={'#0D59A9'} />
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -598,5 +614,28 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: -5,
+  },
+  centeredView: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.8,
+  },
+  modalView: {
+    width: 80,
+    height: 80,
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
   },
 });

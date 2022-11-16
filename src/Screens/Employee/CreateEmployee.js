@@ -10,6 +10,7 @@ import {
   Image,
   Modal,
   PermissionsAndroid,
+  ActivityIndicator,
 } from 'react-native';
 import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
 import {Formik, Form} from 'formik';
@@ -21,7 +22,6 @@ import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import EyeIcon from 'react-native-vector-icons/FontAwesome5';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
-import messaging from '@react-native-firebase/messaging';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function CreateEmployee(props) {
@@ -38,6 +38,7 @@ export default function CreateEmployee(props) {
   const [alertModalOpen, setAlertModalOpen] = useState(false);
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
   const [userRole, setUserRole] = useState('');
+  const [openCreateModal, setOpenCreateModal] = useState(false);
 
   const phoneRegExp =
     /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
@@ -75,7 +76,7 @@ export default function CreateEmployee(props) {
         'Password Should Contain Uppercase, Lowercase, Numbers and Special Characters',
       )
       .min(8, 'Password Required Minimum 8 Characters')
-      .required('Password is required'),
+      .nullable(),
     confirmPassword: yup
       .string()
       .oneOf([yup.ref('password'), null], 'Passwords must match')
@@ -83,7 +84,7 @@ export default function CreateEmployee(props) {
         '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*])',
         'Confirm Password Should Contain Uppercase, Lowercase, Numbers and Special Characters',
       )
-      .required('Confirm Password is required'),
+      .nullable(),
     jobTitle: yup.string().required('Job Title is required'),
     address: yup.string().required('Address is required'),
     aadhar: yup
@@ -226,12 +227,11 @@ export default function CreateEmployee(props) {
   };
 
   const submit = async (values, {resetForm}) => {
+    setOpenCreateModal(true);
     if (values.phoneNumber === values.alterNativeNumber) {
+      setOpenCreateModal(false);
       setAlertModalOpen(true);
     } else {
-      await messaging().getToken();
-      await messaging().deleteToken();
-      const fcmToken = await messaging().getToken();
       Api.post('api/v1/user/create', {
         role: values.role,
         name: values.name,
@@ -253,14 +253,18 @@ export default function CreateEmployee(props) {
         bikeDetails: values.bikeDetails,
         remarks: values.remarks,
         status: values.status,
-        fcmToken: fcmToken,
         image: imageUrl,
         imageType: imageType,
       }).then(res => {
+        setOpenCreateModal(false);
         const data = res?.data;
         if (res?.data?.status == 'Created') {
           resetForm({values: ''});
-          alert(res?.data?.message);
+          alert(
+            res?.data?.user?.role === 'employee'
+              ? 'Employee Created Successfully...!!!'
+              : 'Admin Created Successfully...!!!',
+          );
           props.navigation.navigate('employee_list');
         } else {
           alert(res?.data?.message);
@@ -910,6 +914,18 @@ export default function CreateEmployee(props) {
           </View>
         </View>
       </Modal>
+
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={openCreateModal}
+        onRequestClose={() => setOpenCreateModal(false)}>
+        <View style={styles.centeredView}>
+          <View style={styles.modalView}>
+            <ActivityIndicator size={30} color={'#0D59A9'} />
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -917,7 +933,7 @@ export default function CreateEmployee(props) {
 const styles = StyleSheet.create({
   mainView: {
     flex: 1,
-    backgroundColor:"#fff"
+    backgroundColor: '#fff',
   },
   label: {
     fontWeight: '500',
@@ -1146,5 +1162,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'gray',
     opacity: 0.9,
+  },
+  centeredView: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.8,
+  },
+  modalView: {
+    width: 80,
+    height: 80,
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
   },
 });

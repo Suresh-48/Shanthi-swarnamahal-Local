@@ -10,6 +10,7 @@ import {
   Image,
   Modal,
   PermissionsAndroid,
+  ActivityIndicator,
 } from 'react-native';
 import {Formik} from 'formik';
 import * as yup from 'yup';
@@ -31,6 +32,7 @@ export default function CreateInwardProduct({navigation}) {
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
+  const [openCreateModal, setOpenCreateModal] = useState(false);
 
   const productInwardSchema = yup.object().shape({
     productName: yup
@@ -72,6 +74,7 @@ export default function CreateInwardProduct({navigation}) {
     hideDatePicker();
   };
   const submit = async values => {
+    setOpenCreateModal(true);
     const userId = await AsyncStorage.getItem('userId');
 
     Api.post('api/v1/inward/product/billing/create', {
@@ -84,6 +87,7 @@ export default function CreateInwardProduct({navigation}) {
       image: imageUrl,
       imageType: imageType,
     }).then(res => {
+      setOpenCreateModal(false);
       if (res?.data?.status == 'Created') {
         navigation.navigate('inward_product_billing_list');
         alert(res.data.message);
@@ -200,7 +204,7 @@ export default function CreateInwardProduct({navigation}) {
                   <View style={styles.productSection}>
                     <Text style={styles.label}>Select Product</Text>
                     <View style={styles.pickerSelectView}>
-                      <RNPickerSelect 
+                      <RNPickerSelect
                         placeholder={{
                           label: 'Select Product',
                           value: null,
@@ -426,6 +430,18 @@ export default function CreateInwardProduct({navigation}) {
           </View>
         </View>
       </Modal>
+
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={openCreateModal}
+        onRequestClose={() => setOpenCreateModal(false)}>
+        <View style={styles.centeredView}>
+          <View style={styles.modalView}>
+            <ActivityIndicator size={30} color={'#0D59A9'} />
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -595,5 +611,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'gray',
     opacity: 0.9,
+  },
+  centeredView: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.8,
+  },
+  modalView: {
+    width: 80,
+    height: 80,
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
   },
 });
