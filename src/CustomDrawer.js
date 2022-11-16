@@ -52,8 +52,7 @@ const CustomDrawer = props => {
         setImageUrl(source);
         setImageType(response.assets[0].type);
 
-        Api.put('/api/v1/user/image/upload', {
-          employeeId: userId,
+        Api.put(`/api/v1/user/${userId}`, {
           image: source,
           imageType: response.assets[0].type,
         }).then(res => {});
@@ -107,8 +106,7 @@ const CustomDrawer = props => {
           setImageUrl(source);
           setImageType(response.assets[0].type);
 
-          Api.put('/api/v1/user/image/upload', {
-            employeeId: userId,
+          Api.put(`/api/v1/user/${userId}`, {
             image: source,
             imageType: response.assets[0].type,
           }).then(res => {});
@@ -118,16 +116,11 @@ const CustomDrawer = props => {
       console.log('Camera permission denied');
     }
   };
-  //delete image
-  const deleteImage = () => {
-    Api.delete(`api/v1/user/image/remove/${userId}`);
-    getUserData();
-  };
 
   const getUserData = async () => {
     const userId = await AsyncStorage.getItem('userId');
+    setUserId(userId);
     Api.get(`api/v1/user/${userId}`).then(res => {
-      setUserId(res.data.userData.id);
       setImageUrl(res.data.userData.imageUrl);
       setUserName(res.data.userData.name);
     });
@@ -233,34 +226,6 @@ const CustomDrawer = props => {
                 }}>
                 <Text style={{color: '#fff', fontWeight: 'bold'}}>Gallery</Text>
               </TouchableOpacity>
-              {imagePreview || imageUrl ? (
-                <View style={{alignItems: 'center', justifyContent: 'center'}}>
-                  <Text
-                    style={{
-                      fontWeight: 'bold',
-                    }}>
-                    OR
-                  </Text>
-                  <TouchableOpacity
-                    style={{
-                      width: 120,
-                      height: 40,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      backgroundColor: '#D22B2B',
-                      borderRadius: 10,
-                      margin: 10,
-                    }}
-                    onPress={() => {
-                      deleteImage();
-                      setLaunchModalOpen(false);
-                    }}>
-                    <Text style={{color: '#fff', fontWeight: 'bold'}}>
-                      Delete Profile
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              ) : null}
             </View>
           </View>
         </View>

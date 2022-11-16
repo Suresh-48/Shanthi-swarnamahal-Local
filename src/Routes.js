@@ -794,7 +794,7 @@ function DrawerRoot(props) {
         }}
         component={UserCreation}
       /> */}
-      <Drawer.Screen
+      {/* <Drawer.Screen
         name="settings"
         options={{
           title: 'Settings',
@@ -819,7 +819,7 @@ function DrawerRoot(props) {
           ),
         }}
         component={Settings}
-      />
+      /> */}
     </Drawer.Navigator>
   );
 }

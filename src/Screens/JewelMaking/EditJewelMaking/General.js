@@ -380,7 +380,7 @@ export default function General(props) {
                     <Text style={styles.label}>Reference Number</Text>
                     <View style={styles.sectionStyle}>
                       <TextInput
-                        style={styles.inputStyle}
+                        style={styles.inputStyleRef}
                         placeholder="Reference Number"
                         name="referenceNumber"
                         onChangeText={handleChange('referenceNumber')}
@@ -775,6 +775,15 @@ const styles = StyleSheet.create({
     height: 45,
     padding: 10,
     color: 'black',
+  },
+  inputStyleRef: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    color: 'black',
+    backgroundColor: '#dddddd',
   },
   dateInputStyle: {
     borderRadius: 5,

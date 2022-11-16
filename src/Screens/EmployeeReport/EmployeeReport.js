@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
 import Api from '../../Api';
-import {EMPLOYEE} from '../../Constants/role';
+import {SUPER_ADMIN} from '../../Constants/role';
 import RNHTMLtoPDF from 'react-native-html-to-pdf';
 import FileViewer from 'react-native-file-viewer';
 import RNFetchBlob from 'rn-fetch-blob';
@@ -22,7 +22,7 @@ export default function EmployeeReport() {
 
   const noReportContent = [['No Reports To Display...!']];
 
-  const role = EMPLOYEE;
+  const role = SUPER_ADMIN;
 
   let employeeData = data?.map(list => {
     return [

@@ -52,7 +52,7 @@ export default function EditInwardProductBillingDetails(props) {
       .required('Number Of Damage Products is required'),
     quantity: yup.string().required('Product Quantity is required'),
     selectedDate: yup.string().required('Product Billing Date is required'),
-    image: imageUrl ? null : yup.string().required('Image is required'),
+    // image: imageUrl ? null : yup.string().required('Image is required'),
   });
   const getInwardProducts = () => {
     Api.get(`api/v1/product/list`).then(res => {
@@ -526,13 +526,12 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     padding: 20,
     paddingBottom: 0,
-    paddingTop: 10,
+    paddingTop: 5,
     justifyContent: 'center',
     alignSelf: 'center',
     alignItems: 'center',
   },
   eventImage: {
-    marginTop: 5,
     width: '100%',
     height: 150,
     alignSelf: 'center',

@@ -180,15 +180,18 @@ export default function EmployeeList({navigation}) {
                               numberOfLines={1}>
                               {item?.item?.phone}
                             </Text>
+                            {console.log('item.item', item.item)}
                             <Text
                               style={styles.technicianDetails}
                               numberOfLines={1}>
-                              {item?.item?.department}
+                              {item?.item?.status === true
+                                ? 'Active'
+                                : 'Inactive'}
                             </Text>
                             <Text
                               style={styles.technicianDetails}
                               numberOfLines={1}>
-                              {item?.item?.jobTitle}
+                              {item?.item?.role}
                             </Text>
                           </View>
                         </TouchableOpacity>
