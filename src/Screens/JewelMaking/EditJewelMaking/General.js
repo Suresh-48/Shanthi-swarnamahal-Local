@@ -78,7 +78,7 @@ export default function General(props) {
       .required('Status is required'),
     item: yup.string().required('Item Modal is required'),
     referenceNumber: yup
-      .number()
+      .string()
       .typeError('Reference Number is required')
       .required('Reference Number is required'),
     aachari: yup

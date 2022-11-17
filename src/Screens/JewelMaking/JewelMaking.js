@@ -112,8 +112,8 @@ export default function JewelMaking(props) {
     });
   };
 
-  const getUserEmployee = values => {
-    Api.get(`api/v1/user/employee/list`, {
+  const getAachariData = values => {
+    Api.get(`api/v1/user/aachari/data`, {
       params: {
         role: role,
       },
@@ -123,8 +123,9 @@ export default function JewelMaking(props) {
     });
   };
 
+
   useEffect(() => {
-    getUserEmployee();
+    getAachariData();
   }, []);
 
   return (

@@ -11,10 +11,12 @@ import {
   PermissionsAndroid,
   ActivityIndicator,
 } from 'react-native';
+import {HelperText, TextInput as Input} from 'react-native-paper';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from '../../../Api';
 import CancelIcon from 'react-native-vector-icons/Feather';
+import Send from 'react-native-vector-icons/MaterialCommunityIcons';
 import RNFetchBlob from 'rn-fetch-blob';
 import AudioRecorderPlayer, {
   AVEncoderAudioQualityIOSType,
@@ -57,6 +59,8 @@ export default function RequestedDesign(props) {
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [deleteId, setDeleteId] = useState('');
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
+  const [remarks, setRemarks] = useState('');
+  const [remarksIndex, setRemarksIndex] = useState('');
 
   const isFocused = useIsFocused();
 
@@ -231,7 +235,7 @@ export default function RequestedDesign(props) {
     });
 
     await fetch(
-      `https://shanthi-jewel.herokuapp.com/api/v1/jewel/request/design/audio/upload/${requestDesignId}`,
+      `https://shanthi-jewellers.herokuapp.com/api/v1/jewel/request/design/audio/upload/${requestDesignId}`,
       {
         method: 'post',
         body: data,
@@ -346,6 +350,18 @@ export default function RequestedDesign(props) {
       console.log('Camera permission denied');
     }
   };
+
+  const onSendRemarks = e => {
+    setIsLoading(true);
+    const requestDesignId = e.id;
+    Api.post(`/api/v1/jewel/request/design/remark/upload/${requestDesignId}`, {
+      remarks: remarks,
+    }).then(res => {
+      setIsLoading(false);
+      getImageDocumnet();
+    });
+  };
+
   //delete image
   const deleteImage = jewelMakingId => {
     setIsLoading(true);
@@ -376,7 +392,14 @@ export default function RequestedDesign(props) {
           style={{height: '90%', flex: 1}}>
           {attachtmentData?.length > 0 ? (
             attachtmentData?.map((list, index) => (
-              <>
+              <View
+                style={{
+                  backgroundColor: '#fff',
+                  margin: 10,
+                  borderRadius: 5,
+                  elevation: 6,
+                  flex: 1,
+                }}>
                 <View style={styles.imageCard}>
                   <TouchableOpacity
                     onPress={() => {
@@ -388,6 +411,53 @@ export default function RequestedDesign(props) {
                       style={styles.imageView}
                     />
                   </TouchableOpacity>
+                </View>
+
+                <View style={{padding: 20}}>
+                  <Text style={styles.label}>Remarks</Text>
+                  <View style={styles.createSectionStyle}>
+                    <Input
+                      name="remarks"
+                      onChangeText={e => {
+                        setRemarks(e);
+                        setRemarksIndex(index);
+                      }}
+                      value={
+                        remarksIndex === index
+                          ? remarks
+                          : list.remarks
+                          ? list.remarks
+                          : remarks
+                      }
+                      multiline
+                      numberOfLines={5}
+                      underlineColor="transparent"
+                      style={styles.addressTextInput}
+                      placeholder="Remarks"
+                      placeholderTextColor="gray"
+                      theme={{
+                        roundness: 5,
+                        colors: 'black',
+                      }}
+                    />
+                    {role === 'admin' || role === 'super_admin' ? (
+                      <View
+                        style={{
+                          width: '15%',
+                          height: '100%',
+                          alignItems: 'center',
+                          justifyContent: 'flex-end',
+                        }}>
+                        <TouchableOpacity onPress={() => onSendRemarks(list)}>
+                          <Send
+                            name="send-circle"
+                            size={50}
+                            color={'#0D59A9'}
+                          />
+                        </TouchableOpacity>
+                      </View>
+                    ) : null}
+                  </View>
                 </View>
 
                 <View style={styles.imageNameAndRemoveButton}>
@@ -575,7 +645,7 @@ export default function RequestedDesign(props) {
                     </TouchableOpacity>
                   ) : null}
                 </View>
-              </>
+              </View>
             ))
           ) : (
             <View
@@ -798,7 +868,11 @@ const styles = StyleSheet.create({
     height: '100%',
     borderRadius: 10,
   },
-
+  label: {
+    fontWeight: '500',
+    fontSize: 15,
+    color: '#0D59A9',
+  },
   buttonStyle: {
     backgroundColor: '#0D59A9',
     width: '100%',
@@ -823,7 +897,7 @@ const styles = StyleSheet.create({
   imageCard: {
     elevation: 5,
     borderRadius: 10,
-    width: '85%',
+    width: '90%',
     height: 200,
     alignSelf: 'center',
     marginTop: 20,
@@ -838,7 +912,7 @@ const styles = StyleSheet.create({
   imageNameAndRemoveButton: {
     flexDirection: 'row',
     justifyContent: 'space-evenly',
-    marginTop: 10,
+    marginTop: 0,
     margin: 10,
   },
   imageNameText: {
@@ -913,5 +987,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'gray',
     opacity: 0.9,
+  },
+  createSectionStyle: {
+    flexDirection: 'row',
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 140,
+    borderWidth: 1,
+    borderRadius: 5,
+  },
+  addressTextInput: {
+    width: '85%',
+    backgroundColor: '#fff',
+    borderRadius: 5,
   },
 });

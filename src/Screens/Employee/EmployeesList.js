@@ -180,7 +180,6 @@ export default function EmployeeList({navigation}) {
                               numberOfLines={1}>
                               {item?.item?.phone}
                             </Text>
-                            {console.log('item.item', item.item)}
                             <Text
                               style={styles.technicianDetails}
                               numberOfLines={1}>

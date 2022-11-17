@@ -361,7 +361,7 @@ function DrawerRoot(props) {
       <Drawer.Screen
         name="employee_list"
         options={{
-          title: 'Employee List',
+          title: 'Employee Details',
           headerStyle: {
             backgroundColor: '#0D59A9',
           },
@@ -420,7 +420,7 @@ function DrawerRoot(props) {
       <Drawer.Screen
         name="technician_list"
         options={{
-          title: 'Technicians List',
+          title: 'Technicians Details',
           headerStyle: {
             backgroundColor: '#0D59A9',
           },
@@ -538,7 +538,7 @@ function DrawerRoot(props) {
       <Drawer.Screen
         name="employee_list"
         options={{
-          title: 'Employee List',
+          title: 'Employees List',
           headerStyle: {
             backgroundColor: '#0D59A9',
           },
@@ -569,7 +569,7 @@ function DrawerRoot(props) {
             backgroundColor: '#0D59A9',
           },
           headerTintColor: '#fff',
-          drawerLabel: 'Employee Report',
+          drawerLabel: 'Employees Report',
           drawerIcon: ({color}) => (
             <View style={styles.iconWidth}>
                <Document name="file-text" size={22} color={color} />

@@ -58,11 +58,7 @@ export default function ProductOutwardList({navigation}) {
       {isLoading ? (
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
-        <View style={{flex:1}}>
-        {productListData?.length > 0 ? (
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.scrollStyle}>
+        <View style={{flex: 1}}>
           <View style={styles.topMain}>
             <View style={styles.topSec}>
               <IconUser name="search" size={18} color={'#0D59A9'} />
@@ -77,53 +73,57 @@ export default function ProductOutwardList({navigation}) {
               />
             </View>
           </View>
-          <View style={styles.ContainerExplore}>
-            <KeyboardAvoidingView enabled>
-                <FlatList
-                  data={productListData}
-                  renderItem={({item}) => (
-                    <View style={styles.cardAlign}>
-                      <TouchableOpacity
-                        onPress={() =>
-                          navigation.navigate('create_outward_product', {
-                            product: item.value,
-                          })
-                        }
-                        style={{
-                          width: '100%',
-                          height: '100%',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          alignContent: 'center',
-                          borderRadius: 5,
-                        }}>
-                        <Image
-                          source={{uri: item.value.productId.imageUrl}}
-                          style={styles.imageView}
-                        />
-
-                        <View
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.scrollStyle}>
+            <View style={styles.ContainerExplore}>
+              <KeyboardAvoidingView enabled>
+                {productListData?.length > 0 ? (
+                  <FlatList
+                    data={productListData}
+                    renderItem={({item}) => (
+                      <View style={styles.cardAlign}>
+                        <TouchableOpacity
+                          onPress={() =>
+                            navigation.navigate('create_outward_product', {
+                              product: item.value,
+                            })
+                          }
                           style={{
-                            position: 'absolute',
-                            justifyContent: 'center',
+                            width: '100%',
+                            height: '100%',
                             alignItems: 'center',
+                            justifyContent: 'center',
+                            alignContent: 'center',
+                            borderRadius: 5,
                           }}>
-                          <Text style={styles.CardText}> {item.key} </Text>
-                        </View>
-                      </TouchableOpacity>
-                    </View>
-                  )}
-                />
-            </KeyboardAvoidingView>
-          </View>
-        </ScrollView>
-        ): (
-          <View style={styles.noContentView}>
-            <Text style={styles.noCOntentText}>
-              Outward Products Yet To Be Created...!
-            </Text>
-          </View>
-        )}
+                          <Image
+                            source={{uri: item.value.productId.imageUrl}}
+                            style={styles.imageView}
+                          />
+
+                          <View
+                            style={{
+                              position: 'absolute',
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                            }}>
+                            <Text style={styles.CardText}> {item.key} </Text>
+                          </View>
+                        </TouchableOpacity>
+                      </View>
+                    )}
+                  />
+                ) : (
+                  <View style={styles.noContentView}>
+                    <Text style={styles.noCOntentText}>
+                      Outward Products Yet To Be Created...!
+                    </Text>
+                  </View>
+                )}
+              </KeyboardAvoidingView>
+            </View>
+          </ScrollView>
         </View>
       )}
     </View>
