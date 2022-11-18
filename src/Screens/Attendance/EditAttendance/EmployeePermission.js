@@ -535,7 +535,7 @@ const styles = StyleSheet.create({
     paddingBottom: 5,
   },
   pickerSelectView: {
-    width: '89%',
+    width: '90%',
     borderRadius: 5,
     justifyContent: 'center',
     alignSelf: 'center',

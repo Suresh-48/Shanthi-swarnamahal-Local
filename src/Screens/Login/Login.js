@@ -184,12 +184,12 @@ export default function Login({navigation}) {
                     <Text style={styles.buttonTextStyle}>Login</Text>
                   </TouchableOpacity>
                 </View>
-                <TouchableOpacity
+                {/* <TouchableOpacity
                   onPress={() => navigation.navigate('forgot_password')}>
                   <Text style={styles.registerTextStyle}>
                     Forgot Password ?
                   </Text>
-                </TouchableOpacity>
+                </TouchableOpacity> */}
               </KeyboardAvoidingView>
             </View>
           )}

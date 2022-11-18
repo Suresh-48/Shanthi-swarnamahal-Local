@@ -1049,7 +1049,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   pickerSelectView: {
-    width: '89%',
+    width: '90%',
     borderRadius: 5,
     justifyContent: 'center',
     alignSelf: 'center',

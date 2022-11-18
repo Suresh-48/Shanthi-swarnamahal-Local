@@ -319,8 +319,7 @@ export default function EmployeeGeneral(props) {
           setFieldValue,
           touched,
         }) => (
-          <View
-            style={{flex: 1, alignItems: 'center', justifyContent: 'center'}}>
+          <View style={{flex: 1, justifyContent: 'center'}}>
             {isLoading ? (
               <ActivityIndicator size={38} color={'#0D59A9'} />
             ) : (

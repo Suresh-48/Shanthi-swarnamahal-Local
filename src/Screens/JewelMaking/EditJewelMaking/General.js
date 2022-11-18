@@ -133,8 +133,8 @@ export default function General(props) {
     });
   };
 
-  const getUserEmployee = values => {
-    Api.get(`api/v1/user/employee/list`, {
+  const getAachariData = values => {
+    Api.get(`api/v1/user/aachari/data`, {
       params: {
         role: userRole,
       },
@@ -165,7 +165,7 @@ export default function General(props) {
     if (isFocused) {
       getUserRole();
       getImageUrl();
-      getUserEmployee();
+      getAachariData();
     }
   }, [isFocused]);
 

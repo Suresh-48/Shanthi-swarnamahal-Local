@@ -165,7 +165,7 @@ export default function EditInwardProductBillingDetails(props) {
       date: values.selectedDate,
       createdBy: userId,
       image: imageUrl,
-      imageType: imageType, 
+      imageType: imageType,
     }).then(res => {
       alert(res.data.message);
     });
@@ -344,7 +344,11 @@ export default function EditInwardProductBillingDetails(props) {
                           <TouchableOpacity>
                             <Image
                               source={
-                                imagePreview ? imagePreview : {uri: imageUrl}
+                                imagePreview
+                                  ? {uri: imagePreview}
+                                  : imageUrl
+                                  ? {uri: imageUrl}
+                                  : require('../../Images/NoImg.png')
                               }
                               style={styles.uploadImageStyle}
                             />
@@ -461,7 +465,7 @@ const styles = StyleSheet.create({
     paddingBottom: 5,
   },
   pickerSelectView: {
-    width: '89%',
+    width: '90%',
     borderRadius: 5,
     justifyContent: 'center',
     alignSelf: 'center',

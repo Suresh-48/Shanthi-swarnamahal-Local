@@ -414,7 +414,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   pickerSelectView: {
-    width: '89%',
+    width: '90%',
     borderRadius: 5,
     justifyContent: 'center',
     alignSelf: 'center',
@@ -424,7 +424,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   adminPickerSelectView: {
-    width: '89%',
+    width: '90%',
     borderRadius: 5,
     justifyContent: 'center',
     alignSelf: 'center',

@@ -427,7 +427,7 @@ export default function RequestedDesign(props) {
                           ? remarks
                           : list.remarks
                           ? list.remarks
-                          : remarks
+                          : ''
                       }
                       multiline
                       numberOfLines={5}
@@ -443,7 +443,7 @@ export default function RequestedDesign(props) {
                     {role === 'admin' || role === 'super_admin' ? (
                       <View
                         style={{
-                          width: '15%',
+                          width: '18%',
                           height: '100%',
                           alignItems: 'center',
                           justifyContent: 'flex-end',
@@ -468,7 +468,6 @@ export default function RequestedDesign(props) {
                     <View
                       style={{
                         justifyContent: 'center',
-                        borderRightWidth: 1,
                         alignItems: 'center',
                       }}>
                       <View
@@ -554,8 +553,6 @@ export default function RequestedDesign(props) {
                   {list.audioFile ? (
                     <View
                       style={{
-                        borderRightWidth:
-                          role === 'admin' || role === 'super_admin' ? 1 : 0,
                         justifyContent: 'center',
                         alignItems: 'center',
                       }}>
@@ -998,7 +995,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   addressTextInput: {
-    width: '85%',
+    width: '82%',
     backgroundColor: '#fff',
     borderRadius: 5,
   },

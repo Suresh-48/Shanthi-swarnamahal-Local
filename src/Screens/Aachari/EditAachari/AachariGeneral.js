@@ -207,7 +207,7 @@ export default function AachariGeneral(props) {
         imageType: imageType,
       }).then(res => {
         setIsLoading(false);
-        alert(res?.data?.message);
+        alert("Aachari Updated Successfully...!!!");
       });
     }
   };
@@ -247,7 +247,7 @@ export default function AachariGeneral(props) {
           touched,
         }) => (
           <View
-            style={{flex: 1, alignItems: 'center', justifyContent: 'center'}}>
+            style={{flex: 1, justifyContent: 'center'}}>
             {isLoading ? (
               <ActivityIndicator size={38} color={'#0D59A9'} />
             ) : (
@@ -770,7 +770,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   pickerSelectView: {
-    width: '89%',
+    width: '90%',
     borderRadius: 5,
     justifyContent: 'center',
     alignSelf: 'center',

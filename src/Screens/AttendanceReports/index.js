@@ -216,7 +216,7 @@ export default function AttendanceReports() {
                   data={header}
                   style={{backgroundColor: '#0D59A9'}}
                   height={40}
-                  flexArr={[1, 1, 1, 1, 1, 0.8]}
+                  flexArr={[1, 1, 1, 1, 1.2, 1]}
                   textStyle={{
                     textAlign: 'center',
                     fontSize: 11,
@@ -232,7 +232,7 @@ export default function AttendanceReports() {
                     data={
                       employeeData?.length > 0 ? employeeData : noReportContent
                     }
-                    flexArr={[1, 1, 1, 1, 1, 0.8]}
+                    flexArr={[1, 1, 1, 1, 1.2, 1]}
                     textStyle={{
                       textAlign: 'center',
                       fontSize: 11,
@@ -439,17 +439,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-end',
     padding: 20,
+    paddingTop:10
   },
   cancelText: {color: 'black', fontSize: 15, fontWeight: 'bold'},
   applyText: {color: 'white', fontSize: 15, fontWeight: 'bold'},
   cancelBtn: {
-    backgroundColor: '#E9EAF3',
     width: 80,
     height: 45,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 5,
     marginRight: 10,
+    borderWidth:1
   },
   applyBtn: {
     backgroundColor: '#0D59A9',
@@ -473,7 +474,7 @@ const styles = StyleSheet.create({
     paddingBottom: 5,
   },
   pickerSelectView: {
-    width: '89%',
+    width: '90%',
     borderRadius: 5,
     justifyContent: 'center',
     alignSelf: 'center',

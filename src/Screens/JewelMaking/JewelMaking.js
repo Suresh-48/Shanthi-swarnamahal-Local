@@ -123,7 +123,6 @@ export default function JewelMaking(props) {
     });
   };
 
-
   useEffect(() => {
     getAachariData();
   }, []);
