@@ -128,8 +128,10 @@ const CustomDrawer = props => {
 
   const userLogout = async () => {
     const phone = await AsyncStorage.getItem('phone');
+    const password = await AsyncStorage.getItem('password');
     Api.post('api/v1/user/login', {
       phone: phone,
+      password: password,
       fcmToken: '',
     }).then(res => {});
     props.navigation.navigate('login');

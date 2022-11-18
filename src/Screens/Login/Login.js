@@ -82,8 +82,9 @@ export default function Login({navigation}) {
           const email = ['email', data?.user?.email];
           const phone = ['phone', data?.user?.phone];
           const role = ['role', data?.user?.role];
+          const password = ['password', data?.user?.password];
 
-          await AsyncStorage.multiSet([userId, name, email, phone, role]);
+          await AsyncStorage.multiSet([userId, name, email, phone, role, password]);
           getStoragePermission(); //Get Permission For Internal and External Storage
           navigation.navigate('drawer_root', {role: data?.user?.role});
           resetForm({values: ''});

@@ -21,7 +21,6 @@ import Icon from 'react-native-vector-icons/FontAwesome';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import EyeIcon from 'react-native-vector-icons/FontAwesome5';
 import {AACHARI} from '../../Constants/role';
-import messaging from '@react-native-firebase/messaging';
 
 export default function CreateAachari(props) {
   const [imageUrl, setImageUrl] = useState('');
@@ -183,9 +182,6 @@ export default function CreateAachari(props) {
       setOpenCreateModal(false);
       setAlertModalOpen(true);
     } else {
-      await messaging().getToken();
-      await messaging().deleteToken();
-      const fcmToken = await messaging().getToken();
       Api.post('api/v1/user/create', {
         role: role,
         name: values.name,
@@ -202,7 +198,6 @@ export default function CreateAachari(props) {
         gst: values.gst,
         tan: values.tan,
         seal: values.seal,
-        fcmToken: fcmToken,
         image: imageUrl,
         imageType: imageType,
       }).then(res => {
