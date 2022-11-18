@@ -74,8 +74,8 @@ export default function General(props) {
   const errorHandlingSchema = yup.object().shape({
     type: yup
       .string()
-      .typeError('Status is required')
-      .required('Status is required'),
+      .typeError('Type is required')
+      .required('Type is required'),
     item: yup.string().required('Item Modal is required'),
     referenceNumber: yup
       .string()
@@ -86,7 +86,7 @@ export default function General(props) {
       .typeError('Aachari is required')
       .required('Aachari is required'),
     netRate: yup.string().required('Net Rate is required'),
-    advancePurity: yup.string().required('Type Of Gold is required'),
+    advancePurity: yup.string().required('Type of Purity is required'),
     status: yup
       .string()
       .typeError('Status is required')

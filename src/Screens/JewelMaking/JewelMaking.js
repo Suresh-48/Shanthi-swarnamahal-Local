@@ -63,8 +63,8 @@ export default function JewelMaking(props) {
   const errorHandlingSchema = yup.object().shape({
     type: yup
       .string()
-      .typeError('Status is required')
-      .required('Status is required'),
+      .typeError('Type is required')
+      .required('Type is required'),
     item: yup.string().required('Item is required'),
     referenceNumber: yup
       .string()
@@ -77,7 +77,7 @@ export default function JewelMaking(props) {
     netRate: yup.string().required('Net Rate is required'),
     selectedDeliveryDate: yup.string().required('Delivery Date is required'),
     selectedAssignDate: yup.string().required('Work Assign Date is required'),
-    advancePurity: yup.string().required('Type Of Gold is required'),
+    advancePurity: yup.string().required('Type of Purity is required'),
     status: yup
       .string()
       .typeError('Status is required')

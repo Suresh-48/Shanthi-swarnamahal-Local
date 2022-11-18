@@ -43,8 +43,8 @@ export default function CreateOutwardProduct(props) {
       .typeError('This Field Contain Numbers Only')
       .required('Product Quantity is required'),
     selectedDate: yup.string().required('Product Billing Date is required'),
-    staffName: yup.string().required('Sender Name is required'),
-    receiverName: yup.string().required('Receiver Name is required'),
+    staffName: yup.string().required('Staff Name is required'),
+    receiverName: yup.string().required('Receiving Counter Name is required'),
   });
 
   //Date
