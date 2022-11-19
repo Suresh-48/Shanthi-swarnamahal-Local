@@ -432,7 +432,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     height: 45,
     marginTop: 2,
-    backgroundColor: 'gray',
+    backgroundColor: '#dddddd',
   },
   errorText: {
     fontSize: 12,

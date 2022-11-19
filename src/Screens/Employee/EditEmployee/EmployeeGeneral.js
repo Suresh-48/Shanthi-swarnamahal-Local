@@ -352,11 +352,7 @@ export default function EmployeeGeneral(props) {
                     <Text style={styles.label}>Employee ID</Text>
                     <View style={styles.SectionStyle}>
                       <TextInput
-                        style={
-                          userRole === 'employee'
-                            ? styles.inputStyleDis
-                            : styles.inputStyle
-                        }
+                        style={styles.inputStyleDis}
                         placeholder="Employee ID"
                         name="employeeId"
                         onChangeText={handleChange('employeeId')}

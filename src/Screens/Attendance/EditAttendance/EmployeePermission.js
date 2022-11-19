@@ -18,7 +18,7 @@ import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
 import Api from '../../../Api';
 import CancelIcon from 'react-native-vector-icons/Feather';
 import {useIsFocused} from '@react-navigation/native';
-import {EMPLOYEE} from '../../../Constants/role';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function EditAttendance(props) {
   const [attendanceDetails, setAttendanceDetails] = useState(
@@ -35,11 +35,11 @@ export default function EditAttendance(props) {
   const [employeeData, setEmployeeData] = useState([]);
   const [typeOfPermission, setTypeOfPermission] = useState();
   const [selectedStatus, setSelectedStatus] = useState();
+  const [role, setRole] = useState('');
 
   const header = ['Date', 'Name', 'Out Time', 'In Time', 'Types', 'Status'];
 
   const isFocused = useIsFocused();
-  const role = EMPLOYEE;
 
   const errorHandlingSchema = yup.object().shape({
     user: yup
@@ -171,9 +171,15 @@ export default function EditAttendance(props) {
   });
   const noPermissionContent = [['No Permissions To Display...!']];
 
+  const getUserRole = async () => {
+    const userRole = await AsyncStorage.getItem('role');
+    setRole(userRole);
+  };
+
   useEffect(() => {
     if (isFocused) {
       getUserPermission();
+      getUserRole();
     }
   }, [isFocused]);
 
@@ -453,7 +459,12 @@ export default function EditAttendance(props) {
                   </HelperText>
 
                   <Text style={styles.label}>Status</Text>
-                  <View style={styles.pickerSelectView}>
+                  <View
+                    style={
+                      role === 'admin'
+                        ? styles.adminPickerSelectView
+                        : styles.pickerSelectView
+                    }>
                     <RNPickerSelect
                       placeholder={{
                         label: 'Pending',
@@ -472,6 +483,7 @@ export default function EditAttendance(props) {
                       name="status"
                       value={values.status}
                       useNativeAndroidPickerStyle={true}
+                      disabled={role === 'admin' ? true : false}
                     />
                   </View>
                   <HelperText
@@ -543,6 +555,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     height: 45,
     marginTop: 2,
+  },
+  adminPickerSelectView: {
+    width: '90%',
+    borderRadius: 5,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    height: 45,
+    marginTop: 2,
+    backgroundColor: '#dddddd',
   },
   editButton: {
     backgroundColor: '#0D59A9',
