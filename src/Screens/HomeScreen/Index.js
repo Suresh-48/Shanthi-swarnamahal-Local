@@ -10,126 +10,18 @@ import {
 } from 'react-native';
 import Box from 'react-native-vector-icons/FontAwesome5';
 import Document from 'react-native-vector-icons/FontAwesome';
-
+import Api from '../../Api';
 
 export default function HomeScreen({navigation}) {
   const [userRole, setUserRole] = useState('');
+  const [employeeData, setEmployeeData] = useState([]);
 
-  const dataList =
-    userRole === 'aachari'
-      ? [
-          {
-            name: 'Jewel Makings',
-            role: 'aachari',
-          },
-        ]
-      : userRole === 'employee'
-      ? [
-          {
-            src: require('../../Images/EmployeesImg.png'),
-            name: 'Employee',
-            role: 'employee',
-          },
-        ]
-      : [
-          {
-            key: '1',
-            src: require('../../Images/EmployeesImg.png'),
-            name: 'Employees',
-          },
-          {
-            key: '2',
-            src: require('../../Images/TechnicianImg.png'),
-            name: 'Technicians',
-          },
-          {
-            key: '3',
-            src: require('../../Images/Aachari.png'),
-            name: 'Aachari',
-          },
-          {
-            key: '4',
-            src: '',
-            name: 'Inward',
-          },
-          {
-            key: '5',
-            src: '',
-            name: 'Outward',
-          },
-        ];
-
-  const renderItem = ({item, index}) => {
-    return (
-      <View style={item.empty ? styles.invisibleCard : styles.renderCard}>
-        <TouchableOpacity
-          onPress={() =>
-            item.key === '1'
-              ? navigation.navigate('employee_list')
-              : item.key === '2'
-              ? navigation.navigate('technician_list')
-              : item.key === '3'
-              ? navigation.navigate('aachari_list')
-              : item.key === '4'
-              ? navigation.navigate('product_inward_list')
-              : item.key === '5'
-              ? navigation.navigate('product_outward_list')
-              : item.role === 'aachari'
-              ? navigation.navigate('jewel_makings_list')
-              : item.role === 'employee'
-              ? navigation.navigate('employee_list')
-              : null
-          }
-          style={
-            item.empty ? styles.renderCardBtnInvisible : styles.renderCardBtn
-          }>
-          {item.key === '4' ? (
-            <Box name="box" size={45} />
-          ) : item.key === '5' ? (
-            <Box name="box-open" size={40} />
-          ) : item.role === 'aachari' ? (
-            <Document name="diamond" size={40} />
-          ) : item.role === 'employee' ? (
-            <Box name="user-tie" size={40} />
-          ) : (
-            <Image
-              style={
-                item.key === '1'
-                  ? styles.imageStyleOne
-                  : item.key === '2'
-                  ? styles.imageStyleTwo
-                  : item.key === '3'
-                  ? styles.imageStyleThree
-                  : styles.imageStyleTwo
-              }
-              source={item.src}
-            />
-          )}
-          <Text
-            style={{
-              padding: 10,
-              paddingRight: 0,
-              paddingLeft: 0,
-              fontSize: 20,
-              fontWeight: 'bold',
-            }}>
-            {item.name}
-          </Text>
-        </TouchableOpacity>
-      </View>
-    );
-  };
-  const numColumns = 2;
-
-  const formData = (dataList, numColumns) => {
-    const totalRows = Math.floor(dataList.length / numColumns);
-    let totalLastRows = dataList.length - totalRows * numColumns;
-
-    while (totalLastRows !== 0 && totalLastRows !== numColumns) {
-      dataList.push({key: 'blank', empty: true});
-      totalLastRows++;
-    }
-    return dataList;
+  const getUserData = async () => {
+    const userId = await AsyncStorage.getItem('userId');
+    Api.get(`api/v1/user/employee/${userId}`).then(res => {
+      const employeeData = res?.data?.userData[0]?.permissionModules[0];
+      setEmployeeData(employeeData);
+    });
   };
 
   const getUserRole = async () => {
@@ -137,23 +29,216 @@ export default function HomeScreen({navigation}) {
     setUserRole(userRole);
   };
   useEffect(() => {
+    getUserData();
     getUserRole();
   }, []);
 
   return (
     <View style={styles.mainView}>
-      <View style={{marginTop: 30, padding: 10, paddingTop: 0}}>
-        <FlatList
-          data={
-            userRole === 'aachari' || userRole === 'employee'
-              ? dataList
-              : formData(dataList, numColumns)
-          }
-          renderItem={renderItem}
-          keyExtractor={(item, index) => index.toString()}
-          numColumns={numColumns}
-        />
-      </View>
+      {userRole === 'employee' ||
+      userRole === 'admin' ||
+      userRole === 'super_admin' ? (
+        <View style={{flex: 1, padding: 20}}>
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              marginBottom: 20,
+            }}>
+            {(userRole === 'employee' && employeeData?.employees === 'open') ||
+            (userRole === 'admin' && employeeData?.employees === 'open') ||
+            userRole === 'super_admin' ? (
+              <TouchableOpacity
+                onPress={() => navigation.navigate('employee_list')}
+                style={{
+                  width: 150,
+                  backgroundColor: '#d7edf9',
+                  height: 150,
+                  elevation: 7,
+                  borderRadius: 10,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                <Image
+                  style={styles.imageStyleOne}
+                  source={require('../../Images/EmployeesImg.png')}
+                />
+                <Text
+                  style={{
+                    padding: 10,
+                    paddingRight: 0,
+                    paddingLeft: 0,
+                    fontSize: 20,
+                    fontWeight: 'bold',
+                  }}>
+                  Employees
+                </Text>
+              </TouchableOpacity>
+            ) : null}
+
+            {(userRole === 'employee' && employeeData?.technician === 'open') ||
+            (userRole === 'admin' && employeeData?.technician === 'open') ||
+            userRole === 'super_admin' ? (
+              <TouchableOpacity
+                onPress={() => navigation.navigate('technician_list')}
+                style={{
+                  width: 150,
+                  backgroundColor: '#d7edf9',
+                  height: 150,
+                  elevation: 7,
+                  borderRadius: 10,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                <Image
+                  style={styles.imageStyleTwo}
+                  source={require('../../Images/TechnicianImg.png')}
+                />
+                <Text
+                  style={{
+                    padding: 10,
+                    paddingRight: 0,
+                    paddingLeft: 0,
+                    fontSize: 20,
+                    fontWeight: 'bold',
+                  }}>
+                  Technician
+                </Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
+
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              marginBottom: 20,
+            }}>
+            {(userRole === 'employee' && employeeData?.aachari === 'open') ||
+            (userRole === 'admin' && employeeData?.aachari === 'open') ||
+            userRole === 'super_admin' ? (
+              <TouchableOpacity
+                onPress={() => navigation.navigate('aachari_list')}
+                style={{
+                  width: 150,
+                  backgroundColor: '#d7edf9',
+                  height: 150,
+                  elevation: 7,
+                  borderRadius: 10,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                <Image
+                  style={styles.imageStyleThree}
+                  source={require('../../Images/Aachari.png')}
+                />
+                <Text
+                  style={{
+                    padding: 10,
+                    paddingRight: 0,
+                    paddingLeft: 0,
+                    fontSize: 20,
+                    fontWeight: 'bold',
+                  }}>
+                  Aachari
+                </Text>
+              </TouchableOpacity>
+            ) : null}
+            {(userRole === 'employee' && employeeData?.inward === 'open') ||
+            (userRole === 'admin' && employeeData?.inward === 'open') ||
+            userRole === 'super_admin' ? (
+              <TouchableOpacity
+                onPress={() => navigation.navigate('product_inward_list')}
+                style={{
+                  width: 150,
+                  backgroundColor: '#d7edf9',
+                  height: 150,
+                  elevation: 7,
+                  borderRadius: 10,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                <Box name="box" size={45} />
+                <Text
+                  style={{
+                    padding: 10,
+                    paddingRight: 0,
+                    paddingLeft: 0,
+                    fontSize: 20,
+                    fontWeight: 'bold',
+                  }}>
+                  Inward
+                </Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+            }}>
+            {(userRole === 'employee' && employeeData?.outward === 'open') ||
+            (userRole === 'admin' && employeeData?.outward === 'open') ||
+            userRole === 'super_admin' ? (
+              <TouchableOpacity
+                onPress={() => navigation.navigate('product_outward_list')}
+                style={{
+                  width: 150,
+                  backgroundColor: '#d7edf9',
+                  height: 150,
+                  elevation: 7,
+                  borderRadius: 10,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                <Box name="box-open" size={40} />
+                <Text
+                  style={{
+                    padding: 10,
+                    paddingRight: 0,
+                    paddingLeft: 0,
+                    fontSize: 20,
+                    fontWeight: 'bold',
+                  }}>
+                  Outward
+                </Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
+        </View>
+      ) : userRole === 'aachari' ? (
+        <View style={{flex: 1, padding: 20}}>
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+            }}>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('jewel_makings_list')}
+              style={{
+                width: '100%',
+                backgroundColor: '#d7edf9',
+                height: 150,
+                elevation: 7,
+                borderRadius: 10,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
+              <Document name="diamond" size={40} />
+              <Text
+                style={{
+                  padding: 10,
+                  paddingRight: 0,
+                  paddingLeft: 0,
+                  fontSize: 20,
+                  fontWeight: 'bold',
+                }}>
+                Jewel Making
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -210,5 +295,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: 'transparent',
+  },
+  renderCardOne: {
+    height: 150,
+    width: '50%',
+    elevation: 7,
+    borderRadius: 10,
+    backgroundColor: '#d7edf9',
+    margin: 10,
   },
 });

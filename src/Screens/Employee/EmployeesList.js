@@ -269,8 +269,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   technicianDetails: {
-    paddingTop: 0,
-    paddingBottom: 10,
+    paddingTop: 5,
+    paddingBottom: 5,
     width: '100%',
     fontSize: 15,
     color: 'black',

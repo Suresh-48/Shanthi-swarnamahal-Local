@@ -35,8 +35,36 @@ function UserPermission(props) {
       attendanceReport: attendanceReport === true ? 'open' : 'close',
       inward: inward === true ? 'open' : 'close',
       outward: outward === true ? 'open' : 'close',
-    }).then(res => {});
+    }).then(res => {
+      if(res.data.status === "Success" ){
+        alert("User Permissions Updated...!!!")
+      }
+    });
   };
+
+  const getUserData = async () => {
+    const userId = employeeDetails.id;
+    Api.get(`api/v1/user/employee/${userId}`).then(res => {
+      const employeeData = res?.data?.userData[0]?.permissionModules[0];
+      setEmployees(employeeData.employees === 'open' ? true : false);
+      setEmployeesReport(
+        employeeData.employeesReport === 'open' ? true : false,
+      );
+      setAachari(employeeData.aachari === 'open' ? true : false);
+      setTechnician(employeeData.technician === 'open' ? true : false);
+      setJewelMaking(employeeData.jewelMaking === 'open' ? true : false);
+      setAttendance(employeeData.attendance === 'open' ? true : false);
+      setAttendanceReport(
+        employeeData.attendanceReport === 'open' ? true : false,
+      );
+      setInward(employeeData.inward === 'open' ? true : false);
+      setOutward(employeeData.outward === 'open' ? true : false);
+    });
+  };
+
+  useEffect(() => {
+    getUserData();
+  }, []);
 
   return (
     <View style={styles.mainView}>
