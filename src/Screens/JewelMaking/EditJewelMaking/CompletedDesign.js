@@ -262,11 +262,11 @@ export default function CompletedDesign(props) {
       storageOptions: {
         path: 'images',
       },
-      maxWidth: 500,
-      maxHeight: 500,
-      quality: 1.5,
+      maxWidth: 1000,
+      maxHeight: 1000,
+      quality: 0.8,
       includeBase64: true,
-    };
+  };
     launchImageLibrary(options, response => {
       if (response.didCancel) {
         null;
@@ -319,9 +319,9 @@ export default function CompletedDesign(props) {
         storageOptions: {
           path: 'images',
         },
-        maxWidth: 500,
-        maxHeight: 500,
-        quality: 1.5,
+        maxWidth: 1000,
+        maxHeight: 1000,
+        quality: 0.8,
         includeBase64: true,
       };
       launchCamera(options, response => {
