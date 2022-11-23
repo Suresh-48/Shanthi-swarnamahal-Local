@@ -233,7 +233,7 @@ export default function CreateAachari(props) {
           tan: '',
           seal: '',
         }}
-        // validationSchema={errorHandlingSchema}
+        validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
           submit(values, {resetForm});
         }}>
