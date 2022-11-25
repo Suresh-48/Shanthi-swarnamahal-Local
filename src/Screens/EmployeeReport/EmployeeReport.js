@@ -176,7 +176,7 @@ export default function EmployeeReport() {
               data={header}
               style={{backgroundColor: '#0D59A9'}}
               height={40}
-              flexArr={[1, 1, 1, 1]}
+              flexArr={[0.7, 1.3, 1.3, 0.7]}
               textStyle={{
                 textAlign: 'center',
                 fontSize: 11,
@@ -190,7 +190,7 @@ export default function EmployeeReport() {
               }}>
               <Rows
                 data={employeeData?.length > 0 ? employeeData : noReportContent}
-                flexArr={[1, 1, 1, 1]}
+                flexArr={[0.7, 1.3, 1.3, 0.7]}
                 textStyle={{
                   textAlign: 'center',
                   fontSize: 11,
