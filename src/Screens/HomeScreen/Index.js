@@ -38,11 +38,11 @@ export default function HomeScreen({navigation}) {
       {userRole === 'employee' ||
       userRole === 'admin' ||
       userRole === 'super_admin' ? (
-        <View style={{flex: 1, padding: 20}}>
+        <View style={{flex: 1, paddingTop: 20}}>
           <View
             style={{
               flexDirection: 'row',
-              justifyContent: 'space-between',
+              justifyContent: 'space-evenly',
               marginBottom: 20,
             }}>
             {(userRole === 'employee' && employeeData?.employees === 'open') ||
@@ -111,7 +111,7 @@ export default function HomeScreen({navigation}) {
           <View
             style={{
               flexDirection: 'row',
-              justifyContent: 'space-between',
+              justifyContent: 'space-evenly',
               marginBottom: 20,
             }}>
             {(userRole === 'employee' && employeeData?.aachari === 'open') ||
@@ -175,7 +175,7 @@ export default function HomeScreen({navigation}) {
           <View
             style={{
               flexDirection: 'row',
-              justifyContent: 'space-between',
+              paddingLeft:35,
             }}>
             {(userRole === 'employee' && employeeData?.outward === 'open') ||
             (userRole === 'admin' && employeeData?.outward === 'open') ||
@@ -204,6 +204,7 @@ export default function HomeScreen({navigation}) {
                 </Text>
               </TouchableOpacity>
             ) : null}
+            <View></View>
           </View>
         </View>
       ) : userRole === 'aachari' ? (

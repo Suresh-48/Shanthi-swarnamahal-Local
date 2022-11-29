@@ -85,9 +85,9 @@ export default function EditInwardProductBillingDetails(props) {
       },
       maxWidth: 1000,
       maxHeight: 1000,
-      quality: 0.8,
+      quality: 1,
       includeBase64: true,
-  };
+    };
     launchImageLibrary(options, response => {
       if (response.didCancel) {
         null;
@@ -345,7 +345,7 @@ export default function EditInwardProductBillingDetails(props) {
                             <Image
                               source={
                                 imagePreview
-                                  ? {uri: imagePreview}
+                                  ?  imagePreview
                                   : imageUrl
                                   ? {uri: imageUrl}
                                   : require('../../Images/NoImg.png')
@@ -483,7 +483,12 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
     alignItems: 'flex-end',
   },
-
+  eventImageText: {
+    justifyContent: 'center',
+    alignSelf: 'center',
+    color: 'gray',
+    padding: 10,
+  },
   createButton: {
     backgroundColor: '#0D59A9',
     width: '100%',

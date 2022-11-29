@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 10,
     justifyContent: 'center',
-    alignItems: 'center',
+    paddingLeft:10
   },
   attendanceAbsentCard: {
     flex: 1,

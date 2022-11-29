@@ -25,7 +25,7 @@ function UserPermission(props) {
 
   const updateUserPermission = () => {
     const userId = employeeDetails.id;
-    Api.put(`api/v1/user/permission/${userId}`, {
+    Api.put(`api/v1/user/permission/access/${userId}`, {
       employees: employees === true ? 'open' : 'close',
       employeesReport: employeesReport === true ? 'open' : 'close',
       aachari: aachari === true ? 'open' : 'close',
