@@ -107,7 +107,7 @@ export default function InwardProductList({navigation}) {
                       <View style={styles.cardAlign}>
                         <TouchableOpacity
                           onPress={() =>
-                            navigation.navigate('product_inward_details', {
+                            navigation.navigate('inward_details', {
                               product: item.value,
                             })
                           }

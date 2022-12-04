@@ -85,14 +85,14 @@ export default function General(props) {
       .string()
       .typeError('Aachari is required')
       .required('Aachari is required'),
-    netRate: yup.string().required('Net Rate is required'),
-    advancePurity: yup.string().required('Type of Purity is required'),
+    // netRate: yup.string().required('Net Rate is required'),
+    // advancePurity: yup.string().required('Type of Purity is required'),
     status: yup
       .string()
       .typeError('Status is required')
       .required('Status is required'),
     grossWeight: yup.string().required('Gross Weight is required'),
-    netWeight: yup.string().required('Net Weight is required'),
+    // netWeight: yup.string().required('Net Weight is required'),
   });
 
   const submit = (values, {resetForm}) => {
@@ -229,44 +229,11 @@ export default function General(props) {
                       <Text style={styles.labels}>{jewelDetails.item}</Text>
                     </View>
                     <View style={styles.contentMainView}>
-                      <Text style={styles.products}>Reference Number</Text>
-                      <Text style={styles.contentLabel}>:</Text>
-                      <Text style={styles.labels}>
-                        {jewelDetails.referenceNumber}
-                      </Text>
-                    </View>
-                    <View style={styles.contentMainView}>
-                      <Text style={styles.products}>Type Of Gold</Text>
-                      <Text style={styles.contentLabel}>:</Text>
-                      <Text style={styles.labels}>
-                        {jewelDetails.advancePurity}
-                      </Text>
-                    </View>
-                    <View style={styles.contentMainView}>
                       <Text style={styles.products}>Gross Weight</Text>
                       <Text style={styles.contentLabel}>:</Text>
                       <Text style={styles.labels}>
                         {jewelDetails.grossWeight}{' '}
                       </Text>
-                    </View>
-                    <View style={styles.contentMainView}>
-                      <Text style={styles.products}>Net Weight</Text>
-                      <Text style={styles.contentLabel}>:</Text>
-                      <Text style={styles.labels}>
-                        {jewelDetails.netWeight}{' '}
-                      </Text>
-                    </View>
-                    <View style={styles.contentMainView}>
-                      <Text style={styles.products}>Less Weight</Text>
-                      <Text style={styles.contentLabel}>:</Text>
-                      <Text style={styles.labels}>
-                        {jewelDetails.lessWeight}{' '}
-                      </Text>
-                    </View>
-                    <View style={styles.contentMainView}>
-                      <Text style={styles.products}>Net Rate</Text>
-                      <Text style={styles.contentLabel}>:</Text>
-                      <Text style={styles.labels}>{jewelDetails.netRate} </Text>
                     </View>
                     <View style={styles.contentMainView}>
                       <Text style={styles.products}>Work Assign Date</Text>

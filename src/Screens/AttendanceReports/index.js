@@ -46,10 +46,10 @@ export default function AttendanceReports() {
   const header = [
     'Emp.ID',
     'Name',
-    'Working Days',
-    'Leave Days',
-    'Permission',
-    'Absent',
+    'W D',
+    'L D',
+    'Per',
+    'Ab',
   ];
 
   //From Date
@@ -216,7 +216,7 @@ export default function AttendanceReports() {
                   data={header}
                   style={{backgroundColor: '#0D59A9'}}
                   height={40}
-                  flexArr={[1, 1, 1, 1, 1.2, 1]}
+                  flexArr={[1, 2, 0.5,0.5,0.5,0.5]}
                   textStyle={{
                     textAlign: 'center',
                     fontSize: 11,
@@ -232,13 +232,14 @@ export default function AttendanceReports() {
                     data={
                       employeeData?.length > 0 ? employeeData : noReportContent
                     }
-                    flexArr={[1, 1, 1, 1, 1.2, 1]}
+                    flexArr={[1, 2, 0.5,0.5,0.5,0.5]}
                     textStyle={{
                       textAlign: 'center',
                       fontSize: 11,
                       height: 40,
                       textAlignVertical: 'center',
                     }}
+                    style={{height:30}}
                   />
                 </TableWrapper>
               </Table>

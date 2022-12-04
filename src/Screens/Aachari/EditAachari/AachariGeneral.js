@@ -80,24 +80,24 @@ export default function AachariGeneral(props) {
     //     'Confirm Password Should Contain Uppercase, Lowercase, Numbers and Special Characters',
     //   )
     //   .required('Confirm Password Is Required'),
-    jobTitle: yup.string().required('Job Title is required'),
-    address: yup.string().required('Address is required'),
-    image: imageUrl
-      ? null
-      : imageUrl === ''
-      ? yup.string().required('Image is required')
-      : null,
-    aadhar: yup
-      .string()
-      .matches(phoneRegExp, 'Enter Valid Aadhar Number')
-      .required('Aadhar Number is required'),
-    panCard: yup
-      .string()
-      .matches(regexPancard, 'Enter Valid Pan Number')
-      .nullable(),
-    gst: yup.string().required('GST Number is required'),
-    tan: yup.string().required('TAN Number is required'),
-    seal: yup.string().required('Seal is required'),
+    // jobTitle: yup.string().required('Job Title is required'),
+    // address: yup.string().required('Address is required'),
+    // image: imageUrl
+    //   ? null
+    //   : imageUrl === ''
+    //   ? yup.string().required('Image is required')
+    //   : null,
+    // aadhar: yup
+    //   .string()
+    //   .matches(phoneRegExp, 'Enter Valid Aadhar Number')
+    //   .required('Aadhar Number is required'),
+    // panCard: yup
+    //   .string()
+    //   .matches(regexPancard, 'Enter Valid Pan Number')
+    //   .nullable(),
+    // gst: yup.string().required('GST Number is required'),
+    // tan: yup.string().required('TAN Number is required'),
+    // seal: yup.string().required('Seal is required'),
   });
 
   const passwordVisibility = () => {
@@ -248,9 +248,6 @@ export default function AachariGeneral(props) {
         }) => (
           <View
             style={{flex: 1, justifyContent: 'center'}}>
-            {isLoading ? (
-              <ActivityIndicator size={38} color={'#0D59A9'} />
-            ) : (
               <ScrollView keyboardShouldPersistTaps="handled">
                 <View style={styles.topStyle}>
                   <KeyboardAvoidingView enabled>
@@ -425,7 +422,7 @@ export default function AachariGeneral(props) {
 
                     <Text style={styles.label}>Upload Image</Text>
                     <View style={styles.uploadImage}>
-                      {imageUrl === '' ? (
+                      {imageUrl === '' || imageUrl === undefined? (
                         <TouchableOpacity
                           name="image"
                           onPress={() => {
@@ -581,7 +578,6 @@ export default function AachariGeneral(props) {
                   </KeyboardAvoidingView>
                 </View>
               </ScrollView>
-            )}
           </View>
         )}
       </Formik>
@@ -656,6 +652,18 @@ export default function AachariGeneral(props) {
                 <Text style={{color: '#fff', fontWeight: 'bold'}}>Gallery</Text>
               </TouchableOpacity>
             </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={isLoading}
+        onRequestClose={() => setIsLoading(false)}>
+        <View style={styles.centeredView}>
+          <View style={styles.modalView}>
+            <ActivityIndicator size={30} color={'#0D59A9'} />
           </View>
         </View>
       </Modal>
@@ -804,6 +812,7 @@ const styles = StyleSheet.create({
   },
   eventImage: {
     marginTop: 5,
+    marginBottom:20,
     width: '100%',
     height: 150,
     alignSelf: 'center',
@@ -883,5 +892,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'gray',
     opacity: 0.9,
+  },
+  centeredView: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.8,
+  },
+  modalView: {
+    width: 80,
+    height: 80,
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
   },
 });

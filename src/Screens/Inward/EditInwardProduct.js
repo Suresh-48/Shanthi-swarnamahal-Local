@@ -318,6 +318,7 @@ export default function EditInwardProduct(props) {
 const styles = StyleSheet.create({
   mainView: {
     flex: 1,
+    backgroundColor:"#fff"
   },
   label: {
     fontWeight: '500',

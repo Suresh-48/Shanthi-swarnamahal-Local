@@ -135,7 +135,7 @@ export default function CreateInwardProduct({navigation}) {
       setOpenCreateModal(false);
       const data = res.data.productData;
       if (res?.data?.status == 'Created') {
-        navigation.navigate('inward_product_list');
+        navigation.navigate('product_inward_list');
         alert(res.data.message);
       } else {
         alert(res.data.message);

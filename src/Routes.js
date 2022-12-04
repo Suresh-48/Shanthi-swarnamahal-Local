@@ -303,7 +303,7 @@ function EditAttendanceTabRoot(props) {
 function ProductInwardTabRoot(props) {
   return (
     <Tab.Navigator
-      initialRouteName="product_inward_list"
+      initialRouteName="product_inward_details"
       screenOptions={{
         tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
         tabBarStyle: {backgroundColor: '#0D59A9'},
@@ -313,11 +313,11 @@ function ProductInwardTabRoot(props) {
         },
       }}>
       <Tab.Screen
-        name="inward_product_list"
+        name="product_inward_details"
         options={{
-          title: 'Products',
+          title: 'Edit Product',
         }}>
-        {() => <InwardProductList {...props} />}
+        {() => <EditInwardProduct {...props} />}
       </Tab.Screen>
 
       <Tab.Screen
@@ -633,7 +633,7 @@ function DrawerRoot(props) {
               </TouchableOpacity>
             ),
           }}
-          component={ProductInwardTabRoot}
+          component={InwardProductList}
         />
       ) : null}
 
@@ -926,18 +926,6 @@ function Routes() {
           component={CreateInwardProductBilling}
         />
         <Stack.Screen
-          name="product_inward_details"
-          options={{
-            title: 'Edit Product',
-            headerShown: true,
-            headerStyle: {
-              backgroundColor: '#0D59A9',
-            },
-            headerTintColor: '#fff',
-          }}
-          component={EditInwardProduct}
-        />
-        <Stack.Screen
           name="edit_product_inward_billing_details"
           options={{
             title: 'Edit Billing Details',
@@ -1059,7 +1047,18 @@ function Routes() {
           }}
           component={JewelStatusTabRoot}
         />
-
+        <Stack.Screen
+          name="inward_details"
+          options={{
+            title: 'Inward Products',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={ProductInwardTabRoot}
+        />
         <Stack.Screen
           name="create_outward_product"
           options={{

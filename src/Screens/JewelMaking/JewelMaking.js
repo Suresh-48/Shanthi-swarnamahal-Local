@@ -45,7 +45,7 @@ export default function JewelMaking(props) {
     setSelectedDeliveryDate(date);
     hideDeliveryDatePicker();
   };
-
+      
   //Assign Date
   const showAssignDatePicker = () => {
     setAssignDatePickerVisibility(true);
@@ -74,16 +74,16 @@ export default function JewelMaking(props) {
       .string()
       .typeError('Aachari is required')
       .required('Aachari is required'),
-    netRate: yup.string().required('Net Rate is required'),
+    // netRate: yup.string().required('Net Rate is required'),
     selectedDeliveryDate: yup.string().required('Delivery Date is required'),
     selectedAssignDate: yup.string().required('Work Assign Date is required'),
-    advancePurity: yup.string().required('Type of Purity is required'),
+    // advancePurity: yup.string().required('Type of Purity is required'),
     status: yup
       .string()
       .typeError('Status is required')
       .required('Status is required'),
     grossWeight: yup.string().required('Gross Weight is required'),
-    netWeight: yup.string().required('Net Weight is required'),
+    // netWeight: yup.string().required('Net Weight is required'),
   });
 
   const submit = (values, {resetForm}) => {

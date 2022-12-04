@@ -19,7 +19,6 @@ import Icon from 'react-native-vector-icons/FontAwesome';
 import {launchImageLibrary, launchCamera} from 'react-native-image-picker';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import moment from 'moment';
 import Api from '../../Api';
 
@@ -32,7 +31,6 @@ export default function EditInwardProductBillingDetails(props) {
   const [selectedDate, setSelectData] = useState(
     props.route.params.billing.date,
   );
-  const [productInwardData, setProductInwardData] = useState([]);
   const [imageUrl, setImageUrl] = useState(props.route.params.billing.imageUrl);
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
@@ -54,15 +52,6 @@ export default function EditInwardProductBillingDetails(props) {
     selectedDate: yup.string().required('Product Billing Date is required'),
     // image: imageUrl ? null : yup.string().required('Image is required'),
   });
-  const getInwardProducts = () => {
-    Api.get(`api/v1/product/list`).then(res => {
-      setProductInwardData(res.data.data);
-    });
-  };
-
-  useEffect(() => {
-    getInwardProducts();
-  }, []);
 
   //Date
   const showDatePicker = () => {
@@ -158,7 +147,7 @@ export default function EditInwardProductBillingDetails(props) {
   const submit = async values => {
     const userId = await AsyncStorage.getItem('userId');
     Api.put(`/api/v1/inward/product/billing/${billingId}`, {
-      productName: values.productName,
+      productName: productId,
       agencyName: values.agencyName,
       damageProduct: values.damageProduct,
       quantity: values.quantity,
@@ -202,38 +191,26 @@ export default function EditInwardProductBillingDetails(props) {
             touched,
             setFieldValue,
           }) => (
-            <View style={{flex: 1}}>
+            <View style={{flex: 1, paddingTop: 10}}>
               <ScrollView keyboardShouldPersistTaps="handled">
                 <KeyboardAvoidingView enabled>
-                  <View style={styles.productSection}>
-                    <Text style={styles.label}>Select Product</Text>
-                    <View style={styles.pickerSelectView}>
-                      <RNPickerSelect
-                        placeholder={{
-                          label: values.productName,
-                          value: productId,
-                        }}
-                        style={{placeholder: {color: 'black'}}}
-                        items={productInwardData.map(list => ({
-                          label: list?.productName,
-                          value: list?.id,
-                        }))}
-                        onValueChange={(itemValue, itemIndex) => {
-                          setFieldValue('productName', itemValue);
-                        }}
-                        disabled={true}
-                        name="productName"
-                        value={values.productName}
-                        useNativeAndroidPickerStyle={true}
-                      />
-                    </View>
-                    <Text
-                      type="error"
-                      style={styles.errorText}
-                      visible={errors.productName}>
-                      {touched.productName && errors.productName}
-                    </Text>
+                  <Text style={styles.label}>Product Name</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.textInputBoxStyleDis}
+                      placeholder="Product Name"
+                      name="productName"
+                      value={values.productName}
+                      onChangeText={handleChange('productName')}
+                      onBlur={handleBlur('productName')}
+                      editable={false}></TextInput>
                   </View>
+                  <Text
+                    type="error"
+                    style={styles.errorText}
+                    visible={errors.productName}>
+                    {touched.productName && errors.productName}
+                  </Text>
 
                   <Text style={styles.label}>Agency Name</Text>
                   <View style={styles.SectionStyle}>
@@ -345,7 +322,7 @@ export default function EditInwardProductBillingDetails(props) {
                             <Image
                               source={
                                 imagePreview
-                                  ?  imagePreview
+                                  ? imagePreview
                                   : imageUrl
                                   ? {uri: imageUrl}
                                   : require('../../Images/NoImg.png')
@@ -474,6 +451,17 @@ const styles = StyleSheet.create({
     height: 45,
     marginTop: 2,
   },
+  pickerSelectViewDis: {
+    width: '90%',
+    borderRadius: 5,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    height: 45,
+    marginTop: 2,
+    backgroundColor: '#dddddd',
+  },
   SectionStyle: {
     width: '100%',
     padding: 20,
@@ -511,7 +499,15 @@ const styles = StyleSheet.create({
     height: 45,
     padding: 10,
   },
-
+  textInputBoxStyleDis: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    backgroundColor: '#dddddd',
+    color: 'black',
+  },
   productSection: {
     marginTop: '10%',
     width: '100%',

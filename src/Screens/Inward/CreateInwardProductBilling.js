@@ -19,15 +19,16 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
-import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import {launchImageLibrary, launchCamera} from 'react-native-image-picker';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import Api from '../../Api';
 
-export default function CreateInwardProduct({navigation}) {
+export default function CreateInwardProduct(props) {
+  const [productDetail, setProducDetail] = useState(
+    props.route.params.productDetail.product,
+  );
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [selectedDate, setSelectedDate] = useState('');
-  const [productInwardData, setProductInwardData] = useState([]);
   const [imageUrl, setImageUrl] = useState('');
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
@@ -50,16 +51,6 @@ export default function CreateInwardProduct({navigation}) {
     selectedDate: yup.string().required('Product Billing Date is required'),
   });
 
-  const getInwardProducts = () => {
-    Api.get(`api/v1/product/list`).then(res => {
-      setProductInwardData(res.data.data);
-    });
-  };
-
-  useEffect(() => {
-    getInwardProducts();
-  }, []);
-
   //Date
   const showDatePicker = () => {
     setDatePickerVisibility(true);
@@ -78,7 +69,7 @@ export default function CreateInwardProduct({navigation}) {
     const userId = await AsyncStorage.getItem('userId');
 
     Api.post('api/v1/inward/product/billing/create', {
-      productName: values.productName,
+      productName: productDetail._id,
       agencyName: values.agencyName,
       damageProduct: values.damageProduct,
       quantity: values.quantity,
@@ -89,7 +80,7 @@ export default function CreateInwardProduct({navigation}) {
     }).then(res => {
       setOpenCreateModal(false);
       if (res?.data?.status == 'Created') {
-        navigation.navigate('inward_product_billing_list');
+        props.navigation.navigate('inward_product_billing_list');
         alert(res.data.message);
       } else {
         alert(res.data.message);
@@ -106,7 +97,7 @@ export default function CreateInwardProduct({navigation}) {
       maxHeight: 1000,
       quality: 1,
       includeBase64: true,
-  };
+    };
     launchImageLibrary(options, response => {
       if (response.didCancel) {
         null;
@@ -178,7 +169,7 @@ export default function CreateInwardProduct({navigation}) {
     <View style={styles.mainView}>
       <Formik
         initialValues={{
-          productName: '',
+          productName: productDetail.productName,
           agencyName: '',
           damageProduct: '',
           quantity: '',
@@ -201,27 +192,16 @@ export default function CreateInwardProduct({navigation}) {
             <ScrollView keyboardShouldPersistTaps="handled">
               <View style={styles.topStyle}>
                 <KeyboardAvoidingView enabled>
-                  <View style={styles.productSection}>
-                    <Text style={styles.label}>Select Product</Text>
-                    <View style={styles.pickerSelectView}>
-                      <RNPickerSelect
-                        placeholder={{
-                          label: 'Select Product',
-                          value: null,
-                          color: 'gray',
-                        }}
-                        style={{placeholder: {color: 'gray'}}}
-                        items={productInwardData?.map(list => ({
-                          label: list?.productName,
-                          value: list?.id,
-                        }))}
-                        onValueChange={(itemValue, itemIndex) => {
-                          setFieldValue('productName', itemValue);
-                        }}
+                    <Text style={styles.label}>Product Name</Text>
+                    <View style={styles.SectionStyle}>
+                      <TextInput
+                        style={styles.textInputBoxStyleDis}
+                        placeholder="Product Name"
                         name="productName"
-                        useNativeAndroidPickerStyle={true}
                         value={values.productName}
-                      />
+                        onChangeText={handleChange('productName')}
+                        onBlur={handleBlur('productName')}
+                        editable={false}></TextInput>
                     </View>
                     <Text
                       type="error"
@@ -229,7 +209,6 @@ export default function CreateInwardProduct({navigation}) {
                       visible={errors.productName}>
                       {touched.productName && errors.productName}
                     </Text>
-                  </View>
 
                   <Text style={styles.label}>Agency Name</Text>
                   <View style={styles.SectionStyle}>
@@ -483,7 +462,15 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
     alignItems: 'flex-end',
   },
-
+  textInputBoxStyleDis: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    backgroundColor: '#dddddd',
+    color: 'black',
+  },
   createButton: {
     backgroundColor: '#0D59A9',
     width: '100%',

@@ -227,6 +227,7 @@ const styles = StyleSheet.create({
   renderCard: {
     flex: 1,
     margin: 15,
+    marginTop:0,
     height: 150,
     elevation: 7,
     borderRadius: 10,
@@ -235,6 +236,7 @@ const styles = StyleSheet.create({
   invisibleCard: {
     flex: 1,
     margin: 15,
+    marginTop:0,
     height: 150,
     backgroundColor: 'transparent',
   },

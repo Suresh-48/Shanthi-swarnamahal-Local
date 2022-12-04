@@ -10,6 +10,7 @@ import {
   Image,
   TextInput,
   ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
@@ -20,6 +21,7 @@ export default function ProductOutwardList({navigation}) {
   const [outwardProductData, setOutwardProductData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
   const isFocused = useIsFocused();
 
@@ -37,6 +39,7 @@ export default function ProductOutwardList({navigation}) {
       setProductData(res.data.data);
       setOutwardProductData(res.data.data);
       setIsLoading(false);
+      setRefreshing(false);
     });
   };
 
@@ -75,7 +78,18 @@ export default function ProductOutwardList({navigation}) {
           </View>
           <ScrollView
             keyboardShouldPersistTaps="handled"
-            contentContainerStyle={styles.scrollStyle}>
+            contentContainerStyle={styles.scrollStyle}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={() => {
+                  setRefreshing(true);
+                  getOutwardProductList();
+                }}
+                colors={['#0D59A9']}
+                progressBackgroundColor="#fff"
+              />
+            }>
             <View style={styles.ContainerExplore}>
               <KeyboardAvoidingView enabled>
                 {productListData?.length > 0 ? (

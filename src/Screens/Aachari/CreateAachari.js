@@ -75,20 +75,20 @@ export default function CreateAachari(props) {
         'Confirm Password Should contain Uppercase, Lowercase, Numbers and Special Characters',
       )
       .required('Confirm Password is required'),
-    jobTitle: yup.string().required('Job Title is required'),
-    address: yup.string().required('Address is required'),
-    aadhar: yup
-      .string()
-      .matches(phoneRegExp, 'Enter Valid Aadhar Number')
-      .required('Aadhar Number is required'),
-    image: imageUrl ? null : yup.string().required('Image is required'),
-    panCard: yup
-      .string()
-      .matches(regexPancard, 'Enter Valid Pan Number')
-      .nullable(),
-    gst: yup.string().required('GST Number is required'),
-    tan: yup.string().required('TAN Number is required'),
-    seal: yup.string().required('Seal is required'),
+    // jobTitle: yup.string().required('Job Title is required'),
+    // address: yup.string().required('Address is required'),
+    // aadhar: yup
+    //   .string()
+    //   .matches(phoneRegExp, 'Enter Valid Aadhar Number')
+    //   .required('Aadhar Number is required'),
+    // image: imageUrl ? null : yup.string().required('Image is required'),
+    // panCard: yup
+    //   .string()
+    //   .matches(regexPancard, 'Enter Valid Pan Number')
+    //   .nullable(),
+    // gst: yup.string().required('GST Number is required'),
+    // tan: yup.string().required('TAN Number is required'),
+    // seal: yup.string().required('Seal is required'),
   });
 
   const passwordVisibility = () => {

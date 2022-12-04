@@ -16,7 +16,8 @@ import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 
-export default function InwardProductBillingList({navigation}) {
+export default function InwardProductBillingList(props) {
+  const [productDetail, setProducDetail] = useState(props.route.params.product);
   const [productBillingData, setProductBillingData] = useState([]);
   const [billingData, setBillingData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
@@ -27,15 +28,16 @@ export default function InwardProductBillingList({navigation}) {
 
   useEffect(() => {
     if (isFocused) {
-      getProductBillingData();
+      getIndividualProductBilling();
     }
     return () => {
       setIsLoading(true);
     };
   }, [isFocused]);
 
-  const getProductBillingData = () => {
-    Api.get('/api/v1/inward/product/billing/list').then(res => {
+  const getIndividualProductBilling = () => {
+    const id = productDetail._id;
+    Api.get(`/api/v1/inward/product/billing/individual/${id}`).then(res => {
       setProductBillingData(res?.data?.data);
       setBillingData(res?.data?.data);
       setIsLoading(false);
@@ -66,7 +68,9 @@ export default function InwardProductBillingList({navigation}) {
             <View style={styles.editSectionStyle}>
               <TouchableOpacity
                 onPress={() =>
-                  navigation.navigate('create_inward_product_billing')
+                  props.navigation.navigate('create_inward_product_billing', {
+                    productDetail: productDetail,
+                  })
                 }
                 style={styles.editButton}>
                 <Text style={styles.createButtonText}>Create</Text>
@@ -93,7 +97,7 @@ export default function InwardProductBillingList({navigation}) {
                 refreshing={refreshing}
                 onRefresh={() => {
                   setRefreshing(true);
-                  getProductBillingData();
+                  getIndividualProductBilling();
                 }}
                 colors={['#0D59A9']}
                 progressBackgroundColor="#fff"
@@ -108,7 +112,7 @@ export default function InwardProductBillingList({navigation}) {
                       <View style={styles.cardAlign}>
                         <TouchableOpacity
                           onPress={() =>
-                            navigation.navigate(
+                            props.navigation.navigate(
                               'edit_product_inward_billing_details',
                               {
                                 billing: item.value,
@@ -154,7 +158,6 @@ export default function InwardProductBillingList({navigation}) {
 
                             <View
                               style={{flexDirection: 'row', paddingRight: 10}}>
-                              <Text style={styles.cardRightText}></Text>
                               <Text style={styles.cardLeftText}>Quantity</Text>
                               <Text style={styles.colonStyle}>:</Text>
                               <Text style={styles.cardRightText}>
@@ -169,7 +172,7 @@ export default function InwardProductBillingList({navigation}) {
                 ) : (
                   <View style={styles.noContentView}>
                     <Text style={styles.noCOntentText}>
-                      Outward Billings Yet To Be Created...!
+                      Billings Yet To Be Created...!
                     </Text>
                   </View>
                 )}
