@@ -7,14 +7,20 @@ import {
   TouchableOpacity,
   View,
   FlatList,
+  BackHandler,
+  Alert,
+  Platform,
+  Modal,
 } from 'react-native';
 import Box from 'react-native-vector-icons/FontAwesome5';
 import Document from 'react-native-vector-icons/FontAwesome';
 import Api from '../../Api';
+import {useNavigationState} from '@react-navigation/native';
 
 export default function HomeScreen({navigation}) {
   const [userRole, setUserRole] = useState('');
   const [employeeData, setEmployeeData] = useState([]);
+  const [openLogoutModal, setOpenLogoutModal] = useState(false);
 
   const dataList =
     userRole === 'employee' ||
@@ -175,10 +181,25 @@ export default function HomeScreen({navigation}) {
     const userRole = await AsyncStorage.getItem('role');
     setUserRole(userRole);
   };
+
+  //index to get index of home screen when index == 0 in navigation stack
+  const index = useNavigationState(state => state.index);
+
+  const backAction = () => {
+    setOpenLogoutModal(true);
+    return true;
+  };
+
   useEffect(() => {
     getUserData();
     getUserRole();
-  }, []);
+    // if index==0 this is initial screen 'Home Screen'
+    if (index == 0) {
+      BackHandler.addEventListener('hardwareBackPress', backAction);
+      return () =>
+        BackHandler.removeEventListener('hardwareBackPress', backAction);
+    }
+  }, [index]);
 
   return (
     <View style={styles.mainView}>
@@ -194,6 +215,51 @@ export default function HomeScreen({navigation}) {
           numColumns={numColumns}
         />
       </View>
+      <Modal animationType="fade" transparent={true} visible={openLogoutModal}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <Text style={{color: 'black', fontSize: 18, fontWeight: 'bold'}}>
+              Are you sure want to "Exit" ?
+            </Text>
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: 'gray',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginRight: 10,
+                  marginBottom: 0,
+                }}
+                onPress={() => {
+                  setOpenLogoutModal(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#D22B2B',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginLeft: 10,
+                  marginBottom: 0,
+                }}
+                onPress={() => {
+                  BackHandler.exitApp();
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>ok</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -227,7 +293,7 @@ const styles = StyleSheet.create({
   renderCard: {
     flex: 1,
     margin: 15,
-    marginTop:0,
+    marginTop: 0,
     height: 150,
     elevation: 7,
     borderRadius: 10,
@@ -236,7 +302,7 @@ const styles = StyleSheet.create({
   invisibleCard: {
     flex: 1,
     margin: 15,
-    marginTop:0,
+    marginTop: 0,
     height: 150,
     backgroundColor: 'transparent',
   },
@@ -252,5 +318,30 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: 'transparent',
+  },
+  modalViewAudio: {
+    width: 300,
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
   },
 });

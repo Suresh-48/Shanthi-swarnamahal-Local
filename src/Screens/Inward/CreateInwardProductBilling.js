@@ -27,6 +27,8 @@ export default function CreateInwardProduct(props) {
   const [productDetail, setProducDetail] = useState(
     props.route.params.productDetail.product,
   );
+
+  console.log('productDetail', productDetail)
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [selectedDate, setSelectedDate] = useState('');
   const [imageUrl, setImageUrl] = useState('');
@@ -169,7 +171,7 @@ export default function CreateInwardProduct(props) {
     <View style={styles.mainView}>
       <Formik
         initialValues={{
-          productName: productDetail.productName,
+          productName: productDetail?.productName,
           agencyName: '',
           damageProduct: '',
           quantity: '',

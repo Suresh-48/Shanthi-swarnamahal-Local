@@ -46,9 +46,9 @@ export default function AttendanceReports() {
   const header = [
     'Emp.ID',
     'Name',
-    'W D',
-    'L D',
-    'Per',
+    'WD',
+    'LD',
+    'Pre',
     'Ab',
   ];
 

@@ -235,7 +235,7 @@ export default function RequestedDesign(props) {
     });
 
     await fetch(
-      `https://shanthi-jewellers.herokuapp.com/api/v1/jewel/request/design/audio/upload/${requestDesignId}`,
+      `https://shanthi-backend.vercel.app/api/v1/jewel/request/design/audio/upload/${requestDesignId}`,
       {
         method: 'post',
         body: data,
