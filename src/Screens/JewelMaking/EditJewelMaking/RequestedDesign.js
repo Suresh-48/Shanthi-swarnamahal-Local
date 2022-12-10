@@ -228,14 +228,14 @@ export default function RequestedDesign(props) {
     const data = new FormData();
     data.append('requestDesignId', requestDesignId);
     data.append('fileUpload', {
-      name: 'audio',
+      name: 'audio.mp3',
       type: 'audio/mpeg',
       uri: audioResult,
       requestDesignId: requestDesignId,
     });
 
     await fetch(
-      `https://shanthi-backend.vercel.app/api/v1/jewel/request/design/audio/upload/${requestDesignId}`,
+      `https://shanthi-swarna-mahal-i8616spn3-poovarasan7755.vercel.app/api/v1/jewel/request/design/audio/upload/${requestDesignId}`,
       {
         method: 'post',
         body: data,
