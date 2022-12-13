@@ -29,7 +29,8 @@ export default function EmployeeList({navigation}) {
 
   const isFocused = useIsFocused();
 
-  const getEmployeeData = values => {
+  const getEmployeeData = async (values) => {
+    const userRole = await AsyncStorage.getItem('role');
     Api.get(`api/v1/user/employee/list`, {
       params: {
         role: userRole,
@@ -89,8 +90,8 @@ export default function EmployeeList({navigation}) {
 
   const getUserRole = async () => {
     const userRole = await AsyncStorage.getItem('role');
-    userRole === 'employee' ? getUserData() : getEmployeeData();
     setUserRole(userRole);
+    userRole === 'employee' ? getUserData() : getEmployeeData();
   };
 
   useEffect(() => {

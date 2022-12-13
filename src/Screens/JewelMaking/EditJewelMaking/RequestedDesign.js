@@ -10,6 +10,7 @@ import {
   Platform,
   PermissionsAndroid,
   ActivityIndicator,
+  Pressable
 } from 'react-native';
 import {HelperText, TextInput as Input} from 'react-native-paper';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
@@ -61,6 +62,8 @@ export default function RequestedDesign(props) {
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
   const [remarks, setRemarks] = useState('');
   const [remarksIndex, setRemarksIndex] = useState('');
+  const [openRemarks, setOpenRemarks] = useState(false);
+  const [remarksDetails, setRemarksDetails] = useState('');
 
   const isFocused = useIsFocused();
 
@@ -416,30 +419,38 @@ export default function RequestedDesign(props) {
                 <View style={{padding: 20}}>
                   <Text style={styles.label}>Remarks</Text>
                   <View style={styles.createSectionStyle}>
-                    <Input
-                      name="remarks"
-                      onChangeText={e => {
-                        setRemarks(e);
-                        setRemarksIndex(index);
+                    <Pressable
+                      onPress={() => {
+                        setOpenRemarks(role === 'aachari' ? true : false);
+                        setRemarksDetails(list?.remarks);
                       }}
-                      value={
-                        remarksIndex === index
-                          ? remarks
-                          : list.remarks
-                          ? list.remarks
-                          : ''
-                      }
-                      multiline
-                      numberOfLines={5}
-                      underlineColor="transparent"
-                      style={styles.addressTextInput}
-                      placeholder="Remarks"
-                      placeholderTextColor="gray"
-                      theme={{
-                        roundness: 5,
-                        colors: 'black',
-                      }}
-                    />
+                      style={{width: '82%'}}>
+                      <Input
+                        name="remarks"
+                        onChangeText={e => {
+                          setRemarks(e);
+                          setRemarksIndex(index);
+                        }}
+                        value={
+                          remarksIndex === index
+                            ? remarks
+                            : list.remarks
+                            ? list.remarks
+                            : ''
+                        }
+                        multiline
+                        numberOfLines={5}
+                        underlineColor="transparent"
+                        style={styles.addressTextInput}
+                        placeholder="Remarks"
+                        placeholderTextColor="gray"
+                        theme={{
+                          roundness: 5,
+                          colors: 'black',
+                        }}
+                        disabled={role === 'aachari' ? true : false}
+                      />
+                    </Pressable>
                     {role === 'admin' || role === 'super_admin' ? (
                       <View
                         style={{
@@ -461,9 +472,6 @@ export default function RequestedDesign(props) {
                 </View>
 
                 <View style={styles.imageNameAndRemoveButton}>
-                  {/* <Text name="image" style={styles.imageNameText}>
-                    {list.name}
-                  </Text> */}
                   {role === 'admin' || role === 'super_admin' ? (
                     <View
                       style={{
@@ -847,6 +855,32 @@ export default function RequestedDesign(props) {
                 <Text style={{color: '#fff', fontWeight: 'bold'}}>Gallery</Text>
               </TouchableOpacity>
             </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal animationType="slide" transparent={true} visible={openRemarks}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <ScrollView>
+              <Text style={{color: 'black', fontSize: 16}}>
+                {remarksDetails ? remarksDetails : '_'}
+              </Text>
+            </ScrollView>
+            <TouchableOpacity
+              style={{
+                width: 80,
+                height: 40,
+                backgroundColor: '#0D59A9',
+                margin: 20,
+                marginBottom: 0,
+                borderRadius: 5,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+              onPress={() => setOpenRemarks(false)}>
+              <Text style={{color: '#fff', fontWeight: 'bold'}}>Ok</Text>
+            </TouchableOpacity>
           </View>
         </View>
       </Modal>

@@ -36,7 +36,7 @@ export default function EmployeeReport() {
     ];
   });
 
-  const tableData = `  <html>
+  const tableData = `<html>
   <head>
     <style>
       body {
