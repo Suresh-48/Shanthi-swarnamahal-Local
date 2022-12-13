@@ -235,7 +235,7 @@ export default function RequestedDesign(props) {
     });
 
     await fetch(
-      `https://shanthi-swarna-mahal-i8616spn3-poovarasan7755.vercel.app/api/v1/jewel/request/design/audio/upload/${requestDesignId}`,
+      `https://shanthidb.onrender.com/api/v1/jewel/request/design/audio/upload/${requestDesignId}`,
       {
         method: 'post',
         body: data,

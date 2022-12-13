@@ -234,7 +234,7 @@ export default function CompletedDesign(props) {
     });
 
     await fetch(
-      `https://shanthi-swarna-mahal-i8616spn3-poovarasan7755.vercel.app/api/v1/jewel/complete/design/audio/upload/${completeDesignId}`,
+      `https://shanthidb.onrender.com/api/v1/jewel/complete/design/audio/upload/${completeDesignId}`,
       {
         method: 'post',
         body: data,
