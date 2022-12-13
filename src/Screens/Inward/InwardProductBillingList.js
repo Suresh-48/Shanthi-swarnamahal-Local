@@ -10,33 +10,38 @@ import {
   Image,
   TextInput,
   ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 
-export default function InwardProductBillingList({navigation}) {
+export default function InwardProductBillingList(props) {
+  const [productDetail, setProducDetail] = useState(props.route.params.product);
   const [productBillingData, setProductBillingData] = useState([]);
   const [billingData, setBillingData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
   const isFocused = useIsFocused();
 
   useEffect(() => {
     if (isFocused) {
-      getProductBillingData();
+      getIndividualProductBilling();
     }
     return () => {
       setIsLoading(true);
     };
   }, [isFocused]);
 
-  const getProductBillingData = () => {
-    Api.get('/api/v1/inward/product/billing/list').then(res => {
+  const getIndividualProductBilling = () => {
+    const id = productDetail._id;
+    Api.get(`/api/v1/inward/product/billing/individual/${id}`).then(res => {
       setProductBillingData(res?.data?.data);
       setBillingData(res?.data?.data);
       setIsLoading(false);
+      setRefreshing(false);
     });
   };
 
@@ -58,14 +63,14 @@ export default function InwardProductBillingList({navigation}) {
       {isLoading ? (
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.scrollStyle}>
+        <View style={{flex: 1}}>
           <View style={styles.topMain}>
             <View style={styles.editSectionStyle}>
               <TouchableOpacity
                 onPress={() =>
-                  navigation.navigate('create_inward_product_billing')
+                  props.navigation.navigate('create_inward_product_billing', {
+                    productDetail: productDetail,
+                  })
                 }
                 style={styles.editButton}>
                 <Text style={styles.createButtonText}>Create</Text>
@@ -84,75 +89,97 @@ export default function InwardProductBillingList({navigation}) {
               />
             </View>
           </View>
-          <View style={styles.ContainerExplore}>
-            <KeyboardAvoidingView enabled>
-            {productBilling?.length > 0 ? (
-              <FlatList
-                data={productBilling}
-                renderItem={({item}) => (
-                  <View style={styles.cardAlign}>
-                    <TouchableOpacity
-                      onPress={() =>
-                        navigation.navigate(
-                          'edit_product_inward_billing_details',
-                          {
-                            billing: item.value,
-                          },
-                        )
-                      }
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        alignContent: 'center',
-                        borderRadius: 5,
-                      }}>
-                      <View style={styles.imageCard}>
-                        <Image
-                          source={{uri: item.value.imageUrl}}
-                          style={styles.imageView}
-                        />
-                      </View>
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.scrollStyle}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={() => {
+                  setRefreshing(true);
+                  getIndividualProductBilling();
+                }}
+                colors={['#0D59A9']}
+                progressBackgroundColor="#fff"
+              />
+            }>
+            <View style={styles.ContainerExplore}>
+              <KeyboardAvoidingView enabled>
+                {productBilling?.length > 0 ? (
+                  <FlatList
+                    data={productBilling}
+                    renderItem={({item}) => (
+                      <View style={styles.cardAlign}>
+                        <TouchableOpacity
+                          onPress={() =>
+                            props.navigation.navigate(
+                              'edit_product_inward_billing_details',
+                              {
+                                billing: item.value,
+                              },
+                            )
+                          }
+                          style={{
+                            width: '100%',
+                            height: '100%',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            alignContent: 'center',
+                            borderRadius: 5,
+                          }}>
+                          <View style={styles.imageCard}>
+                            <Image
+                              source={
+                                item?.value.imageUrl
+                                  ? {uri: item.value.imageUrl}
+                                  : require('../../Images/NoImg.png')
+                              }
+                              style={styles.imageView}
+                            />
+                          </View>
 
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          width: '100%',
-                          justifyContent: 'space-between',
-                          margin: 1,
-                        }}>
-                        <View style={{flexDirection: 'row', paddingLeft: 10}}>
-                          <Text style={styles.cardLeftText}>Product Name</Text>
-                          <Text style={styles.colonStyle}>:</Text>
-                          <Text style={styles.cardRightText}>
-                            {item.value.productId.productName}
-                          </Text>
-                        </View>
+                          <View
+                            style={{
+                              flexDirection: 'row',
+                              width: '100%',
+                              justifyContent: 'space-between',
+                              margin: 1,
+                            }}>
+                            <View
+                              style={{flexDirection: 'row', paddingLeft: 10}}>
+                              <Text style={styles.cardLeftText}>
+                                Product Name
+                              </Text>
+                              <Text style={styles.colonStyle}>:</Text>
+                              <Text style={styles.cardRightText}>
+                                {item.value.productId.productName}
+                              </Text>
+                            </View>
 
-                        <View style={{flexDirection: 'row', paddingRight: 10}}>
-                          <Text style={styles.cardRightText}></Text>
-                          <Text style={styles.cardLeftText}>Quantity</Text>
-                          <Text style={styles.colonStyle}>:</Text>
-                          <Text style={styles.cardRightText}>
-                            {item.value.quantity}
-                          </Text>
-                        </View>
+                            <View
+                              style={{flexDirection: 'row', paddingRight: 10}}>
+                              <Text style={styles.cardLeftText}>Quantity</Text>
+                              <Text style={styles.colonStyle}>:</Text>
+                              <Text style={styles.cardRightText}>
+                                {item.value.quantity}
+                              </Text>
+                            </View>
+                          </View>
+                        </TouchableOpacity>
                       </View>
-                    </TouchableOpacity>
+                    )}
+                  />
+                ) : (
+                  <View style={styles.noContentView}>
+                    <Text style={styles.noCOntentText}>
+                      Billings Yet To Be Created...!
+                    </Text>
                   </View>
                 )}
-              />
-              ) : (
-                <View style={styles.noContentView}>
-                  <Text style={styles.noCOntentText}>
-                    Outward Billings Yet To Be Created...!
-                  </Text>
-                </View>
-              )}
-            </KeyboardAvoidingView>
-          </View>
-        </ScrollView>
+              </KeyboardAvoidingView>
+            </View>
+          </ScrollView>
+        </View>
       )}
     </View>
   );
@@ -168,7 +195,11 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 10,
     paddingTop: 5,
-    paddingBottom:0,
+    paddingBottom: 0,
+  },
+  scrollStyle: {
+    justifyContent: 'center',
+    alignContent: 'center',
   },
   topMain: {
     padding: 20,
@@ -178,11 +209,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     width: '100%',
   },
-  scrollStyle: {
-    flex: 1,
-    justifyContent: 'center',
-    alignContent: 'center',
-  },
+
   CardText: {
     color: '#000000',
     padding: 2,

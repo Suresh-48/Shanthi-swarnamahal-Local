@@ -10,6 +10,7 @@ import {
   Image,
   Modal,
   PermissionsAndroid,
+  ActivityIndicator,
 } from 'react-native';
 import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
 import {Formik, Form} from 'formik';
@@ -44,6 +45,7 @@ export default function EmployeeGeneral(props) {
   const [userRole, setUserRole] = useState('');
   const [alertModalOpen, setAlertModalOpen] = useState(false);
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const phoneRegExp =
     /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
@@ -78,7 +80,7 @@ export default function EmployeeGeneral(props) {
         'Password Should Contain Uppercase, Lowercase, Numbers and Special Characters',
       )
       .min(8, 'Password Required Minimum 8 Characters')
-      .required('Password is required'),
+      .nullable(),
     // confirmPassword: yup
     //   .string()
     //   .oneOf([yup.ref('password'), null], 'Passwords must match')
@@ -88,7 +90,7 @@ export default function EmployeeGeneral(props) {
     //   )
     //   .required('Confirm Password Is Required'),
     jobTitle: yup.string().required('Job Title is required'),
-    department: yup.string().required('Department is required'),
+    department: yup.string().nullable(),
     address: yup.string().required('Address is required'),
     image: imageUrl
       ? null
@@ -155,11 +157,11 @@ export default function EmployeeGeneral(props) {
       storageOptions: {
         path: 'images',
       },
-      maxWidth: 500,
-      maxHeight: 500,
-      quality: 1.5,
+      maxWidth: 1000,
+      maxHeight: 1000,
+      quality: 0.8,
       includeBase64: true,
-    };
+};
     launchImageLibrary(options, response => {
       if (response.didCancel) {
         null;
@@ -171,11 +173,6 @@ export default function EmployeeGeneral(props) {
         setImagePreview(imagePreview);
         setImageUrl(source);
         setImageType(response.assets[0].type);
-        Api.put('/api/v1/user/image/upload', {
-          employeeId: employeeId,
-          image: source,
-          imageType: response.assets[0].type,
-        });
       }
     });
   };
@@ -209,9 +206,9 @@ export default function EmployeeGeneral(props) {
         storageOptions: {
           path: 'images',
         },
-        maxWidth: 500,
-        maxHeight: 500,
-        quality: 1.5,
+        maxWidth: 1000,
+        maxHeight: 1000,
+        quality: 0.8,
         includeBase64: true,
       };
       launchCamera(options, response => {
@@ -225,11 +222,6 @@ export default function EmployeeGeneral(props) {
           setImagePreview(imagePreview);
           setImageUrl(source);
           setImageType(response.assets[0].type);
-          Api.put('/api/v1/user/image/upload', {
-            employeeId: employeeId,
-            image: source,
-            imageType: response.assets[0].type,
-          });
         }
       });
     } else {
@@ -238,8 +230,10 @@ export default function EmployeeGeneral(props) {
   };
 
   const submit = values => {
+    setIsLoading(true);
     const userId = employeeId;
     if (values.phoneNumber === values.alterNativeNumber) {
+      setIsLoading(false);
       setAlertModalOpen(true);
     } else {
       Api.put(`api/v1/user/${userId}`, {
@@ -266,7 +260,10 @@ export default function EmployeeGeneral(props) {
         relievingDate: relievingDate
           ? relievingDate
           : employeeDetails.relievingDate,
+        image: imageUrl,
+        imageType: imageType,
       }).then(res => {
+        setIsLoading(false);
         alert(res?.data?.message);
       });
     }
@@ -322,646 +319,646 @@ export default function EmployeeGeneral(props) {
           setFieldValue,
           touched,
         }) => (
-          <View style={{}}>
-            <ScrollView keyboardShouldPersistTaps="handled">
-              <View style={styles.topStyle}>
-                <KeyboardAvoidingView enabled>
-                  <Text style={styles.label}>Name</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={
-                        userRole === 'employee'
-                          ? styles.inputStyleDis
-                          : styles.inputStyle
-                      }
-                      placeholder="Name"
-                      name="name"
-                      onChangeText={handleChange('name')}
-                      onBlur={handleBlur('name')}
-                      value={values.name}
-                      editable={userRole === 'employee' ? false : true}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.name}
-                    style={styles.errorText}>
-                    {touched.name && errors.name}
-                  </HelperText>
-
-                  <Text style={styles.label}>Employee ID</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={
-                        userRole === 'employee'
-                          ? styles.inputStyleDis
-                          : styles.inputStyle
-                      }
-                      placeholder="Employee ID"
-                      name="employeeId"
-                      onChangeText={handleChange('employeeId')}
-                      onBlur={handleBlur('employeeId')}
-                      value={values.employeeId}
-                      editable={false}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.employeeId}
-                    style={styles.errorText}>
-                    {touched.employeeId && errors.employeeId}
-                  </HelperText>
-
-                  <Text style={styles.label}>Email</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={
-                        userRole === 'employee'
-                          ? styles.inputStyleDis
-                          : styles.inputStyle
-                      }
-                      placeholder="Email"
-                      name="email"
-                      onChangeText={handleChange('email')}
-                      onBlur={handleBlur('email')}
-                      value={values.email}
-                      editable={userRole === 'employee' ? false : true}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.email}
-                    style={styles.errorText}>
-                    {touched.email && errors.email}
-                  </HelperText>
-
-                  <Text style={styles.label}>Gender</Text>
-                  <View
-                    style={
-                      userRole === 'employee'
-                        ? styles.pickerSelectViewDis
-                        : styles.pickerSelectView
-                    }>
-                    <RNPickerSelect
-                      placeholder={{
-                        label: 'Male',
-                        value: 'Male',
-                      }}
-                      style={{placeholder: {color: 'black'}}}
-                      items={[{label: 'Female', value: 'Female'}]}
-                      onValueChange={(itemValue, itemIndex) => {
-                        setFieldValue('gender', itemValue);
-                      }}
-                      name="gender"
-                      value={values.gender}
-                      useNativeAndroidPickerStyle={true}
-                      disabled={userRole === 'employee' ? true : false}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.gender}
-                    style={styles.errorText}>
-                    {touched.gender && errors.gender}
-                  </HelperText>
-                  <Text style={styles.label}>Phone Number</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={
-                        userRole === 'employee'
-                          ? styles.inputStyleDis
-                          : styles.inputStyle
-                      }
-                      placeholder="Phone Number"
-                      name="phoneNumber"
-                      onChangeText={handleChange('phoneNumber')}
-                      onBlur={handleBlur('phoneNumber')}
-                      value={values.phoneNumber}
-                      keyboardType="numeric"
-                      maxLength={10}
-                      editable={userRole === 'employee' ? false : true}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.phoneNumber}
-                    style={styles.errorText}>
-                    {touched.phoneNumber && errors.phoneNumber}
-                  </HelperText>
-
-                  <Text style={styles.label}>Alternative Phone Number</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={
-                        userRole === 'employee'
-                          ? styles.inputStyleDis
-                          : styles.inputStyle
-                      }
-                      placeholder="Alternative Phone Number"
-                      name="alterNativeNumber"
-                      onChangeText={handleChange('alterNativeNumber')}
-                      onBlur={handleBlur('alterNativeNumber')}
-                      value={values.alterNativeNumber}
-                      keyboardType="numeric"
-                      maxLength={10}
-                      editable={userRole === 'employee' ? false : true}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.alterNativeNumber}
-                    style={styles.errorText}>
-                    {touched.alterNativeNumber && errors.alterNativeNumber}
-                  </HelperText>
-
-                  <Text style={styles.label}>Password</Text>
-                  <View
-                    style={
-                      userRole === 'employee'
-                        ? styles.passwordSectionDis
-                        : styles.passwordSection
-                    }>
-                    <TextInput
-                      style={styles.passwordText}
-                      name="password"
-                      value={values.password}
-                      placeholder="Password"
-                      secureTextEntry={passwordShown ? false : true}
-                      onChangeText={handleChange('password')}
-                      onBlur={handleBlur('password')}
-                      editable={userRole === 'employee' ? false : true}
-                    />
-                    <EyeIcon
-                      name={passwordShown ? 'eye-slash' : 'eye'}
-                      size={22}
-                      color={'black'}
-                      onPress={() => passwordVisibility()}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.password}
-                    style={styles.errorText}>
-                    {touched.password && errors.password}
-                  </HelperText>
-
-                  <Text style={styles.label}>Job Title</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={
-                        userRole === 'employee'
-                          ? styles.inputStyleDis
-                          : styles.inputStyle
-                      }
-                      placeholder="Job Title"
-                      name="jobTitle"
-                      onChangeText={handleChange('jobTitle')}
-                      onBlur={handleBlur('jobTitle')}
-                      value={values.jobTitle}
-                      editable={userRole === 'employee' ? false : true}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.jobTitle}
-                    style={styles.errorText}>
-                    {touched.jobTitle && errors.jobTitle}
-                  </HelperText>
-
-                  <Text style={styles.label}>Department</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={
-                        userRole === 'employee'
-                          ? styles.inputStyleDis
-                          : styles.inputStyle
-                      }
-                      placeholder="Department"
-                      name="department"
-                      onChangeText={handleChange('department')}
-                      onBlur={handleBlur('department')}
-                      value={values.department}
-                      editable={userRole === 'employee' ? false : true}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.department}
-                    style={styles.errorText}>
-                    {touched.department && errors.department}
-                  </HelperText>
-
-                  <Text style={styles.addressLabel}>Address</Text>
-                  <View style={styles.SectionStyle}>
-                    <Input
-                      name="address"
-                      onChangeText={handleChange('address')}
-                      onBlur={handleBlur('address')}
-                      value={values.address}
-                      mode="outlined"
-                      multiline
-                      numberOfLines={5}
-                      underlineColor="transparent"
-                      style={
-                        userRole === 'employee'
-                          ? styles.addressTextInputDis
-                          : styles.addressTextInput
-                      }
-                      placeholder="Address"
-                      placeholderTextColor="gray"
-                      theme={{
-                        roundness: 5,
-                        colors: 'black',
-                      }}
-                      disabled={userRole === 'employee' ? true : false}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.address}
-                    style={styles.errorText}>
-                    {touched.address && errors.address}
-                  </HelperText>
-
-                  <Text style={styles.label}>Upload Image</Text>
-                  <View
-                    style={
-                      userRole === 'employee'
-                        ? styles.uploadImageDis
-                        : styles.uploadImage
-                    }>
-                    {imageUrl === '' ? (
-                      <TouchableOpacity
-                        name="image"
-                        onPress={() => {
-                          setLaunchModalOpen(true);
-                        }}
-                        style={styles.eventImage}>
-                        <Icon name="cloud-upload" size={40} color="#0D59A9" />
-                        <Text name="image" style={styles.eventImageText}>
-                          Upload Image
-                        </Text>
-                      </TouchableOpacity>
-                    ) : (
-                      <View style={styles.alignWidth}>
-                        <TouchableOpacity>
-                          <Image
-                            source={
-                              imagePreview ? imagePreview : {uri: imageUrl}
-                            }
-                            style={styles.uploadImageStyle}
-                          />
-                        </TouchableOpacity>
-                        {userRole === 'employee' ? null : (
-                          <View style={styles.imageView}>
-                            <TouchableOpacity
-                              style={styles.uploadButton}
-                              onPress={() => setLaunchModalOpen(true)}>
-                              <Text style={styles.imageUpload}>
-                                Upload Image
-                              </Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                              style={styles.removeButton}
-                              onPress={() => {
-                                setImageUrl('');
-                              }}>
-                              <Text style={styles.imageUpload}>
-                                Remove Image
-                              </Text>
-                            </TouchableOpacity>
-                          </View>
-                        )}
-                      </View>
-                    )}
-                  </View>
-                  {imageUrl === '' ? (
+          <View style={{flex: 1, justifyContent: 'center'}}>
+            {isLoading ? (
+              <ActivityIndicator size={38} color={'#0D59A9'} />
+            ) : (
+              <ScrollView keyboardShouldPersistTaps="handled">
+                <View style={styles.topStyle}>
+                  <KeyboardAvoidingView enabled>
+                    <Text style={styles.label}>Name</Text>
+                    <View style={styles.SectionStyle}>
+                      <TextInput
+                        style={
+                          userRole === 'employee'
+                            ? styles.inputStyleDis
+                            : styles.inputStyle
+                        }
+                        placeholder="Name"
+                        name="name"
+                        onChangeText={handleChange('name')}
+                        onBlur={handleBlur('name')}
+                        value={values.name}
+                        editable={userRole === 'employee' ? false : true}
+                      />
+                    </View>
                     <HelperText
                       type="error"
-                      visible={errors.image}
+                      visible={errors.name}
                       style={styles.errorText}>
-                      {touched.image && errors.image}
+                      {touched.name && errors.name}
                     </HelperText>
-                  ) : null}
 
-                  <Text style={styles.label}>Aadhar Card</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      name="aadhar"
-                      onChangeText={handleChange('aadhar')}
-                      onBlur={handleBlur('aadhar')}
-                      value={values.aadhar}
-                      style={
-                        userRole === 'employee'
-                          ? styles.inputStyleDis
-                          : styles.inputStyle
-                      }
-                      placeholder="Aadhar Card Number"
-                      maxLength={12}
-                      editable={userRole === 'employee' ? false : true}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.aadhar}
-                    style={styles.errorText}>
-                    {touched.aadhar && errors.aadhar}
-                  </HelperText>
-
-                  <Text style={styles.label}>Pan Card</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      name="panCard"
-                      onChangeText={handleChange('panCard')}
-                      onBlur={handleBlur('panCard')}
-                      value={values.panCard}
-                      style={
-                        userRole === 'employee'
-                          ? styles.inputStyleDis
-                          : styles.inputStyle
-                      }
-                      placeholder="Pan Card"
-                      maxLength={10}
-                      editable={userRole === 'employee' ? false : true}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.panCard}
-                    style={styles.errorText}>
-                    {touched.panCard && errors.panCard}
-                  </HelperText>
-
-                  <Text style={styles.label}>Salary</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      name="salary"
-                      onChangeText={handleChange('salary')}
-                      onBlur={handleBlur('salary')}
-                      value={values.salary}
-                      mode="outlined"
-                      numberOfLines={5}
-                      underlineColor="transparent"
-                      style={
-                        userRole === 'employee'
-                          ? styles.inputStyleDis
-                          : styles.inputStyle
-                      }
-                      placeholder="Enter Salary"
-                      keyboardType="numeric"
-                      editable={userRole === 'employee' ? false : true}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.salary}
-                    style={styles.errorText}>
-                    {touched.salary && errors.salary}
-                  </HelperText>
-
-                  <Text style={styles.label}>Amount (Bank Salary)</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      name="amount"
-                      onChangeText={handleChange('amount')}
-                      onBlur={handleBlur('amount')}
-                      value={values.amount}
-                      mode="outlined"
-                      underlineColor="transparent"
-                      style={styles.inputStyle}
-                      placeholder="Enter Amount"
-                      placeholderTextColor="gray"
-                      keyboardType="numeric"
-                      editable={userRole === 'employee' ? false : true}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.amount}
-                    style={styles.errorText}>
-                    {touched.amount && errors.amount}
-                  </HelperText>
-
-                  <Text style={styles.label}>Bike Details</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      name="bikeDetails"
-                      onChangeText={handleChange('bikeDetails')}
-                      onBlur={handleBlur('bikeDetails')}
-                      value={values.bikeDetails}
-                      mode="outlined"
-                      numberOfLines={5}
-                      underlineColor="transparent"
-                      style={
-                        userRole === 'employee'
-                          ? styles.inputStyleDis
-                          : styles.inputStyle
-                      }
-                      placeholder="Enter Bike Details"
-                      editable={userRole === 'employee' ? false : true}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.bikeDetails}
-                    style={styles.errorText}>
-                    {touched.bikeDetails && errors.bikeDetails}
-                  </HelperText>
-
-                  <Text style={styles.label}>Role</Text>
-                  <View
-                    style={
-                      userRole === 'employee'
-                        ? styles.pickerSelectViewDis
-                        : styles.pickerSelectView
-                    }>
-                    <RNPickerSelect
-                      placeholder={{
-                        label: 'Select Role',
-                        value: null,
-                      }}
-                      style={{placeholder: {color: 'gray'}}}
-                      items={
-                        userRole === 'admin'
-                          ? [{label: 'Employee', value: 'employee'}]
-                          : [
-                              {label: 'Employee', value: 'employee'},
-                              {label: 'Admin', value: 'admin'},
-                            ]
-                      }
-                      onValueChange={(itemValue, itemIndex) => {
-                        setFieldValue('role', itemValue);
-                      }}
-                      name="role"
-                      value={values.role}
-                      useNativeAndroidPickerStyle={true}
-                      disabled={userRole === 'employee' ? true : false}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.role}
-                    style={styles.errorText}>
-                    {touched.role && errors.role}
-                  </HelperText>
-
-                  <Text style={styles.label}>Status</Text>
-                  <View
-                    style={
-                      userRole === 'employee'
-                        ? styles.pickerSelectViewDis
-                        : styles.pickerSelectView
-                    }>
-                    <RNPickerSelect
-                      placeholder={{
-                        label: 'Active',
-                        value: true,
-                      }}
-                      style={{placeholder: {color: 'black'}}}
-                      items={[{label: 'In-Active', value: false}]}
-                      onValueChange={(itemValue, itemIndex) => {
-                        setFieldValue('status', itemValue);
-                      }}
-                      name="status"
-                      value={values.status}
-                      useNativeAndroidPickerStyle={true}
-                      disabled={userRole === 'employee' ? true : false}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.status}
-                    style={styles.errorText}>
-                    {touched.status && errors.status}
-                  </HelperText>
-
-                  <Text style={styles.label}>Joining Date</Text>
-                  <View style={styles.panSectionStyle}>
-                    <TouchableOpacity
-                      style={
-                        userRole === 'employee'
-                          ? styles.dateInputStyleDis
-                          : styles.dateInputStyle
-                      }
-                      onPress={showDatePicker}
-                      disabled={userRole === 'employee' ? true : false}>
-                      <Icon name="calendar" size={22} color="#0D59A9" />
-                      <Text
-                        style={
-                          !joiningDate
-                            ? {paddingLeft: 10, color: 'black', fontSize: 15}
-                            : {
-                                paddingLeft: 10,
-                                color: 'black',
-                                fontSize: 15,
-                              }
-                        }>
-                        {` ${
-                          joiningDate
-                            ? moment(joiningDate).format('DD MMM YYYY')
-                            : employeeDetails.joiningDate
-                            ? moment(employeeDetails.joiningDate).format(
-                                'DD MMM YYYY',
-                              )
-                            : 'Select Joining date'
-                        }`}
-                      </Text>
-                      <DateTimePickerModal
-                        isVisible={isDatePickerVisible}
-                        mode="date"
-                        onConfirm={handleDateConfirm}
-                        onCancel={hideDatePicker}
-                        value={values.joiningDate}
+                    <Text style={styles.label}>Employee ID</Text>
+                    <View style={styles.SectionStyle}>
+                      <TextInput
+                        style={styles.inputStyleDis}
+                        placeholder="Employee ID"
+                        name="employeeId"
+                        onChangeText={handleChange('employeeId')}
+                        onBlur={handleBlur('employeeId')}
+                        value={values.employeeId}
+                        editable={false}
                       />
-                    </TouchableOpacity>
-                  </View>
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.employeeId}
+                      style={styles.errorText}>
+                      {touched.employeeId && errors.employeeId}
+                    </HelperText>
 
-                  <Text style={styles.label}>Resigned Date</Text>
-                  <View style={styles.resignSectionStyle}>
-                    <TouchableOpacity
-                      style={
-                        userRole === 'employee'
-                          ? styles.dateInputStyleDis
-                          : styles.dateInputStyle
-                      }
-                      onPress={showRelieveDatePicker}
-                      disabled={userRole === 'employee' ? true : false}>
-                      <Icon name="calendar" size={22} color="#0D59A9" />
-                      <Text
+                    <Text style={styles.label}>Email</Text>
+                    <View style={styles.SectionStyle}>
+                      <TextInput
                         style={
-                          !relievingDate
-                            ? {paddingLeft: 10, color: 'black', fontSize: 15}
-                            : {
-                                paddingLeft: 10,
-                                color: 'black',
-                                fontSize: 15,
-                              }
-                        }>
-                        {` ${
-                          relievingDate
-                            ? moment(relievingDate).format('DD MMM YYYY')
-                            : employeeDetails.relievingDate
-                            ? moment(employeeDetails.relievingDate).format(
-                                'DD MMM YYYY',
-                              )
-                            : 'Select Resigned date'
-                        }`}
-                      </Text>
-                      <DateTimePickerModal
-                        isVisible={relievingDatePickerVisibility}
-                        mode="date"
-                        onConfirm={ReliveDateConfirm}
-                        onCancel={hideReliveDatePicker}
-                        value={values.relievingDate}
+                          userRole === 'employee'
+                            ? styles.inputStyleDis
+                            : styles.inputStyle
+                        }
+                        placeholder="Email"
+                        name="email"
+                        onChangeText={handleChange('email')}
+                        onBlur={handleBlur('email')}
+                        value={values.email}
+                        editable={userRole === 'employee' ? false : true}
                       />
-                    </TouchableOpacity>
-                  </View>
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.email}
+                      style={styles.errorText}>
+                      {touched.email && errors.email}
+                    </HelperText>
 
-                  <Text style={styles.label}>Remarks</Text>
-                  <View style={styles.SectionStyle}>
-                    <Input
-                      name="remarks"
-                      onChangeText={handleChange('remarks')}
-                      onBlur={handleBlur('remarks')}
-                      value={values.remarks}
-                      mode="outlined"
-                      multiline
-                      numberOfLines={5}
-                      underlineColor="transparent"
+                    <Text style={styles.label}>Gender</Text>
+                    <View
                       style={
                         userRole === 'employee'
-                          ? styles.addressTextInputDis
-                          : styles.addressTextInput
-                      }
-                      placeholder="Remarks"
-                      placeholderTextColor="gray"
-                      theme={{
-                        roundness: 5,
-                        colors: 'black',
-                      }}
-                      disabled={userRole === 'employee' ? true : false}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.remarks}
-                    style={styles.errorText}>
-                    {touched.remarks && errors.remarks}
-                  </HelperText>
-                  {userRole === 'employee' ? null : (
-                    <View style={styles.createSectionStyle}>
+                          ? styles.pickerSelectViewDis
+                          : styles.pickerSelectView
+                      }>
+                      <RNPickerSelect
+                        placeholder={{
+                          label: 'Male',
+                          value: 'Male',
+                        }}
+                        style={{placeholder: {color: 'black'}}}
+                        items={[{label: 'Female', value: 'Female'}]}
+                        onValueChange={(itemValue, itemIndex) => {
+                          setFieldValue('gender', itemValue);
+                        }}
+                        name="gender"
+                        value={values.gender}
+                        useNativeAndroidPickerStyle={true}
+                        disabled={userRole === 'employee' ? true : false}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.gender}
+                      style={styles.errorText}>
+                      {touched.gender && errors.gender}
+                    </HelperText>
+                    <Text style={styles.label}>Phone Number</Text>
+                    <View style={styles.SectionStyle}>
+                      <TextInput
+                        style={
+                          userRole === 'employee'
+                            ? styles.inputStyleDis
+                            : styles.inputStyle
+                        }
+                        placeholder="Phone Number"
+                        name="phoneNumber"
+                        onChangeText={handleChange('phoneNumber')}
+                        onBlur={handleBlur('phoneNumber')}
+                        value={values.phoneNumber}
+                        keyboardType="numeric"
+                        maxLength={10}
+                        editable={userRole === 'employee' ? false : true}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.phoneNumber}
+                      style={styles.errorText}>
+                      {touched.phoneNumber && errors.phoneNumber}
+                    </HelperText>
+
+                    <Text style={styles.label}>Alternative Phone Number</Text>
+                    <View style={styles.SectionStyle}>
+                      <TextInput
+                        style={
+                          userRole === 'employee'
+                            ? styles.inputStyleDis
+                            : styles.inputStyle
+                        }
+                        placeholder="Alternative Phone Number"
+                        name="alterNativeNumber"
+                        onChangeText={handleChange('alterNativeNumber')}
+                        onBlur={handleBlur('alterNativeNumber')}
+                        value={values.alterNativeNumber}
+                        keyboardType="numeric"
+                        maxLength={10}
+                        editable={userRole === 'employee' ? false : true}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.alterNativeNumber}
+                      style={styles.errorText}>
+                      {touched.alterNativeNumber && errors.alterNativeNumber}
+                    </HelperText>
+
+                    <Text style={styles.label}>Password</Text>
+                    <View
+                      style={
+                        userRole === 'employee'
+                          ? styles.passwordSectionDis
+                          : styles.passwordSection
+                      }>
+                      <TextInput
+                        style={styles.passwordText}
+                        name="password"
+                        value={values.password}
+                        placeholder="Password"
+                        secureTextEntry={passwordShown ? false : true}
+                        onChangeText={handleChange('password')}
+                        onBlur={handleBlur('password')}
+                        editable={userRole === 'employee' ? false : true}
+                      />
+                      <EyeIcon
+                        name={passwordShown ? 'eye-slash' : 'eye'}
+                        size={22}
+                        color={'black'}
+                        onPress={() => passwordVisibility()}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.password}
+                      style={styles.errorText}>
+                      {touched.password && errors.password}
+                    </HelperText>
+
+                    <Text style={styles.label}>Job Title</Text>
+                    <View style={styles.SectionStyle}>
+                      <TextInput
+                        style={
+                          userRole === 'employee'
+                            ? styles.inputStyleDis
+                            : styles.inputStyle
+                        }
+                        placeholder="Job Title"
+                        name="jobTitle"
+                        onChangeText={handleChange('jobTitle')}
+                        onBlur={handleBlur('jobTitle')}
+                        value={values.jobTitle}
+                        editable={userRole === 'employee' ? false : true}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.jobTitle}
+                      style={styles.errorText}>
+                      {touched.jobTitle && errors.jobTitle}
+                    </HelperText>
+
+                    <Text style={styles.label}>Department</Text>
+                    <View style={styles.SectionStyle}>
+                      <TextInput
+                        style={
+                          userRole === 'employee'
+                            ? styles.inputStyleDis
+                            : styles.inputStyle
+                        }
+                        placeholder="Department"
+                        name="department"
+                        onChangeText={handleChange('department')}
+                        onBlur={handleBlur('department')}
+                        value={values.department}
+                        editable={userRole === 'employee' ? false : true}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.department}
+                      style={styles.errorText}>
+                      {touched.department && errors.department}
+                    </HelperText>
+
+                    <Text style={styles.addressLabel}>Address</Text>
+                    <View style={styles.SectionStyle}>
+                      <Input
+                        name="address"
+                        onChangeText={handleChange('address')}
+                        onBlur={handleBlur('address')}
+                        value={values.address}
+                        mode="outlined"
+                        multiline
+                        numberOfLines={5}
+                        underlineColor="transparent"
+                        style={
+                          userRole === 'employee'
+                            ? styles.addressTextInputDis
+                            : styles.addressTextInput
+                        }
+                        placeholder="Address"
+                        placeholderTextColor="gray"
+                        theme={{
+                          roundness: 5,
+                          colors: 'black',
+                        }}
+                        disabled={userRole === 'employee' ? true : false}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.address}
+                      style={styles.errorText}>
+                      {touched.address && errors.address}
+                    </HelperText>
+
+                    <Text style={styles.label}>Upload Image</Text>
+                    <View
+                      style={
+                        userRole === 'employee'
+                          ? styles.uploadImageDis
+                          : styles.uploadImage
+                      }>
+                      {imageUrl === '' ? (
+                        <TouchableOpacity
+                          name="image"
+                          onPress={() => {
+                            setLaunchModalOpen(true);
+                          }}
+                          style={styles.eventImage}>
+                          <Icon name="cloud-upload" size={40} color="#0D59A9" />
+                          <Text name="image" style={styles.eventImageText}>
+                            Upload Image
+                          </Text>
+                        </TouchableOpacity>
+                      ) : (
+                        <View style={styles.alignWidth}>
+                          <TouchableOpacity>
+                            <Image
+                              source={
+                                imagePreview ? imagePreview : {uri: imageUrl}
+                              }
+                              style={styles.uploadImageStyle}
+                            />
+                          </TouchableOpacity>
+                          {userRole === 'employee' ? null : (
+                            <View style={styles.imageView}>
+                              <TouchableOpacity
+                                style={styles.uploadButton}
+                                onPress={() => setLaunchModalOpen(true)}>
+                                <Text style={styles.imageUpload}>
+                                  Upload Image
+                                </Text>
+                              </TouchableOpacity>
+                              <TouchableOpacity
+                                style={styles.removeButton}
+                                onPress={() => {
+                                  setImageUrl('');
+                                }}>
+                                <Text style={styles.imageUpload}>
+                                  Remove Image
+                                </Text>
+                              </TouchableOpacity>
+                            </View>
+                          )}
+                        </View>
+                      )}
+                    </View>
+                    {imageUrl === '' ? (
+                      <HelperText
+                        type="error"
+                        visible={errors.image}
+                        style={styles.errorText}>
+                        {touched.image && errors.image}
+                      </HelperText>
+                    ) : null}
+
+                    <Text style={styles.label}>Aadhar Card</Text>
+                    <View style={styles.SectionStyle}>
+                      <TextInput
+                        name="aadhar"
+                        onChangeText={handleChange('aadhar')}
+                        onBlur={handleBlur('aadhar')}
+                        value={values.aadhar}
+                        style={
+                          userRole === 'employee'
+                            ? styles.inputStyleDis
+                            : styles.inputStyle
+                        }
+                        placeholder="Aadhar Card Number"
+                        maxLength={12}
+                        editable={userRole === 'employee' ? false : true}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.aadhar}
+                      style={styles.errorText}>
+                      {touched.aadhar && errors.aadhar}
+                    </HelperText>
+
+                    <Text style={styles.label}>Pan Card</Text>
+                    <View style={styles.SectionStyle}>
+                      <TextInput
+                        name="panCard"
+                        onChangeText={handleChange('panCard')}
+                        onBlur={handleBlur('panCard')}
+                        value={values.panCard}
+                        style={
+                          userRole === 'employee'
+                            ? styles.inputStyleDis
+                            : styles.inputStyle
+                        }
+                        placeholder="Pan Card"
+                        maxLength={10}
+                        editable={userRole === 'employee' ? false : true}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.panCard}
+                      style={styles.errorText}>
+                      {touched.panCard && errors.panCard}
+                    </HelperText>
+
+                    <Text style={styles.label}>Salary</Text>
+                    <View style={styles.SectionStyle}>
+                      <TextInput
+                        name="salary"
+                        onChangeText={handleChange('salary')}
+                        onBlur={handleBlur('salary')}
+                        value={values.salary}
+                        mode="outlined"
+                        numberOfLines={5}
+                        underlineColor="transparent"
+                        style={
+                          userRole === 'employee'
+                            ? styles.inputStyleDis
+                            : styles.inputStyle
+                        }
+                        placeholder="Enter Salary"
+                        keyboardType="numeric"
+                        editable={userRole === 'employee' ? false : true}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.salary}
+                      style={styles.errorText}>
+                      {touched.salary && errors.salary}
+                    </HelperText>
+
+                    <Text style={styles.label}>Amount (Bank Salary)</Text>
+                    <View style={styles.SectionStyle}>
+                      <TextInput
+                        name="amount"
+                        onChangeText={handleChange('amount')}
+                        onBlur={handleBlur('amount')}
+                        value={values.amount}
+                        mode="outlined"
+                        underlineColor="transparent"
+                        style={styles.inputStyle}
+                        placeholder="Enter Amount"
+                        placeholderTextColor="gray"
+                        keyboardType="numeric"
+                        editable={userRole === 'employee' ? false : true}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.amount}
+                      style={styles.errorText}>
+                      {touched.amount && errors.amount}
+                    </HelperText>
+
+                    <Text style={styles.label}>Bike Details</Text>
+                    <View style={styles.SectionStyle}>
+                      <TextInput
+                        name="bikeDetails"
+                        onChangeText={handleChange('bikeDetails')}
+                        onBlur={handleBlur('bikeDetails')}
+                        value={values.bikeDetails}
+                        mode="outlined"
+                        numberOfLines={5}
+                        underlineColor="transparent"
+                        style={
+                          userRole === 'employee'
+                            ? styles.inputStyleDis
+                            : styles.inputStyle
+                        }
+                        placeholder="Enter Bike Details"
+                        editable={userRole === 'employee' ? false : true}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.bikeDetails}
+                      style={styles.errorText}>
+                      {touched.bikeDetails && errors.bikeDetails}
+                    </HelperText>
+
+                    <Text style={styles.label}>Role</Text>
+                    <View
+                      style={
+                        userRole === 'employee'
+                          ? styles.pickerSelectViewDis
+                          : styles.pickerSelectView
+                      }>
+                      <RNPickerSelect
+                        placeholder={{
+                          label: 'Select Role',
+                          value: null,
+                        }}
+                        style={{placeholder: {color: 'gray'}}}
+                        items={
+                          userRole === 'admin'
+                            ? [{label: 'Employee', value: 'employee'}]
+                            : [
+                                {label: 'Employee', value: 'employee'},
+                                {label: 'Admin', value: 'admin'},
+                              ]
+                        }
+                        onValueChange={(itemValue, itemIndex) => {
+                          setFieldValue('role', itemValue);
+                        }}
+                        name="role"
+                        value={values.role}
+                        useNativeAndroidPickerStyle={true}
+                        disabled={userRole === 'employee' ? true : false}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.role}
+                      style={styles.errorText}>
+                      {touched.role && errors.role}
+                    </HelperText>
+
+                    <Text style={styles.label}>Status</Text>
+                    <View
+                      style={
+                        userRole === 'employee'
+                          ? styles.pickerSelectViewDis
+                          : styles.pickerSelectView
+                      }>
+                      <RNPickerSelect
+                        placeholder={{
+                          label: 'Active',
+                          value: true,
+                        }}
+                        style={{placeholder: {color: 'black'}}}
+                        items={[{label: 'In-Active', value: false}]}
+                        onValueChange={(itemValue, itemIndex) => {
+                          setFieldValue('status', itemValue);
+                        }}
+                        name="status"
+                        value={values.status}
+                        useNativeAndroidPickerStyle={true}
+                        disabled={userRole === 'employee' ? true : false}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.status}
+                      style={styles.errorText}>
+                      {touched.status && errors.status}
+                    </HelperText>
+
+                    <Text style={styles.label}>Joining Date</Text>
+                    <View style={styles.panSectionStyle}>
                       <TouchableOpacity
-                        style={styles.createButton}
-                        onPress={handleSubmit}>
-                        <Text style={styles.createButtonText}>
-                          Save Changes
+                        style={
+                          userRole === 'employee'
+                            ? styles.dateInputStyleDis
+                            : styles.dateInputStyle
+                        }
+                        onPress={showDatePicker}
+                        disabled={userRole === 'employee' ? true : false}>
+                        <Icon name="calendar" size={22} color="#0D59A9" />
+                        <Text
+                          style={
+                            !joiningDate
+                              ? {paddingLeft: 10, color: 'black', fontSize: 15}
+                              : {
+                                  paddingLeft: 10,
+                                  color: 'black',
+                                  fontSize: 15,
+                                }
+                          }>
+                          {` ${
+                            joiningDate
+                              ? moment(joiningDate).format('DD MMM YYYY')
+                              : employeeDetails.joiningDate
+                              ? moment(employeeDetails.joiningDate).format(
+                                  'DD MMM YYYY',
+                                )
+                              : 'Select Joining date'
+                          }`}
                         </Text>
+                        <DateTimePickerModal
+                          isVisible={isDatePickerVisible}
+                          mode="date"
+                          onConfirm={handleDateConfirm}
+                          onCancel={hideDatePicker}
+                          value={values.joiningDate}
+                        />
                       </TouchableOpacity>
                     </View>
-                  )}
-                </KeyboardAvoidingView>
-              </View>
-            </ScrollView>
+
+                    <Text style={styles.label}>Resigned Date</Text>
+                    <View style={styles.resignSectionStyle}>
+                      <TouchableOpacity
+                        style={
+                          userRole === 'employee'
+                            ? styles.dateInputStyleDis
+                            : styles.dateInputStyle
+                        }
+                        onPress={showRelieveDatePicker}
+                        disabled={userRole === 'employee' ? true : false}>
+                        <Icon name="calendar" size={22} color="#0D59A9" />
+                        <Text
+                          style={
+                            !relievingDate
+                              ? {paddingLeft: 10, color: 'black', fontSize: 15}
+                              : {
+                                  paddingLeft: 10,
+                                  color: 'black',
+                                  fontSize: 15,
+                                }
+                          }>
+                          {` ${
+                            relievingDate
+                              ? moment(relievingDate).format('DD MMM YYYY')
+                              : employeeDetails.relievingDate
+                              ? moment(employeeDetails.relievingDate).format(
+                                  'DD MMM YYYY',
+                                )
+                              : 'Select Resigned date'
+                          }`}
+                        </Text>
+                        <DateTimePickerModal
+                          isVisible={relievingDatePickerVisibility}
+                          mode="date"
+                          onConfirm={ReliveDateConfirm}
+                          onCancel={hideReliveDatePicker}
+                          value={values.relievingDate}
+                        />
+                      </TouchableOpacity>
+                    </View>
+
+                    <Text style={styles.label}>Remarks</Text>
+                    <View style={styles.SectionStyle}>
+                      <Input
+                        name="remarks"
+                        onChangeText={handleChange('remarks')}
+                        onBlur={handleBlur('remarks')}
+                        value={values.remarks}
+                        mode="outlined"
+                        multiline
+                        numberOfLines={5}
+                        underlineColor="transparent"
+                        style={
+                          userRole === 'employee'
+                            ? styles.addressTextInputDis
+                            : styles.addressTextInput
+                        }
+                        placeholder="Remarks"
+                        placeholderTextColor="gray"
+                        theme={{
+                          roundness: 5,
+                          colors: 'black',
+                        }}
+                        disabled={userRole === 'employee' ? true : false}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.remarks}
+                      style={styles.errorText}>
+                      {touched.remarks && errors.remarks}
+                    </HelperText>
+                    {userRole === 'employee' ? null : (
+                      <View style={styles.createSectionStyle}>
+                        <TouchableOpacity
+                          style={styles.createButton}
+                          onPress={handleSubmit}>
+                          <Text style={styles.createButtonText}>
+                            Save Changes
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+                    )}
+                  </KeyboardAvoidingView>
+                </View>
+              </ScrollView>
+            )}
           </View>
         )}
       </Formik>

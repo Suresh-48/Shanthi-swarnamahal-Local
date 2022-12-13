@@ -31,6 +31,10 @@ export default function EmployeeLeave(props) {
   const [openModal, setOpenModal] = useState(false);
   const [userLeaveDetails, setUserLeaveDetails] = useState([]);
   const [role, setRole] = useState('');
+  const [statusModal, setStatusModal] = useState(false);
+  const [statusDetail, setStatusDetail] = useState('');
+  console.log('ststs', statusDetail);
+  const [statusChange, setStatusChange] = useState('');
 
   const header = ['Date', 'Name', 'Type Of Leave', 'Status', 'Reason'];
 
@@ -94,7 +98,16 @@ export default function EmployeeLeave(props) {
       moment(list?.date).format('DD MMM YYYY'),
       list?.userId?.name,
       list?.typeOfLeave,
-      list?.status,
+      <View style={{alignItems: 'center'}}>
+        <Text
+          onPress={() => {
+            setStatusModal(true);
+            setStatusDetail(list);
+          }}
+          style={{fontSize: 11, color: '#0000FF'}}>
+          {list?.status}
+        </Text>
+      </View>,
       <View>
         <Text
           numberOfLines={2}
@@ -113,6 +126,20 @@ export default function EmployeeLeave(props) {
   const getUserRole = async () => {
     const userRole = await AsyncStorage.getItem('role');
     setRole(userRole);
+  };
+
+  const onStatusUpdate = values => {
+    const id = statusDetail.id;
+    const userId = attendanceDetails?.userId?._id;
+    Api.put(`/api/v1/user/leave/${id}`, {
+      status: statusChange,
+      userId: userId,
+      date: moment(statusDetail.date).tz('Asia/Kolkata').format('ll'),
+    }).then(res => {
+      getUserLeveDetails();
+      setStatusModal(false);
+      alert('Status Updated Successfully!!');
+    });
   };
 
   useEffect(() => {
@@ -369,6 +396,71 @@ export default function EmployeeLeave(props) {
           )}
         </Formik>
       </Modal>
+
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={statusModal}
+        onRequestClose={() => setStatusModal(false)}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <Text
+              style={{
+                width: '100%',
+                fontWeight: '500',
+                fontSize: 15,
+                paddingLeft: 15,
+                color: '#0D59A9',
+              }}>
+              Status
+            </Text>
+            <View
+              style={
+                role === 'admin'
+                  ? styles.adminPickerSelectView
+                  : styles.pickerSelectView
+              }>
+              <RNPickerSelect
+                placeholder={{
+                  label: 'Select Status',
+                  value: null,
+                }}
+                style={{placeholder: {color: 'gray'}}}
+                items={[
+                  {label: 'Pending', value: 'Pending'},
+                  {label: 'Approved', value: 'Approved'},
+                  {label: 'Reject', value: 'Reject'},
+                  {label: 'Cancelled', value: 'Cancelled'},
+                ]}
+                onValueChange={(itemValue, itemIndex) => {
+                  setStatusChange(itemValue);
+                }}
+                name="status"
+                value={statusChange ? statusChange : statusDetail.status}
+                useNativeAndroidPickerStyle={true}
+                disabled={role === 'admin' ? true : false}
+              />
+            </View>
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#0D59A9',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginLeft: 10,
+                  marginBottom: 0,
+                }}
+                onPress={() => onStatusUpdate()}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Update</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -414,7 +506,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   pickerSelectView: {
-    width: '89%',
+    width: '90%',
     borderRadius: 5,
     justifyContent: 'center',
     alignSelf: 'center',
@@ -424,7 +516,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   adminPickerSelectView: {
-    width: '89%',
+    width: '90%',
     borderRadius: 5,
     justifyContent: 'center',
     alignSelf: 'center',
@@ -432,7 +524,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     height: 45,
     marginTop: 2,
-    backgroundColor: 'gray',
+    backgroundColor: '#dddddd',
   },
   errorText: {
     fontSize: 12,
@@ -513,5 +605,30 @@ const styles = StyleSheet.create({
   filterCenterText: {
     fontSize: 18,
     fontWeight: 'bold',
+  },
+  modalViewAudio: {
+    width: 300,
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
   },
 });

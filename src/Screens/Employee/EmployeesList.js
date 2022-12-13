@@ -12,9 +12,9 @@ import {
 } from 'react-native';
 import {Card} from 'react-native-paper';
 import Api from '../../Api';
+import {EMPLOYEE} from '../../Constants/role';
 import {useIsFocused} from '@react-navigation/native';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
-import {EMPLOYEE} from '../../Constants/role';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function EmployeeList({navigation}) {
@@ -27,14 +27,12 @@ export default function EmployeeList({navigation}) {
   const [limit, setLimit] = useState(10);
   const [userRole, setUserRole] = useState('');
 
-  const role = EMPLOYEE;
-
   const isFocused = useIsFocused();
 
   const getEmployeeData = values => {
     Api.get(`api/v1/user/employee/list`, {
       params: {
-        role: role,
+        role: userRole,
       },
     }).then(res => {
       const employeeData = res?.data?.userData;
@@ -114,11 +112,7 @@ export default function EmployeeList({navigation}) {
             <View style={styles.topMain}>
               <View style={styles.editSectionStyle}>
                 <TouchableOpacity
-                  onPress={() =>
-                    navigation.navigate('create_employee', {
-                      role: role,
-                    })
-                  }
+                  onPress={() => navigation.navigate('create_employee')}
                   style={styles.editButton}>
                   <Text style={styles.createButtonText}>Create</Text>
                 </TouchableOpacity>
@@ -139,7 +133,7 @@ export default function EmployeeList({navigation}) {
           ) : null}
 
           <View style={styles.containerView}>
-            { employeeData?.length > 0 ? (
+            {employeeData?.length > 0 ? (
               <FlatList
                 data={employeeData.slice(0, limit)}
                 keyExtractor={(item, index) => {
@@ -189,12 +183,14 @@ export default function EmployeeList({navigation}) {
                             <Text
                               style={styles.technicianDetails}
                               numberOfLines={1}>
-                              {item?.item?.department}
+                              {item?.item?.status === true
+                                ? 'Active'
+                                : 'Inactive'}
                             </Text>
                             <Text
                               style={styles.technicianDetails}
                               numberOfLines={1}>
-                              {item?.item?.jobTitle}
+                              {item?.item?.role}
                             </Text>
                           </View>
                         </TouchableOpacity>
@@ -273,8 +269,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   technicianDetails: {
-    paddingTop: 0,
-    paddingBottom: 10,
+    paddingTop: 5,
+    paddingBottom: 5,
     width: '100%',
     fontSize: 15,
     color: 'black',

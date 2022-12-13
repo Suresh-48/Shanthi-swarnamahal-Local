@@ -131,7 +131,7 @@ export default function AttendanceList({navigation}) {
                       <Card style={styles.attendanceCard}>
                         <TouchableOpacity
                           style={
-                            item.item.type === 'present'
+                            item?.item?.type === 'present'
                               ? styles.attendancePresentCard
                               : styles.attendanceAbsentCard
                           }
@@ -148,8 +148,10 @@ export default function AttendanceList({navigation}) {
                               <Text style={styles.contentText}>
                                 Working Time
                               </Text>
+                              <Text style={styles.contentText}>Status</Text>
                             </View>
                             <View style={{padding: 5}}>
+                              <Text style={styles.colonStyle}> :</Text>
                               <Text style={styles.colonStyle}> :</Text>
                               <Text style={styles.colonStyle}> :</Text>
                               <Text style={styles.colonStyle}> :</Text>
@@ -164,6 +166,9 @@ export default function AttendanceList({navigation}) {
                               <Text style={styles.contentBottomOne}>
                                 {item?.item?.loginTime} -{' '}
                                 {item?.item?.logoutTime}
+                              </Text>
+                              <Text style={styles.contentBottomOne}>
+                                {item?.item?.type} 
                               </Text>
                             </View>
                           </View>
@@ -202,13 +207,13 @@ const styles = StyleSheet.create({
     width: '90%',
     alignSelf: 'center',
     marginTop: 10,
-    height: 120,
+    height: 130,
   },
   attendancePresentCard: {
     flex: 1,
     borderRadius: 10,
     justifyContent: 'center',
-    alignItems: 'center',
+    paddingLeft:10
   },
   attendanceAbsentCard: {
     flex: 1,

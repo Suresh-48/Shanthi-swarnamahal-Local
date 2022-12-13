@@ -74,25 +74,25 @@ export default function General(props) {
   const errorHandlingSchema = yup.object().shape({
     type: yup
       .string()
-      .typeError('Status is required')
-      .required('Status is required'),
+      .typeError('Type is required')
+      .required('Type is required'),
     item: yup.string().required('Item Modal is required'),
     referenceNumber: yup
-      .number()
+      .string()
       .typeError('Reference Number is required')
       .required('Reference Number is required'),
     aachari: yup
       .string()
       .typeError('Aachari is required')
       .required('Aachari is required'),
-    netRate: yup.string().required('Net Rate is required'),
-    advancePurity: yup.string().required('Type Of Gold is required'),
+    // netRate: yup.string().required('Net Rate is required'),
+    // advancePurity: yup.string().required('Type of Purity is required'),
     status: yup
       .string()
       .typeError('Status is required')
       .required('Status is required'),
     grossWeight: yup.string().required('Gross Weight is required'),
-    netWeight: yup.string().required('Net Weight is required'),
+    // netWeight: yup.string().required('Net Weight is required'),
   });
 
   const submit = (values, {resetForm}) => {
@@ -133,8 +133,8 @@ export default function General(props) {
     });
   };
 
-  const getUserEmployee = values => {
-    Api.get(`api/v1/user/employee/list`, {
+  const getAachariData = values => {
+    Api.get(`api/v1/user/aachari/data`, {
       params: {
         role: userRole,
       },
@@ -165,7 +165,7 @@ export default function General(props) {
     if (isFocused) {
       getUserRole();
       getImageUrl();
-      getUserEmployee();
+      getAachariData();
     }
   }, [isFocused]);
 
@@ -229,44 +229,11 @@ export default function General(props) {
                       <Text style={styles.labels}>{jewelDetails.item}</Text>
                     </View>
                     <View style={styles.contentMainView}>
-                      <Text style={styles.products}>Reference Number</Text>
-                      <Text style={styles.contentLabel}>:</Text>
-                      <Text style={styles.labels}>
-                        {jewelDetails.referenceNumber}
-                      </Text>
-                    </View>
-                    <View style={styles.contentMainView}>
-                      <Text style={styles.products}>Type Of Gold</Text>
-                      <Text style={styles.contentLabel}>:</Text>
-                      <Text style={styles.labels}>
-                        {jewelDetails.advancePurity}
-                      </Text>
-                    </View>
-                    <View style={styles.contentMainView}>
                       <Text style={styles.products}>Gross Weight</Text>
                       <Text style={styles.contentLabel}>:</Text>
                       <Text style={styles.labels}>
                         {jewelDetails.grossWeight}{' '}
                       </Text>
-                    </View>
-                    <View style={styles.contentMainView}>
-                      <Text style={styles.products}>Net Weight</Text>
-                      <Text style={styles.contentLabel}>:</Text>
-                      <Text style={styles.labels}>
-                        {jewelDetails.netWeight}{' '}
-                      </Text>
-                    </View>
-                    <View style={styles.contentMainView}>
-                      <Text style={styles.products}>Less Weight</Text>
-                      <Text style={styles.contentLabel}>:</Text>
-                      <Text style={styles.labels}>
-                        {jewelDetails.lessWeight}{' '}
-                      </Text>
-                    </View>
-                    <View style={styles.contentMainView}>
-                      <Text style={styles.products}>Net Rate</Text>
-                      <Text style={styles.contentLabel}>:</Text>
-                      <Text style={styles.labels}>{jewelDetails.netRate} </Text>
                     </View>
                     <View style={styles.contentMainView}>
                       <Text style={styles.products}>Work Assign Date</Text>
@@ -380,13 +347,12 @@ export default function General(props) {
                     <Text style={styles.label}>Reference Number</Text>
                     <View style={styles.sectionStyle}>
                       <TextInput
-                        style={styles.inputStyle}
+                        style={styles.inputStyleRef}
                         placeholder="Reference Number"
                         name="referenceNumber"
                         onChangeText={handleChange('referenceNumber')}
                         onBlur={handleBlur('referenceNumber')}
                         value={values.referenceNumber}
-                        keyboardType="numeric"
                         editable={false}
                       />
                     </View>
@@ -494,6 +460,18 @@ export default function General(props) {
                       style={styles.errorText}>
                       {touched.netWeight && errors.netWeight}
                     </HelperText>
+
+                    <Text style={styles.label}>Less Weight</Text>
+                    <View style={styles.lessSectionStyle}>
+                      <TextInput
+                        style={styles.inputStyle}
+                        placeholder="Less Weight"
+                        name="lessWeight"
+                        onChangeText={handleChange('lessWeight')}
+                        onBlur={handleBlur('lessWeight')}
+                        value={values.lessWeight}
+                      />
+                    </View>
 
                     <Text style={styles.label}>Net Rate</Text>
                     <View style={styles.sectionStyle}>
@@ -627,18 +605,6 @@ export default function General(props) {
                       style={styles.errorText}>
                       {touched.status && errors.status}
                     </HelperText>
-
-                    <Text style={styles.label}>Less Weight</Text>
-                    <View style={styles.lessSectionStyle}>
-                      <TextInput
-                        style={styles.inputStyle}
-                        placeholder="Less Weight"
-                        name="lessWeight"
-                        onChangeText={handleChange('lessWeight')}
-                        onBlur={handleBlur('lessWeight')}
-                        value={values.lessWeight}
-                      />
-                    </View>
 
                     <Text style={styles.label}>Remarks</Text>
                     <View style={styles.createSectionStyle}>
@@ -775,6 +741,16 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 45,
     padding: 10,
+    color: 'black',
+  },
+  inputStyleRef: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    color: 'black',
+    backgroundColor: '#dddddd',
   },
   dateInputStyle: {
     borderRadius: 5,

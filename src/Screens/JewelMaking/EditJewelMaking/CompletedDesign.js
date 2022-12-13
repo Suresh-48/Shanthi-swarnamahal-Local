@@ -11,6 +11,7 @@ import {
   PermissionsAndroid,
   ActivityIndicator,
 } from 'react-native';
+import {HelperText, TextInput as Input} from 'react-native-paper';
 import {launchImageLibrary, launchCamera} from 'react-native-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from '../../../Api';
@@ -26,6 +27,7 @@ import AudioRecorderPlayer, {
 import Pause from 'react-native-vector-icons/FontAwesome';
 import Triangle from 'react-native-vector-icons/Entypo';
 import {useIsFocused} from '@react-navigation/native';
+import Send from 'react-native-vector-icons/MaterialCommunityIcons';
 
 export default function CompletedDesign(props) {
   const [imageUrl, setImageUrl] = useState();
@@ -57,6 +59,8 @@ export default function CompletedDesign(props) {
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [deleteId, setDeleteId] = useState('');
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
+  const [remarks, setRemarks] = useState('');
+  const [remarksIndex, setRemarksIndex] = useState('');
 
   const isFocused = useIsFocused();
 
@@ -223,14 +227,14 @@ export default function CompletedDesign(props) {
     const data = new FormData();
     data.append('completeDesignId', completeDesignId);
     data.append('fileUpload', {
-      name: 'audio',
+      name: 'audio.mp3',
       type: 'audio/mpeg',
       uri: audioResult,
       completeDesignId: completeDesignId,
     });
 
     await fetch(
-      `https://shanthi-jewel.herokuapp.com/api/v1/jewel/complete/design/audio/upload/${completeDesignId}`,
+      `https://shanthidb.onrender.com/api/v1/jewel/complete/design/audio/upload/${completeDesignId}`,
       {
         method: 'post',
         body: data,
@@ -258,11 +262,11 @@ export default function CompletedDesign(props) {
       storageOptions: {
         path: 'images',
       },
-      maxWidth: 500,
-      maxHeight: 500,
-      quality: 1.5,
+      maxWidth: 1000,
+      maxHeight: 1000,
+      quality: 0.8,
       includeBase64: true,
-    };
+  };
     launchImageLibrary(options, response => {
       if (response.didCancel) {
         null;
@@ -315,9 +319,9 @@ export default function CompletedDesign(props) {
         storageOptions: {
           path: 'images',
         },
-        maxWidth: 500,
-        maxHeight: 500,
-        quality: 1.5,
+        maxWidth: 1000,
+        maxHeight: 1000,
+        quality: 0.8,
         includeBase64: true,
       };
       launchCamera(options, response => {
@@ -345,6 +349,21 @@ export default function CompletedDesign(props) {
       console.log('Camera permission denied');
     }
   };
+
+  const onSendRemarks = e => {
+    setIsLoading(true);
+    const completedDesignId = e.id;
+    Api.post(
+      `/api/v1/jewel/complete/design/remark/upload/${completedDesignId}`,
+      {
+        remarks: remarks,
+      },
+    ).then(res => {
+      setIsLoading(false);
+      getImageDocumnet();
+    });
+  };
+
   //delete image
   const deleteImage = jewelMakingId => {
     setIsLoading(true);
@@ -375,7 +394,14 @@ export default function CompletedDesign(props) {
           style={{height: '90%', flex: 1}}>
           {attachtmentData?.length > 0 ? (
             attachtmentData?.map((list, index) => (
-              <>
+              <View
+                style={{
+                  backgroundColor: '#fff',
+                  margin: 10,
+                  borderRadius: 5,
+                  elevation: 6,
+                  flex: 1,
+                }}>
                 <View style={styles.imageCard}>
                   <TouchableOpacity
                     onPress={() => {
@@ -388,6 +414,54 @@ export default function CompletedDesign(props) {
                     />
                   </TouchableOpacity>
                 </View>
+
+                <View style={{padding: 20}}>
+                  <Text style={styles.label}>Remarks</Text>
+                  <View style={styles.createSectionStyle}>
+                    <Input
+                      name="remarks"
+                      onChangeText={e => {
+                        setRemarks(e);
+                        setRemarksIndex(index);
+                      }}
+                      value={
+                        remarksIndex === index
+                          ? remarks
+                          : list.remarks
+                          ? list.remarks
+                          : ''
+                      }
+                      multiline
+                      numberOfLines={5}
+                      underlineColor="transparent"
+                      style={styles.addressTextInput}
+                      placeholder="Remarks"
+                      placeholderTextColor="gray"
+                      theme={{
+                        roundness: 5,
+                        colors: 'black',
+                      }}
+                    />
+                    {role === 'aachari' ? (
+                      <View
+                        style={{
+                          width: '18%',
+                          height: '100%',
+                          alignItems: 'center',
+                          justifyContent: 'flex-end',
+                        }}>
+                        <TouchableOpacity onPress={() => onSendRemarks(list)}>
+                          <Send
+                            name="send-circle"
+                            size={50}
+                            color={'#0D59A9'}
+                          />
+                        </TouchableOpacity>
+                      </View>
+                    ) : null}
+                  </View>
+                </View>
+
                 <View style={styles.imageNameAndRemoveButton}>
                   {/* <Text name="image" style={styles.imageNameText}>
                     {list.name}
@@ -396,7 +470,6 @@ export default function CompletedDesign(props) {
                     <View
                       style={{
                         justifyContent: 'center',
-                        borderRightWidth: 1,
                         alignItems: 'center',
                       }}>
                       <View
@@ -482,7 +555,6 @@ export default function CompletedDesign(props) {
                   {list.audioFile ? (
                     <View
                       style={{
-                        borderRightWidth: role === 'aachari' ? 1 : 0,
                         justifyContent: 'center',
                         alignItems: 'center',
                       }}>
@@ -572,7 +644,7 @@ export default function CompletedDesign(props) {
                     </TouchableOpacity>
                   ) : null}
                 </View>
-              </>
+              </View>
             ))
           ) : (
             <View
@@ -820,12 +892,16 @@ const styles = StyleSheet.create({
   imageCard: {
     elevation: 5,
     borderRadius: 10,
-    width: '85%',
+    width: '90%',
     height: 200,
     alignSelf: 'center',
     marginTop: 20,
   },
-
+  label: {
+    fontWeight: '500',
+    fontSize: 15,
+    color: '#0D59A9',
+  },
   imageNameText: {
     fontWeight: '500',
     fontSize: 15,
@@ -835,7 +911,7 @@ const styles = StyleSheet.create({
   imageNameAndRemoveButton: {
     flexDirection: 'row',
     justifyContent: 'space-evenly',
-    marginTop: 10,
+    marginTop: 0,
     margin: 10,
   },
   imageNameText: {
@@ -910,5 +986,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'gray',
     opacity: 0.9,
+  },
+  createSectionStyle: {
+    flexDirection: 'row',
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 140,
+    borderWidth: 1,
+    borderRadius: 5,
+  },
+  addressTextInput: {
+    width: '82%',
+    backgroundColor: '#fff',
+    borderRadius: 5,
   },
 });

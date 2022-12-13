@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   pickerSelectView: {
-    width: '89%',
+    width: '90%',
     borderRadius: 5,
     justifyContent: 'center',
     alignSelf: 'center',

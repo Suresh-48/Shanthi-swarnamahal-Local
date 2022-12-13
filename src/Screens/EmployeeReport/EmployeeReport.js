@@ -1,31 +1,33 @@
 import React, {useEffect, useState} from 'react';
 import {
   RefreshControl,
-  ScrollView, 
+  ScrollView,
   StyleSheet,
   View,
   Alert,
   TouchableOpacity,
   Text,
+  ActivityIndicator,
 } from 'react-native';
 import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
 import Api from '../../Api';
-import {EMPLOYEE} from '../../Constants/role';
+import {SUPER_ADMIN} from '../../Constants/role';
 import RNHTMLtoPDF from 'react-native-html-to-pdf';
 import FileViewer from 'react-native-file-viewer';
-import RNFetchBlob from 'rn-fetch-blob';
+import {useIsFocused} from '@react-navigation/native';
 
 export default function EmployeeReport() {
   const [data, setData] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
-  const header = ['Emp.ID', 'Name', 'ACC.No', 'Amount'];
+  const header = ['Emp.ID', 'Name', 'Acc.No', 'Amount'];
+  const [isLoading, setIsLoading] = useState(true);
+  const isFocused = useIsFocused();
 
   const noReportContent = [['No Reports To Display...!']];
 
-  const role = EMPLOYEE;
+  const role = SUPER_ADMIN;
 
   let employeeData = data?.map(list => {
-    console.log('list', list);
     return [
       list?.empId ? list?.empId : '-',
       list?.name ? list?.name : '-',
@@ -102,8 +104,9 @@ export default function EmployeeReport() {
   const fileDocs = async () => {
     let options = {
       html: tableData,
-      fileName: 'Employees List', 
+      fileName: 'Employees List',
       base64: true,
+      fileType: 'xml',
     };
 
     try {
@@ -114,32 +117,24 @@ export default function EmployeeReport() {
     }
   };
 
-  const fetchPdf = async filePath => {
-    const fileToUpload = filePath;
-    const data = new FormData();
-    data.append('fileUpload');
-    data.append('fileUpload', fileToUpload);
-    Api.post('/api/v1/jewel/request/design/pdf', {
-      data: filePath,
-    });
-  };
-
   const getUserEmployee = values => {
     Api.get(`api/v1/user/employee/list`, {
       params: {
         role: role,
+        EmployeeReport: true,
       },
     }).then(res => {
       const employeeData = res?.data?.userData;
       setData(employeeData);
       setRefreshing(false);
+      setIsLoading(false);
     });
   };
 
   const fileVIew = filePath => {
     const path = FileViewer.open(filePath) // absolute-path-to-my-local-file.
       .then(() => {
-        // success 
+        // success
       })
       .catch(error => {
         // error
@@ -147,62 +142,72 @@ export default function EmployeeReport() {
   };
 
   useEffect(() => {
-    getUserEmployee();
-  }, []);
+    if (isFocused) {
+      getUserEmployee();
+    }
+  }, [isFocused]);
 
   return (
     <View style={styles.contentMain}>
-      <View style={styles.mainSec}>
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{flex: 1}}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={() => {
-                setRefreshing(true);
-                getUserEmployee();
-              }}
-              colors={['#0D59A9']}
-              progressBackgroundColor="#fff"
-            />
-          }>
-          <TouchableOpacity
-            style={styles.editButton}
-            onPress={() => fileDocs()}>
-            <Text style={styles.createButtonText}>View PDF</Text>
-          </TouchableOpacity>
-          <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
-            <Row
-              data={header}
-              style={{backgroundColor: '#0D59A9'}}
-              height={40}
-              flexArr={[1, 1, 1, 1]}
-              textStyle={{
-                textAlign: 'center',
-                fontSize: 11,
-                color: '#fff',
-                fontWeight: 'bold',
-              }}
-            />
-            <TableWrapper
-              style={{
-                flexDirection: 'row',
-              }}>
-              <Rows
-                data={employeeData?.length > 0 ? employeeData : noReportContent}
-                flexArr={[1, 1, 1, 1]}
+      {isLoading ? (
+        <ActivityIndicator size={38} color={'#0D59A9'} />
+      ) : (
+        <View style={styles.mainSec}>
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{flex: 1}}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={() => {
+                  setRefreshing(true);
+                  getUserEmployee();
+                }}
+                colors={['#0D59A9']}
+                progressBackgroundColor="#fff"
+              />
+            }>
+            <TouchableOpacity
+              style={styles.editButton}
+              onPress={() => fileDocs()}>
+              <Text style={styles.createButtonText}>View PDF</Text>
+            </TouchableOpacity>
+            <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
+              <Row
+                data={header}
+                style={{backgroundColor: '#0D59A9'}}
+                height={40}
+                flexArr={[0.7, 1.3, 1.3, 0.7]}
                 textStyle={{
                   textAlign: 'center',
                   fontSize: 11,
-                  height: 40,
-                  textAlignVertical: 'center',
+                  color: '#fff',
+                  fontWeight: 'bold',
                 }}
               />
-            </TableWrapper>
-          </Table>
-        </ScrollView>
-      </View>
+              <TableWrapper
+                style={{
+                  flexDirection: 'row',
+                }}>
+                <Rows
+                  data={
+                    employeeData?.length > 0 ? employeeData : noReportContent
+                  }
+                  flexArr={
+                    employeeData?.length > 0 ? [0.7, 1.3, 1.3, 0.7] : [1]
+                  }
+                  textStyle={{
+                    textAlign: 'center',
+                    fontSize: 11,
+                    height: 40,
+                    textAlignVertical: 'center',
+                  }}
+                />
+              </TableWrapper>
+            </Table>
+          </ScrollView>
+        </View>
+      )}
     </View>
   );
 }
@@ -211,6 +216,7 @@ const styles = StyleSheet.create({
   contentMain: {
     flex: 1,
     backgroundColor: '#fff',
+    justifyContent: 'center',
   },
   mainSec: {
     padding: 20,

@@ -10,6 +10,7 @@ import {
   Image,
   TextInput,
   ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
@@ -20,6 +21,7 @@ export default function InwardProductList({navigation}) {
   const [inwardProductData, setInwardProductData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
   const isFocused = useIsFocused();
 
@@ -37,6 +39,7 @@ export default function InwardProductList({navigation}) {
       setProductData(res.data.data);
       setInwardProductData(res.data.data);
       setIsLoading(false);
+      setRefreshing(false);
     });
   };
 
@@ -58,9 +61,7 @@ export default function InwardProductList({navigation}) {
       {isLoading ? (
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.scrollStyle}>
+        <View style={{flex: 1}}>
           <View style={styles.topMain}>
             <View style={styles.editSectionStyle}>
               <TouchableOpacity
@@ -83,54 +84,69 @@ export default function InwardProductList({navigation}) {
             </View>
           </View>
 
-          <View style={styles.ContainerExplore}>
-            <KeyboardAvoidingView enabled>
-            {productListData?.length > 0 ? (
-              <FlatList
-                data={productListData}
-                renderItem={({item}) => (
-                  <View style={styles.cardAlign}>
-                    <TouchableOpacity
-                      onPress={() =>
-                        navigation.navigate('product_inward_details', {
-                          product: item.value,
-                        })
-                      }
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        alignContent: 'center',
-                        borderRadius: 5,
-                      }}>
-                      <Image
-                        source={{uri: item.value.imageUrl}}
-                        style={styles.imageView}
-                      />
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.scrollStyle}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={() => {
+                  setRefreshing(true);
+                  getInwardProductList();
+                }}
+                colors={['#0D59A9']}
+                progressBackgroundColor="#fff"
+              />
+            }>
+            <View style={styles.ContainerExplore}>
+              <KeyboardAvoidingView enabled>
+                {productListData?.length > 0 ? (
+                  <FlatList
+                    data={productListData}
+                    renderItem={({item}) => (
+                      <View style={styles.cardAlign}>
+                        <TouchableOpacity
+                          onPress={() =>
+                            navigation.navigate('inward_details', {
+                              product: item.value,
+                            })
+                          }
+                          style={{
+                            width: '100%',
+                            height: '100%',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            alignContent: 'center',
+                            borderRadius: 5,
+                          }}>
+                          <Image
+                            source={{uri: item.value.imageUrl}}
+                            style={styles.imageView}
+                          />
 
-                      <View
-                        style={{
-                          position: 'absolute',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                        }}>
-                        <Text style={styles.CardText}> {item.key} </Text>
+                          <View
+                            style={{
+                              position: 'absolute',
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                            }}>
+                            <Text style={styles.CardText}> {item.key} </Text>
+                          </View>
+                        </TouchableOpacity>
                       </View>
-                    </TouchableOpacity>
+                    )}
+                  />
+                ) : (
+                  <View style={styles.noContentView}>
+                    <Text style={styles.noCOntentText}>
+                      Inward Products Yet To Be Created...!
+                    </Text>
                   </View>
                 )}
-              />
-              ) : (
-                <View style={styles.noContentView}>
-                  <Text style={styles.noCOntentText}>
-                    Inward Products Yet To Be Created...!
-                  </Text>
-                </View>
-              )}
-            </KeyboardAvoidingView>
-          </View>
-        </ScrollView>
+              </KeyboardAvoidingView>
+            </View>
+          </ScrollView>
+        </View>
       )}
     </View>
   );
@@ -146,7 +162,7 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 10,
     paddingTop: 5,
-    paddingBottom:0,
+    paddingBottom: 0,
   },
   topMain: {
     padding: 20,
@@ -157,7 +173,6 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   scrollStyle: {
-    flex: 1,
     justifyContent: 'center',
     alignContent: 'center',
   },

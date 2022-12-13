@@ -8,6 +8,8 @@ import {
   TouchableOpacity,
   KeyboardAvoidingView,
   ScrollView,
+  ActivityIndicator,
+  Modal,
 } from 'react-native';
 import {HelperText, TextInput as Input} from 'react-native-paper';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
@@ -26,6 +28,7 @@ export default function JewelMaking(props) {
   const [isAssignDatePickerVisible, setAssignDatePickerVisibility] =
     useState(false);
   const [aachariData, setAachariData] = useState([]);
+  const [openCreateModal, setOpenCreateModal] = useState(false);
 
   const role = AACHARI;
 
@@ -42,7 +45,7 @@ export default function JewelMaking(props) {
     setSelectedDeliveryDate(date);
     hideDeliveryDatePicker();
   };
-
+      
   //Assign Date
   const showAssignDatePicker = () => {
     setAssignDatePickerVisibility(true);
@@ -60,30 +63,31 @@ export default function JewelMaking(props) {
   const errorHandlingSchema = yup.object().shape({
     type: yup
       .string()
-      .typeError('Status is required')
-      .required('Status is required'),
+      .typeError('Type is required')
+      .required('Type is required'),
     item: yup.string().required('Item is required'),
     referenceNumber: yup
-      .number()
+      .string()
       .typeError('Reference Number is required')
       .required('Reference Number is required'),
     aachari: yup
       .string()
       .typeError('Aachari is required')
       .required('Aachari is required'),
-    netRate: yup.string().required('Net Rate is required'),
+    // netRate: yup.string().required('Net Rate is required'),
     selectedDeliveryDate: yup.string().required('Delivery Date is required'),
     selectedAssignDate: yup.string().required('Work Assign Date is required'),
-    advancePurity: yup.string().required('Type Of Gold is required'),
+    // advancePurity: yup.string().required('Type of Purity is required'),
     status: yup
       .string()
       .typeError('Status is required')
       .required('Status is required'),
     grossWeight: yup.string().required('Gross Weight is required'),
-    netWeight: yup.string().required('Net Weight is required'),
+    // netWeight: yup.string().required('Net Weight is required'),
   });
 
   const submit = (values, {resetForm}) => {
+    setOpenCreateModal(true);
     Api.post('api/v1/jewel/create', {
       type: values.type,
       referenceNumber: values.referenceNumber,
@@ -99,16 +103,17 @@ export default function JewelMaking(props) {
       lessWeight: values.lessWeight,
       remarks: values.remarks,
     }).then(res => {
-      alert('Jewel Making Created Successfully');
+      setOpenCreateModal(false);
+      alert('Jewel Making Created Successfully...!!!');
+      props.navigation.navigate('jewel_makings_list');
       resetForm({values: ''});
       setSelectedDeliveryDate('');
       setSelectedAssignDate('');
-      props.navigation.navigate('jewel_makings_list');
     });
   };
 
-  const getUserEmployee = values => {
-    Api.get(`api/v1/user/employee/list`, {
+  const getAachariData = values => {
+    Api.get(`api/v1/user/aachari/data`, {
       params: {
         role: role,
       },
@@ -119,7 +124,7 @@ export default function JewelMaking(props) {
   };
 
   useEffect(() => {
-    getUserEmployee();
+    getAachariData();
   }, []);
 
   return (
@@ -212,7 +217,6 @@ export default function JewelMaking(props) {
                       onChangeText={handleChange('referenceNumber')}
                       onBlur={handleBlur('referenceNumber')}
                       value={values.referenceNumber}
-                      keyboardType="numeric"
                     />
                   </View>
                   <HelperText
@@ -319,6 +323,18 @@ export default function JewelMaking(props) {
                     style={styles.errorText}>
                     {touched.netWeight && errors.netWeight}
                   </HelperText>
+
+                  <Text style={styles.label}>Less Weight</Text>
+                  <View style={styles.lessSectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Less Weight"
+                      name="lessWeight"
+                      onChangeText={handleChange('lessWeight')}
+                      onBlur={handleBlur('lessWeight')}
+                      value={values.lessWeight}
+                    />
+                  </View>
 
                   <Text style={styles.label}>Net Rate</Text>
                   <View style={styles.sectionStyle}>
@@ -449,18 +465,6 @@ export default function JewelMaking(props) {
                     {touched.status && errors.status}
                   </HelperText>
 
-                  <Text style={styles.label}>Less Weight</Text>
-                  <View style={styles.lessSectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Less Weight"
-                      name="lessWeight"
-                      onChangeText={handleChange('lessWeight')}
-                      onBlur={handleBlur('lessWeight')}
-                      value={values.lessWeight}
-                    />
-                  </View>
-
                   <Text style={styles.label}>Remarks</Text>
                   <View style={styles.createSectionStyle}>
                     <Input
@@ -501,6 +505,18 @@ export default function JewelMaking(props) {
           </View>
         )}
       </Formik>
+
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={openCreateModal}
+        onRequestClose={() => setOpenCreateModal(false)}>
+        <View style={styles.centeredView}>
+          <View style={styles.modalView}>
+            <ActivityIndicator size={30} color={'#0D59A9'} />
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -598,5 +614,28 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: -5,
+  },
+  centeredView: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.8,
+  },
+  modalView: {
+    width: 80,
+    height: 80,
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
   },
 });

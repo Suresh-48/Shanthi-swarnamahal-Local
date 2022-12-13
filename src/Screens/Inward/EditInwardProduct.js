@@ -22,7 +22,7 @@ import Api from '../../Api';
 export default function EditInwardProduct(props) {
   const [productId, setProductId] = useState(props.route.params.product._id);
   const [productName, setProductName] = useState(
-    props.route.params.product.productName,
+    props.route.params.product,
   );
 
   const [imageUrl, setImageUrl] = useState(props.route.params.product.imageUrl);
@@ -40,11 +40,11 @@ export default function EditInwardProduct(props) {
       storageOptions: {
         path: 'images',
       },
-      maxWidth: 500,
-      maxHeight: 500,
-      quality: 1.5,
+      maxWidth: 1000,
+      maxHeight: 1000,
+      quality: 1,
       includeBase64: true,
-    };
+  };
     launchImageLibrary(options, response => {
       if (response.didCancel) {
         null;
@@ -89,9 +89,9 @@ export default function EditInwardProduct(props) {
         storageOptions: {
           path: 'images',
         },
-        maxWidth: 500,
-        maxHeight: 500,
-        quality: 1.5,
+        maxWidth: 1000,
+        maxHeight: 1000,
+        quality: 0.8,
         includeBase64: true,
       };
       launchCamera(options, response => {
@@ -116,12 +116,12 @@ export default function EditInwardProduct(props) {
     const userId = await AsyncStorage.getItem('userId');
     Api.put(`/api/v1/inward/product/${productId}`, {
       productName: values.productName,
+      parcelService: values.parcelService,
       createdBy: userId,
       image: imageUrl,
       imageType: imageType,
     }).then(res => {
       alert(res.data.message);
-      props.navigation.navigate('inward_product_list');
     });
   };
 
@@ -130,7 +130,8 @@ export default function EditInwardProduct(props) {
       <ScrollView keyboardShouldPersistTaps="handled">
         <Formik
           initialValues={{
-            productName: productName,
+            productName: productName?.productName,
+            parcelService: productName?.parcelService,
             image: imageUrl ? imageUrl : '',
           }}
           validationSchema={productInwardEditSchema}
@@ -167,6 +168,27 @@ export default function EditInwardProduct(props) {
                         {touched.productName && errors.productName}
                       </Text>
                     </View>
+
+                    <View style={styles.productSectionSec}>
+                      <Text style={styles.label}>Parcel Service</Text>
+                      <View style={styles.SectionStyle}>
+                        <TextInput
+                          style={styles.textInputBoxStyle}
+                          placeholder="Parcel Service"
+                          name="parcelService"
+                          value={values.parcelService}
+                          onChangeText={handleChange('parcelService')}
+                          onBlur={handleBlur('parcelService')}
+                        />
+                      </View>
+                      <Text
+                        type="error"
+                        style={styles.errorText}
+                        visible={errors.parcelService}>
+                        {touched.parcelService && errors.parcelService}
+                      </Text>
+                    </View>
+
                     <View>
                       <Text style={styles.label}>Upload Product Image</Text>
                       <View style={styles.uploadImage}>
@@ -296,6 +318,7 @@ export default function EditInwardProduct(props) {
 const styles = StyleSheet.create({
   mainView: {
     flex: 1,
+    backgroundColor:"#fff"
   },
   label: {
     fontWeight: '500',
@@ -378,9 +401,11 @@ const styles = StyleSheet.create({
     marginTop: '10%',
     width: '100%',
   },
+    productSectionSec: {
+    width: '100%',
+  },
   createSectionStyle: {
     width: '100%',
-    marginTop: '35%',
     borderRadius: 15,
     padding: 20,
   },

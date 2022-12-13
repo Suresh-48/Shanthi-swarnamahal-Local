@@ -19,7 +19,6 @@ import Icon from 'react-native-vector-icons/FontAwesome';
 import {launchImageLibrary, launchCamera} from 'react-native-image-picker';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import moment from 'moment';
 import Api from '../../Api';
 
@@ -32,7 +31,6 @@ export default function EditInwardProductBillingDetails(props) {
   const [selectedDate, setSelectData] = useState(
     props.route.params.billing.date,
   );
-  const [productInwardData, setProductInwardData] = useState([]);
   const [imageUrl, setImageUrl] = useState(props.route.params.billing.imageUrl);
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
@@ -52,17 +50,8 @@ export default function EditInwardProductBillingDetails(props) {
       .required('Number Of Damage Products is required'),
     quantity: yup.string().required('Product Quantity is required'),
     selectedDate: yup.string().required('Product Billing Date is required'),
-    image: imageUrl ? null : yup.string().required('Image is required'),
+    // image: imageUrl ? null : yup.string().required('Image is required'),
   });
-  const getInwardProducts = () => {
-    Api.get(`api/v1/product/list`).then(res => {
-      setProductInwardData(res.data.data);
-    });
-  };
-
-  useEffect(() => {
-    getInwardProducts();
-  }, []);
 
   //Date
   const showDatePicker = () => {
@@ -83,9 +72,9 @@ export default function EditInwardProductBillingDetails(props) {
       storageOptions: {
         path: 'images',
       },
-      maxWidth: 500,
-      maxHeight: 500,
-      quality: 1.5,
+      maxWidth: 1000,
+      maxHeight: 1000,
+      quality: 1,
       includeBase64: true,
     };
     launchImageLibrary(options, response => {
@@ -99,11 +88,6 @@ export default function EditInwardProductBillingDetails(props) {
         setImagePreview(imagePreview);
         setImageUrl(source);
         setImageType(response.assets[0].type);
-        Api.put('api/v1/inward/product/billing/upload', {
-          billingId: billingId,
-          image: source,
-          imageType: response.assets[0].type,
-        });
       }
     });
   };
@@ -137,9 +121,9 @@ export default function EditInwardProductBillingDetails(props) {
         storageOptions: {
           path: 'images',
         },
-        maxWidth: 500,
-        maxHeight: 500,
-        quality: 1.5,
+        maxWidth: 1000,
+        maxHeight: 1000,
+        quality: 0.8,
         includeBase64: true,
       };
       launchCamera(options, response => {
@@ -153,11 +137,6 @@ export default function EditInwardProductBillingDetails(props) {
           setImagePreview(imagePreview);
           setImageUrl(source);
           setImageType(response.assets[0].type);
-          Api.put('api/v1/inward/product/billing/upload', {
-            billingId: billingId,
-            image: source,
-            imageType: response.assets[0].type,
-          });
         }
       });
     } else {
@@ -168,15 +147,16 @@ export default function EditInwardProductBillingDetails(props) {
   const submit = async values => {
     const userId = await AsyncStorage.getItem('userId');
     Api.put(`/api/v1/inward/product/billing/${billingId}`, {
-      productName: values.productName,
+      productName: productId,
       agencyName: values.agencyName,
       damageProduct: values.damageProduct,
       quantity: values.quantity,
       date: values.selectedDate,
       createdBy: userId,
+      image: imageUrl,
+      imageType: imageType,
     }).then(res => {
       alert(res.data.message);
-      props.navigation.navigate('inward_product_billing_list');
     });
   };
 
@@ -211,38 +191,26 @@ export default function EditInwardProductBillingDetails(props) {
             touched,
             setFieldValue,
           }) => (
-            <View style={{flex: 1}}>
+            <View style={{flex: 1, paddingTop: 10}}>
               <ScrollView keyboardShouldPersistTaps="handled">
                 <KeyboardAvoidingView enabled>
-                  <View style={styles.productSection}>
-                    <Text style={styles.label}>Select Product</Text>
-                    <View style={styles.pickerSelectView}>
-                      <RNPickerSelect
-                        placeholder={{
-                          label: values.productName,
-                          value: productId,
-                        }}
-                        style={{placeholder: {color: 'black'}}}
-                        items={productInwardData.map(list => ({
-                          label: list?.productName,
-                          value: list?.id,
-                        }))}
-                        onValueChange={(itemValue, itemIndex) => {
-                          setFieldValue('productName', itemValue);
-                        }}
-                        disabled={true}
-                        name="productName"
-                        value={values.productName}
-                        useNativeAndroidPickerStyle={true}
-                      />
-                    </View>
-                    <Text
-                      type="error"
-                      style={styles.errorText}
-                      visible={errors.productName}>
-                      {touched.productName && errors.productName}
-                    </Text>
+                  <Text style={styles.label}>Product Name</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.textInputBoxStyleDis}
+                      placeholder="Product Name"
+                      name="productName"
+                      value={values.productName}
+                      onChangeText={handleChange('productName')}
+                      onBlur={handleBlur('productName')}
+                      editable={false}></TextInput>
                   </View>
+                  <Text
+                    type="error"
+                    style={styles.errorText}
+                    visible={errors.productName}>
+                    {touched.productName && errors.productName}
+                  </Text>
 
                   <Text style={styles.label}>Agency Name</Text>
                   <View style={styles.SectionStyle}>
@@ -353,7 +321,11 @@ export default function EditInwardProductBillingDetails(props) {
                           <TouchableOpacity>
                             <Image
                               source={
-                                imagePreview ? imagePreview : {uri: imageUrl}
+                                imagePreview
+                                  ? imagePreview
+                                  : imageUrl
+                                  ? {uri: imageUrl}
+                                  : require('../../Images/NoImg.png')
                               }
                               style={styles.uploadImageStyle}
                             />
@@ -470,7 +442,7 @@ const styles = StyleSheet.create({
     paddingBottom: 5,
   },
   pickerSelectView: {
-    width: '89%',
+    width: '90%',
     borderRadius: 5,
     justifyContent: 'center',
     alignSelf: 'center',
@@ -478,6 +450,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     height: 45,
     marginTop: 2,
+  },
+  pickerSelectViewDis: {
+    width: '90%',
+    borderRadius: 5,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    height: 45,
+    marginTop: 2,
+    backgroundColor: '#dddddd',
   },
   SectionStyle: {
     width: '100%',
@@ -488,7 +471,12 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
     alignItems: 'flex-end',
   },
-
+  eventImageText: {
+    justifyContent: 'center',
+    alignSelf: 'center',
+    color: 'gray',
+    padding: 10,
+  },
   createButton: {
     backgroundColor: '#0D59A9',
     width: '100%',
@@ -511,7 +499,15 @@ const styles = StyleSheet.create({
     height: 45,
     padding: 10,
   },
-
+  textInputBoxStyleDis: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    backgroundColor: '#dddddd',
+    color: 'black',
+  },
   productSection: {
     marginTop: '10%',
     width: '100%',
@@ -535,13 +531,12 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     padding: 20,
     paddingBottom: 0,
-    paddingTop: 10,
+    paddingTop: 5,
     justifyContent: 'center',
     alignSelf: 'center',
     alignItems: 'center',
   },
   eventImage: {
-    marginTop: 5,
     width: '100%',
     height: 150,
     alignSelf: 'center',

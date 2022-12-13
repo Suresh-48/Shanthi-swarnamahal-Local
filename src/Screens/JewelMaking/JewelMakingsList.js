@@ -106,7 +106,7 @@ export default function JewelMakingsList(props) {
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
         <View style={styles.mainSec}>
-          {role === 'super_admin' || role === 'admin' ? (
+          {role === 'super_admin' || role === 'admin' || role === 'employee' ? (
             <View style={styles.editSectionStyle}>
               {/* <TouchableOpacity
                 onPress={() =>
@@ -166,9 +166,11 @@ export default function JewelMakingsList(props) {
                           <View>
                             <Text style={styles.cardLeftText}>Name</Text>
                             <Text style={styles.cardLeftText}>Item</Text>
-                            <Text style={styles.cardLeftText}>
-                              Reference Number
-                            </Text>
+                            {role !== 'aachari' && (
+                              <Text style={styles.cardLeftText}>
+                                Reference Number
+                              </Text>
+                            )}
                             <Text style={styles.cardLeftText}>
                               Work Assign Date
                             </Text>
@@ -181,7 +183,9 @@ export default function JewelMakingsList(props) {
                           <View style={{padding: 10}}>
                             <Text style={styles.colonStyle}> :</Text>
                             <Text style={styles.colonStyle}> :</Text>
-                            <Text style={styles.colonStyle}> :</Text>
+                            {role !== 'aachari' && (
+                              <Text style={styles.colonStyle}> :</Text>
+                            )}
                             <Text style={styles.colonStyle}> :</Text>
                             <Text style={styles.colonStyle}> :</Text>
                             <Text style={styles.colonStyle}> :</Text>
@@ -198,11 +202,13 @@ export default function JewelMakingsList(props) {
                               numberOfLines={1}>
                               {item?.item?.item}
                             </Text>
-                            <Text
-                              style={styles.cardRightText}
-                              numberOfLines={1}>
-                              {item?.item?.referenceNumber}
-                            </Text>
+                            {role !== 'aachari' && (
+                              <Text
+                                style={styles.cardRightText}
+                                numberOfLines={1}>
+                                {item?.item?.referenceNumber}
+                              </Text>
+                            )}
                             <Text style={styles.cardRightText}>
                               {moment(item?.item?.workAssignDate).format(
                                 'DD MMM YYYY',

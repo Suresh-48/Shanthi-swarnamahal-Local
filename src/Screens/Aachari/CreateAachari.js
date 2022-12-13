@@ -10,6 +10,7 @@ import {
   Image,
   Modal,
   PermissionsAndroid,
+  ActivityIndicator,
 } from 'react-native';
 import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
 import {Formik, Form} from 'formik';
@@ -20,7 +21,6 @@ import Icon from 'react-native-vector-icons/FontAwesome';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import EyeIcon from 'react-native-vector-icons/FontAwesome5';
 import {AACHARI} from '../../Constants/role';
-import messaging from '@react-native-firebase/messaging';
 
 export default function CreateAachari(props) {
   const [imageUrl, setImageUrl] = useState('');
@@ -30,6 +30,7 @@ export default function CreateAachari(props) {
   const [confirmPasswordShown, setConfirmPasswordShown] = useState(false);
   const [alertModalOpen, setAlertModalOpen] = useState(false);
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
+  const [openCreateModal, setOpenCreateModal] = useState(false);
 
   const role = AACHARI;
 
@@ -74,20 +75,20 @@ export default function CreateAachari(props) {
         'Confirm Password Should contain Uppercase, Lowercase, Numbers and Special Characters',
       )
       .required('Confirm Password is required'),
-    jobTitle: yup.string().required('Job Title is required'),
-    address: yup.string().required('Address is required'),
-    aadhar: yup
-      .string()
-      .matches(phoneRegExp, 'Enter Valid Aadhar Number')
-      .required('Aadhar Number is required'),
-    image: imageUrl ? null : yup.string().required('Image is required'),
-    panCard: yup
-      .string()
-      .matches(regexPancard, 'Enter Valid Pan Number')
-      .nullable(),
-    gst: yup.string().required('GST Number is required'),
-    tan: yup.string().required('TAN Number is required'),
-    seal: yup.string().required('Seal is required'),
+    // jobTitle: yup.string().required('Job Title is required'),
+    // address: yup.string().required('Address is required'),
+    // aadhar: yup
+    //   .string()
+    //   .matches(phoneRegExp, 'Enter Valid Aadhar Number')
+    //   .required('Aadhar Number is required'),
+    // image: imageUrl ? null : yup.string().required('Image is required'),
+    // panCard: yup
+    //   .string()
+    //   .matches(regexPancard, 'Enter Valid Pan Number')
+    //   .nullable(),
+    // gst: yup.string().required('GST Number is required'),
+    // tan: yup.string().required('TAN Number is required'),
+    // seal: yup.string().required('Seal is required'),
   });
 
   const passwordVisibility = () => {
@@ -103,11 +104,11 @@ export default function CreateAachari(props) {
       storageOptions: {
         path: 'images',
       },
-      maxWidth: 500,
-      maxHeight: 500,
-      quality: 1.5,
+      maxWidth: 1000,
+      maxHeight: 1000,
+      quality: 0.8,
       includeBase64: true,
-    };
+};
     launchImageLibrary(options, response => {
       if (response.didCancel) {
         null;
@@ -152,9 +153,9 @@ export default function CreateAachari(props) {
         storageOptions: {
           path: 'images',
         },
-        maxWidth: 500,
-        maxHeight: 500,
-        quality: 1.5,
+        maxWidth: 1000,
+        maxHeight: 1000,
+        quality: 0.8,
         includeBase64: true,
       };
       launchCamera(options, response => {
@@ -176,12 +177,11 @@ export default function CreateAachari(props) {
   };
 
   const submit = async (values, {resetForm}) => {
+    setOpenCreateModal(true);
     if (values.phoneNumber === values.alterNativeNumber) {
+      setOpenCreateModal(false);
       setAlertModalOpen(true);
     } else {
-      await messaging().getToken();
-      await messaging().deleteToken();
-      const fcmToken = await messaging().getToken();
       Api.post('api/v1/user/create', {
         role: role,
         name: values.name,
@@ -198,13 +198,13 @@ export default function CreateAachari(props) {
         gst: values.gst,
         tan: values.tan,
         seal: values.seal,
-        fcmToken: fcmToken,
         image: imageUrl,
         imageType: imageType,
       }).then(res => {
+        setOpenCreateModal(false);
         if (res?.data?.status == 'Created') {
           resetForm({values: ''});
-          alert(res?.data?.message);
+          alert("Aachari Created Successfully...!!!");
           props.navigation.navigate('aachari_list');
         } else {
           alert(res?.data?.message);
@@ -670,6 +670,18 @@ export default function CreateAachari(props) {
           </View>
         </View>
       </Modal>
+
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={openCreateModal}
+        onRequestClose={() => setOpenCreateModal(false)}>
+        <View style={styles.centeredView}>
+          <View style={styles.modalView}>
+            <ActivityIndicator size={30} color={'#0D59A9'} />
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -677,7 +689,7 @@ export default function CreateAachari(props) {
 const styles = StyleSheet.create({
   mainView: {
     flex: 1,
-    backgroundColor:"#fff"
+    backgroundColor: '#fff',
   },
   label: {
     fontWeight: '500',
@@ -781,7 +793,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   pickerSelectView: {
-    width: '89%',
+    width: '90%',
     borderRadius: 5,
     justifyContent: 'center',
     alignSelf: 'center',
@@ -894,5 +906,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'gray',
     opacity: 0.9,
+  },
+  centeredView: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.8,
+  },
+  modalView: {
+    width: 80,
+    height: 80,
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
   },
 });

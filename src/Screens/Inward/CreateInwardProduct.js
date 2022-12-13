@@ -10,6 +10,7 @@ import {
   KeyboardAvoidingView,
   Modal,
   PermissionsAndroid,
+  ActivityIndicator,
 } from 'react-native';
 import {Formik} from 'formik';
 import * as yup from 'yup';
@@ -26,6 +27,7 @@ export default function CreateInwardProduct({navigation}) {
   const [userId, setUserId] = useState('');
   const [userName, setUserName] = useState('');
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
+  const [openCreateModal, setOpenCreateModal] = useState(false);
 
   const productInwardSchema = yup.object().shape({
     productName: yup.string().required('Product Name is required'),
@@ -37,11 +39,11 @@ export default function CreateInwardProduct({navigation}) {
       storageOptions: {
         path: 'images',
       },
-      maxWidth: 500,
-      maxHeight: 500,
-      quality: 1.5,
+      maxWidth: 1000,
+      maxHeight: 1000,
+      quality: 1,
       includeBase64: true,
-    };
+  };
     launchImageLibrary(options, response => {
       if (response.didCancel) {
         null;
@@ -86,9 +88,9 @@ export default function CreateInwardProduct({navigation}) {
         storageOptions: {
           path: 'images',
         },
-        maxWidth: 500,
-        maxHeight: 500,
-        quality: 1.5,
+        maxWidth: 1000,
+        maxHeight: 1000,
+        quality: 0.8,
         includeBase64: true,
       };
       launchCamera(options, response => {
@@ -122,15 +124,18 @@ export default function CreateInwardProduct({navigation}) {
   }, []);
 
   const submit = async values => {
+    setOpenCreateModal(true);
     Api.post('api/v1/inward/product/create', {
       productName: values.productName,
+      parcelService: values.parcelService,
       createdBy: userId,
       image: imageUrl,
       imageType: imageType,
     }).then(res => {
+      setOpenCreateModal(false);
       const data = res.data.productData;
       if (res?.data?.status == 'Created') {
-        navigation.navigate('inward_product_list');
+        navigation.navigate('product_inward_list');
         alert(res.data.message);
       } else {
         alert(res.data.message);
@@ -143,6 +148,7 @@ export default function CreateInwardProduct({navigation}) {
       <Formik
         initialValues={{
           productName: '',
+          parcelService: '',
           image: imageUrl ? null : '',
         }}
         validationSchema={productInwardSchema}
@@ -180,6 +186,27 @@ export default function CreateInwardProduct({navigation}) {
                       {touched.productName && errors.productName}
                     </Text>
                   </View>
+
+                  <View style={styles.productSection}>
+                    <Text style={styles.label}>Parcel Service</Text>
+                    <View style={styles.SectionStyle}>
+                      <TextInput
+                        style={styles.textInputBoxStyle}
+                        placeholder="Parcel Service"
+                        name="parcelService"
+                        value={values.parcelService}
+                        onChangeText={handleChange('parcelService')}
+                        onBlur={handleBlur('parcelService')}
+                      />
+                    </View>
+                    <Text
+                      type="error"
+                      style={styles.errorText}
+                      visible={errors.parcelService}>
+                      {touched.parcelService && errors.parcelService}
+                    </Text>
+                  </View>
+
                   <View>
                     <Text style={styles.label}>Upload Product Image</Text>
                     <View style={styles.uploadImage}>
@@ -305,6 +332,18 @@ export default function CreateInwardProduct({navigation}) {
           </View>
         </View>
       </Modal>
+
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={openCreateModal}
+        onRequestClose={() => setOpenCreateModal(false)}>
+        <View style={styles.centeredView}>
+          <View style={styles.modalView}>
+            <ActivityIndicator size={30} color={'#0D59A9'} />
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -399,7 +438,6 @@ const styles = StyleSheet.create({
   },
   createSectionStyle: {
     width: '100%',
-    marginTop: '35%',
     borderRadius: 15,
     padding: 20,
   },
@@ -463,5 +501,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'gray',
     opacity: 0.9,
+  },
+  centeredView: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.8,
+  },
+  modalView: {
+    width: 80,
+    height: 80,
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
   },
 });

@@ -32,7 +32,7 @@ export default function AachariList({navigation}) {
   const role = AACHARI;
 
   const getAachariData = values => {
-    Api.get(`api/v1/user/employee/list`, {
+    Api.get(`api/v1/user/aachari/data`, {
       params: {
         role: role,
       },
@@ -99,7 +99,9 @@ export default function AachariList({navigation}) {
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
         <View style={styles.bottomStyle}>
-          {userRole === 'super_admin' || userRole === 'admin' ? (
+          {userRole === 'super_admin' ||
+          userRole === 'admin' ||
+          userRole === 'employee' ? (
             <View style={styles.topMain}>
               <View style={styles.editSectionStyle}>
                 <TouchableOpacity
@@ -269,8 +271,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   technicianDetails: {
-    paddingTop: 0,
-    paddingBottom: 10,
+    paddingTop: 5,
+    paddingBottom: 5,
     width: '100%',
     fontSize: 15,
     color: 'black',
@@ -303,7 +305,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     width: '100%',
-    marginBottom:10
+    marginBottom: 10,
   },
   topSec: {
     backgroundColor: 'white',
