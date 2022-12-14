@@ -360,6 +360,7 @@ export default function RequestedDesign(props) {
     Api.post(`/api/v1/jewel/request/design/remark/upload/${requestDesignId}`, {
       remarks: remarks,
     }).then(res => {
+      alert("Message Sent Successfully!!")
       setIsLoading(false);
       getImageDocumnet();
     });

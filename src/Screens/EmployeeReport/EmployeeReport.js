@@ -54,15 +54,15 @@ export default function EmployeeReport() {
       th {
         background-color: #ccc;
       }
-      h1 {
+      h2 {
         align-items:center;
         justify-content: center;
         display: flex;
       }
       header {
-        height:120px;
+        height:20px;
         align-items:center;
-        justify-content: flex-end;
+        justify-content: center;
         display: flex;
       }
       img {
@@ -74,9 +74,9 @@ export default function EmployeeReport() {
   </head>
   <body>
   <header>
-    <img src="https://shanthi-jeweller.s3.ap-south-1.amazonaws.com/media/jewel/request/design/636cf65ee7b568354f5be7f0-1668231307296.undefined" alt="Flowers in Chania"> 
+    <h1>Shanthi Swarna Mahal</h1>
   </header>
-<h1>Employees List</h1>
+<h2>Employees List</h2>
 <table>
   <tr>
     <th>Emp ID</th>

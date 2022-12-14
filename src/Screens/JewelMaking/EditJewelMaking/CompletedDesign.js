@@ -362,6 +362,7 @@ export default function CompletedDesign(props) {
         remarks: remarks,
       },
     ).then(res => {
+      alert("Message Sent Successfully!!")
       setIsLoading(false);
       getImageDocumnet();
     });
