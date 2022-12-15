@@ -64,6 +64,7 @@ export default function CompletedDesign(props) {
   const [remarksIndex, setRemarksIndex] = useState('');
   const [openRemarks, setOpenRemarks] = useState(false);
   const [remarksDetails, setRemarksDetails] = useState('');
+  const [msg, setMsg] = useState(false);
 
   const isFocused = useIsFocused();
 
@@ -362,9 +363,10 @@ export default function CompletedDesign(props) {
         remarks: remarks,
       },
     ).then(res => {
-      alert("Message Sent Successfully!!")
-      setIsLoading(false);
       getImageDocumnet();
+      setMsg(false);
+      alert('Message Sent Successfully!!');
+      setIsLoading(false);
     });
   };
 
@@ -421,7 +423,12 @@ export default function CompletedDesign(props) {
 
                 <View style={{padding: 20}}>
                   <Text style={styles.label}>Remarks</Text>
-                  <View style={styles.createSectionStyle}>
+                  <View
+                    style={
+                      role !== 'aachari'
+                        ? styles.createSectionStyleDis
+                        : styles.createSectionStyle
+                    }>
                     <Pressable
                       onPress={() => {
                         setOpenRemarks(role === 'aachari' ? false : true);
@@ -431,20 +438,21 @@ export default function CompletedDesign(props) {
                       <Input
                         name="remarks"
                         onChangeText={e => {
+                          setMsg(true);
                           setRemarks(e);
                           setRemarksIndex(index);
                         }}
                         value={
-                          remarksIndex === index
-                            ? remarks
-                            : list.remarks
-                            ? list.remarks
-                            : ''
+                          msg ? remarksIndex === index && remarks : list.remarks
                         }
                         multiline
                         numberOfLines={5}
                         underlineColor="transparent"
-                        style={styles.addressTextInput}
+                        style={
+                          role !== 'aachari'
+                            ? styles.addressTextInputDis
+                            : styles.addressTextInput
+                        }
                         placeholder="Remarks"
                         placeholderTextColor="gray"
                         theme={{
@@ -1031,9 +1039,22 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 5,
   },
-  addressTextInput: {
-    width: '82%',
-    backgroundColor: '#fff',
+  createSectionStyleDis: {
+    flexDirection: 'row',
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 140,
+    borderWidth: 1,
     borderRadius: 5,
+    backgroundColor: '#dddddd',
+  },
+  addressTextInput: {
+    width: '100%',
+    backgroundColor: '#fff',
+  },
+  addressTextInputDis: {
+    width: '100%',
+    backgroundColor: '#dddddd',
   },
 });

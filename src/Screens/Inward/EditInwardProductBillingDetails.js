@@ -153,8 +153,8 @@ export default function EditInwardProductBillingDetails(props) {
       quantity: values.quantity,
       date: values.selectedDate,
       createdBy: userId,
-      image: imageUrl,
-      imageType: imageType,
+      image: imageUrl ? imageUrl : '',
+      imageType: imageType ? imageType : null,
     }).then(res => {
       alert(res.data.message);
     });
@@ -254,7 +254,8 @@ export default function EditInwardProductBillingDetails(props) {
                       name="quantity"
                       value={values.quantity}
                       onChangeText={handleChange('quantity')}
-                      onBlur={handleBlur('quantity')}></TextInput>
+                      onBlur={handleBlur('quantity')}
+                      keyboardType="numeric"></TextInput>
                   </View>
                   <Text
                     type="error"
@@ -342,6 +343,7 @@ export default function EditInwardProductBillingDetails(props) {
                               style={styles.removeButton}
                               onPress={() => {
                                 setImageUrl('');
+                                setImageType('');
                               }}>
                               <Text style={styles.imageUpload}>
                                 Remove Image

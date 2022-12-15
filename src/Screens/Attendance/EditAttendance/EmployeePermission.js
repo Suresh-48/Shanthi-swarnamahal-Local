@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   View,
   Modal,
+  TextInput,
 } from 'react-native';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
@@ -304,24 +305,13 @@ export default function EditAttendance(props) {
                 </View>
                 <View style={{width: '100%', marginTop: 10}}>
                   <Text style={styles.label}>User</Text>
-                  <View style={styles.pickerSelectView}>
-                    <RNPickerSelect
-                      disabled={true}
-                      placeholder={{
-                        label: values.user,
-                        value: null,
-                      }}
-                      style={{placeholder: {color: 'black'}}}
-                      items={employeeData.map(list => ({
-                        label: list.name,
-                        value: list.id,
-                      }))}
-                      onValueChange={(itemValue, itemIndex) => {
-                        setFieldValue('user', itemValue);
-                      }}
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.inputStyleDis}
+                      placeholder="user"
                       name="user"
                       value={values.user}
-                      useNativeAndroidPickerStyle={true}
+                      editable={false}
                     />
                   </View>
                   <HelperText
@@ -766,5 +756,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'gray',
     opacity: 0.9,
+  },
+  inputStyleDis: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    flexDirection: 'row',
+    backgroundColor:"#dddddd",
+    color:"black"
   },
 });

@@ -95,7 +95,7 @@ export default function EmployeeGeneral(props) {
     image: imageUrl
       ? null
       : imageUrl === ''
-      ? yup.string().required('Image is required')
+      ? yup.string().typeError("Image is required").required('Image is required')
       : null,
     aadhar: yup
       .string()
@@ -293,7 +293,7 @@ export default function EmployeeGeneral(props) {
           jobTitle: employeeDetails.jobTitle,
           department: employeeDetails.department,
           address: employeeDetails.address,
-          image: employeeDetails.imageUrl ? employeeDetails.imageUrl : '',
+          image: imageUrl ? null : '',
           aadhar: employeeDetails.aadharCard,
           panCard: employeeDetails.panCard,
           salary: employeeDetails.salary,

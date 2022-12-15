@@ -83,10 +83,10 @@ export default function AachariGeneral(props) {
     // jobTitle: yup.string().required('Job Title is required'),
     // address: yup.string().required('Address is required'),
     // image: imageUrl
-    //   ? null
-    //   : imageUrl === ''
-    //   ? yup.string().required('Image is required')
-    //   : null,
+    // ? null
+    // : imageUrl === ''
+    // ? yup.string().typeError("Image is required").required('Image is required')
+    // : null,
     // aadhar: yup
     //   .string()
     //   .matches(phoneRegExp, 'Enter Valid Aadhar Number')
