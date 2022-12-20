@@ -544,13 +544,9 @@ export default function EditAttendance(props) {
                   : styles.pickerSelectView
               }>
               <RNPickerSelect
-                placeholder={{
-                  label: 'Select Status',
-                  value: null,
-                }}
+                placeholder={{label: 'Pending', value: 'Pending'}}
                 style={{placeholder: {color: 'gray'}}}
                 items={[
-                  {label: 'Pending', value: 'Pending'},
                   {label: 'Approved', value: 'Approved'},
                   {label: 'Reject', value: 'Reject'},
                   {label: 'Cancelled', value: 'Cancelled'},
@@ -764,7 +760,7 @@ const styles = StyleSheet.create({
     height: 45,
     padding: 10,
     flexDirection: 'row',
-    backgroundColor:"#dddddd",
-    color:"black"
+    backgroundColor: '#dddddd',
+    color: 'black',
   },
 });
