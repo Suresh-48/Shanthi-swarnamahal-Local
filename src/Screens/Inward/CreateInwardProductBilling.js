@@ -193,23 +193,23 @@ export default function CreateInwardProduct(props) {
             <ScrollView keyboardShouldPersistTaps="handled">
               <View style={styles.topStyle}>
                 <KeyboardAvoidingView enabled>
-                    <Text style={styles.label}>Product Name</Text>
-                    <View style={styles.SectionStyle}>
-                      <TextInput
-                        style={styles.textInputBoxStyleDis}
-                        placeholder="Product Name"
-                        name="productName"
-                        value={values.productName}
-                        onChangeText={handleChange('productName')}
-                        onBlur={handleBlur('productName')}
-                        editable={false}></TextInput>
-                    </View>
-                    <Text
-                      type="error"
-                      style={styles.errorText}
-                      visible={errors.productName}>
-                      {touched.productName && errors.productName}
-                    </Text>
+                  <Text style={styles.label}>Product Name</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.textInputBoxStyleDis}
+                      placeholder="Product Name"
+                      name="productName"
+                      value={values.productName}
+                      onChangeText={handleChange('productName')}
+                      onBlur={handleBlur('productName')}
+                      editable={false}></TextInput>
+                  </View>
+                  <Text
+                    type="error"
+                    style={styles.errorText}
+                    visible={errors.productName}>
+                    {touched.productName && errors.productName}
+                  </Text>
 
                   <Text style={styles.label}>Agency Name</Text>
                   <View style={styles.SectionStyle}>
@@ -253,7 +253,8 @@ export default function CreateInwardProduct(props) {
                       name="quantity"
                       value={values.quantity}
                       onChangeText={handleChange('quantity')}
-                      onBlur={handleBlur('quantity')}></TextInput>
+                      onBlur={handleBlur('quantity')}
+                      keyboardType="numeric"></TextInput>
                   </View>
                   <Text
                     type="error"

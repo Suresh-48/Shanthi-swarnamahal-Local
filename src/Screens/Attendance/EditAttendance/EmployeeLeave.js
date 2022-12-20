@@ -33,7 +33,6 @@ export default function EmployeeLeave(props) {
   const [role, setRole] = useState('');
   const [statusModal, setStatusModal] = useState(false);
   const [statusDetail, setStatusDetail] = useState('');
-  console.log('ststs', statusDetail);
   const [statusChange, setStatusChange] = useState('');
 
   const header = ['Date', 'Name', 'Type Of Leave', 'Status', 'Reason'];
@@ -239,24 +238,13 @@ export default function EmployeeLeave(props) {
                 </View>
                 <View style={{width: '100%', marginTop: 10}}>
                   <Text style={styles.label}>User</Text>
-                  <View style={styles.pickerSelectView}>
-                    <RNPickerSelect
-                      disabled={true}
-                      placeholder={{
-                        label: values.user,
-                        value: null,
-                      }}
-                      style={{placeholder: {color: 'black'}}}
-                      items={employeeData.map(list => ({
-                        label: list.name,
-                        value: list.id,
-                      }))}
-                      onValueChange={(itemValue, itemIndex) => {
-                        setFieldValue('user', itemValue);
-                      }}
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.inputStyleDis}
+                      placeholder="user"
                       name="user"
                       value={values.user}
-                      useNativeAndroidPickerStyle={true}
+                      editable={false}
                     />
                   </View>
                   <HelperText
@@ -422,12 +410,11 @@ export default function EmployeeLeave(props) {
               }>
               <RNPickerSelect
                 placeholder={{
-                  label: 'Select Status',
-                  value: null,
+                  label: 'Pending',
+                  value: 'Pending',
                 }}
-                style={{placeholder: {color: 'gray'}}}
+                style={{placeholder: {color: 'black'}}}
                 items={[
-                  {label: 'Pending', value: 'Pending'},
                   {label: 'Approved', value: 'Approved'},
                   {label: 'Reject', value: 'Reject'},
                   {label: 'Cancelled', value: 'Cancelled'},
@@ -630,5 +617,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'gray',
     opacity: 0.9,
+  },
+  inputStyleDis: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    flexDirection: 'row',
+    backgroundColor:"#dddddd",
+    color:"black"
   },
 });

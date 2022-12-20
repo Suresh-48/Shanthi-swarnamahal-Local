@@ -27,9 +27,9 @@ export default function AachariBankDetails(props) {
     bankName: yup.string().required('Bank Name is required'),
     accountName: yup.string().required('Account Holder Name is required'),
     accountNumber: yup
-      .number()
-      .typeError('Enter Valid Account Number')
-      .required('Account Number is required'),
+    .string()
+    .min(10,'Enter Valid Account Number')
+    .required('Account Number is required'),
     accountType: yup.string().required('Account Type is required'),
     ifsc: yup
       .string()
@@ -166,6 +166,7 @@ export default function AachariBankDetails(props) {
                     onChangeText={handleChange('accountNumber')}
                     onBlur={handleBlur('accountNumber')}
                     value={values.accountNumber}
+                    keyboardType='numeric'
                   />
                 </View>
                 <HelperText

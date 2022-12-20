@@ -7,6 +7,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  TextInput,
 } from 'react-native';
 import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
 import Api from '../../../Api';
@@ -100,8 +101,12 @@ export default function EditAttendance(props) {
             ? attendanceDetails?.userId?.name
             : '',
           selectedDate: attendanceDetails?.date ? attendanceDetails?.date : '',
-          selectedLoginTime: attendanceDetails?.loginTime ? attendanceDetails?.loginTime : '',
-          selectedLogoutTime: attendanceDetails?.logoutTime ? attendanceDetails?.logoutTime : '',
+          selectedLoginTime: attendanceDetails?.loginTime
+            ? attendanceDetails?.loginTime
+            : '',
+          selectedLogoutTime: attendanceDetails?.logoutTime
+            ? attendanceDetails?.logoutTime
+            : '',
           type: attendanceDetails?.type,
         }}
         enableReinitialize={true}
@@ -123,24 +128,13 @@ export default function EditAttendance(props) {
               <View style={{height: '100%', justifyContent: 'space-around'}}>
                 <View>
                   <Text style={styles.label}>User</Text>
-                  <View style={styles.pickerSelectView}>
-                    <RNPickerSelect
-                      disabled={true}
-                      placeholder={{
-                        label: values.user,
-                        value: null,
-                      }}
-                      style={{placeholder: {color: 'black'}}}
-                      items={employeeData.map(list => ({
-                        label: list.name,
-                        value: list.id,
-                      }))}
-                      onValueChange={(itemValue, itemIndex) => {
-                        setFieldValue('user', itemValue);
-                      }}
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.inputStyleDis}
+                      placeholder="user"
                       name="user"
                       value={values.user}
-                      useNativeAndroidPickerStyle={true}
+                      editable={false}
                     />
                   </View>
 
@@ -316,6 +310,16 @@ const styles = StyleSheet.create({
     height: 45,
     padding: 10,
     flexDirection: 'row',
+  },
+  inputStyleDis: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    flexDirection: 'row',
+    backgroundColor: '#dddddd',
+    color: 'black',
   },
   createButton: {
     backgroundColor: '#0D59A9',

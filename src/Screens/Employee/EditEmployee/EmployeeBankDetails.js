@@ -28,8 +28,8 @@ export default function EmployeeBankDetails(props) {
     bankName: yup.string().required('Bank Name is required'),
     accountName: yup.string().required('Account Holder Name is required'),
     accountNumber: yup
-      .number()
-      .typeError('Enter Valid Account Number')
+      .string()
+      .min(10,'Enter Valid Account Number')
       .required('Account Number is required'),
     accountType: yup
       .string()
@@ -190,6 +190,7 @@ export default function EmployeeBankDetails(props) {
                     onChangeText={handleChange('accountNumber')}
                     onBlur={handleBlur('accountNumber')}
                     value={values.accountNumber}
+                    keyboardType='numeric'
                     editable={userRole === 'employee' ? false : true}
                   />
                 </View>

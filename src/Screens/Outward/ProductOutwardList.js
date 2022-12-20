@@ -156,7 +156,6 @@ const styles = StyleSheet.create({
     paddingBottom: 0,
   },
   scrollStyle: {
-    flex: 1,
     justifyContent: 'center',
     alignContent: 'center',
   },
