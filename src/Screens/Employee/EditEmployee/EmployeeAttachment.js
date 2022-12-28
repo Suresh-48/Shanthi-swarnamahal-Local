@@ -11,6 +11,7 @@ import {
   Platform,
   PermissionsAndroid,
   ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -33,6 +34,7 @@ export default function EmployeeAttachment(props) {
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [deleteId, setDeleteId] = useState('');
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   const checkPermission = async () => {
     if (Platform === 'ios') {
@@ -96,15 +98,12 @@ export default function EmployeeAttachment(props) {
     setUserRole(userRole);
   };
 
-  useEffect(() => {
-    getKycDocument();
-    getUserRole();
-  }, []);
-
   const getKycDocument = async () => {
     Api.get(`api/v1/employee/attachment/${employeeId}`).then(res => {
+      console.log('res.data.data', res.data.data);
       setAttachmentData(res.data.data);
       setIsLoading(false);
+      setRefreshing(false);
     });
   };
 
@@ -159,7 +158,7 @@ export default function EmployeeAttachment(props) {
             imageType: imageType,
             userId: employeeId,
           }).then(res => {
-            getKycDocument();
+            setShowMessage();
           });
         }
       });
@@ -177,7 +176,7 @@ export default function EmployeeAttachment(props) {
       maxHeight: 1000,
       quality: 0.8,
       includeBase64: true,
-};
+    };
     launchImageLibrary(options, response => {
       if (response.didCancel) {
         null;
@@ -195,11 +194,19 @@ export default function EmployeeAttachment(props) {
           imageType: imageType,
           userId: employeeId,
         }).then(res => {
-          getKycDocument();
+          setShowMessage();
         });
       }
     });
   };
+
+  const setShowMessage = () => {
+    setIsLoading(true);
+    setTimeout(() => {
+      getKycDocument();
+    }, 1000);
+  };
+
   //delete image
   const deleteImage = imageId => {
     setIsLoading(true);
@@ -208,6 +215,12 @@ export default function EmployeeAttachment(props) {
       setIsLoading(false);
     });
   };
+
+  useEffect(() => {
+    getKycDocument();
+    getUserRole();
+  }, []);
+
   return (
     <View style={styles.mainBody}>
       {isLoading ? (
@@ -217,6 +230,17 @@ export default function EmployeeAttachment(props) {
       ) : (
         <ScrollView
           keyboardShouldPersistTaps="handled"
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => {
+                setRefreshing(true);
+                getKycDocument();
+              }}
+              colors={['#0D59A9']}
+              progressBackgroundColor="#fff"
+            />
+          }
           style={{height: '90%', flex: 1, marginTop: 10}}>
           {attchtmentData?.length > 0 ? (
             attchtmentData?.map(list => (
