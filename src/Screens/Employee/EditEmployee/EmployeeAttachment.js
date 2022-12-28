@@ -155,7 +155,7 @@ export default function EmployeeAttachment(props) {
           Api.post('/api/v1/employee/attachment/upload', {
             name: response.assets[0].fileName,
             image: source,
-            imageType: imageType,
+            imageType: response.assets[0].type,
             userId: employeeId,
           }).then(res => {
             setShowMessage();
@@ -191,7 +191,7 @@ export default function EmployeeAttachment(props) {
         Api.post('/api/v1/employee/attachment/upload', {
           name: response.assets[0].fileName,
           image: source,
-          imageType: imageType,
+          imageType: response.assets[0].type,
           userId: employeeId,
         }).then(res => {
           setShowMessage();

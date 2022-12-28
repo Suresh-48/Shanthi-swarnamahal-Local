@@ -289,7 +289,7 @@ export default function RequestedDesign(props) {
         Api.put('/api/v1/jewel/request/design/upload', {
           name: response.assets[0].fileName,
           image: source,
-          imageType: imageType,
+          imageType: response.assets[0].type,
           jewelMakingId: jewelMakingId,
         }).then(res => {
           setShowMessage();
@@ -346,7 +346,7 @@ export default function RequestedDesign(props) {
           Api.put('/api/v1/jewel/request/design/upload', {
             name: response.assets[0].fileName,
             image: source,
-            imageType: imageType,
+            imageType: response.assets[0].type,
             jewelMakingId: jewelMakingId,
           }).then(res => {
             setShowMessage();

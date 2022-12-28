@@ -11,6 +11,7 @@ import {
   PermissionsAndroid,
   ActivityIndicator,
   Pressable,
+  RefreshControl,
 } from 'react-native';
 import {HelperText, TextInput as Input} from 'react-native-paper';
 import {launchImageLibrary, launchCamera} from 'react-native-image-picker';
@@ -287,7 +288,7 @@ export default function CompletedDesign(props) {
         Api.put('/api/v1/jewel/complete/design/upload', {
           name: response.assets[0].fileName,
           image: source,
-          imageType: imageType,
+          imageType: response.assets[0].type,
           jewelMakingId: jewelMakingId,
         }).then(res => {
           setShowMessage();
@@ -344,7 +345,7 @@ export default function CompletedDesign(props) {
           Api.put('/api/v1/jewel/complete/design/upload', {
             name: response.assets[0].fileName,
             image: source,
-            imageType: imageType,
+            imageType: response.assets[0].type,
             jewelMakingId: jewelMakingId,
           }).then(res => {
             setShowMessage();

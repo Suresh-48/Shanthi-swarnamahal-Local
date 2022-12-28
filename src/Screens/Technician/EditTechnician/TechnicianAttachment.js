@@ -128,7 +128,7 @@ export default function TechnicianAttachment(props) {
         Api.post('/api/v1/technician/attachment/upload', {
           name: response.assets[0].fileName,
           image: source,
-          imageType: imageType,
+          imageType: response.assets[0].type,
           userId: technicianId,
         }).then(res => {
           const technicianAttachmentId = res?.data?.attachmentData?.id;
@@ -189,7 +189,7 @@ export default function TechnicianAttachment(props) {
           Api.post('/api/v1/technician/attachment/upload', {
             name: response.assets[0].fileName,
             image: source,
-            imageType: imageType,
+            imageType: response.assets[0].type,
             userId: technicianId,
           }).then(res => {
             const technicianAttachmentId = res?.data?.attachmentData?.id;
