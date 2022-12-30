@@ -65,6 +65,7 @@ export default function RequestedDesign(props) {
   const [openRemarks, setOpenRemarks] = useState(false);
   const [remarksDetails, setRemarksDetails] = useState('');
   const [msg, setMsg] = useState(false);
+  const [internetCheck, setInternetCheck] = useState(0);
 
   const isFocused = useIsFocused();
 
@@ -237,15 +238,16 @@ export default function RequestedDesign(props) {
       uri: audioResult,
       requestDesignId: requestDesignId,
     });
+    
 
     await fetch(
-      `https://shanthidb.onrender.com/api/v1/jewel/request/design/audio/upload/${requestDesignId}`,
+      `https://dca3-117-209-61-85.ngrok.io/api/v1/jewel/request/design/audio/upload/${requestDesignId}`,
       {
         method: 'post',
         body: data,
         headers: {
           accept: 'application/json',
-          'content-type': 'multipart/form-data',
+          'Content-type': 'multipart/form-data',
         },
       },
     ).then(res => {
@@ -255,6 +257,7 @@ export default function RequestedDesign(props) {
   };
 
   const getImageDocumnet = async () => {
+    console.log("jewelMakingId..63a28613ad8f9b6b2be57852..", jewelMakingId)
     Api.get(`/api/v1/jewel/request/design/${jewelMakingId}`).then(res => {
       const data = res?.data?.data;
       setAttachmentData(data);
@@ -285,11 +288,17 @@ export default function RequestedDesign(props) {
 
         Api.put('/api/v1/jewel/request/design/upload', {
           name: response.assets[0].fileName,
-          image: source,
-          imageType: imageType,
+          image: response.assets[0].base64,
+          imageType: response.assets[0].type,
           jewelMakingId: jewelMakingId,
         }).then(res => {
-          getImageDocumnet();
+          Api.get(`/api/v1/jewel/request/design/${jewelMakingId}`).then(res => {
+            console.log("res?.data?.data ... 00....",res?.data?.data)
+            const data = res?.data?.data;
+
+            setAttachmentData(data);
+           
+          });
         });
       }
     });
@@ -340,13 +349,29 @@ export default function RequestedDesign(props) {
           setImageName(response.assets[0].fileName);
           setImageType(response.assets[0].type);
 
+         
           Api.put('/api/v1/jewel/request/design/upload', {
             name: response.assets[0].fileName,
             image: source,
-            imageType: imageType,
+            imageType: response.assets[0].type,
             jewelMakingId: jewelMakingId,
           }).then(res => {
-            getImageDocumnet();
+            Api.get(`/api/v1/jewel/request/design/${jewelMakingId}`).then(res => {
+              const data = res?.data?.data;
+              
+              // setData([...data, res.data.data.createNode]);
+              setAttachmentData(data);
+              setInternetCheck(data.length + 1)
+              setIsLoading(false);
+              setInternetCheck(data.length + 1)
+             
+              
+           
+              //setAttachmentData(...data);
+              
+              
+             
+            });
           });
         }
       });
@@ -385,7 +410,7 @@ export default function RequestedDesign(props) {
     return () => {
       setIsLoading(true);
     };
-  }, [isFocused]);
+  }, [isFocused, internetCheck]);
   return (
     <View style={styles.mainBody}>
       {isLoading ? (
@@ -396,6 +421,7 @@ export default function RequestedDesign(props) {
         <ScrollView
           keyboardShouldPersistTaps="handled"
           style={{height: '90%', flex: 1}}>
+            
           {attachtmentData?.length > 0 ? (
             attachtmentData?.map((list, index) => (
               <View
@@ -407,6 +433,8 @@ export default function RequestedDesign(props) {
                   flex: 1,
                 }}>
                 <View style={styles.imageCard}>
+                  {console.log("list sample....", list.imageUrl)}
+                
                   <TouchableOpacity
                     onPress={() => {
                       setOpenModal(true);
