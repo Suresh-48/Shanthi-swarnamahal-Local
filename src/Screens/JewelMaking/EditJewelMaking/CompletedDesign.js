@@ -65,6 +65,7 @@ export default function CompletedDesign(props) {
   const [openRemarks, setOpenRemarks] = useState(false);
   const [remarksDetails, setRemarksDetails] = useState('');
   const [msg, setMsg] = useState(false);
+  const [refreshScreen, setRefreshScreen] = useState(0);
 
   const isFocused = useIsFocused();
 
@@ -236,27 +237,28 @@ export default function CompletedDesign(props) {
       uri: audioResult,
       completeDesignId: completeDesignId,
     });
+    Api.post("api/v1/jewel/complete/design/audio/upload/",data,
+    {  
+     headers: {
+         accept: 'application/json',
+         'content-type': 'multipart/form-data',
+         },
+     params:{
+      completeDesignId: completeDesignId
+     }
+   }).then(res => {
+     getImageDocumnet();
+     setIsLoading(false);
+   });
 
-    await fetch(
-      `https://shanthidb.onrender.com/api/v1/jewel/complete/design/audio/upload/${completeDesignId}`,
-      {
-        method: 'post',
-        body: data,
-        headers: {
-          accept: 'application/json',
-          'content-type': 'multipart/form-data',
-        },
-      },
-    ).then(res => {
-      getImageDocumnet();
-      setIsLoading(false);
-    });
+   
   };
 
   const getImageDocumnet = async () => {
     Api.get(`/api/v1/jewel/complete/design/${jewelMakingId}`).then(res => {
       const data = res?.data?.data;
       setAttachmentData(data);
+      setRefreshScreen(data.length + 1)
       setIsLoading(false);
     });
   };
@@ -288,7 +290,12 @@ export default function CompletedDesign(props) {
           imageType: imageType,
           jewelMakingId: jewelMakingId,
         }).then(res => {
-          getImageDocumnet();
+          Api.get(`/api/v1/jewel/complete/design/${jewelMakingId}`).then(res => {
+            const data = res?.data?.data;
+            setAttachmentData(data);
+            setRefreshScreen(data.length + 1)
+            setIsLoading(false);
+          });
         });
       }
     });
@@ -342,10 +349,15 @@ export default function CompletedDesign(props) {
           Api.put('/api/v1/jewel/complete/design/upload', {
             name: response.assets[0].fileName,
             image: source,
-            imageType: imageType,
+            imageType: response.assets[0].type,
             jewelMakingId: jewelMakingId,
           }).then(res => {
-            getImageDocumnet();
+            Api.get(`/api/v1/jewel/complete/design/${jewelMakingId}`).then(res => {
+              const data = res?.data?.data;
+              setAttachmentData(data);
+              setRefreshScreen(data.length + 1)
+              setIsLoading(false);
+            });
           });
         }
       });
@@ -387,7 +399,7 @@ export default function CompletedDesign(props) {
     return () => {
       setIsLoading(true);
     };
-  }, [isFocused]);
+  }, [isFocused, refreshScreen]);
   return (
     <View style={styles.mainBody}>
       {isLoading ? (

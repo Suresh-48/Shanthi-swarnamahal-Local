@@ -65,7 +65,7 @@ export default function RequestedDesign(props) {
   const [openRemarks, setOpenRemarks] = useState(false);
   const [remarksDetails, setRemarksDetails] = useState('');
   const [msg, setMsg] = useState(false);
-  const [internetCheck, setInternetCheck] = useState(0);
+  const [refreshScreen, setRefreshScreen] = useState(0);
 
   const isFocused = useIsFocused();
 
@@ -254,7 +254,6 @@ export default function RequestedDesign(props) {
   };
 
   const getImageDocumnet = async () => {
-    console.log("jewelMakingId..63a28613ad8f9b6b2be57852..", jewelMakingId)
     Api.get(`/api/v1/jewel/request/design/${jewelMakingId}`).then(res => {
       const data = res?.data?.data;
       setAttachmentData(data);
@@ -290,10 +289,10 @@ export default function RequestedDesign(props) {
           jewelMakingId: jewelMakingId,
         }).then(res => {
           Api.get(`/api/v1/jewel/request/design/${jewelMakingId}`).then(res => {
-            console.log("res?.data?.data ... 00....",res?.data?.data)
             const data = res?.data?.data;
-
             setAttachmentData(data);
+            setRefreshScreen(data.length + 1)
+            setIsLoading(false);
            
           });
         });
@@ -358,16 +357,8 @@ export default function RequestedDesign(props) {
               
               // setData([...data, res.data.data.createNode]);
               setAttachmentData(data);
-              setInternetCheck(data.length + 1)
+              setRefreshScreen(data.length + 1)
               setIsLoading(false);
-              setInternetCheck(data.length + 1)
-             
-              
-           
-              //setAttachmentData(...data);
-              
-              
-             
             });
           });
         }
@@ -407,7 +398,7 @@ export default function RequestedDesign(props) {
     return () => {
       setIsLoading(true);
     };
-  }, [isFocused, internetCheck]);
+  }, [isFocused, refreshScreen]);
   return (
     <View style={styles.mainBody}>
       {isLoading ? (
@@ -430,7 +421,6 @@ export default function RequestedDesign(props) {
                   flex: 1,
                 }}>
                 <View style={styles.imageCard}>
-                  {console.log("list sample....", list.imageUrl)}
                 
                   <TouchableOpacity
                     onPress={() => {
