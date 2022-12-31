@@ -11,6 +11,7 @@ import {
   PermissionsAndroid,
   ActivityIndicator,
   Pressable,
+  RefreshControl,
 } from 'react-native';
 import {HelperText, TextInput as Input} from 'react-native-paper';
 import {launchImageLibrary, launchCamera} from 'react-native-image-picker';
@@ -66,6 +67,7 @@ export default function CompletedDesign(props) {
   const [remarksDetails, setRemarksDetails] = useState('');
   const [msg, setMsg] = useState(false);
   const [refreshScreen, setRefreshScreen] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
 
   const isFocused = useIsFocused();
 
@@ -251,7 +253,20 @@ export default function CompletedDesign(props) {
      setIsLoading(false);
    });
 
-   
+    await fetch(
+      `https://shanthi-node.el.r.appspot.com/api/v1/jewel/complete/design/audio/upload/${completeDesignId}`,
+      {
+        method: 'post',
+        body: data,
+        headers: {
+          accept: 'application/json',
+          'content-type': 'multipart/form-data',
+        },
+      },
+    ).then(res => {
+      getImageDocumnet();
+      setIsLoading(false);
+    });
   };
 
   const getImageDocumnet = async () => {
@@ -260,6 +275,7 @@ export default function CompletedDesign(props) {
       setAttachmentData(data);
       setRefreshScreen(data.length + 1)
       setIsLoading(false);
+      setRefreshing(false);
     });
   };
 
@@ -287,7 +303,7 @@ export default function CompletedDesign(props) {
         Api.put('/api/v1/jewel/complete/design/upload', {
           name: response.assets[0].fileName,
           image: source,
-          imageType: imageType,
+          imageType: response.assets[0].type,
           jewelMakingId: jewelMakingId,
         }).then(res => {
           Api.get(`/api/v1/jewel/complete/design/${jewelMakingId}`).then(res => {
@@ -409,7 +425,18 @@ export default function CompletedDesign(props) {
       ) : (
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          style={{height: '90%', flex: 1}}>
+          style={{height: '90%', flex: 1}}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => {
+                setRefreshing(true);
+                getImageDocumnet();
+              }}
+              colors={['#0D59A9']}
+              progressBackgroundColor="#fff"
+            />
+          }>
           {attachtmentData?.length > 0 ? (
             attachtmentData?.map((list, index) => (
               <View

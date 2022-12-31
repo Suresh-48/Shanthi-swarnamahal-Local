@@ -11,6 +11,7 @@ import {
   PermissionsAndroid,
   ActivityIndicator,
   Pressable,
+  RefreshControl,
 } from 'react-native';
 import {HelperText, TextInput as Input} from 'react-native-paper';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
@@ -66,6 +67,7 @@ export default function RequestedDesign(props) {
   const [remarksDetails, setRemarksDetails] = useState('');
   const [msg, setMsg] = useState(false);
   const [refreshScreen, setRefreshScreen] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
 
   const isFocused = useIsFocused();
 
@@ -258,6 +260,7 @@ export default function RequestedDesign(props) {
       const data = res?.data?.data;
       setAttachmentData(data);
       setIsLoading(false);
+      setRefreshing(false);
     });
   };
 
@@ -408,8 +411,18 @@ export default function RequestedDesign(props) {
       ) : (
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          style={{height: '90%', flex: 1}}>
-            
+          style={{height: '90%', flex: 1}}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => {
+                setRefreshing(true);
+                getImageDocumnet();
+              }}
+              colors={['#0D59A9']}
+              progressBackgroundColor="#fff"
+            />
+          }>
           {attachtmentData?.length > 0 ? (
             attachtmentData?.map((list, index) => (
               <View
