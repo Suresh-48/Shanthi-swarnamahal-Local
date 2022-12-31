@@ -238,19 +238,16 @@ export default function RequestedDesign(props) {
       uri: audioResult,
       requestDesignId: requestDesignId,
     });
-    
-
-    await fetch(
-      `https://dca3-117-209-61-85.ngrok.io/api/v1/jewel/request/design/audio/upload/${requestDesignId}`,
-      {
-        method: 'post',
-        body: data,
-        headers: {
+    Api.post("api/v1/jewel/request/design/audio/upload/",data,
+     {  
+      headers: {
           accept: 'application/json',
-          'Content-type': 'multipart/form-data',
-        },
-      },
-    ).then(res => {
+          'content-type': 'multipart/form-data',
+          },
+      params:{
+        requestDesignId: requestDesignId
+      }
+    }).then(res => {
       getImageDocumnet();
       setIsLoading(false);
     });
