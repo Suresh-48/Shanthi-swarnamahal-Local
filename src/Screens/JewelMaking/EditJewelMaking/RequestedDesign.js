@@ -11,6 +11,7 @@ import {
   PermissionsAndroid,
   ActivityIndicator,
   Pressable,
+  RefreshControl,
 } from 'react-native';
 import {HelperText, TextInput as Input} from 'react-native-paper';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
@@ -65,6 +66,7 @@ export default function RequestedDesign(props) {
   const [openRemarks, setOpenRemarks] = useState(false);
   const [remarksDetails, setRemarksDetails] = useState('');
   const [msg, setMsg] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   const isFocused = useIsFocused();
 
@@ -239,7 +241,7 @@ export default function RequestedDesign(props) {
     });
 
     await fetch(
-      `https://shanthidb.onrender.com/api/v1/jewel/request/design/audio/upload/${requestDesignId}`,
+      `https://shanthi-node.el.r.appspot.com/api/v1/jewel/request/design/audio/upload/${requestDesignId}`,
       {
         method: 'post',
         body: data,
@@ -259,6 +261,7 @@ export default function RequestedDesign(props) {
       const data = res?.data?.data;
       setAttachmentData(data);
       setIsLoading(false);
+      setRefreshing(false);
     });
   };
 
@@ -286,10 +289,10 @@ export default function RequestedDesign(props) {
         Api.put('/api/v1/jewel/request/design/upload', {
           name: response.assets[0].fileName,
           image: source,
-          imageType: imageType,
+          imageType: response.assets[0].type,
           jewelMakingId: jewelMakingId,
         }).then(res => {
-          getImageDocumnet();
+          setShowMessage();
         });
       }
     });
@@ -343,16 +346,23 @@ export default function RequestedDesign(props) {
           Api.put('/api/v1/jewel/request/design/upload', {
             name: response.assets[0].fileName,
             image: source,
-            imageType: imageType,
+            imageType: response.assets[0].type,
             jewelMakingId: jewelMakingId,
           }).then(res => {
-            getImageDocumnet();
+            setShowMessage();
           });
         }
       });
     } else {
       console.log('Camera permission denied');
     }
+  };
+
+  const setShowMessage = () => {
+    setIsLoading(true);
+    setTimeout(() => {
+      getImageDocumnet();
+    }, 1000);
   };
 
   const onSendRemarks = e => {
@@ -395,7 +405,18 @@ export default function RequestedDesign(props) {
       ) : (
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          style={{height: '90%', flex: 1}}>
+          style={{height: '90%', flex: 1}}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => {
+                setRefreshing(true);
+                getImageDocumnet();
+              }}
+              colors={['#0D59A9']}
+              progressBackgroundColor="#fff"
+            />
+          }>
           {attachtmentData?.length > 0 ? (
             attachtmentData?.map((list, index) => (
               <View

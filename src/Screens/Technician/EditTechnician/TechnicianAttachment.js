@@ -128,11 +128,11 @@ export default function TechnicianAttachment(props) {
         Api.post('/api/v1/technician/attachment/upload', {
           name: response.assets[0].fileName,
           image: source,
-          imageType: imageType,
+          imageType: response.assets[0].type,
           userId: technicianId,
         }).then(res => {
           const technicianAttachmentId = res?.data?.attachmentData?.id;
-          getKycDocument();
+          setShowMessage();
           Api.put(`api/v1/technician/${userId}`, {
             technicianAttachmentId: technicianAttachmentId,
           });
@@ -189,11 +189,11 @@ export default function TechnicianAttachment(props) {
           Api.post('/api/v1/technician/attachment/upload', {
             name: response.assets[0].fileName,
             image: source,
-            imageType: imageType,
+            imageType: response.assets[0].type,
             userId: technicianId,
           }).then(res => {
             const technicianAttachmentId = res?.data?.attachmentData?.id;
-            getKycDocument();
+            setShowMessage();
             Api.put(`api/v1/technician/${userId}`, {
               technicianAttachmentId: technicianAttachmentId,
             });
@@ -204,6 +204,14 @@ export default function TechnicianAttachment(props) {
       console.log('Camera permission denied');
     }
   };
+
+  const setShowMessage = () => {
+    setIsLoading(true);
+    setTimeout(() => {
+      getKycDocument();
+    }, 1000);
+  };
+
   //delete image
   const deleteImage = imageId => {
     Api.delete(`api/v1/technician/attachment/${imageId}`).then(res => {
