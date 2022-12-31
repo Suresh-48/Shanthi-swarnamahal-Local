@@ -66,6 +66,7 @@ export default function CompletedDesign(props) {
   const [openRemarks, setOpenRemarks] = useState(false);
   const [remarksDetails, setRemarksDetails] = useState('');
   const [msg, setMsg] = useState(false);
+  const [refreshScreen, setRefreshScreen] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
 
   const isFocused = useIsFocused();
@@ -238,6 +239,19 @@ export default function CompletedDesign(props) {
       uri: audioResult,
       completeDesignId: completeDesignId,
     });
+    Api.post("api/v1/jewel/complete/design/audio/upload/",data,
+    {  
+     headers: {
+         accept: 'application/json',
+         'content-type': 'multipart/form-data',
+         },
+     params:{
+      completeDesignId: completeDesignId
+     }
+   }).then(res => {
+     getImageDocumnet();
+     setIsLoading(false);
+   });
 
     await fetch(
       `https://shanthi-node.el.r.appspot.com/api/v1/jewel/complete/design/audio/upload/${completeDesignId}`,
@@ -259,6 +273,7 @@ export default function CompletedDesign(props) {
     Api.get(`/api/v1/jewel/complete/design/${jewelMakingId}`).then(res => {
       const data = res?.data?.data;
       setAttachmentData(data);
+      setRefreshScreen(data.length + 1)
       setIsLoading(false);
       setRefreshing(false);
     });
@@ -291,7 +306,12 @@ export default function CompletedDesign(props) {
           imageType: response.assets[0].type,
           jewelMakingId: jewelMakingId,
         }).then(res => {
-          setShowMessage();
+          Api.get(`/api/v1/jewel/complete/design/${jewelMakingId}`).then(res => {
+            const data = res?.data?.data;
+            setAttachmentData(data);
+            setRefreshScreen(data.length + 1)
+            setIsLoading(false);
+          });
         });
       }
     });
@@ -348,20 +368,18 @@ export default function CompletedDesign(props) {
             imageType: response.assets[0].type,
             jewelMakingId: jewelMakingId,
           }).then(res => {
-            setShowMessage();
+            Api.get(`/api/v1/jewel/complete/design/${jewelMakingId}`).then(res => {
+              const data = res?.data?.data;
+              setAttachmentData(data);
+              setRefreshScreen(data.length + 1)
+              setIsLoading(false);
+            });
           });
         }
       });
     } else {
       console.log('Camera permission denied');
     }
-  };
-
-  const setShowMessage = () => {
-    setIsLoading(true);
-    setTimeout(() => {
-      getImageDocumnet();
-    }, 1000);
   };
 
   const onSendRemarks = e => {
@@ -397,7 +415,7 @@ export default function CompletedDesign(props) {
     return () => {
       setIsLoading(true);
     };
-  }, [isFocused]);
+  }, [isFocused, refreshScreen]);
   return (
     <View style={styles.mainBody}>
       {isLoading ? (

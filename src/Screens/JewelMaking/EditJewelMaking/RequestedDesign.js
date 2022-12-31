@@ -66,6 +66,7 @@ export default function RequestedDesign(props) {
   const [openRemarks, setOpenRemarks] = useState(false);
   const [remarksDetails, setRemarksDetails] = useState('');
   const [msg, setMsg] = useState(false);
+  const [refreshScreen, setRefreshScreen] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
 
   const isFocused = useIsFocused();
@@ -239,18 +240,16 @@ export default function RequestedDesign(props) {
       uri: audioResult,
       requestDesignId: requestDesignId,
     });
-
-    await fetch(
-      `https://shanthi-node.el.r.appspot.com/api/v1/jewel/request/design/audio/upload/${requestDesignId}`,
-      {
-        method: 'post',
-        body: data,
-        headers: {
+    Api.post("api/v1/jewel/request/design/audio/upload/",data,
+     {  
+      headers: {
           accept: 'application/json',
           'content-type': 'multipart/form-data',
-        },
-      },
-    ).then(res => {
+          },
+      params:{
+        requestDesignId: requestDesignId
+      }
+    }).then(res => {
       getImageDocumnet();
       setIsLoading(false);
     });
@@ -288,11 +287,17 @@ export default function RequestedDesign(props) {
 
         Api.put('/api/v1/jewel/request/design/upload', {
           name: response.assets[0].fileName,
-          image: source,
+          image: response.assets[0].base64,
           imageType: response.assets[0].type,
           jewelMakingId: jewelMakingId,
         }).then(res => {
-          setShowMessage();
+          Api.get(`/api/v1/jewel/request/design/${jewelMakingId}`).then(res => {
+            const data = res?.data?.data;
+            setAttachmentData(data);
+            setRefreshScreen(data.length + 1)
+            setIsLoading(false);
+           
+          });
         });
       }
     });
@@ -343,26 +348,27 @@ export default function RequestedDesign(props) {
           setImageName(response.assets[0].fileName);
           setImageType(response.assets[0].type);
 
+         
           Api.put('/api/v1/jewel/request/design/upload', {
             name: response.assets[0].fileName,
             image: source,
             imageType: response.assets[0].type,
             jewelMakingId: jewelMakingId,
           }).then(res => {
-            setShowMessage();
+            Api.get(`/api/v1/jewel/request/design/${jewelMakingId}`).then(res => {
+              const data = res?.data?.data;
+              
+              // setData([...data, res.data.data.createNode]);
+              setAttachmentData(data);
+              setRefreshScreen(data.length + 1)
+              setIsLoading(false);
+            });
           });
         }
       });
     } else {
       console.log('Camera permission denied');
     }
-  };
-
-  const setShowMessage = () => {
-    setIsLoading(true);
-    setTimeout(() => {
-      getImageDocumnet();
-    }, 1000);
   };
 
   const onSendRemarks = e => {
@@ -395,7 +401,7 @@ export default function RequestedDesign(props) {
     return () => {
       setIsLoading(true);
     };
-  }, [isFocused]);
+  }, [isFocused, refreshScreen]);
   return (
     <View style={styles.mainBody}>
       {isLoading ? (
@@ -428,6 +434,7 @@ export default function RequestedDesign(props) {
                   flex: 1,
                 }}>
                 <View style={styles.imageCard}>
+                
                   <TouchableOpacity
                     onPress={() => {
                       setOpenModal(true);
