@@ -95,7 +95,10 @@ export default function EmployeeGeneral(props) {
     image: imageUrl
       ? null
       : imageUrl === ''
-      ? yup.string().typeError("Image is required").required('Image is required')
+      ? yup
+          .string()
+          .typeError('Image is required')
+          .required('Image is required')
       : null,
     aadhar: yup
       .string()
@@ -161,7 +164,7 @@ export default function EmployeeGeneral(props) {
       maxHeight: 1000,
       quality: 0.8,
       includeBase64: true,
-};
+    };
     launchImageLibrary(options, response => {
       if (response.didCancel) {
         null;

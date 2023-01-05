@@ -19,6 +19,7 @@ function UserPermission(props) {
   const [attendanceReport, setAttendanceReport] = useState(false);
   const [inward, setInward] = useState(false);
   const [outward, setOutward] = useState(false);
+  const [inwardCreate, setInwardCreate] = useState(false);
   const [employeeDetails, setEmployeeDetails] = useState(
     props?.route?.params?.employeeDetails,
   );
@@ -35,9 +36,10 @@ function UserPermission(props) {
       attendanceReport: attendanceReport === true ? 'open' : 'close',
       inward: inward === true ? 'open' : 'close',
       outward: outward === true ? 'open' : 'close',
+      inwardCreate: inwardCreate === true ? 'open' : 'close',
     }).then(res => {
-      if(res.data.status === "Success" ){
-        alert("User Permissions Updated...!!!")
+      if (res.data.status === 'Success') {
+        alert('User Permissions Updated...!!!');
       }
     });
   };
@@ -59,6 +61,7 @@ function UserPermission(props) {
       );
       setInward(employeeData.inward === 'open' ? true : false);
       setOutward(employeeData.outward === 'open' ? true : false);
+      setInwardCreate(employeeData.inwardCreate === 'open' ? true : false);
     });
   };
 
@@ -83,6 +86,7 @@ function UserPermission(props) {
                 setAttendanceReport(true);
                 setInward(true);
                 setOutward(true);
+                setInwardCreate(true);
               }}>
               <Text style={styles.createButtonText}>Select All</Text>
             </TouchableOpacity>
@@ -213,6 +217,20 @@ function UserPermission(props) {
               />
             </View>
           </View>
+          <View style={styles.checkBoxAlign}>
+            <View style={{flex: 1}}>
+              <Text>Inward Create</Text>
+            </View>
+            <View style={styles.boxStyle}>
+              <Checkbox
+                status={inwardCreate ? 'checked' : 'unchecked'}
+                color={'#0D59A9'}
+                onPress={() => {
+                  setInwardCreate(!inwardCreate);
+                }}
+              />
+            </View>
+          </View>
           <View style={styles.btnView}>
             <TouchableOpacity
               style={styles.submitBtn}
@@ -235,6 +253,7 @@ const styles = StyleSheet.create({
   },
   mainViewSec: {
     padding: 20,
+    paddingTop:10
   },
   checkBoxAlign: {
     flexDirection: 'row',
@@ -273,5 +292,6 @@ const styles = StyleSheet.create({
   selectView: {
     alignItems: 'flex-end',
     padding: 10,
+    paddingTop: 0,
   },
 });

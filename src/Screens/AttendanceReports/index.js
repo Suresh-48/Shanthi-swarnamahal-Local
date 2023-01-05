@@ -48,8 +48,8 @@ export default function AttendanceReports() {
     'Name',
     'WD',
     'LD',
-    'Pre',
-    'Ab',
+    'PER',
+    'AB',
   ];
 
   //From Date

@@ -43,7 +43,7 @@ export default function CreateInwardProduct({navigation}) {
       maxHeight: 1000,
       quality: 1,
       includeBase64: true,
-  };
+    };
     launchImageLibrary(options, response => {
       if (response.didCancel) {
         null;
@@ -123,7 +123,7 @@ export default function CreateInwardProduct({navigation}) {
     getUserData();
   }, []);
 
-  const submit = async values => {
+  const submit = async (values, {resetForm}) => {
     setOpenCreateModal(true);
     Api.post('api/v1/inward/product/create', {
       productName: values.productName,
@@ -135,7 +135,9 @@ export default function CreateInwardProduct({navigation}) {
       setOpenCreateModal(false);
       const data = res.data.productData;
       if (res?.data?.status == 'Created') {
-        navigation.navigate('product_inward_list');
+        resetForm({values:''});
+        setImageUrl('')
+        // navigation.navigate('product_inward_list');
         alert(res.data.message);
       } else {
         alert(res.data.message);

@@ -31,6 +31,7 @@ export default function EditAttendance(props) {
     useState(false);
   const [employeeData, setEmployeeData] = useState([]);
   const [role, setRole] = useState(props?.route?.params?.role);
+  const [userRole, setUserRole] = useState('');
 
   //Date
   const showDatePicker = () => {
@@ -92,6 +93,15 @@ export default function EditAttendance(props) {
       alert(res?.data?.message);
     });
   };
+
+  const getUserRole = async () => {
+    const userRole = await AsyncStorage.getItem('role');
+    setUserRole(userRole);
+  };
+
+  useEffect(() => {
+    getUserRole();
+  }, []);
 
   return (
     <View style={styles.mainView}>
@@ -245,6 +255,7 @@ export default function EditAttendance(props) {
                         onConfirm={handleLogoutTimeConfirm}
                         onCancel={hideLogoutTimePicker}
                         value={values.selectedLogoutTime}
+                        minimumDate={userRole === 'admin' ? Date.now() : null}
                       />
                     </TouchableOpacity>
                   </View>

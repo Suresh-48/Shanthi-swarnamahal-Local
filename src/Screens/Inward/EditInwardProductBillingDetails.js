@@ -173,8 +173,8 @@ export default function EditInwardProductBillingDetails(props) {
               ? billingData.damageProduct
               : '',
             quantity: billingData.quantity ? billingData.quantity : '',
-            selectedDate: billingData.selectedDate
-              ? billingData.selectedDate
+            selectedDate: billingData.date
+              ? billingData.date
               : '',
           }}
           enableReinitialize={true}

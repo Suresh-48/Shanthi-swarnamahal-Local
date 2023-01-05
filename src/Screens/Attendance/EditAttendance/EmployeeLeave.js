@@ -133,6 +133,8 @@ export default function EmployeeLeave(props) {
     Api.put(`/api/v1/user/leave/${id}`, {
       status: statusChange,
       userId: userId,
+      typeOfLeave: statusDetail.typeOfLeave,
+      reason: statusDetail.reason,
       date: moment(statusDetail.date).tz('Asia/Kolkata').format('ll'),
     }).then(res => {
       getUserLeveDetails();
@@ -625,7 +627,7 @@ const styles = StyleSheet.create({
     height: 45,
     padding: 10,
     flexDirection: 'row',
-    backgroundColor:"#dddddd",
-    color:"black"
+    backgroundColor: '#dddddd',
+    color: 'black',
   },
 });

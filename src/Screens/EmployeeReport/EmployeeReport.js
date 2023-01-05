@@ -19,7 +19,7 @@ import {useIsFocused} from '@react-navigation/native';
 export default function EmployeeReport() {
   const [data, setData] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
-  const header = ['Emp.ID', 'Name', 'Acc.No', 'Amount'];
+  const header = ['S.No', 'Name', 'Acc.No', 'Amount'];
   const [isLoading, setIsLoading] = useState(true);
   const isFocused = useIsFocused();
 
@@ -27,9 +27,9 @@ export default function EmployeeReport() {
 
   const role = SUPER_ADMIN;
 
-  let employeeData = data?.map(list => {
+  let employeeData = data?.map((list, index) => {
     return [
-      list?.empId ? list?.empId : '-',
+      index + 1,
       list?.name ? list?.name : '-',
       list?.bankId ? list?.bankId?.accountNumber : '-',
       list?.amount ? list?.amount : '-',
@@ -84,10 +84,10 @@ export default function EmployeeReport() {
     <th>Acc No</th>
     <th>Amount</th>
   </tr>
-    ${data?.map(
-      item => `
+    ${data?.map((
+      item,index) => `
       <tr>
-      <td>${item?.empId ? item?.empId : '-'}</td>
+      <td>${index + 1}</td>
       <td>${item?.name ? item?.name : '-'}</td>
       <td>${
         item?.bankId?.accountNumber ? item?.bankId?.accountNumber : '-'
@@ -155,7 +155,6 @@ export default function EmployeeReport() {
         <View style={styles.mainSec}>
           <ScrollView
             keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{flex: 1}}
             refreshControl={
               <RefreshControl
                 refreshing={refreshing}

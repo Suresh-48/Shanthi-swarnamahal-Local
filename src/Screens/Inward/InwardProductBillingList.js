@@ -140,18 +140,22 @@ export default function InwardProductBillingList(props) {
 
                           <View
                             style={{
-                              flexDirection: 'row',
                               width: '100%',
                               justifyContent: 'space-between',
                               margin: 1,
                             }}>
                             <View
-                              style={{flexDirection: 'row', paddingLeft: 10}}>
+                              style={{
+                                flexDirection: 'row',
+                                paddingLeft: 0,
+                              }}>
                               <Text style={styles.cardLeftText}>
                                 Product Name
                               </Text>
                               <Text style={styles.colonStyle}>:</Text>
-                              <Text style={styles.cardRightText}>
+                              <Text
+                                style={styles.cardRightText}
+                                numberOfLines={1}>
                                 {item.value.productId.productName}
                               </Text>
                             </View>
@@ -222,7 +226,7 @@ const styles = StyleSheet.create({
     elevation: 8,
     justifyContent: 'center',
     alignItems: 'center',
-    height: 190,
+    height: 195,
     margin: 10,
     borderRadius: 5,
   },
@@ -251,7 +255,7 @@ const styles = StyleSheet.create({
   imageCard: {
     borderRadius: 14,
     width: '99%',
-    height: '85%',
+    height: '71%',
     alignSelf: 'center',
   },
   imageView: {
@@ -271,7 +275,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: 'bold',
   },
-  cardRightText: {padding: 2, paddingLeft: 1, fontSize: 14},
+  cardRightText: {padding: 2, paddingLeft: 1, fontSize: 14, width: '65%'},
   topSec: {
     backgroundColor: 'white',
     width: '100%',

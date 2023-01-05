@@ -191,8 +191,13 @@ export default function EditAttendance(props) {
 
   const onStatusUpdate = values => {
     const userId = statusDetail.id;
+    const newDate = moment(statusDetail.date).tz('Asia/Kolkata').format('ll');
     Api.put(`/api/v1/user/permission/${userId}`, {
       status: statusChange,
+      type: statusDetail.type,
+      inTime: statusDetail.inTime,
+      outTime: statusDetail.outTime,
+      date: newDate,
     }).then(res => {
       getUserPermission();
       setStatusModal(false);
@@ -545,7 +550,7 @@ export default function EditAttendance(props) {
               }>
               <RNPickerSelect
                 placeholder={{label: 'Pending', value: 'Pending'}}
-                style={{placeholder: {color: 'gray'}}}
+                style={{placeholder: {color: 'black'}}}
                 items={[
                   {label: 'Approved', value: 'Approved'},
                   {label: 'Reject', value: 'Reject'},
