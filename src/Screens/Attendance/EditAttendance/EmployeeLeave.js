@@ -68,6 +68,8 @@ export default function EmployeeLeave(props) {
 
   const submitLeave = (values, {resetForm}) => {
     const userId = attendanceDetails?.userId?._id;
+    const empId = attendanceDetails?.userId?.empId;
+    const empName = attendanceDetails?.userId?.name;
     const newDate = moment(values.selectedDate).tz('Asia/Kolkata').format('ll');
     Api.post('api/v1/user/leave/create', {
       userId: userId,
@@ -75,6 +77,8 @@ export default function EmployeeLeave(props) {
       date: newDate,
       reason: values.reason,
       status: values.status,
+      empId: empId,
+      empName: empName,
     }).then(res => {
       alert(res?.data?.message);
       resetForm({values: ''});
