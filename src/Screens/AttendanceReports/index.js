@@ -132,7 +132,7 @@ export default function AttendanceReports() {
     return [
       list?.empId ? list?.empId : list?._id?.empId,
       list?.empName ? list?.empName : list?._id?.empName,
-      workingDays ? workingDays : list.present ? list.present : 0,
+      workingDays ? workingDays : list.present ? list.present : list.permissions ? list.permissions: 0,
       leaveDays ? leaveDays : list.leave ? list.leave : 0,
       permissionDays ? permissionDays : list?.permission ? list.permission : 0,
       absentDays ? absentDays : list?.absent ? list?.absent : 0,
