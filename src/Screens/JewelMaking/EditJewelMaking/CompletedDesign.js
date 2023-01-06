@@ -239,41 +239,24 @@ export default function CompletedDesign(props) {
       uri: audioResult,
       completeDesignId: completeDesignId,
     });
-    Api.post("api/v1/jewel/complete/design/audio/upload/",data,
-    {  
-     headers: {
-         accept: 'application/json',
-         'content-type': 'multipart/form-data',
-         },
-     params:{
-      completeDesignId: completeDesignId
-     }
-   }).then(res => {
-     getImageDocumnet();
-     setIsLoading(false);
-   });
-
-    await fetch(
-      `https://shanthi-node.el.r.appspot.com/api/v1/jewel/complete/design/audio/upload/${completeDesignId}`,
-      {
-        method: 'post',
-        body: data,
-        headers: {
-          accept: 'application/json',
-          'content-type': 'multipart/form-data',
-        },
+    Api.post('api/v1/jewel/complete/design/audio/upload/', data, {
+      headers: {
+        accept: 'application/json',
+        'content-type': 'multipart/form-data',
       },
-    ).then(res => {
-      getImageDocumnet();
+      params: {
+        completeDesignId: completeDesignId,
+      },
+    }).then(res => {
+      getImageDocument();
       setIsLoading(false);
     });
   };
 
-  const getImageDocumnet = async () => {
+  const getImageDocument = async () => {
     Api.get(`/api/v1/jewel/complete/design/${jewelMakingId}`).then(res => {
       const data = res?.data?.data;
       setAttachmentData(data);
-      setRefreshScreen(data.length + 1)
       setIsLoading(false);
       setRefreshing(false);
     });
@@ -306,12 +289,14 @@ export default function CompletedDesign(props) {
           imageType: response.assets[0].type,
           jewelMakingId: jewelMakingId,
         }).then(res => {
-          Api.get(`/api/v1/jewel/complete/design/${jewelMakingId}`).then(res => {
-            const data = res?.data?.data;
-            setAttachmentData(data);
-            setRefreshScreen(data.length + 1)
-            setIsLoading(false);
-          });
+          Api.get(`/api/v1/jewel/complete/design/${jewelMakingId}`).then(
+            res => {
+              const data = res?.data?.data;
+              setAttachmentData(data);
+              setRefreshScreen(data.length + 1);
+              setIsLoading(false);
+            },
+          );
         });
       }
     });
@@ -368,12 +353,14 @@ export default function CompletedDesign(props) {
             imageType: response.assets[0].type,
             jewelMakingId: jewelMakingId,
           }).then(res => {
-            Api.get(`/api/v1/jewel/complete/design/${jewelMakingId}`).then(res => {
-              const data = res?.data?.data;
-              setAttachmentData(data);
-              setRefreshScreen(data.length + 1)
-              setIsLoading(false);
-            });
+            Api.get(`/api/v1/jewel/complete/design/${jewelMakingId}`).then(
+              res => {
+                const data = res?.data?.data;
+                setAttachmentData(data);
+                setRefreshScreen(data.length + 1);
+                setIsLoading(false);
+              },
+            );
           });
         }
       });
@@ -391,7 +378,7 @@ export default function CompletedDesign(props) {
         remarks: remarks,
       },
     ).then(res => {
-      getImageDocumnet();
+      getImageDocument();
       setMsg(false);
       alert('Message Sent Successfully!!');
       setIsLoading(false);
@@ -402,15 +389,15 @@ export default function CompletedDesign(props) {
   const deleteImage = jewelMakingId => {
     setIsLoading(true);
     Api.delete(`/api/v1/jewel/complete/design/${jewelMakingId}`).then(res => {
-      getImageDocumnet();
+      getImageDocument();
       setIsLoading(false);
     });
   };
 
   useEffect(() => {
     if (isFocused) {
+      getImageDocument();
       getUserRole();
-      getImageDocumnet();
     }
     return () => {
       setIsLoading(true);
@@ -431,7 +418,7 @@ export default function CompletedDesign(props) {
               refreshing={refreshing}
               onRefresh={() => {
                 setRefreshing(true);
-                getImageDocumnet();
+                getImageDocument();
               }}
               colors={['#0D59A9']}
               progressBackgroundColor="#fff"
@@ -691,12 +678,20 @@ export default function CompletedDesign(props) {
                   ) : null}
                   {role === 'aachari' ? (
                     <TouchableOpacity
-                      style={styles.removeButton}
                       onPress={() => {
                         setDeleteId(list.id);
                         setOpenDeleteModal(true);
+                      }}
+                      style={{
+                        backgroundColor: 'red',
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: 50,
+                        borderRadius: 30,
+                        height: 40,
                       }}>
-                      <Text style={styles.removeButtonText}>Remove</Text>
+                      <Pause name="trash" color={'white'} size={20} />
                     </TouchableOpacity>
                   ) : null}
                 </View>
@@ -1002,20 +997,6 @@ const styles = StyleSheet.create({
     textAlign: 'left',
     color: '#0D59A9',
     width: '70%',
-  },
-  removeButton: {
-    width: 100,
-    backgroundColor: '#D22B2B',
-    height: 35,
-    alignItems: 'center',
-    alignContent: 'center',
-    justifyContent: 'center',
-    borderRadius: 5,
-  },
-  removeButtonText: {
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 13,
   },
   centeredView: {
     flex: 1,
