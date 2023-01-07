@@ -606,6 +606,37 @@ function DrawerRoot(props) {
         />
       ) : null}
 
+      {(userRole === 'employee' && employeeData?.inwardCreate === 'open') ||
+      (userRole === 'admin' && employeeData?.inwardCreate === 'open') ||
+      userRole === 'super_admin' ? (
+        <Drawer.Screen
+          name="create_product_inward"
+          options={{
+            title: 'Create Inward Product',
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+            drawerLabel: 'Create Inward',
+            drawerIcon: ({color}) => (
+              <View style={styles.iconWidth}>
+                <IconUser name="file-invoice" size={25} color={color} />
+              </View>
+            ),
+            headerRight: color => (
+              <TouchableOpacity
+                style={{marginRight: 20}}
+                onPress={() => {
+                  props.navigation.navigate('home_screen');
+                }}>
+                <IconSettings name="home" size={23} color={'#fff'} />
+              </TouchableOpacity>
+            ),
+          }}
+          component={CreateInwardProduct}
+        />
+      ) : null}
+
       {(userRole === 'employee' && employeeData?.inward === 'open') ||
       (userRole === 'admin' && employeeData?.inward === 'open') ||
       userRole === 'super_admin' ? (

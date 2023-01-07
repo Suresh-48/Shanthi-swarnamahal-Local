@@ -118,6 +118,8 @@ export default function EditAttendance(props) {
   };
 
   const submit = (values, {resetForm}) => {
+    const empId = attendanceDetails.userId.empId;
+    const empName = attendanceDetails.userId.name;
     const userId = attendanceDetails?.userId?._id;
     const newDate = moment(values.selectedDate).tz('Asia/Kolkata').format('ll');
     Api.post('api/v1/user/permission/create', {
@@ -136,6 +138,8 @@ export default function EditAttendance(props) {
       outTime: values.selectedOutTime,
       inTime: values.selectedInTime,
       status: values.status,
+      empId : empId,
+      empName: empName,
     }).then(res => {
       alert(res?.data?.message);
       resetForm({values: ''});
@@ -190,9 +194,17 @@ export default function EditAttendance(props) {
   };
 
   const onStatusUpdate = values => {
-    const userId = statusDetail.id;
-    Api.put(`/api/v1/user/permission/${userId}`, {
+    console.log("statusDetail....",statusDetail)
+    const userId = statusDetail.userId._id; 
+    const permissionId = statusDetail.id;
+    const newDate = moment(statusDetail.date).tz('Asia/Kolkata').format('ll');
+    Api.put(`/api/v1/user/permission/${permissionId}`, {
       status: statusChange,
+      type: statusDetail.type,
+      inTime: statusDetail.inTime,
+      outTime: statusDetail.outTime,
+      date: newDate,
+      userId: userId,
     }).then(res => {
       getUserPermission();
       setStatusModal(false);
@@ -545,7 +557,7 @@ export default function EditAttendance(props) {
               }>
               <RNPickerSelect
                 placeholder={{label: 'Pending', value: 'Pending'}}
-                style={{placeholder: {color: 'gray'}}}
+                style={{placeholder: {color: 'black'}}}
                 items={[
                   {label: 'Approved', value: 'Approved'},
                   {label: 'Reject', value: 'Reject'},

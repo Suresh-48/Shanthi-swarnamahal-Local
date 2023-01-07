@@ -131,9 +131,9 @@ export default function AttendanceList({navigation}) {
                       <Card style={styles.attendanceCard}>
                         <TouchableOpacity
                           style={
-                            item?.item?.type === 'present'
-                              ? styles.attendancePresentCard
-                              : styles.attendanceAbsentCard
+                            item?.item?.type === 'absent' || item?.item?.type === 'leave'
+                              ? styles.attendanceAbsentCard
+                              : styles.attendancePresentCard
                           }
                           onPress={() =>
                             navigation.navigate('edit_attendance_tab_root', {
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 10,
     justifyContent: 'center',
-    alignItems: 'center',
+    paddingLeft:10,
     backgroundColor: '#DCDCDC',
   },
   mainViewTwo: {flex: 1},

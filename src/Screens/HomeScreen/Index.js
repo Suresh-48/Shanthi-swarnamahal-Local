@@ -72,6 +72,15 @@ export default function HomeScreen({navigation}) {
                 name: 'Outward',
               }
             : null,
+          (userRole === 'employee' && employeeData?.inwardCreate === 'open') ||
+          (userRole === 'admin' && employeeData?.inwardCreate === 'open') ||
+          userRole === 'super_admin'
+            ? {
+                key: '6',
+                src: '',
+                name: 'Create Inward',
+              }
+            : null,
         ]
       : userRole === 'aachari'
       ? [
@@ -115,6 +124,8 @@ export default function HomeScreen({navigation}) {
               ? navigation.navigate('jewel_makings_list')
               : item.role === 'employee'
               ? navigation.navigate('employee_list')
+              : item.key === '6'
+              ? navigation.navigate('create_product_inward')
               : null
           }
           style={
@@ -128,6 +139,8 @@ export default function HomeScreen({navigation}) {
             <Document name="diamond" size={40} />
           ) : item.role === 'employee' ? (
             <Box name="user-tie" size={40} />
+          ) : item.key === '6' ? (
+            <Box name="file-invoice" size={40} />
           ) : (
             <Image
               style={

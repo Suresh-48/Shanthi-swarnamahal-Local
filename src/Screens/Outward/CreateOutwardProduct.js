@@ -74,7 +74,6 @@ export default function CreateOutwardProduct(props) {
       .then(res => {
         if (res?.data?.status == 'Created') {
           props.navigation.navigate('product_outward_list');
-
           alert(res.data.message);
         } else {
           alert(res.data.message);
@@ -166,7 +165,7 @@ export default function CreateOutwardProduct(props) {
                   <View style={styles.SectionStyle}>
                     <TextInput
                       style={styles.textInputBoxStyle}
-                      placeholder="Number of Product Quantity"
+                      placeholder="Number Of Product Quantity"
                       name="quantity"
                       value={values.quantity}
                       onChangeText={handleChange('quantity')}

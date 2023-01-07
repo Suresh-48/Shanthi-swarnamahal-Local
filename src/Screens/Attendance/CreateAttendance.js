@@ -27,6 +27,7 @@ import {EMPLOYEE} from '../../Constants/role';
 import CancelIcon from 'react-native-vector-icons/Feather';
 import CheckBox from 'react-native-vector-icons/MaterialCommunityIcons';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function CreateAttendance({navigation}) {
   const [selectedDate, setSelectedDate] = useState('');
@@ -42,7 +43,9 @@ export default function CreateAttendance({navigation}) {
   const [openModal, setOpenModal] = useState(false);
   const [errorMsg, setErrorMsg] = useState(false);
   const [searchValue, setSearchValue] = useState('');
-  const [userRole,setUserRole] = useState('');
+  const [userRole, setUserRole] = useState('');
+  const [existUserModal, setExistUserModal] = useState(false);
+  const [existUserList, setExistUserList] = useState([]);
 
   const role = EMPLOYEE;
 
@@ -114,6 +117,7 @@ export default function CreateAttendance({navigation}) {
       loginTime: values.selectedLoginTime,
       logoutTime: values.selectedLogoutTime,
     }).then(res => {
+      setExistUserList(res?.data?.existUser);
       resetForm({values: ''});
       setSelectedDate('');
       setSelectedLoginTime('');
@@ -122,7 +126,7 @@ export default function CreateAttendance({navigation}) {
         alert(res.data.message);
         navigation.navigate('attendance');
       } else {
-        alert(res.data.message);
+        setExistUserModal(true);
       }
       handleChange();
     });
@@ -541,6 +545,48 @@ export default function CreateAttendance({navigation}) {
           </View>
         </View>
       </Modal>
+
+      <Modal animationType="fade" transparent={true} visible={existUserModal}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            {existUserList?.map(list => (
+              <View>
+                <Text
+                  style={{
+                    color: 'black',
+                    fontSize: 14,
+                    fontWeight: 'bold',
+                    flexDirection: 'row',
+                  }}>
+                  {list.empName}
+                </Text>
+              </View>
+            ))}
+            <Text style={{color: '#D22B2B'}}>
+              Above users are already taken "Leave" Today, please check and submit again!!
+            </Text>
+
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#D22B2B',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginBottom: 0,
+                }}
+                onPress={() => {
+                  setExistUserModal(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>ok</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -694,5 +740,30 @@ const styles = StyleSheet.create({
     width: '90%',
     paddingLeft: 15,
     backgroundColor: '#f4f4f4',
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
+  },
+  modalViewAudio: {
+    width: 300,
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
   },
 });

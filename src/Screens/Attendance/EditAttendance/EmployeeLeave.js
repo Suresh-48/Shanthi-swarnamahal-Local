@@ -68,6 +68,8 @@ export default function EmployeeLeave(props) {
 
   const submitLeave = (values, {resetForm}) => {
     const userId = attendanceDetails?.userId?._id;
+    const empId = attendanceDetails?.userId?.empId;
+    const empName = attendanceDetails?.userId?.name;
     const newDate = moment(values.selectedDate).tz('Asia/Kolkata').format('ll');
     Api.post('api/v1/user/leave/create', {
       userId: userId,
@@ -75,6 +77,8 @@ export default function EmployeeLeave(props) {
       date: newDate,
       reason: values.reason,
       status: values.status,
+      empId: empId,
+      empName: empName,
     }).then(res => {
       alert(res?.data?.message);
       resetForm({values: ''});
@@ -133,6 +137,8 @@ export default function EmployeeLeave(props) {
     Api.put(`/api/v1/user/leave/${id}`, {
       status: statusChange,
       userId: userId,
+      typeOfLeave: statusDetail.typeOfLeave,
+      reason: statusDetail.reason,
       date: moment(statusDetail.date).tz('Asia/Kolkata').format('ll'),
     }).then(res => {
       getUserLeveDetails();
@@ -625,7 +631,7 @@ const styles = StyleSheet.create({
     height: 45,
     padding: 10,
     flexDirection: 'row',
-    backgroundColor:"#dddddd",
-    color:"black"
+    backgroundColor: '#dddddd',
+    color: 'black',
   },
 });
