@@ -43,14 +43,7 @@ export default function AttendanceReports() {
 
   const isFocused = useIsFocused();
 
-  const header = [
-    'Emp.ID',
-    'Name',
-    'WD',
-    'LD',
-    'PER',
-    'AB',
-  ];
+  const header = ['Emp.ID', 'Name', 'WD', 'LD', 'PER', 'AB'];
 
   //From Date
   const showFromDatePicker = () => {
@@ -125,16 +118,26 @@ export default function AttendanceReports() {
       setSelectedFromDate('');
       setSelectedToDate('');
       setIsLoading(false);
-    }); 
+    });
   };
 
   let employeeData = data?.map(list => {
     return [
       list?.empId ? list?.empId : list?._id?.empId,
       list?.empName ? list?.empName : list?._id?.empName,
-      workingDays ? workingDays : list.present ? list.present : list.permissions ? list.permissions: 0,
+      workingDays
+        ? workingDays
+        : list.present
+        ? list.present
+        : list.permissions
+        ? list.permissions
+        : 0,
       leaveDays ? leaveDays : list.leave ? list.leave : 0,
-      permissionDays ? permissionDays : list?.permission ? list.permission : 0,
+      permissionDays
+        ? permissionDays + ' hrs'
+        : list?.permission
+        ? list.permission + ' hrs'
+        : 0,
       absentDays ? absentDays : list?.absent ? list?.absent : 0,
     ];
   });
@@ -205,6 +208,10 @@ export default function AttendanceReports() {
                   refreshing={refreshing}
                   onRefresh={() => {
                     setRefreshing(true);
+                    setWorkingDays();
+                    setLeaveDays();
+                    setPermissionDays();
+                    setAbsentDays();
                     getEmployeeData();
                   }}
                   colors={['#0D59A9']}
@@ -216,7 +223,7 @@ export default function AttendanceReports() {
                   data={header}
                   style={{backgroundColor: '#0D59A9'}}
                   height={40}
-                  flexArr={[1, 2, 0.5,0.5,0.5,0.5]}
+                  flexArr={[1, 2, 0.5, 0.5, 0.8, 0.5]}
                   textStyle={{
                     textAlign: 'center',
                     fontSize: 11,
@@ -232,14 +239,14 @@ export default function AttendanceReports() {
                     data={
                       employeeData?.length > 0 ? employeeData : noReportContent
                     }
-                    flexArr={[1, 2, 0.5,0.5,0.5,0.5]}
+                    flexArr={[1, 2, 0.5, 0.5, 0.8, 0.5]}
                     textStyle={{
                       textAlign: 'center',
                       fontSize: 11,
                       height: 40,
                       textAlignVertical: 'center',
                     }}
-                    style={{height:30}}
+                    style={{height: 30}}
                   />
                 </TableWrapper>
               </Table>
@@ -440,7 +447,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-end',
     padding: 20,
-    paddingTop:10
+    paddingTop: 10,
   },
   cancelText: {color: 'black', fontSize: 15, fontWeight: 'bold'},
   applyText: {color: 'white', fontSize: 15, fontWeight: 'bold'},
@@ -451,7 +458,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 5,
     marginRight: 10,
-    borderWidth:1
+    borderWidth: 1,
   },
   applyBtn: {
     backgroundColor: '#0D59A9',

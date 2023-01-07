@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 10,
     justifyContent: 'center',
-    alignItems: 'center',
+    paddingLeft:10,
     backgroundColor: '#DCDCDC',
   },
   mainViewTwo: {flex: 1},
