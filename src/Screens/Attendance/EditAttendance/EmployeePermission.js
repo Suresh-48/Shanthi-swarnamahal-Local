@@ -194,10 +194,12 @@ export default function EditAttendance(props) {
   };
 
   const onStatusUpdate = values => {
-    console.log("statusDetail....",statusDetail)
+   
     const userId = statusDetail.userId._id; 
     const permissionId = statusDetail.id;
     const newDate = moment(statusDetail.date).tz('Asia/Kolkata').format('ll');
+    const empId = attendanceDetails.userId.empId;
+    const empName = attendanceDetails.userId.name;
     Api.put(`/api/v1/user/permission/${permissionId}`, {
       status: statusChange,
       type: statusDetail.type,
@@ -205,6 +207,8 @@ export default function EditAttendance(props) {
       outTime: statusDetail.outTime,
       date: newDate,
       userId: userId,
+      empId : empId,
+      empName: empName,
     }).then(res => {
       getUserPermission();
       setStatusModal(false);

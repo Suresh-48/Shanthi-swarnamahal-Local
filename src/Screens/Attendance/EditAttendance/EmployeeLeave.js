@@ -134,12 +134,17 @@ export default function EmployeeLeave(props) {
   const onStatusUpdate = values => {
     const id = statusDetail.id;
     const userId = attendanceDetails?.userId?._id;
+    const empId = attendanceDetails?.userId?.empId;
+    const empName = attendanceDetails?.userId?.name;
+    const newDate = moment(values.selectedDate).tz('Asia/Kolkata').format('ll');
     Api.put(`/api/v1/user/leave/${id}`, {
       status: statusChange,
       userId: userId,
       typeOfLeave: statusDetail.typeOfLeave,
       reason: statusDetail.reason,
-      date: moment(statusDetail.date).tz('Asia/Kolkata').format('ll'),
+      date: newDate,
+      empId: empId,
+      empName: empName,
     }).then(res => {
       getUserLeveDetails();
       setStatusModal(false);
