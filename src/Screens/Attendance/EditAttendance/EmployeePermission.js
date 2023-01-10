@@ -138,7 +138,7 @@ export default function EditAttendance(props) {
       outTime: values.selectedOutTime,
       inTime: values.selectedInTime,
       status: values.status,
-      empId : empId,
+      empId: empId,
       empName: empName,
     }).then(res => {
       alert(res?.data?.message);
@@ -194,8 +194,7 @@ export default function EditAttendance(props) {
   };
 
   const onStatusUpdate = values => {
-   
-    const userId = statusDetail.userId._id; 
+    const userId = statusDetail.userId._id;
     const permissionId = statusDetail.id;
     const newDate = moment(statusDetail.date).tz('Asia/Kolkata').format('ll');
     const empId = attendanceDetails.userId.empId;
@@ -207,7 +206,7 @@ export default function EditAttendance(props) {
       outTime: statusDetail.outTime,
       date: newDate,
       userId: userId,
-      empId : empId,
+      empId: empId,
       empName: empName,
     }).then(res => {
       getUserPermission();
@@ -583,13 +582,14 @@ export default function EditAttendance(props) {
                   height: 40,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: '#0D59A9',
+                  backgroundColor: statusChange ? '#0D59A9' : 'gray',
                   borderRadius: 10,
                   margin: 30,
                   marginLeft: 10,
                   marginBottom: 0,
                 }}
-                onPress={() => onStatusUpdate()}>
+                onPress={() => onStatusUpdate()}
+                disabled={statusChange ? false : true}>
                 <Text style={{color: '#fff', fontWeight: 'bold'}}>Update</Text>
               </TouchableOpacity>
             </View>

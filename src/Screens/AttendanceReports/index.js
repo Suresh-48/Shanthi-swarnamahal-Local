@@ -356,6 +356,7 @@ export default function AttendanceReports() {
                             onConfirm={handleFromDateConfirm}
                             onCancel={hideFromDatePicker}
                             value={(values.selectedFromDate = selectedFromDate)}
+                            maximumDate={new Date()}
                           />
                         </TouchableOpacity>
                       </View>
@@ -400,6 +401,7 @@ export default function AttendanceReports() {
                             onConfirm={handleToDateConfirm}
                             onCancel={hideToDatePicker}
                             value={(values.selectedToDate = selectedToDate)}
+                            maximumDate={new Date()}
                           />
                         </TouchableOpacity>
                       </View>

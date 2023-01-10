@@ -7,6 +7,7 @@ import {
   KeyboardAvoidingView,
   TextInput,
   TouchableOpacity,
+  RefreshControl,
 } from 'react-native';
 import {TextInput as Input, HelperText} from 'react-native-paper';
 import {Formik} from 'formik';
@@ -18,8 +19,8 @@ export default function AachariBankDetails(props) {
   const [aachariId, setAachariId] = useState(
     props?.route?.params?.aachariDetails?.id,
   );
-
   const [userBankDetails, setUserBankDetails] = useState();
+  const [refreshing, setRefreshing] = useState(false);
 
   const reg = /[A-Z|a-z]{4}[0][a-zA-Z0-9]{6}$/;
 
@@ -27,9 +28,9 @@ export default function AachariBankDetails(props) {
     bankName: yup.string().required('Bank Name is required'),
     accountName: yup.string().required('Account Holder Name is required'),
     accountNumber: yup
-    .string()
-    .min(10,'Enter Valid Account Number')
-    .required('Account Number is required'),
+      .string()
+      .min(10, 'Enter Valid Account Number')
+      .required('Account Number is required'),
     accountType: yup.string().required('Account Type is required'),
     ifsc: yup
       .string()
@@ -42,6 +43,7 @@ export default function AachariBankDetails(props) {
     Api.get(`api/v1/user/${aachariId}`).then(res => {
       const userBankDetails = res?.data?.userData?.bankId;
       setUserBankDetails(userBankDetails);
+      setRefreshing(false);
     });
   };
 
@@ -116,7 +118,17 @@ export default function AachariBankDetails(props) {
           setFieldValue,
           touched,
         }) => (
-          <ScrollView keyboardShouldPersistTaps="handled">
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={() => {
+                  setRefreshing(true);
+                  getUserBankDetails();
+                }}
+              />
+            }>
             <View style={styles.topView}>
               <KeyboardAvoidingView enabled>
                 <Text style={styles.label}>Bank Name</Text>
@@ -166,7 +178,7 @@ export default function AachariBankDetails(props) {
                     onChangeText={handleChange('accountNumber')}
                     onBlur={handleBlur('accountNumber')}
                     value={values.accountNumber}
-                    keyboardType='numeric'
+                    keyboardType="numeric"
                   />
                 </View>
                 <HelperText
@@ -261,7 +273,7 @@ export default function AachariBankDetails(props) {
 }
 
 const styles = StyleSheet.create({
-  mainView: {flex: 1,backgroundColor:"#fff"},
+  mainView: {flex: 1, backgroundColor: '#fff'},
   label: {
     fontWeight: '500',
     fontSize: 15,

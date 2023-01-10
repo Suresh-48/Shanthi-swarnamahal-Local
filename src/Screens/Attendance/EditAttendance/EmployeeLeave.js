@@ -136,7 +136,7 @@ export default function EmployeeLeave(props) {
     const userId = attendanceDetails?.userId?._id;
     const empId = attendanceDetails?.userId?.empId;
     const empName = attendanceDetails?.userId?.name;
-    const newDate = moment(values.selectedDate).tz('Asia/Kolkata').format('ll');
+    const newDate = moment(statusDetail.date).tz('Asia/Kolkata').format('ll');
     Api.put(`/api/v1/user/leave/${id}`, {
       status: statusChange,
       userId: userId,
@@ -446,13 +446,14 @@ export default function EmployeeLeave(props) {
                   height: 40,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: '#0D59A9',
+                  backgroundColor: statusChange ? '#0D59A9' : 'gray',
                   borderRadius: 10,
                   margin: 30,
                   marginLeft: 10,
                   marginBottom: 0,
                 }}
-                onPress={() => onStatusUpdate()}>
+                onPress={() => onStatusUpdate()}
+                disabled={statusChange ? false : true}>
                 <Text style={{color: '#fff', fontWeight: 'bold'}}>Update</Text>
               </TouchableOpacity>
             </View>
