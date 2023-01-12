@@ -44,6 +44,7 @@ export default function AttendanceReports() {
   const [overallFromDatePicker, setOverallFromDatePicker] = useState(false);
   const [selectedOverallToDate, setSelectedOverallToDate] = useState('');
   const [overallToDatePicker, setOverallToDatePicker] = useState(false);
+  const [userValueData, setUserValueData] = useState([]);
 
   const isFocused = useIsFocused();
 
@@ -112,6 +113,7 @@ export default function AttendanceReports() {
     Api.get(`api/v1/attendance/report`).then(res => {
       const data = res.data.attendanceReport;
       setData(data);
+      setUserValueData(data);
       setFilterData(data);
       setOpenModal(false);
       setFilterChange(false);
@@ -128,7 +130,6 @@ export default function AttendanceReports() {
     const endDate = moment(values.selectedToDate)
       .tz('Asia/Kolkata')
       .format('ll');
-
     Api.get(`api/v1/attendance/all`, {
       params: {
         startDate: strtDate,
@@ -137,13 +138,15 @@ export default function AttendanceReports() {
       },
     }).then(res => {
       const data = res?.data?.data?.attendanceData;
-
+      setOpenModal(false);
       setData(data);
       setFilterData(data);
       setWorkingDays(res.data.data.noOfPresent);
       setLeaveDays(res.data.data.noOfLeaves);
       setPermissionDays(res.data.data.noOfPermission);
       setAbsentDays(res.data.data.noOfAbsent);
+      setSelectedToDate('');
+      setSelectedFromDate('');
     });
   };
 
@@ -450,7 +453,7 @@ export default function AttendanceReports() {
                             color: 'gray',
                           }}
                           style={{placeholder: {color: 'gray'}}}
-                          items={data?.map(list => ({
+                          items={userValueData?.map(list => ({
                             label: list?._id?.empName,
                             value: list?._id?.userId,
                           }))}
