@@ -141,10 +141,10 @@ export default function AttendanceReports() {
       setOpenModal(false);
       setData(data);
       setFilterData(data);
-      setWorkingDays(res.data.data.noOfPresent);
-      setLeaveDays(res.data.data.noOfLeaves);
-      setPermissionDays(res.data.data.noOfPermission);
-      setAbsentDays(res.data.data.noOfAbsent);
+      setWorkingDays(res?.data?.data?.noOfPresent);
+      setLeaveDays(res?.data?.data?.noOfLeaves);
+      setPermissionDays(res?.data?.data?.noOfPermission);
+      setAbsentDays(res?.data?.data?.noOfAbsent);
       setSelectedToDate('');
       setSelectedFromDate('');
     });
@@ -171,10 +171,6 @@ export default function AttendanceReports() {
 
       setData(data);
       setFilterData(data);
-      setWorkingDays(res.data.data.noOfPresent);
-      setLeaveDays(res.data.data.noOfLeaves);
-      setPermissionDays(res.data.data.noOfPermission);
-      setAbsentDays(res.data.data.noOfAbsent);
       setFilterChange(false);
       setSelectedFromDate('');
       setSelectedToDate('');
