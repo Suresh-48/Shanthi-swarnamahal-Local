@@ -72,6 +72,7 @@ export default function CreateInwardProduct(props) {
     Api.post('api/v1/inward/product/billing/create', {
       productName: productDetail._id,
       agencyName: values.agencyName,
+      parcelService: values.parcelService,
       damageProduct: values.damageProduct,
       quantity: values.quantity,
       date: values.selectedDate,
@@ -172,6 +173,7 @@ export default function CreateInwardProduct(props) {
         initialValues={{
           productName: productDetail?.productName,
           agencyName: '',
+          parcelService: '',
           damageProduct: '',
           quantity: '',
           selectedDate: '',
@@ -226,6 +228,23 @@ export default function CreateInwardProduct(props) {
                     style={styles.errorText}
                     visible={errors.agencyName}>
                     {touched.agencyName && errors.agencyName}
+                  </Text>
+
+                  <Text style={styles.label}>Parcel Service</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.textInputBoxStyle}
+                      placeholder="Parcel Service"
+                      name="parcelService"
+                      value={values.parcelService}
+                      onChangeText={handleChange('parcelService')}
+                      onBlur={handleBlur('parcelService')}></TextInput>
+                  </View>
+                  <Text
+                    type="error"
+                    style={styles.errorText}
+                    visible={errors.parcelService}>
+                    {touched.parcelService && errors.parcelService}
                   </Text>
 
                   <Text style={styles.label}>Damage Products</Text>

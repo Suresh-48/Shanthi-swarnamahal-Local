@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   Text,
   ActivityIndicator,
+  TextInput,
 } from 'react-native';
 import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
 import Api from '../../Api';
@@ -15,12 +16,15 @@ import {SUPER_ADMIN} from '../../Constants/role';
 import RNHTMLtoPDF from 'react-native-html-to-pdf';
 import FileViewer from 'react-native-file-viewer';
 import {useIsFocused} from '@react-navigation/native';
+import IconUser from 'react-native-vector-icons/FontAwesome5';
 
 export default function EmployeeReport() {
   const [data, setData] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
   const header = ['S.No', 'Name', 'Acc.No', 'Amount'];
   const [isLoading, setIsLoading] = useState(true);
+  const [empData, setEmpData] = useState([]);
+  const [searchValue, setSearchValue] = useState('');
   const isFocused = useIsFocused();
 
   const noReportContent = [['No Reports To Display...!']];
@@ -84,8 +88,8 @@ export default function EmployeeReport() {
     <th>Acc No</th>
     <th>Amount</th>
   </tr>
-    ${data?.map((
-      item,index) => `
+    ${data?.map(
+      (item, index) => `
       <tr>
       <td>${index + 1}</td>
       <td>${item?.name ? item?.name : '-'}</td>
@@ -126,6 +130,7 @@ export default function EmployeeReport() {
     }).then(res => {
       const employeeData = res?.data?.userData;
       setData(employeeData);
+      setEmpData(employeeData);
       setRefreshing(false);
       setIsLoading(false);
     });
@@ -141,6 +146,16 @@ export default function EmployeeReport() {
       });
   };
 
+  const searchFilterFunction = text => {
+    const newData = empData.filter(item => {
+      const itemData = `${item.name.toUpperCase()}`;
+      const textData = text.toUpperCase();
+
+      return itemData.indexOf(textData) > -1;
+    });
+    setData(newData);
+  };
+
   useEffect(() => {
     if (isFocused) {
       getUserEmployee();
@@ -153,6 +168,23 @@ export default function EmployeeReport() {
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
         <View style={styles.mainSec}>
+          <TouchableOpacity
+            style={styles.editButton}
+            onPress={() => fileDocs()}>
+            <Text style={styles.createButtonText}>View PDF</Text>
+          </TouchableOpacity>
+          <View style={styles.topSec}>
+            <IconUser name="search" size={18} color={'#0D59A9'} />
+            <TextInput
+              placeholder="Search Employee..."
+              onChangeText={values => {
+                searchFilterFunction(values);
+                setSearchValue(values);
+              }}
+              value={searchValue}
+              style={styles.textStyle}
+            />
+          </View>
           <ScrollView
             keyboardShouldPersistTaps="handled"
             refreshControl={
@@ -166,11 +198,6 @@ export default function EmployeeReport() {
                 progressBackgroundColor="#fff"
               />
             }>
-            <TouchableOpacity
-              style={styles.editButton}
-              onPress={() => fileDocs()}>
-              <Text style={styles.createButtonText}>View PDF</Text>
-            </TouchableOpacity>
             <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
               <Row
                 data={header}
@@ -238,5 +265,20 @@ const styles = StyleSheet.create({
     color: 'white',
     fontWeight: 'bold',
     fontSize: 15,
+  },
+  topSec: {
+    backgroundColor: 'white',
+    width: '100%',
+    height: 45,
+    borderRadius: 5,
+    elevation: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: 15,
+    marginBottom: 15,
+  },
+  textStyle: {
+    width: '90%',
+    paddingLeft: 15,
   },
 });

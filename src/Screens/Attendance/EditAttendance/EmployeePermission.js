@@ -7,6 +7,7 @@ import {
   View,
   Modal,
   TextInput,
+  RefreshControl,
 } from 'react-native';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
@@ -40,6 +41,7 @@ export default function EditAttendance(props) {
   const [statusModal, setStatusModal] = useState(false);
   const [statusDetail, setStatusDetail] = useState('');
   const [statusChange, setStatusChange] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
 
   const header = ['Date', 'Name', 'Out Time', 'In Time', 'Types', 'Status'];
 
@@ -156,6 +158,7 @@ export default function EditAttendance(props) {
     Api.get(`/api/v1/user/permission/${userId}`).then(res => {
       const data = res?.data?.data;
       setPermissionData(data);
+      setRefreshing(false);
     });
   };
 
@@ -232,7 +235,17 @@ export default function EditAttendance(props) {
         </TouchableOpacity>
       </View>
       <View style={styles.tableViewContent}>
-        <ScrollView keyboardShouldPersistTaps="handled">
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => {
+                setRefreshing(true);
+                getUserPermission();
+              }}
+            />
+          }>
           <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
             <Row
               data={header}
@@ -364,6 +377,7 @@ export default function EditAttendance(props) {
                         onConfirm={handleDateConfirm}
                         onCancel={hideDatePicker}
                         value={(values.selectedDate = selectedDate)}
+                        minimumDate={Date.now()}
                       />
                     </TouchableOpacity>
                   </View>

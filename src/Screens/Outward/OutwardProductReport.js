@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
   ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
@@ -36,6 +37,7 @@ export default function OutwardProductReport(props) {
   const [filterData, setFilterData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   const header = [
     'Date',
@@ -96,6 +98,7 @@ export default function OutwardProductReport(props) {
       setData(res.data.productData);
       setFilterData(res.data.productData);
       setIsLoading(false);
+      setRefreshing(false);
     });
   };
 
@@ -149,7 +152,17 @@ export default function OutwardProductReport(props) {
             </View>
           </View>
           <View style={styles.container}>
-            <ScrollView keyboardShouldPersistTaps="handled">
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              refreshControl={
+                <RefreshControl
+                  refreshing={refreshing}
+                  onRefresh={() => {
+                    setRefreshing(true);
+                    getOutwardData();
+                  }}
+                />
+              }>
               <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
                 <Row
                   data={header}
@@ -197,8 +210,8 @@ const styles = StyleSheet.create({
   },
   filterMain: {
     padding: 20,
-    paddingBottom:10,
-    paddingTop:10,
+    paddingBottom: 10,
+    paddingTop: 10,
     alignItems: 'center',
   },
   container: {flex: 1, padding: 20, paddingTop: 0, backgroundColor: '#fff'},

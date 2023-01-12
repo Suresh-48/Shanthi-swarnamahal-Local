@@ -21,9 +21,7 @@ import Api from '../../Api';
 
 export default function EditInwardProduct(props) {
   const [productId, setProductId] = useState(props.route.params.product._id);
-  const [productName, setProductName] = useState(
-    props.route.params.product,
-  );
+  const [productName, setProductName] = useState(props.route.params.product);
 
   const [imageUrl, setImageUrl] = useState(props.route.params.product.imageUrl);
   const [imageType, setImageType] = useState('');
@@ -44,7 +42,7 @@ export default function EditInwardProduct(props) {
       maxHeight: 1000,
       quality: 1,
       includeBase64: true,
-  };
+    };
     launchImageLibrary(options, response => {
       if (response.didCancel) {
         null;
@@ -116,7 +114,7 @@ export default function EditInwardProduct(props) {
     const userId = await AsyncStorage.getItem('userId');
     Api.put(`/api/v1/inward/product/${productId}`, {
       productName: values.productName,
-      parcelService: values.parcelService,
+      productCategory: values.productCategory,
       createdBy: userId,
       image: imageUrl,
       imageType: imageType,
@@ -131,7 +129,7 @@ export default function EditInwardProduct(props) {
         <Formik
           initialValues={{
             productName: productName?.productName,
-            parcelService: productName?.parcelService,
+            productCategory: productName?.productCategory,
             image: imageUrl ? imageUrl : '',
           }}
           validationSchema={productInwardEditSchema}
@@ -170,22 +168,22 @@ export default function EditInwardProduct(props) {
                     </View>
 
                     <View style={styles.productSectionSec}>
-                      <Text style={styles.label}>Parcel Service</Text>
+                      <Text style={styles.label}>Product Category</Text>
                       <View style={styles.SectionStyle}>
                         <TextInput
                           style={styles.textInputBoxStyle}
-                          placeholder="Parcel Service"
-                          name="parcelService"
-                          value={values.parcelService}
-                          onChangeText={handleChange('parcelService')}
-                          onBlur={handleBlur('parcelService')}
+                          placeholder="Product Category"
+                          name="productCategory"
+                          value={values.productCategory}
+                          onChangeText={handleChange('productCategory')}
+                          onBlur={handleBlur('productCategory')}
                         />
                       </View>
                       <Text
                         type="error"
                         style={styles.errorText}
-                        visible={errors.parcelService}>
-                        {touched.parcelService && errors.parcelService}
+                        visible={errors.productCategory}>
+                        {touched.productCategory && errors.productCategory}
                       </Text>
                     </View>
 
@@ -318,7 +316,7 @@ export default function EditInwardProduct(props) {
 const styles = StyleSheet.create({
   mainView: {
     flex: 1,
-    backgroundColor:"#fff"
+    backgroundColor: '#fff',
   },
   label: {
     fontWeight: '500',
@@ -401,7 +399,7 @@ const styles = StyleSheet.create({
     marginTop: '10%',
     width: '100%',
   },
-    productSectionSec: {
+  productSectionSec: {
     width: '100%',
   },
   createSectionStyle: {
