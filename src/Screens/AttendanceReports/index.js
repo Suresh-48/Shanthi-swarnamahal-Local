@@ -217,6 +217,8 @@ export default function AttendanceReports() {
   useEffect(() => {
     if (isFocused) {
       getEmployeeData();
+      setSelectedOverallFromDate('');
+      setSelectedOverallToDate('');
     }
   }, [isFocused]);
 
