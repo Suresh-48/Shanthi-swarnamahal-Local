@@ -148,19 +148,23 @@ export default function AttendanceReports() {
   };
 
   const getOverallFilterdate = () => {
-    const startDate = moment(selectedOverallFromDate)
+    const startDates = moment(selectedOverallFromDate)
       .tz('Asia/Kolkata')
       .format('ll');
-    const endDate = moment(selectedOverallToDate)
+    const endDates = moment(selectedOverallToDate)
       .tz('Asia/Kolkata')
       .format('ll');
+    var startDate = new Date(startDates);
+    var endDate = new Date(endDates);
+    startDate.setDate(startDate.getDate() + 1);
+    endDate.setDate(endDate.getDate() + 1);
     Api.get('api/v1/attendance/report/date/wise', {
       params: {
         startDate: startDate,
         endDate: endDate,
       },
     }).then(res => {
-      const data = res?.data?.data?.attendanceData;
+      const data = res.data.attendanceReport;
 
       setData(data);
       setFilterData(data);
