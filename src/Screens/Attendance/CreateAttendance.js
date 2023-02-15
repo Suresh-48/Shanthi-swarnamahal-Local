@@ -402,6 +402,7 @@ export default function CreateAttendance({navigation}) {
                           isVisible={isDatePickerVisible}
                           mode="date"
                           minimumDate={userRole === 'admin' ? Date.now() : null}
+                          maximumDate={new Date()}
                           onConfirm={handleDateConfirm}
                           onCancel={hideDatePicker}
                           value={(values.selectedDate = selectedDate)}
@@ -563,7 +564,8 @@ export default function CreateAttendance({navigation}) {
               </View>
             ))}
             <Text style={{color: '#D22B2B'}}>
-              Above users are already taken "Leave" Today, please check and submit again!!
+              Above users are already taken "Leave" Today, please check and
+              submit again!!
             </Text>
 
             <View style={{flexDirection: 'row'}}>

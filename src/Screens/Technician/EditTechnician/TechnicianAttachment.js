@@ -11,6 +11,7 @@ import {
   Platform,
   PermissionsAndroid,
   ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import {Formik} from 'formik';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
@@ -34,6 +35,7 @@ export default function TechnicianAttachment(props) {
   const [deleteId, setDeleteId] = useState('');
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   const checkPermission = async () => {
     if (Platform === 'ios') {
@@ -100,6 +102,7 @@ export default function TechnicianAttachment(props) {
     Api.get(`api/v1/technician/attachment/${technicianId}`).then(res => {
       setAttachmentData(res.data.data);
       setIsLoading(false);
+      setRefreshing(false);
     });
   };
 
@@ -113,7 +116,7 @@ export default function TechnicianAttachment(props) {
       maxHeight: 1000,
       quality: 0.8,
       includeBase64: true,
-  };
+    };
     launchImageLibrary(options, response => {
       if (response.didCancel) {
         null;
@@ -227,7 +230,16 @@ export default function TechnicianAttachment(props) {
       ) : (
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          style={{height: '90%', flex: 1, marginTop: 10}}>
+          style={{height: '90%', flex: 1, marginTop: 10}}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => {
+                setRefreshing(true);
+                getKycDocument();
+              }}
+            />
+          }>
           {attchtmentData.length > 0 ? (
             attchtmentData.map(list => (
               <>

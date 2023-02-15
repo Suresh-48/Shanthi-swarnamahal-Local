@@ -127,7 +127,7 @@ export default function CreateInwardProduct({navigation}) {
     setOpenCreateModal(true);
     Api.post('api/v1/inward/product/create', {
       productName: values.productName,
-      parcelService: values.parcelService,
+      productCategory: values.productCategory,
       createdBy: userId,
       image: imageUrl,
       imageType: imageType,
@@ -135,8 +135,8 @@ export default function CreateInwardProduct({navigation}) {
       setOpenCreateModal(false);
       const data = res.data.productData;
       if (res?.data?.status == 'Created') {
-        resetForm({values:''});
-        setImageUrl('')
+        resetForm({values: ''});
+        setImageUrl('');
         // navigation.navigate('product_inward_list');
         alert(res.data.message);
       } else {
@@ -150,7 +150,7 @@ export default function CreateInwardProduct({navigation}) {
       <Formik
         initialValues={{
           productName: '',
-          parcelService: '',
+          productCategory: '',
           image: imageUrl ? null : '',
         }}
         validationSchema={productInwardSchema}
@@ -190,22 +190,22 @@ export default function CreateInwardProduct({navigation}) {
                   </View>
 
                   <View style={styles.productSection}>
-                    <Text style={styles.label}>Parcel Service</Text>
+                    <Text style={styles.label}>Product Category</Text>
                     <View style={styles.SectionStyle}>
                       <TextInput
                         style={styles.textInputBoxStyle}
-                        placeholder="Parcel Service"
-                        name="parcelService"
-                        value={values.parcelService}
-                        onChangeText={handleChange('parcelService')}
-                        onBlur={handleBlur('parcelService')}
+                        placeholder="Product Category"
+                        name="productCategory"
+                        value={values.productCategory}
+                        onChangeText={handleChange('productCategory')}
+                        onBlur={handleBlur('productCategory')}
                       />
                     </View>
                     <Text
                       type="error"
                       style={styles.errorText}
-                      visible={errors.parcelService}>
-                      {touched.parcelService && errors.parcelService}
+                      visible={errors.productCategory}>
+                      {touched.productCategory && errors.productCategory}
                     </Text>
                   </View>
 

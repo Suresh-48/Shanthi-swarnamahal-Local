@@ -149,6 +149,7 @@ export default function EditInwardProductBillingDetails(props) {
     Api.put(`/api/v1/inward/product/billing/${billingId}`, {
       productName: productId,
       agencyName: values.agencyName,
+      parcelService: values.parcelService,
       damageProduct: values.damageProduct,
       quantity: values.quantity,
       date: values.selectedDate,
@@ -169,13 +170,14 @@ export default function EditInwardProductBillingDetails(props) {
               ? billingData.productId.productName
               : '',
             agencyName: billingData.agencyName ? billingData.agencyName : '',
+            parcelService: billingData.parcelService
+              ? billingData.parcelService
+              : '',
             damageProduct: billingData.damageProduct
               ? billingData.damageProduct
               : '',
             quantity: billingData.quantity ? billingData.quantity : '',
-            selectedDate: billingData.date
-              ? billingData.date
-              : '',
+            selectedDate: billingData.date ? billingData.date : '',
           }}
           enableReinitialize={true}
           validationSchema={productBillingEditSchema}
@@ -227,6 +229,23 @@ export default function EditInwardProductBillingDetails(props) {
                     style={styles.errorText}
                     visible={errors.agencyName}>
                     {touched.agencyName && errors.agencyName}
+                  </Text>
+
+                  <Text style={styles.label}>Parcel Service</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.textInputBoxStyle}
+                      placeholder="Parcel Service"
+                      name="parcelService"
+                      value={values.parcelService}
+                      onChangeText={handleChange('parcelService')}
+                      onBlur={handleBlur('parcelService')}></TextInput>
+                  </View>
+                  <Text
+                    type="error"
+                    style={styles.errorText}
+                    visible={errors.parcelService}>
+                    {touched.parcelService && errors.parcelService}
                   </Text>
 
                   <Text style={styles.label}>Damage Products</Text>

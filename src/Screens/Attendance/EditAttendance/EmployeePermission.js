@@ -7,6 +7,7 @@ import {
   View,
   Modal,
   TextInput,
+  RefreshControl,
 } from 'react-native';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
@@ -40,6 +41,7 @@ export default function EditAttendance(props) {
   const [statusModal, setStatusModal] = useState(false);
   const [statusDetail, setStatusDetail] = useState('');
   const [statusChange, setStatusChange] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
 
   const header = ['Date', 'Name', 'Out Time', 'In Time', 'Types', 'Status'];
 
@@ -138,7 +140,7 @@ export default function EditAttendance(props) {
       outTime: values.selectedOutTime,
       inTime: values.selectedInTime,
       status: values.status,
-      empId : empId,
+      empId: empId,
       empName: empName,
     }).then(res => {
       alert(res?.data?.message);
@@ -156,6 +158,7 @@ export default function EditAttendance(props) {
     Api.get(`/api/v1/user/permission/${userId}`).then(res => {
       const data = res?.data?.data;
       setPermissionData(data);
+      setRefreshing(false);
     });
   };
 
@@ -194,8 +197,7 @@ export default function EditAttendance(props) {
   };
 
   const onStatusUpdate = values => {
-   
-    const userId = statusDetail.userId._id; 
+    const userId = statusDetail.userId._id;
     const permissionId = statusDetail.id;
     const newDate = moment(statusDetail.date).tz('Asia/Kolkata').format('ll');
     const empId = attendanceDetails.userId.empId;
@@ -207,7 +209,7 @@ export default function EditAttendance(props) {
       outTime: statusDetail.outTime,
       date: newDate,
       userId: userId,
-      empId : empId,
+      empId: empId,
       empName: empName,
     }).then(res => {
       getUserPermission();
@@ -233,7 +235,17 @@ export default function EditAttendance(props) {
         </TouchableOpacity>
       </View>
       <View style={styles.tableViewContent}>
-        <ScrollView keyboardShouldPersistTaps="handled">
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => {
+                setRefreshing(true);
+                getUserPermission();
+              }}
+            />
+          }>
           <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
             <Row
               data={header}
@@ -365,6 +377,7 @@ export default function EditAttendance(props) {
                         onConfirm={handleDateConfirm}
                         onCancel={hideDatePicker}
                         value={(values.selectedDate = selectedDate)}
+                        minimumDate={Date.now()}
                       />
                     </TouchableOpacity>
                   </View>
@@ -583,13 +596,14 @@ export default function EditAttendance(props) {
                   height: 40,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: '#0D59A9',
+                  backgroundColor: statusChange ? '#0D59A9' : 'gray',
                   borderRadius: 10,
                   margin: 30,
                   marginLeft: 10,
                   marginBottom: 0,
                 }}
-                onPress={() => onStatusUpdate()}>
+                onPress={() => onStatusUpdate()}
+                disabled={statusChange ? false : true}>
                 <Text style={{color: '#fff', fontWeight: 'bold'}}>Update</Text>
               </TouchableOpacity>
             </View>

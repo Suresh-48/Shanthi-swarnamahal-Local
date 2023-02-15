@@ -7,6 +7,7 @@ import {
   KeyboardAvoidingView,
   TextInput,
   TouchableOpacity,
+  RefreshControl,
 } from 'react-native';
 import {TextInput as Input, HelperText} from 'react-native-paper';
 import {Formik} from 'formik';
@@ -21,6 +22,7 @@ export default function EmployeeBankDetails(props) {
   );
   const [userRole, setUserRole] = useState('');
   const [userBankDetails, setUserBankDetails] = useState();
+  const [refreshing, setRefreshing] = useState(false);
 
   const reg = /[A-Z|a-z]{4}[0][a-zA-Z0-9]{6}$/;
 
@@ -29,7 +31,7 @@ export default function EmployeeBankDetails(props) {
     accountName: yup.string().required('Account Holder Name is required'),
     accountNumber: yup
       .string()
-      .min(10,'Enter Valid Account Number')
+      .min(10, 'Enter Valid Account Number')
       .required('Account Number is required'),
     accountType: yup
       .string()
@@ -46,6 +48,7 @@ export default function EmployeeBankDetails(props) {
     Api.get(`api/v1/user/${employeeId}`).then(res => {
       const userBankDetails = res?.data?.userData?.bankId;
       setUserBankDetails(userBankDetails);
+      setRefreshing(false);
     });
   };
 
@@ -126,7 +129,17 @@ export default function EmployeeBankDetails(props) {
           setFieldValue,
           touched,
         }) => (
-          <ScrollView keyboardShouldPersistTaps="handled">
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={() => {
+                  setRefreshing(true);
+                  getUserBankDetails();
+                }}
+              />
+            }>
             <View style={styles.topView}>
               <KeyboardAvoidingView enabled>
                 <Text style={styles.label}>Bank Name</Text>
@@ -190,7 +203,7 @@ export default function EmployeeBankDetails(props) {
                     onChangeText={handleChange('accountNumber')}
                     onBlur={handleBlur('accountNumber')}
                     value={values.accountNumber}
-                    keyboardType='numeric'
+                    keyboardType="numeric"
                     editable={userRole === 'employee' ? false : true}
                   />
                 </View>
@@ -305,7 +318,7 @@ export default function EmployeeBankDetails(props) {
 }
 
 const styles = StyleSheet.create({
-  mainView: {flex: 1,backgroundColor:"#fff"},
+  mainView: {flex: 1, backgroundColor: '#fff'},
   label: {
     fontWeight: '500',
     fontSize: 15,

@@ -757,6 +757,7 @@ export default function CreateEmployee(props) {
                         onConfirm={handleDateConfirm}
                         onCancel={hideDatePicker}
                         value={(values.joiningDate = joiningDate)}
+                        maximumDate={new Date()}
                       />
                     </TouchableOpacity>
                   </View>

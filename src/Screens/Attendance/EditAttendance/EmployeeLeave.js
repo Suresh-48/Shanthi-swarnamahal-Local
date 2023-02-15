@@ -7,6 +7,7 @@ import {
   View,
   Modal,
   TextInput,
+  RefreshControl,
 } from 'react-native';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
@@ -34,6 +35,7 @@ export default function EmployeeLeave(props) {
   const [statusModal, setStatusModal] = useState(false);
   const [statusDetail, setStatusDetail] = useState('');
   const [statusChange, setStatusChange] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
 
   const header = ['Date', 'Name', 'Type Of Leave', 'Status', 'Reason'];
 
@@ -93,6 +95,7 @@ export default function EmployeeLeave(props) {
     Api.get(`/api/v1/user/leave/${userId}`).then(res => {
       const data = res?.data?.userData;
       setUserLeaveDetails(data);
+      setRefreshing(false);
     });
   };
 
@@ -136,7 +139,7 @@ export default function EmployeeLeave(props) {
     const userId = attendanceDetails?.userId?._id;
     const empId = attendanceDetails?.userId?.empId;
     const empName = attendanceDetails?.userId?.name;
-    const newDate = moment(values.selectedDate).tz('Asia/Kolkata').format('ll');
+    const newDate = moment(statusDetail.date).tz('Asia/Kolkata').format('ll');
     Api.put(`/api/v1/user/leave/${id}`, {
       status: statusChange,
       userId: userId,
@@ -169,7 +172,17 @@ export default function EmployeeLeave(props) {
         </TouchableOpacity>
       </View>
       <View style={styles.tableViewContent}>
-        <ScrollView keyboardShouldPersistTaps="handled">
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => {
+                setRefreshing(true);
+                getUserLeveDetails();
+              }}
+            />
+          }>
           <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
             <Row
               data={header}
@@ -311,6 +324,7 @@ export default function EmployeeLeave(props) {
                         onConfirm={handleDateConfirm}
                         onCancel={hideDatePicker}
                         value={(values.selectedDate = selectedDate)}
+                        minimumDate={Date.now()}
                       />
                     </TouchableOpacity>
                   </View>
@@ -446,13 +460,14 @@ export default function EmployeeLeave(props) {
                   height: 40,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: '#0D59A9',
+                  backgroundColor: statusChange ? '#0D59A9' : 'gray',
                   borderRadius: 10,
                   margin: 30,
                   marginLeft: 10,
                   marginBottom: 0,
                 }}
-                onPress={() => onStatusUpdate()}>
+                onPress={() => onStatusUpdate()}
+                disabled={statusChange ? false : true}>
                 <Text style={{color: '#fff', fontWeight: 'bold'}}>Update</Text>
               </TouchableOpacity>
             </View>

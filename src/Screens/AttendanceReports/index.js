@@ -40,10 +40,42 @@ export default function AttendanceReports() {
   const [filterData, setFilterData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
   const [refreshing, setRefreshing] = useState(false);
+  const [selectedOverallFromDate, setSelectedOverallFromDate] = useState('');
+  const [overallFromDatePicker, setOverallFromDatePicker] = useState(false);
+  const [selectedOverallToDate, setSelectedOverallToDate] = useState('');
+  const [overallToDatePicker, setOverallToDatePicker] = useState(false);
+  const [userValueData, setUserValueData] = useState([]);
 
   const isFocused = useIsFocused();
 
   const header = ['Emp.ID', 'Name', 'WD', 'LD', 'PER', 'AB'];
+  //overall From Date
+  const showOverallFromDate = () => {
+    setOverallFromDatePicker(true);
+  };
+
+  const hideOverallFromDate = () => {
+    setOverallFromDatePicker(false);
+  };
+
+  const handleOverallFromDateConfirm = date => {
+    setSelectedOverallFromDate(date);
+    hideOverallFromDate();
+  };
+
+  //overall To Date
+  const showOverallToDate = () => {
+    setOverallToDatePicker(true);
+  };
+
+  const hideOverallToDate = () => {
+    setOverallToDatePicker(false);
+  };
+
+  const handleOverallToDateConfirm = date => {
+    setSelectedOverallToDate(date);
+    hideOverallToDate();
+  };
 
   //From Date
   const showFromDatePicker = () => {
@@ -81,6 +113,7 @@ export default function AttendanceReports() {
     Api.get(`api/v1/attendance/report`).then(res => {
       const data = res.data.attendanceReport;
       setData(data);
+      setUserValueData(data);
       setFilterData(data);
       setOpenModal(false);
       setFilterChange(false);
@@ -97,7 +130,6 @@ export default function AttendanceReports() {
     const endDate = moment(values.selectedToDate)
       .tz('Asia/Kolkata')
       .format('ll');
-
     Api.get(`api/v1/attendance/all`, {
       params: {
         startDate: strtDate,
@@ -106,14 +138,39 @@ export default function AttendanceReports() {
       },
     }).then(res => {
       const data = res?.data?.data?.attendanceData;
+      setOpenModal(false);
+      setData(data);
+      setFilterData(data);
+      setWorkingDays(res?.data?.data?.noOfPresent);
+      setLeaveDays(res?.data?.data?.noOfLeaves);
+      setPermissionDays(res?.data?.data?.noOfPermission);
+      setAbsentDays(res?.data?.data?.noOfAbsent);
+      setSelectedToDate('');
+      setSelectedFromDate('');
+    });
+  };
+
+  const getOverallFilterdate = () => {
+    const startDates = moment(selectedOverallFromDate)
+      .tz('Asia/Kolkata')
+      .format('ll');
+    const endDates = moment(selectedOverallToDate)
+      .tz('Asia/Kolkata')
+      .format('ll');
+    var startDate = new Date(startDates);
+    var endDate = new Date(endDates);
+    startDate.setDate(startDate.getDate() + 1);
+    endDate.setDate(endDate.getDate() + 1);
+    Api.get('api/v1/attendance/report/date/wise', {
+      params: {
+        startDate: startDate,
+        endDate: endDate,
+      },
+    }).then(res => {
+      const data = res.data.attendanceReport;
 
       setData(data);
       setFilterData(data);
-      setWorkingDays(res.data.data.noOfPresent);
-      setLeaveDays(res.data.data.noOfLeaves);
-      setPermissionDays(res.data.data.noOfPermission);
-      setAbsentDays(res.data.data.noOfAbsent);
-      setOpenModal(false);
       setFilterChange(false);
       setSelectedFromDate('');
       setSelectedToDate('');
@@ -156,6 +213,8 @@ export default function AttendanceReports() {
   useEffect(() => {
     if (isFocused) {
       getEmployeeData();
+      setSelectedOverallFromDate('');
+      setSelectedOverallToDate('');
     }
   }, [isFocused]);
 
@@ -200,6 +259,91 @@ export default function AttendanceReports() {
               )}
             </TouchableOpacity>
           </View>
+          <View
+            style={{
+              flexDirection: 'row',
+              width: '100%',
+              justifyContent: 'space-between',
+              paddingBottom: 10,
+            }}>
+            <View style={{width: '48%', paddingLeft: 20}}>
+              <TouchableOpacity
+                style={styles.overallInputStyle}
+                onPress={showOverallFromDate}>
+                <IconCalendar name="calendar" size={18} color="#0D59A9" />
+                <Text
+                  style={
+                    selectedOverallFromDate
+                      ? {paddingLeft: 10, color: 'black', fontSize: 15}
+                      : {paddingLeft: 10, color: 'gray', fontSize: 13}
+                  }>
+                  {` ${
+                    selectedOverallFromDate
+                      ? moment(selectedOverallFromDate).format('DD MMM YYYY')
+                      : 'Select From Date'
+                  }`}
+                </Text>
+                <DateTimePickerModal
+                  isVisible={overallFromDatePicker}
+                  mode="date"
+                  onConfirm={handleOverallFromDateConfirm}
+                  onCancel={hideOverallFromDate}
+                  value={selectedOverallFromDate}
+                />
+              </TouchableOpacity>
+            </View>
+            <View style={{width: '48%', paddingRight: 20}}>
+              <TouchableOpacity
+                style={styles.overallInputStyle}
+                onPress={showOverallToDate}>
+                <IconCalendar name="calendar" size={18} color="#0D59A9" />
+                <Text
+                  style={
+                    selectedOverallToDate
+                      ? {paddingLeft: 10, color: 'black', fontSize: 15}
+                      : {paddingLeft: 10, color: 'gray', fontSize: 13}
+                  }>
+                  {` ${
+                    selectedOverallToDate
+                      ? moment(selectedOverallToDate).format('DD MMM YYYY')
+                      : 'Select To Date'
+                  }`}
+                </Text>
+                <DateTimePickerModal
+                  isVisible={overallToDatePicker}
+                  mode="date"
+                  onConfirm={handleOverallToDateConfirm}
+                  onCancel={hideOverallToDate}
+                  value={selectedOverallToDate}
+                />
+              </TouchableOpacity>
+            </View>
+          </View>
+          <View
+            style={{
+              alignItems: 'flex-end',
+              paddingRight: 20,
+              paddingBottom: 10,
+            }}>
+            <TouchableOpacity
+              onPress={() => getOverallFilterdate()}
+              style={{
+                height: 40,
+                width: 120,
+                backgroundColor:
+                  selectedOverallFromDate && selectedOverallToDate
+                    ? '#0D59A9'
+                    : 'gray',
+                borderRadius: 5,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+              disabled={
+                selectedOverallFromDate && selectedOverallToDate ? false : true
+              }>
+              <Text style={styles.applyText}>Search</Text>
+            </TouchableOpacity>
+          </View>
           <View style={styles.container}>
             <ScrollView
               keyboardShouldPersistTaps="handled"
@@ -213,6 +357,8 @@ export default function AttendanceReports() {
                     setPermissionDays();
                     setAbsentDays();
                     getEmployeeData();
+                    setSelectedOverallFromDate('');
+                    setSelectedOverallToDate('');
                   }}
                   colors={['#0D59A9']}
                   progressBackgroundColor="#fff"
@@ -305,7 +451,7 @@ export default function AttendanceReports() {
                             color: 'gray',
                           }}
                           style={{placeholder: {color: 'gray'}}}
-                          items={data?.map(list => ({
+                          items={userValueData?.map(list => ({
                             label: list?._id?.empName,
                             value: list?._id?.userId,
                           }))}
@@ -356,6 +502,7 @@ export default function AttendanceReports() {
                             onConfirm={handleFromDateConfirm}
                             onCancel={hideFromDatePicker}
                             value={(values.selectedFromDate = selectedFromDate)}
+                            maximumDate={new Date()}
                           />
                         </TouchableOpacity>
                       </View>
@@ -400,6 +547,7 @@ export default function AttendanceReports() {
                             onConfirm={handleToDateConfirm}
                             onCancel={hideToDatePicker}
                             value={(values.selectedToDate = selectedToDate)}
+                            maximumDate={new Date()}
                           />
                         </TouchableOpacity>
                       </View>
@@ -511,6 +659,15 @@ const styles = StyleSheet.create({
     height: 45,
     padding: 10,
     flexDirection: 'row',
+  },
+  overallInputStyle: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 40,
+    padding: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   filterBtn: {
     backgroundColor: 'white',
