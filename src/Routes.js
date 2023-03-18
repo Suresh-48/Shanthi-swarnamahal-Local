@@ -59,6 +59,13 @@ import OutwardProductReport from './Screens/Outward/OutwardProductReport';
 import EmployeeReport from './Screens/EmployeeReport/EmployeeReport';
 import UserPermission from './Screens/Employee/EditEmployee/UserPermission';
 import Api from './Api';
+import Expenses from './Screens/Expenses/Expenses/Expenses';
+import AMCExpensesCreate from './Screens/Expenses/AMCExpenses/AMCExpensesCreate';
+import AMCExpensesBill from './Screens/Expenses/AMCExpenses/AMCExpensesBill';
+import AMCExpensesList from './Screens/Expenses/AMCExpenses/AMCExpensesList';
+import DailyExpensesCreate from './Screens/Expenses/DailyExpenses/DailyExpensesCreate';
+import DailyExpensesBill from './Screens/Expenses/DailyExpenses/DailyExpensesBill';
+import DailyExpensesList from './Screens/Expenses/DailyExpenses/DailyExpensesList';
 import OnlinePaymentCreate from './Screens/OnlinePaymentRecords/OnlinePaymentCreate';
 import OnlinePaymentList from './Screens/OnlinePaymentRecords/OnlinePaymentList';
 
@@ -358,6 +365,84 @@ function OnlinePaymentRecordTab(props) {
           title: 'Payment List',
         }}>
         {() => <OnlinePaymentList {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
+
+function DailyExpensesTabRoot(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="create"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="create"
+        options={{
+          title: 'Create',
+        }}>
+        {() => <DailyExpensesCreate {...props} />}
+      </Tab.Screen>
+
+      <Tab.Screen
+        name="bill"
+        options={{
+          title: 'Bill',
+        }}>
+        {() => <DailyExpensesBill {...props} />}
+      </Tab.Screen>
+
+      <Tab.Screen
+        name="list"
+        options={{
+          title: 'List',
+        }}>
+        {() => <DailyExpensesList {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
+
+function AMCExpensesTabRoot(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="create"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="create"
+        options={{
+          title: 'Create',
+        }}>
+        {() => <AMCExpensesCreate {...props} />}
+      </Tab.Screen>
+
+      <Tab.Screen
+        name="bill"
+        options={{
+          title: 'Bill',
+        }}>
+        {() => <AMCExpensesBill {...props} />}
+      </Tab.Screen>
+
+      <Tab.Screen
+        name="list"
+        options={{
+          title: 'List',
+        }}>
+        {() => <AMCExpensesList {...props} />}
       </Tab.Screen>
     </Tab.Navigator>
   );
@@ -735,17 +820,17 @@ function DrawerRoot(props) {
       (userRole === 'admin' && employeeData?.outward === 'open') ||
       userRole === 'super_admin' ? (
         <Drawer.Screen
-          name="online_payment_record"
+          name="expenses"
           options={{
-            title: 'Online Payment Record',
+            title: 'Expenses',
             headerStyle: {
               backgroundColor: '#0D59A9',
             },
             headerTintColor: '#fff',
-            drawerLabel: 'Online Payment Record',
+            drawerLabel: 'Expenses',
             drawerIcon: ({color}) => (
               <View style={styles.iconWidth}>
-                <IconSettings name="receipt-sharp" size={20} color={color} />
+                <IconUser name="box-open" size={20} color={color} />
               </View>
             ),
             headerRight: color => (
@@ -758,7 +843,7 @@ function DrawerRoot(props) {
               </TouchableOpacity>
             ),
           }}
-          component={OnlinePaymentRecordTab}
+          component={Expenses}
         />
       ) : null}
 
@@ -1176,6 +1261,30 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={OutwardProductReport}
+        />
+        <Stack.Screen
+          name="daily_expenses_tabRoot"
+          options={{
+            title: 'Daily Expenses',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={DailyExpensesTabRoot}
+        />
+        <Stack.Screen
+          name="amc_expenses_tabRoot"
+          options={{
+            title: 'AMC Expenses',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={AMCExpensesTabRoot}
         />
       </Stack.Navigator>
     </NavigationContainer>
