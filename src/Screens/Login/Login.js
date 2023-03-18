@@ -63,6 +63,7 @@ export default function Login({navigation}) {
   };
 
   const loginSubmit = async (values, {resetForm}) => {
+    console.log('values', values);
     setOpenModal(true);
     await messaging().getToken();
     await messaging().deleteToken();
@@ -74,6 +75,7 @@ export default function Login({navigation}) {
     })
       .then(async response => {
         setOpenModal(false);
+        console.log('response', response)
         const data = response?.data;
 
         if (data.status == 'Created') {
@@ -84,7 +86,14 @@ export default function Login({navigation}) {
           const role = ['role', data?.user?.role];
           const password = ['password', data?.user?.password];
 
-          await AsyncStorage.multiSet([userId, name, email, phone, role, password]);
+          await AsyncStorage.multiSet([
+            userId,
+            name,
+            email,
+            phone,
+            role,
+            password,
+          ]);
           getStoragePermission(); //Get Permission For Internal and External Storage
           navigation.navigate('drawer_root', {role: data?.user?.role});
           resetForm({values: ''});

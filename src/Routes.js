@@ -59,6 +59,8 @@ import OutwardProductReport from './Screens/Outward/OutwardProductReport';
 import EmployeeReport from './Screens/EmployeeReport/EmployeeReport';
 import UserPermission from './Screens/Employee/EditEmployee/UserPermission';
 import Api from './Api';
+import OnlinePaymentCreate from './Screens/OnlinePaymentRecords/OnlinePaymentCreate';
+import OnlinePaymentList from './Screens/OnlinePaymentRecords/OnlinePaymentList';
 
 const Drawer = createDrawerNavigator();
 
@@ -326,6 +328,36 @@ function ProductInwardTabRoot(props) {
           title: 'Billings',
         }}>
         {() => <InwardProductBillingList {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
+function OnlinePaymentRecordTab(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="online_payment_record_create"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="online_payment_create"
+        options={{
+          title: 'Payment Create',
+        }}>
+        {() => <OnlinePaymentCreate {...props} />}
+      </Tab.Screen>
+
+      <Tab.Screen
+        name="online_payment_list"
+        options={{
+          title: 'Payment List',
+        }}>
+        {() => <OnlinePaymentList {...props} />}
       </Tab.Screen>
     </Tab.Navigator>
   );
@@ -696,6 +728,37 @@ function DrawerRoot(props) {
             ),
           }}
           component={ProductOutwardList}
+        />
+      ) : null}
+
+      {(userRole === 'employee' && employeeData?.outward === 'open') ||
+      (userRole === 'admin' && employeeData?.outward === 'open') ||
+      userRole === 'super_admin' ? (
+        <Drawer.Screen
+          name="online_payment_record"
+          options={{
+            title: 'Online Payment Record',
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+            drawerLabel: 'Online Payment Record',
+            drawerIcon: ({color}) => (
+              <View style={styles.iconWidth}>
+                <IconSettings name="receipt-sharp" size={20} color={color} />
+              </View>
+            ),
+            headerRight: color => (
+              <TouchableOpacity
+                style={{marginRight: 20}}
+                onPress={() => {
+                  props.navigation.navigate('home_screen');
+                }}>
+                <IconSettings name="home" size={23} color={'#fff'} />
+              </TouchableOpacity>
+            ),
+          }}
+          component={OnlinePaymentRecordTab}
         />
       ) : null}
 
