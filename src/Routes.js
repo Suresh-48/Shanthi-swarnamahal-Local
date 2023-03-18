@@ -66,6 +66,8 @@ import AMCExpensesList from './Screens/Expenses/AMCExpenses/AMCExpensesList';
 import DailyExpensesCreate from './Screens/Expenses/DailyExpenses/DailyExpensesCreate';
 import DailyExpensesBill from './Screens/Expenses/DailyExpenses/DailyExpensesBill';
 import DailyExpensesList from './Screens/Expenses/DailyExpenses/DailyExpensesList';
+import OnlinePaymentCreate from './Screens/OnlinePaymentRecords/OnlinePaymentCreate';
+import OnlinePaymentList from './Screens/OnlinePaymentRecords/OnlinePaymentList';
 
 const Drawer = createDrawerNavigator();
 
@@ -333,6 +335,36 @@ function ProductInwardTabRoot(props) {
           title: 'Billings',
         }}>
         {() => <InwardProductBillingList {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
+function OnlinePaymentRecordTab(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="online_payment_record_create"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="online_payment_create"
+        options={{
+          title: 'Payment Create',
+        }}>
+        {() => <OnlinePaymentCreate {...props} />}
+      </Tab.Screen>
+
+      <Tab.Screen
+        name="online_payment_list"
+        options={{
+          title: 'Payment List',
+        }}>
+        {() => <OnlinePaymentList {...props} />}
       </Tab.Screen>
     </Tab.Navigator>
   );
