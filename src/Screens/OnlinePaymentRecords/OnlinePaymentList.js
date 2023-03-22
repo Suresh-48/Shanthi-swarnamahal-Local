@@ -27,14 +27,16 @@ import {styles} from '../../CascadingStyleSheet/commonStyles';
 import IconUser from 'react-native-vector-icons/FontAwesome';
 import CancelIcon from 'react-native-vector-icons/Feather';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import Edit from 'react-native-vector-icons/Foundation';
 import Api from '../../Api';
+import {useIsFocused} from '@react-navigation/native';
 
 const errorHandlingSchema = yup.object().shape({
   fromDate: yup.string().required('From date is required'),
   toDate: yup.string().required('To date is required'),
 });
 
-function OnlinePaymentList() {
+function OnlinePaymentList({navigation}) {
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [fromDate, setFromDate] = useState('');
   const [datePickerVisible, setDatePickerVisisble] = useState(false);
@@ -47,8 +49,8 @@ function OnlinePaymentList() {
   const [openModal, setOpenModal] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [paymentId, setPaymentId] = useState('');
-  console.log('paymentId', paymentId);
   const [modalOpen, setModalOpen] = useState(false);
+  const isFocused = useIsFocused();
 
   const getAllPayment = () => {
     setIsLoading(true);
@@ -60,22 +62,16 @@ function OnlinePaymentList() {
 
   useEffect(() => {
     getAllPayment();
-  }, []);
+  }, [isFocused]);
 
   const submit = (values, {resetForm}) => {
-    console.log('values', values);
     // const startDates = moment(fromDate).tz('Asia/Kolkata').format('ll');
-    // console.log('startDates', startDates);
     // const endDates = moment(toDate).tz('Asia/Kolkata').format('ll');
-    // console.log('endDates', endDates);
     // var startDate = new Date(startDates);
-    // console.log('startDate', startDate);
     // var endDate = new Date(endDates);
-    // console.log('endDate', endDate);
     // startDate.setDate(startDate.getDate() + 1);
     // endDate.setDate(endDate.getDate() + 1);
     // let x = data?.filter(x => x?.date <= '30 Mar 2023');
-    // console.log('x', x);
     // setData(x);
     Api.get('/api/v1/online/payment/date/filter', {
       params: {
@@ -121,10 +117,9 @@ function OnlinePaymentList() {
   // };
 
   const deletePayment = id => {
-    console.log('id', id);
     Api.delete(`/api/v1/online/payment/${id}`).then(res => {
       alert('Payment Detail deleted successfully');
-      getAllPayment(); 
+      getAllPayment();
     });
   };
 
@@ -297,15 +292,28 @@ function OnlinePaymentList() {
                     {data?.map(list => (
                       <Card style={style.technicianCard} elevation={10}>
                         <View style={{alignItems: 'flex-end'}}>
-                          <MaterialCommunityIcons
-                            name="delete"
-                            size={25}
-                            color={'#bc544b'}
-                            onPress={e => {
-                              setModalOpen(true);
-                              setPaymentId(list?.id);
-                            }}
-                          />
+                          <View style={{flexDirection: 'row'}}>
+                            <Edit
+                              name="page-edit"
+                              size={24}
+                              color={'#0D59A9'}
+                              onPress={e => {
+                                navigation.navigate('edit_online_payment', {
+                                  paymentDetails: list,
+                                });
+                              }}
+                            />
+
+                            <MaterialCommunityIcons
+                              name="delete"
+                              size={25}
+                              color={'#bc544b'}
+                              onPress={e => {
+                                setOpenDeleteModal(true);
+                                setPaymentId(list?.id);
+                              }}
+                            />
+                          </View>
                         </View>
                         <Paragraph style={style.detailText} numberOfLines={1}>
                           From Date : {list?.billDate}
@@ -344,7 +352,7 @@ function OnlinePaymentList() {
         <View style={style.centeredViewAudio}>
           <View style={style.modalViewAudio}>
             <Text style={{color: 'black', fontSize: 18, fontWeight: 'bold'}}>
-              Are you sure want to Delete Payment Details?
+              Are you sure want to Delete this Payment Details?
             </Text>
             <View style={{flexDirection: 'row'}}>
               <TouchableOpacity
@@ -385,7 +393,7 @@ function OnlinePaymentList() {
         </View>
       </Modal>
 
-      <Modal
+      {/* <Modal
         animationType="slide"
         transparent={true}
         visible={modalOpen}
@@ -431,7 +439,7 @@ function OnlinePaymentList() {
             </View>
           </View>
         </View>
-      </Modal>
+      </Modal> */}
     </View>
   );
 }

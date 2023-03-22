@@ -61,6 +61,7 @@ import UserPermission from './Screens/Employee/EditEmployee/UserPermission';
 import Api from './Api';
 import OnlinePaymentCreate from './Screens/OnlinePaymentRecords/OnlinePaymentCreate';
 import OnlinePaymentList from './Screens/OnlinePaymentRecords/OnlinePaymentList';
+import EditOnlinePayment from './Screens/OnlinePaymentRecords/EditOnlinePayment';
 
 const Drawer = createDrawerNavigator();
 
@@ -1176,6 +1177,18 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={OutwardProductReport}
+        />
+        <Stack.Screen
+          name="edit_online_payment"
+          options={{
+            title: 'Edit Online Payment',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={EditOnlinePayment}
         />
       </Stack.Navigator>
     </NavigationContainer>

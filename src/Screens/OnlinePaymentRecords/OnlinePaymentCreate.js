@@ -39,7 +39,6 @@ function OnlinePaymentCreate() {
   const [isLoading, setIsLoading] = useState(false);
   const [date, setDate] = useState();
   const submit = async (values, {resetForm}) => {
-    console.log('values', values);
     setIsLoading(true);
     await Api.post('/api/v1/online/payment/', {
       googlePay: values.googlePay,
@@ -52,7 +51,6 @@ function OnlinePaymentCreate() {
       // toDate: values.toDate,
       remarks: values.remarks,
     }).then(res => {
-      console.log('res created successfully', res);
       resetForm({values: ''});
       setToDate('');
       setFromDate('');
