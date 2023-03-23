@@ -100,7 +100,6 @@ export default function EmployeeAttachment(props) {
 
   const getKycDocument = async () => {
     Api.get(`api/v1/employee/attachment/${employeeId}`).then(res => {
-      console.log('res.data.data', res.data.data);
       setAttachmentData(res.data.data);
       setIsLoading(false);
       setRefreshing(false);
