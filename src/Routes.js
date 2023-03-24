@@ -65,6 +65,13 @@ import EditOnlinePayment from './Screens/OnlinePaymentRecords/EditOnlinePayment'
 import DocumentCreate from './Screens/DocumentUpload/DocumentCreate';
 import DocumentDetail from './Screens/DocumentUpload/DocumentDetail';
 import DocumentList from './Screens/DocumentUpload/DocumentList';
+import Expenses from './Screens/Expenses/Expenses/Expenses';
+import DailyExpensesCreate from './Screens/Expenses/DailyExpenses/DailyExpensesCreate';
+import DailyExpensesBill from './Screens/Expenses/DailyExpenses/DailyExpensesBill';
+import DailyExpensesList from './Screens/Expenses/DailyExpenses/DailyExpensesList';
+import AMCExpensesCreate from './Screens/Expenses/AMCExpenses/AMCExpensesCreate';
+import AMCExpensesBill from './Screens/Expenses/AMCExpenses/AMCExpensesBill';
+import AMCExpensesList from './Screens/Expenses/AMCExpenses/AMCExpensesList';
 
 const Drawer = createDrawerNavigator();
 
