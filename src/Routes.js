@@ -62,6 +62,9 @@ import Api from './Api';
 import OnlinePaymentCreate from './Screens/OnlinePaymentRecords/OnlinePaymentCreate';
 import OnlinePaymentList from './Screens/OnlinePaymentRecords/OnlinePaymentList';
 import EditOnlinePayment from './Screens/OnlinePaymentRecords/EditOnlinePayment';
+import DocumentCreate from './Screens/DocumentUpload/DocumentCreate';
+import DocumentDetail from './Screens/DocumentUpload/DocumentDetail';
+import DocumentList from './Screens/DocumentUpload/DocumentList';
 
 const Drawer = createDrawerNavigator();
 
@@ -359,6 +362,44 @@ function OnlinePaymentRecordTab(props) {
           title: 'Payment List',
         }}>
         {() => <OnlinePaymentList {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
+
+function DocumentUpload(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="document_upload_records"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="document_create"
+        options={{
+          title: 'Create',
+        }}>
+        {() => <DocumentCreate {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="document_detail"
+        options={{
+          title: 'Detail',
+        }}>
+        {() => <DocumentDetail {...props} />}
+      </Tab.Screen>
+
+      <Tab.Screen
+        name="document_list"
+        options={{
+          title: 'List',
+        }}>
+        {() => <DocumentList {...props} />}
       </Tab.Screen>
     </Tab.Navigator>
   );
@@ -760,6 +801,37 @@ function DrawerRoot(props) {
             ),
           }}
           component={OnlinePaymentRecordTab}
+        />
+      ) : null}
+
+      {(userRole === 'employee' && employeeData?.outward === 'open') ||
+      (userRole === 'admin' && employeeData?.outward === 'open') ||
+      userRole === 'super_admin' ? (
+        <Drawer.Screen
+          name="document_upload"
+          options={{
+            title: 'Document Upload',
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+            drawerLabel: 'Document Upload',
+            drawerIcon: ({color}) => (
+              <View style={styles.iconWidth}>
+                <IconSettings name="receipt-sharp" size={20} color={color} />
+              </View>
+            ),
+            headerRight: color => (
+              <TouchableOpacity
+                style={{marginRight: 20}}
+                onPress={() => {
+                  props.navigation.navigate('home_screen');
+                }}>
+                <IconSettings name="home" size={23} color={'#fff'} />
+              </TouchableOpacity>
+            ),
+          }}
+          component={DocumentUpload}
         />
       ) : null}
 
