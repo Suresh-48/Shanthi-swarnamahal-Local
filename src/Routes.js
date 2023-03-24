@@ -69,6 +69,8 @@ import DailyExpensesBill from './Screens/Expenses/DailyExpenses/DailyExpensesBil
 import DailyExpensesList from './Screens/Expenses/DailyExpenses/DailyExpensesList';
 import OnlinePaymentCreate from './Screens/OnlinePaymentRecords/OnlinePaymentCreate';
 import OnlinePaymentList from './Screens/OnlinePaymentRecords/OnlinePaymentList';
+import DailyExpensesEdit from './Screens/Expenses/DailyExpenses/DailyExpensesEdit';
+import AMCExpensesEdit from './Screens/Expenses/AMCExpenses/AMCExpensesEdit';
 
 const Drawer = createDrawerNavigator();
 
@@ -1286,6 +1288,30 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={AMCExpensesTabRoot}
+        />
+        <Stack.Screen
+          name="daily_expenses_edit"
+          options={{
+            title: 'Edit Daily Expenses',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={DailyExpensesEdit}
+        />
+                <Stack.Screen
+          name="amc_expenses_edit"
+          options={{
+            title: 'Edit AMC Expenses',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={AMCExpensesEdit}
         />
       </Stack.Navigator>
     </NavigationContainer>
