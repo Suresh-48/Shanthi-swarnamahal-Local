@@ -62,6 +62,9 @@ import Api from './Api';
 import OnlinePaymentCreate from './Screens/OnlinePaymentRecords/OnlinePaymentCreate';
 import OnlinePaymentList from './Screens/OnlinePaymentRecords/OnlinePaymentList';
 import EditOnlinePayment from './Screens/OnlinePaymentRecords/EditOnlinePayment';
+import DocumentCreate from './Screens/DocumentUpload/DocumentCreate';
+import DocumentDetail from './Screens/DocumentUpload/DocumentDetail';
+import DocumentList from './Screens/DocumentUpload/DocumentList';
 
 const Drawer = createDrawerNavigator();
 
@@ -333,6 +336,80 @@ function ProductInwardTabRoot(props) {
     </Tab.Navigator>
   );
 }
+function DailyExpensesTabRoot(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="create"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="create"
+        options={{
+          title: 'Create',
+        }}>
+        {() => <DailyExpensesCreate {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="bill"
+        options={{
+          title: 'Bill',
+        }}>
+        {() => <DailyExpensesBill {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="list"
+        options={{
+          title: 'List',
+        }}>
+        {() => <DailyExpensesList {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
+
+function AMCExpensesTabRoot(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="create"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="create"
+        options={{
+          title: 'Create',
+        }}>
+        {() => <AMCExpensesCreate {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="bill"
+        options={{
+          title: 'Bill',
+        }}>
+        {() => <AMCExpensesBill {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="list"
+        options={{
+          title: 'List',
+        }}>
+        {() => <AMCExpensesList {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
+
 function OnlinePaymentRecordTab(props) {
   return (
     <Tab.Navigator
@@ -359,6 +436,44 @@ function OnlinePaymentRecordTab(props) {
           title: 'Payment List',
         }}>
         {() => <OnlinePaymentList {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
+
+function DocumentUpload(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="document_upload_records"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="document_create"
+        options={{
+          title: 'Create',
+        }}>
+        {() => <DocumentCreate {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="document_detail"
+        options={{
+          title: 'Detail',
+        }}>
+        {() => <DocumentDetail {...props} />}
+      </Tab.Screen>
+
+      <Tab.Screen
+        name="document_list"
+        options={{
+          title: 'List',
+        }}>
+        {() => <DocumentList {...props} />}
       </Tab.Screen>
     </Tab.Navigator>
   );
@@ -736,6 +851,37 @@ function DrawerRoot(props) {
       (userRole === 'admin' && employeeData?.outward === 'open') ||
       userRole === 'super_admin' ? (
         <Drawer.Screen
+          name="expenses"
+          options={{
+            title: 'Expenses',
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+            drawerLabel: 'Expenses',
+            drawerIcon: ({color}) => (
+              <View style={styles.iconWidth}>
+                <IconUser name="box-open" size={20} color={color} />
+              </View>
+            ),
+            headerRight: color => (
+              <TouchableOpacity
+                style={{marginRight: 20}}
+                onPress={() => {
+                  props.navigation.navigate('home_screen');
+                }}>
+                <IconSettings name="home" size={23} color={'#fff'} />
+              </TouchableOpacity>
+            ),
+          }}
+          component={Expenses}
+        />
+      ) : null}
+
+      {(userRole === 'employee' && employeeData?.outward === 'open') ||
+      (userRole === 'admin' && employeeData?.outward === 'open') ||
+      userRole === 'super_admin' ? (
+        <Drawer.Screen
           name="online_payment_record"
           options={{
             title: 'Online Payment Record',
@@ -760,6 +906,37 @@ function DrawerRoot(props) {
             ),
           }}
           component={OnlinePaymentRecordTab}
+        />
+      ) : null}
+
+      {(userRole === 'employee' && employeeData?.outward === 'open') ||
+      (userRole === 'admin' && employeeData?.outward === 'open') ||
+      userRole === 'super_admin' ? (
+        <Drawer.Screen
+          name="document_upload"
+          options={{
+            title: 'Document Upload',
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+            drawerLabel: 'Document Upload',
+            drawerIcon: ({color}) => (
+              <View style={styles.iconWidth}>
+                <IconSettings name="receipt-sharp" size={20} color={color} />
+              </View>
+            ),
+            headerRight: color => (
+              <TouchableOpacity
+                style={{marginRight: 20}}
+                onPress={() => {
+                  props.navigation.navigate('home_screen');
+                }}>
+                <IconSettings name="home" size={23} color={'#fff'} />
+              </TouchableOpacity>
+            ),
+          }}
+          component={DocumentUpload}
         />
       ) : null}
 
@@ -1189,6 +1366,30 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={EditOnlinePayment}
+        />
+        <Stack.Screen
+          name="daily_expenses_tabRoot"
+          options={{
+            title: 'Daily Expenses',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={DailyExpensesTabRoot}
+        />
+        <Stack.Screen
+          name="amc_expenses_tabRoot"
+          options={{
+            title: 'AMC Expenses',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={AMCExpensesTabRoot}
         />
       </Stack.Navigator>
     </NavigationContainer>
