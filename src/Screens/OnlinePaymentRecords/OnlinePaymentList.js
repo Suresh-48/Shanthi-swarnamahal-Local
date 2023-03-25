@@ -82,7 +82,7 @@ function OnlinePaymentList({navigation}) {
   };
 
   const showDatePicker = () => {
-    setDatePickerVisibility(true);
+    setDatePickerVisibility(true); 
   };
 
   const hideDatePicker = () => {
