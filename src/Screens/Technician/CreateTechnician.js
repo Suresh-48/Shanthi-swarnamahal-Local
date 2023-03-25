@@ -98,6 +98,8 @@ export default function CreateTechnician({navigation}) {
   return (
     <View style={styles.mainView}>
       <Formik
+        // validateOnChange={false}
+        validateOnBlur={false}
         initialValues={{
           agencyName: '',
           name: '',

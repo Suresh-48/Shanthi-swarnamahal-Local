@@ -9,10 +9,8 @@ import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 import IconTech from 'react-native-vector-icons/MaterialIcons';
 import IconSettings from 'react-native-vector-icons/Ionicons';
-import EditAttendance from './Screens/Attendance/EditAttendance/EditAttendance';
-import EmployeePermission from './Screens/Attendance/EditAttendance/EmployeePermission';
-import EmployeeLeave from './Screens/Attendance/EditAttendance/EmployeeLeave';
 import Document from 'react-native-vector-icons/FontAwesome';
+import NoteBook from 'react-native-vector-icons/MaterialCommunityIcons';
 
 //COMPONENTS
 import Login from './Screens/Login/Login';
@@ -24,6 +22,9 @@ import TechniciansList from './Screens/Technician/TechniciansList';
 import CreateEmployee from './Screens/Employee/CreateEmployee';
 import EmployeesList from './Screens/Employee/EmployeesList';
 import CustomDrawer from './CustomDrawer';
+import EditAttendance from './Screens/Attendance/EditAttendance/EditAttendance';
+import EmployeePermission from './Screens/Attendance/EditAttendance/EmployeePermission';
+import EmployeeLeave from './Screens/Attendance/EditAttendance/EmployeeLeave';
 import Settings from './Screens/Settings/Index';
 import HomeScreen from './Screens/HomeScreen/Index';
 import CreateInwardProduct from './Screens/Inward/CreateInwardProduct.js';
@@ -68,6 +69,8 @@ import DailyExpensesBill from './Screens/Expenses/DailyExpenses/DailyExpensesBil
 import DailyExpensesList from './Screens/Expenses/DailyExpenses/DailyExpensesList';
 import OnlinePaymentCreate from './Screens/OnlinePaymentRecords/OnlinePaymentCreate';
 import OnlinePaymentList from './Screens/OnlinePaymentRecords/OnlinePaymentList';
+import DailyExpensesEdit from './Screens/Expenses/DailyExpenses/DailyExpensesEdit';
+import AMCExpensesEdit from './Screens/Expenses/AMCExpenses/AMCExpensesEdit';
 import EditOnlinePayment from './Screens/OnlinePaymentRecords/EditOnlinePayment';
 
 const Drawer = createDrawerNavigator();
@@ -831,7 +834,7 @@ function DrawerRoot(props) {
             drawerLabel: 'Expenses',
             drawerIcon: ({color}) => (
               <View style={styles.iconWidth}>
-                <IconUser name="box-open" size={20} color={color} />
+                <NoteBook name="notebook-edit" size={25} color={color} />
               </View>
             ),
             headerRight: color => (
@@ -1274,6 +1277,30 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={EditOnlinePayment}
+        />
+        <Stack.Screen
+          name="daily_expenses_edit"
+          options={{
+            title: 'Edit Daily Expenses',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={DailyExpensesEdit}
+        />
+                <Stack.Screen
+          name="amc_expenses_edit"
+          options={{
+            title: 'Edit AMC Expenses',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={AMCExpensesEdit}
         />
       </Stack.Navigator>
     </NavigationContainer>

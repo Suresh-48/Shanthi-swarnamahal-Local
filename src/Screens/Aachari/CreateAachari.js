@@ -108,7 +108,7 @@ export default function CreateAachari(props) {
       maxHeight: 1000,
       quality: 0.8,
       includeBase64: true,
-};
+    };
     launchImageLibrary(options, response => {
       if (response.didCancel) {
         null;
@@ -204,7 +204,7 @@ export default function CreateAachari(props) {
         setOpenCreateModal(false);
         if (res?.data?.status == 'Created') {
           resetForm({values: ''});
-          alert("Aachari Created Successfully...!!!");
+          alert('Aachari Created Successfully...!!!');
           props.navigation.navigate('aachari_list');
         } else {
           alert(res?.data?.message);
@@ -216,6 +216,8 @@ export default function CreateAachari(props) {
   return (
     <View style={styles.mainView}>
       <Formik
+        // validateOnChange={false}
+        validateOnBlur={false}
         initialValues={{
           name: '',
           email: '',

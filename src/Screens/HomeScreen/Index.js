@@ -14,6 +14,8 @@ import {
 } from 'react-native';
 import Box from 'react-native-vector-icons/FontAwesome5';
 import Document from 'react-native-vector-icons/FontAwesome';
+import NoteBook from 'react-native-vector-icons/MaterialCommunityIcons';
+import CancelIcon from 'react-native-vector-icons/Feather';
 import Api from '../../Api';
 import {useNavigationState} from '@react-navigation/native';
 
@@ -21,6 +23,7 @@ export default function HomeScreen({navigation}) {
   const [userRole, setUserRole] = useState('');
   const [employeeData, setEmployeeData] = useState([]);
   const [openLogoutModal, setOpenLogoutModal] = useState(false);
+  const [openExpensesModal, setOpenExpensesModal] = useState(false);
 
   const dataList =
     userRole === 'employee' ||
@@ -81,6 +84,15 @@ export default function HomeScreen({navigation}) {
                 name: 'Create Inward',
               }
             : null,
+          (userRole === 'employee' && employeeData?.inwardCreate === 'open') ||
+          (userRole === 'admin' && employeeData?.inwardCreate === 'open') ||
+          userRole === 'super_admin'
+            ? {
+                key: '7',
+                src: '',
+                name: 'Expenses',
+              }
+            : null,
         ]
       : userRole === 'aachari'
       ? [
@@ -126,6 +138,8 @@ export default function HomeScreen({navigation}) {
               ? navigation.navigate('employee_list')
               : item.key === '6'
               ? navigation.navigate('create_product_inward')
+              : item.key === '7'
+              ? setOpenExpensesModal(true)
               : null
           }
           style={
@@ -141,6 +155,8 @@ export default function HomeScreen({navigation}) {
             <Box name="user-tie" size={40} />
           ) : item.key === '6' ? (
             <Box name="file-invoice" size={40} />
+          ) : item.key === '7' ? (
+            <NoteBook name="notebook-edit" size={45} />
           ) : (
             <Image
               style={
@@ -274,6 +290,49 @@ export default function HomeScreen({navigation}) {
           </View>
         </View>
       </Modal>
+
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={openExpensesModal}
+        onRequestClose={() => setOpenExpensesModal(false)}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <View style={styles.iconMainStyle}>
+              <CancelIcon
+                name="x-circle"
+                size={30}
+                style={styles.iconStyle}
+                onPress={() => {
+                  setOpenExpensesModal(false);
+                }}
+              />
+            </View>
+            <View style={{width: '100%'}}>
+              <View style={styles.btnDivOne}>
+                <TouchableOpacity
+                  style={styles.btn}
+                  onPress={() => {
+                    navigation.navigate('daily_expenses_tabRoot');
+                    setOpenExpensesModal(false);
+                  }}>
+                  <Text style={styles.txt}>Daily Expenses</Text>
+                </TouchableOpacity>
+              </View>
+              <View style={styles.btnDivOne}>
+                <TouchableOpacity
+                  style={styles.btn}
+                  onPress={() => {
+                    navigation.navigate('amc_expenses_tabRoot');
+                    setOpenExpensesModal(false);
+                  }}>
+                  <Text style={styles.txt}>AMC Expenses</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -357,5 +416,35 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'gray',
     opacity: 0.9,
+  },
+  btn: {
+    backgroundColor: '#0D59A9',
+    width: '100%',
+    height: 80,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  btnDivOne: {
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 20,
+    paddingBottom: 10,
+  },
+  txt: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 20,
+  },
+  iconMainStyle: {
+    alignItems: 'flex-end',
+    justifyContent: 'flex-end',
+    alignSelf: 'flex-end',
+  },
+  iconStyle: {
+    backgroundColor: 'black',
+    borderRadius: 100,
+    color: 'white',
   },
 });
