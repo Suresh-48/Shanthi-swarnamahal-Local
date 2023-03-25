@@ -17,6 +17,8 @@ import moment from 'moment';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import * as yup from 'yup';
+import {styles} from '../../CascadingStyleSheet/commonStyles';
+import Api from '../../Api';
 
 const errorHandlingSchema = yup.object().shape({
   googlePay: yup.number().required('Googlepay Number is required'),
@@ -26,18 +28,36 @@ const errorHandlingSchema = yup.object().shape({
   total: yup.number().required('Total is required'),
   remarks: yup.string().required('Remarks is required'),
   fromDate: yup.string().required('From date is required'),
-  toDate: yup.string().required('To date is required'),
+  // toDate: yup.string().required('To date is required'),
 });
-
-const submit = (values, {resetForm}) => {
-  console.log('values', values);
-};
 
 function OnlinePaymentCreate() {
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [fromDate, setFromDate] = useState('');
   const [datePickerVisible, setDatePickerVisisble] = useState(false);
   const [toDate, setToDate] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [date, setDate] = useState();
+  const submit = async (values, {resetForm}) => {
+    setIsLoading(true);
+    await Api.post('/api/v1/online/payment/', {
+      googlePay: values.googlePay,
+      phonePay: values.phonepay,
+      debitCardNumber: values.debitcard,
+      others: values.others,
+      total: values.total,
+      billDate: values.fromDate,
+      date: date,
+      // toDate: values.toDate,
+      remarks: values.remarks,
+    }).then(res => {
+      resetForm({values: ''});
+      setToDate('');
+      setFromDate('');
+      setIsLoading(false);
+      alert('Payment Created Successfully');
+    });
+  };
 
   const showDatePicker = () => {
     setDatePickerVisibility(true);
@@ -48,7 +68,9 @@ function OnlinePaymentCreate() {
   };
 
   const handleDateConfirm = date => {
-    setFromDate(date);
+    const formatDate = moment(date).format('DD MMM YYYY');
+    setDate(date);
+    setFromDate(formatDate);
     hideDatePicker();
   };
 
@@ -61,12 +83,16 @@ function OnlinePaymentCreate() {
   };
 
   const handledDateConfirm = date => {
-    setToDate(date);
+    const formatDate = moment(date).format('DD MMM YYYY');
+    setToDate(formatDate);
     hidedDatePicker();
   };
 
   return (
     <View>
+      {/* {isLoading ? (
+        <ActivityIndicator size={38} color={'#0D59A9'} />
+      ) : ( */}
       <Formik
         initialValues={{
           googlePay: '',
@@ -76,12 +102,11 @@ function OnlinePaymentCreate() {
           total: '',
           remarks: '',
           fromDate: '',
-          toDate: '',
+          // toDate: '',
         }}
         validationSchema={errorHandlingSchema}
-        onSubmit={values => {
-          // submit(values, {resetForm});
-          console.log('values', values);
+        onSubmit={(values, {resetForm}) => {
+          submit(values, {resetForm});
         }}>
         {({
           handleChange,
@@ -98,7 +123,7 @@ function OnlinePaymentCreate() {
             <ScrollView keyboardShouldPersistTaps="handled">
               <View>
                 <KeyboardAvoidingView enabled>
-                  <Text style={styles.label}>From Date</Text>
+                  <Text style={styles.label}>Date</Text>
                   <View style={styles.SectionStyle}>
                     <TouchableOpacity
                       style={styles.dateInputStyle}
@@ -137,7 +162,7 @@ function OnlinePaymentCreate() {
                     {touched.fromDate && errors.fromDate}
                   </HelperText>
 
-                  <Text style={styles.label}>To Date</Text>
+                  {/* <Text style={styles.label}>To Date</Text>
                   <View style={styles.SectionStyle}>
                     <TouchableOpacity
                       style={styles.dateInputStyle}
@@ -174,7 +199,7 @@ function OnlinePaymentCreate() {
                     visible={!toDate ? errors.toDate : null}
                     style={styles.errorText}>
                     {touched.toDate && errors.toDate}
-                  </HelperText>
+                  </HelperText> */}
 
                   <Text style={styles.label}>Google Pay</Text>
                   <View style={styles.sectionStyle}>
@@ -299,81 +324,9 @@ function OnlinePaymentCreate() {
           </View>
         )}
       </Formik>
+      {/* )} */}
     </View>
   );
 }
 
 export default OnlinePaymentCreate;
-
-const styles = StyleSheet.create({
-  mainView: {flex: 1, backgroundColor: '#fff'},
-  topView: {paddingTop: 10},
-  label: {
-    fontWeight: '500',
-    fontSize: 15,
-    paddingLeft: 20,
-    color: '#0D59A9',
-  },
-  sectionStyle: {
-    width: '100%',
-    padding: 20,
-    paddingTop: 3,
-    paddingBottom: 0,
-    justifyContent: 'flex-end',
-    alignSelf: 'flex-end',
-    alignItems: 'flex-end',
-  },
-  inputStyle: {
-    borderRadius: 5,
-    borderWidth: 1,
-    width: '100%',
-    height: 45,
-    padding: 10,
-  },
-  errorText: {
-    fontSize: 12,
-    color: 'red',
-    paddingLeft: 20,
-    paddingTop: 0,
-    paddingBottom: 5,
-  },
-  createSectionStyle: {
-    width: '100%',
-    borderRadius: 15,
-    padding: 20,
-    paddingTop: 0,
-    paddingBottom: 10,
-    justifyContent: 'center',
-    alignSelf: 'center',
-    alignItems: 'center',
-  },
-  createButton: {
-    backgroundColor: '#0D59A9',
-    width: '100%',
-    height: 40,
-    borderRadius: 5,
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 20,
-  },
-  createButtonText: {
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 15,
-  },
-  SectionStyle: {
-    width: '100%',
-    padding: 20,
-    paddingTop: 3,
-    paddingBottom: 0,
-  },
-  dateInputStyle: {
-    borderRadius: 5,
-    borderWidth: 1,
-    width: '100%',
-    height: 45,
-    padding: 10,
-    flexDirection: 'row',
-  },
-});

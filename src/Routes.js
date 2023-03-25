@@ -68,6 +68,7 @@ import DailyExpensesBill from './Screens/Expenses/DailyExpenses/DailyExpensesBil
 import DailyExpensesList from './Screens/Expenses/DailyExpenses/DailyExpensesList';
 import OnlinePaymentCreate from './Screens/OnlinePaymentRecords/OnlinePaymentCreate';
 import OnlinePaymentList from './Screens/OnlinePaymentRecords/OnlinePaymentList';
+import EditOnlinePayment from './Screens/OnlinePaymentRecords/EditOnlinePayment';
 
 const Drawer = createDrawerNavigator();
 
@@ -1008,7 +1009,7 @@ function Routes() {
   }, []);
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="get_started">
+      <Stack.Navigator initialRouteName="drawer_root">
         <Stack.Screen
           name="get_started"
           options={{
@@ -1263,28 +1264,16 @@ function Routes() {
           component={OutwardProductReport}
         />
         <Stack.Screen
-          name="daily_expenses_tabRoot"
+          name="edit_online_payment"
           options={{
-            title: 'Daily Expenses',
+            title: 'Edit Online Payment',
             headerShown: true,
             headerStyle: {
               backgroundColor: '#0D59A9',
             },
             headerTintColor: '#fff',
           }}
-          component={DailyExpensesTabRoot}
-        />
-        <Stack.Screen
-          name="amc_expenses_tabRoot"
-          options={{
-            title: 'AMC Expenses',
-            headerShown: true,
-            headerStyle: {
-              backgroundColor: '#0D59A9',
-            },
-            headerTintColor: '#fff',
-          }}
-          component={AMCExpensesTabRoot}
+          component={EditOnlinePayment}
         />
       </Stack.Navigator>
     </NavigationContainer>
