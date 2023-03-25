@@ -117,6 +117,8 @@ export default function Login({navigation}) {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.scrollStyle}>
         <Formik
+          // validateOnChange={false}
+          validateOnBlur={false}
           initialValues={{
             phone: '',
             password: '',

@@ -26,7 +26,7 @@ function DailyExpensesCreate() {
   const noReportContent = [['No Reports To Display...!']];
 
   const postHeaderName = () => {
-    Api.post('/api/v1/daily/expenses/header/create', {
+    Api.post('/api/v1/daily/expenses/create', {
       dailyExpensesHeaderName: headerName,
     })
       .then(res => {
@@ -50,7 +50,7 @@ function DailyExpensesCreate() {
   };
 
   const patchHeaderName = () => {
-    Api.patch(`/api/v1/daily/expenses/header/update/${headerNameDetails?.id}`, {
+    Api.put(`/api/v1/daily/expenses/update/${headerNameDetails?.id}`, {
       dailyExpensesHeaderName: headerName,
     }).then(res => {
       setUpdateModal(false);
@@ -62,7 +62,7 @@ function DailyExpensesCreate() {
   };
 
   const getHeaderName = () => {
-    Api.get('/api/v1/daily/expenses/header/data').then(res => {
+    Api.get('/api/v1/daily/expenses/data').then(res => {
       const data = res?.data?.data;
       setData(data);
       setRefreshing(false);
@@ -101,7 +101,7 @@ function DailyExpensesCreate() {
   });
 
   const deleteHeaderName = id => {
-    Api.delete(`/api/v1/daily/expenses/header/delete/${id}`).then(res => {
+    Api.delete(`/api/v1/daily/expenses/delete/${id}`).then(res => {
       setDeleteModal(false);
       getHeaderName();
       setHeaderName('');
@@ -289,8 +289,8 @@ function DailyExpensesCreate() {
 export default DailyExpensesCreate;
 
 const styles = StyleSheet.create({
-  mainDiv: {flex: 1},
-  secDiv: {padding: 20, flex: 1},
+  mainDiv: {flex: 1, backgroundColor: '#fff'},
+  secDiv: {padding: 20, flex: 1,paddingBottom:0,},
   editSectionStyle: {
     width: '100%',
     marginBottom: 20,
