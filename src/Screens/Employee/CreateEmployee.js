@@ -158,7 +158,7 @@ export default function CreateEmployee(props) {
       maxHeight: 1000,
       quality: 0.8,
       includeBase64: true,
-  };
+    };
     launchImageLibrary(options, response => {
       if (response.didCancel) {
         null;
@@ -284,6 +284,8 @@ export default function CreateEmployee(props) {
   return (
     <View style={styles.mainView}>
       <Formik
+        // validateOnChange={false}
+        validateOnBlur={false}
         initialValues={{
           name: '',
           email: '',

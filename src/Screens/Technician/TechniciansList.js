@@ -146,7 +146,7 @@ export default function TechnicianList({navigation}) {
                         <TouchableOpacity
                           style={styles.technicianCardTouchable}
                           onPress={() => {
-                            navigation.navigate('c', {
+                            navigation.navigate('edit_technician_tab_root', {
                               techData: item?.item,
                             });
                           }}>
