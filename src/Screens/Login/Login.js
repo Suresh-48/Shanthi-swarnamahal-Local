@@ -63,7 +63,6 @@ export default function Login({navigation}) {
   };
 
   const loginSubmit = async (values, {resetForm}) => {
-    console.log('values', values);
     setOpenModal(true);
     await messaging().getToken();
     await messaging().deleteToken();
@@ -75,7 +74,6 @@ export default function Login({navigation}) {
     })
       .then(async response => {
         setOpenModal(false);
-        console.log('response', response)
         const data = response?.data;
 
         if (data.status == 'Created') {
