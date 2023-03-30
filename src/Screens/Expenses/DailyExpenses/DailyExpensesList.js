@@ -200,7 +200,7 @@ function DailyExpensesList(props) {
               style={{
                 alignItems: 'center',
                 paddingBottom: 10,
-                paddingTop:10,
+                paddingTop: 10,
                 flexDirection: 'row',
                 justifyContent: 'flex-end',
               }}>
@@ -209,6 +209,7 @@ function DailyExpensesList(props) {
                   getDailyExpenseBilldetails();
                   setSelectedOverallFromDate('');
                   setSelectedOverallToDate('');
+                  setSearchValue('');
                 }}
                 style={{
                   height: 40,
@@ -218,8 +219,15 @@ function DailyExpensesList(props) {
                   alignItems: 'center',
                   justifyContent: 'center',
                   marginRight: 20,
+                  flexDirection: 'row',
                 }}>
                 <Text style={styles.applyText}>Refresh</Text>
+                <Trash
+                  style={{marginLeft: 10}}
+                  name="refresh"
+                  color={'#fff'}
+                  size={16}
+                />
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => getOverallFilterdate()}

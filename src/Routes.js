@@ -919,7 +919,7 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {(userRole === 'employee' && employeeData?.outward === 'open') ||
+      {/* {(userRole === 'employee' && employeeData?.outward === 'open') ||
       (userRole === 'admin' && employeeData?.outward === 'open') ||
       userRole === 'super_admin' ? (
         <Drawer.Screen
@@ -948,7 +948,7 @@ function DrawerRoot(props) {
           }}
           component={DocumentUpload}
         />
-      ) : null}
+      ) : null} */}
 
       {/* <Drawer.Screen
         name="settings"
@@ -1389,7 +1389,7 @@ function Routes() {
           }}
           component={DailyExpensesTabRoot}
         />
-          <Stack.Screen
+        <Stack.Screen
           name="amc_expenses_tabRoot"
           options={{
             title: 'AMC Expenses',
