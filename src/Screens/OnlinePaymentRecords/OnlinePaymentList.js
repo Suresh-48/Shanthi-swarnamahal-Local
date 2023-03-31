@@ -24,10 +24,7 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import * as yup from 'yup';
 import {Formik} from 'formik';
 import {styles} from '../../CascadingStyleSheet/commonStyles';
-import IconUser from 'react-native-vector-icons/FontAwesome';
-import CancelIcon from 'react-native-vector-icons/Feather';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import Edit from 'react-native-vector-icons/Foundation';
+import Trash from 'react-native-vector-icons/FontAwesome';
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
 
@@ -41,8 +38,6 @@ function OnlinePaymentList({navigation}) {
   const [fromDate, setFromDate] = useState('');
   const [datePickerVisible, setDatePickerVisisble] = useState(false);
   const [toDate, setToDate] = useState('');
-  const [searchValue, setSearchValue] = useState('');
-  const [filterData, setFilterData] = useState([]);
   const [data, setData] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [filterChange, setFilterChange] = useState(false);
@@ -65,14 +60,6 @@ function OnlinePaymentList({navigation}) {
   }, [isFocused]);
 
   const submit = (values, {resetForm}) => {
-    // const startDates = moment(fromDate).tz('Asia/Kolkata').format('ll');
-    // const endDates = moment(toDate).tz('Asia/Kolkata').format('ll');
-    // var startDate = new Date(startDates);
-    // var endDate = new Date(endDates);
-    // startDate.setDate(startDate.getDate() + 1);
-    // endDate.setDate(endDate.getDate() + 1);
-    // let x = data?.filter(x => x?.date <= '30 Mar 2023');
-    // setData(x);
     Api.get('/api/v1/online/payment/date/filter', {
       params: {
         fromDate: values.fromDate,
@@ -82,7 +69,7 @@ function OnlinePaymentList({navigation}) {
   };
 
   const showDatePicker = () => {
-    setDatePickerVisibility(true); 
+    setDatePickerVisibility(true);
   };
 
   const hideDatePicker = () => {
@@ -106,15 +93,6 @@ function OnlinePaymentList({navigation}) {
     setToDate(date);
     hidedDatePicker();
   };
-
-  // const searchFilterFunction = text => {
-  //   // const newData = filterData.filter(item => {
-  //   //   const itemData = `${item._id.empName.toUpperCase()} ${item._id.empId.toUpperCase()}`;
-  //   //   const textData = text.toUpperCase();
-  //   //   return itemData.indexOf(textData) > -1;
-  //   // });
-  //   // setData(newData);
-  // };
 
   const deletePayment = id => {
     Api.delete(`/api/v1/online/payment/${id}`).then(res => {
@@ -152,47 +130,16 @@ function OnlinePaymentList({navigation}) {
               <ScrollView keyboardShouldPersistTaps="handled">
                 <View>
                   <KeyboardAvoidingView enabled>
-                    <View style={style.filterMain}>
-                      <View style={style.topSec}>
-                        <IconUser name="search" size={18} color={'#0D59A9'} />
-                        <TextInput
-                          placeholder="Search By Name Or ID"
-                          style={style.textStyle}
-                          onChangeText={values => {
-                            searchFilterFunction(values);
-                            setSearchValue(values);
-                          }}
-                          value={searchValue}
-                        />
-                      </View>
-                      <TouchableOpacity
-                        style={style.filterBtn}
-                        onPress={() => {
-                          // setFilterChange(true);
-                          // setOpenModal(true);
-                        }}>
-                        {filterChange ? (
-                          <IconUser name="filter" size={28} color={'#0D59A9'} />
-                        ) : (
-                          <CancelIcon
-                            name="filter"
-                            size={25}
-                            color={'#0D59A9'}
-                          />
-                        )}
-                      </TouchableOpacity>
-                    </View>
                     <View
                       style={{
                         flexDirection: 'row',
                         width: '100%',
                         justifyContent: 'space-between',
-                        paddingBottom: 10,
                       }}>
                       <View style={{width: '48%', paddingLeft: 20}}>
                         <Text style={style.label}>From Date</Text>
                         <TouchableOpacity
-                          style={styles.overallInputStyle}
+                          style={style.overallInputStyle}
                           onPress={showDatePicker}>
                           <Icon name="calendar" size={22} color="#0D59A9" />
                           <Text
@@ -237,8 +184,8 @@ function OnlinePaymentList({navigation}) {
                         <TouchableOpacity
                           style={
                             fromDate
-                              ? styles.overallInputStyle
-                              : styles.overallInputStyles
+                              ? style.overallInputStyle
+                              : style.overallInputStyles
                           }
                           onPress={showedDatePicker}
                           disabled={fromDate ? false : true}>
@@ -282,63 +229,75 @@ function OnlinePaymentList({navigation}) {
                       </View>
                     </View>
 
-                    <View style={styles.createSectionStyle}>
+                    <View style={style.createSectionStyle}>
                       <TouchableOpacity
-                        style={styles.createButton}
+                        style={style.createButton}
                         onPress={handleSubmit}>
                         <Text style={styles.createButtonText}>Search</Text>
                       </TouchableOpacity>
                     </View>
                     {data?.map(list => (
                       <Card style={style.technicianCard} elevation={10}>
-                        <View style={{alignItems: 'flex-end'}}>
-                          <View style={{flexDirection: 'row'}}>
-                            <Edit
-                              name="page-edit"
-                              size={24}
-                              color={'#0D59A9'}
-                              onPress={e => {
-                                navigation.navigate('edit_online_payment', {
-                                  paymentDetails: list,
-                                });
-                              }}
-                            />
-
-                            <MaterialCommunityIcons
-                              name="delete"
-                              size={25}
-                              color={'#bc544b'}
-                              onPress={e => {
-                                setOpenDeleteModal(true);
-                                setPaymentId(list?.id);
-                              }}
-                            />
-                          </View>
+                        <View
+                          style={{
+                            justifyContent: 'center',
+                            alignItems: 'flex-end',
+                            paddingRight: 10,
+                            paddingTop: 10,
+                          }}>
+                          <TouchableOpacity
+                            onPress={e => {
+                              setOpenDeleteModal(true);
+                              setPaymentId(list?.id);
+                            }}>
+                            <Trash name="trash" color={'#D22B2B'} size={20} />
+                          </TouchableOpacity>
                         </View>
-                        <Paragraph style={style.detailText} numberOfLines={1}>
-                          From Date : {list?.billDate}
-                        </Paragraph>
-                        {/* <Paragraph style={style.detailText} numberOfLines={1}>
-                          To Date : {list?.toDate}
-                        </Paragraph> */}
-                        <Paragraph style={style.detailText} numberOfLines={1}>
-                          Google Pay : {list?.googlePay}
-                        </Paragraph>
-                        <Paragraph style={style.detailText} numberOfLines={1}>
-                          Phone Pay : {list?.phonePay}
-                        </Paragraph>
-                        <Paragraph style={style.detailText} numberOfLines={1}>
-                          Debit Card : {list?.debitCardNumber}
-                        </Paragraph>
-                        <Paragraph style={style.detailText} numberOfLines={1}>
-                          Others : {list?.others}
-                        </Paragraph>
-                        <Paragraph style={style.detailText} numberOfLines={1}>
-                          Total : {list?.total}
-                        </Paragraph>
-                        <Paragraph style={style.detailText} numberOfLines={1}>
-                          Ramarks : {list?.remarks}
-                        </Paragraph>
+
+                        <TouchableOpacity
+                          style={style.cardBtn}
+                          onPress={e => {
+                            navigation.navigate('edit_online_payment', {
+                              paymentDetails: list,
+                            });
+                          }}>
+                          <View>
+                            <Text style={style.cardLeftText}>Google Pay</Text>
+                            <Text style={style.cardLeftText}>Phone Pay</Text>
+                            <Text style={style.cardLeftText}>Debit Card</Text>
+                            <Text style={style.cardLeftText}>Others</Text>
+                            <Text style={style.cardLeftText}>Total</Text>
+                            <Text style={style.cardLeftText}>Remarks</Text>
+                          </View>
+                          <View style={{padding: 10}}>
+                            <Text style={style.colonStyle}> :</Text>
+                            <Text style={style.colonStyle}> :</Text>
+                            <Text style={style.colonStyle}> :</Text>
+                            <Text style={style.colonStyle}> :</Text>
+                            <Text style={style.colonStyle}> :</Text>
+                            <Text style={style.colonStyle}> :</Text>
+                          </View>
+                          <View style={{width: '50%'}}>
+                            <Text style={style.cardRightText} numberOfLines={1}>
+                              {list?.googlePay}{' '}
+                            </Text>
+                            <Text style={style.cardRightText} numberOfLines={1}>
+                              {list?.phonePay}
+                            </Text>
+                            <Text style={style.cardRightText} numberOfLines={1}>
+                              {list?.debitCardNumber}
+                            </Text>
+                            <Text style={style.cardRightText}>
+                              {list?.others}
+                            </Text>
+                            <Text style={style.cardRightText}>
+                              {list?.total}
+                            </Text>
+                            <Text style={style.cardRightText} numberOfLines={1}>
+                              {list?.remarks}
+                            </Text>
+                          </View>
+                        </TouchableOpacity>
                       </Card>
                     ))}
                   </KeyboardAvoidingView>
@@ -392,54 +351,6 @@ function OnlinePaymentList({navigation}) {
           </View>
         </View>
       </Modal>
-
-      {/* <Modal
-        animationType="slide"
-        transparent={true}
-        visible={modalOpen}
-        onRequestClose={() => setModalOpen(false)}>
-        <View style={style.centeredViewAudio}>
-          <View style={style.modalViewAudio}>
-            <View style={{alignItems: 'center'}}>
-              <TouchableOpacity
-                style={{
-                  width: 80,
-                  height: 40,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: 'gray',
-                  borderRadius: 10,
-                  margin: 10,
-                }}
-                onPress={() => {
-                  setModalOpen(false);
-                  // openCamera();
-                  // setLaunchModalOpen(false);
-                }}>
-                <Text style={{color: '#fff', fontWeight: 'bold'}}>Edit</Text>
-              </TouchableOpacity>
-              <Text style={{fontWeight: 'bold'}}>OR</Text>
-              <TouchableOpacity
-                style={{
-                  width: 80,
-                  height: 40,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: '#0D59A9',
-                  borderRadius: 10,
-                  margin: 10,
-                }}
-                onPress={() => {
-                  setOpenDeleteModal(true);
-                  // setLaunchModalOpen(false);
-                  setModalOpen(false);
-                }}>
-                <Text style={{color: '#fff', fontWeight: 'bold'}}>Delete</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal> */}
     </View>
   );
 }
@@ -478,7 +389,9 @@ const style = StyleSheet.create({
   },
   technicianCard: {
     margin: 20,
-    padding: 15,
+    paddingLeft: 10,
+    borderRadius: 10,
+    marginTop:0
   },
   label: {
     fontWeight: '500',
@@ -487,35 +400,52 @@ const style = StyleSheet.create({
     color: '#0D59A9',
     marginBottom: 5,
   },
-  filterMain: {
-    padding: 20,
-    paddingTop: 20,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  topSec: {
-    backgroundColor: 'white',
-    width: '82%',
-    height: 45,
+  overallInputStyle: {
     borderRadius: 5,
-    elevation: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
+    borderWidth: 1,
+    width: '100%',
+    height: 40,
     paddingLeft: 10,
-  },
-  textStyle: {
-    width: '90%',
-    paddingLeft: 15,
-  },
-  filterBtn: {
-    backgroundColor: 'white',
-    width: 50,
-    height: 45,
-    borderRadius: 5,
-    elevation: 8,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
   },
+  overallInputStyles: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 40,
+    paddingLeft: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'lightgrey',
+  },
+  createSectionStyle: {
+    width: '100%',
+    borderRadius: 15,
+    paddingRight: 20,
+    marginBottom:20,
+    alignItems: 'flex-end',
+  },
+  createButton: {
+    backgroundColor: '#0D59A9',
+    width: 120,
+    height: 40,
+    borderRadius: 5,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cardBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  cardLeftText: {
+    padding: 7,
+    paddingLeft: 15,
+    fontSize: 14,
+    fontWeight: 'bold',
+    paddingTop: 0,
+  },
+  colonStyle: {padding: 7, fontSize: 15, fontWeight: 'bold', paddingTop: 0},
+  cardRightText: {padding: 7.8, paddingLeft: 10, fontSize: 14, paddingTop: 0},
 });

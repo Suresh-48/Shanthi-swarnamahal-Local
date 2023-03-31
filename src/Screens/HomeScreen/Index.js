@@ -242,6 +242,7 @@ export default function HomeScreen({navigation}) {
           renderItem={renderItem}
           keyExtractor={(item, index) => index.toString()}
           numColumns={numColumns}
+          showsVerticalScrollIndicator={false}
         />
       </View>
       <Modal animationType="fade" transparent={true} visible={openLogoutModal}>

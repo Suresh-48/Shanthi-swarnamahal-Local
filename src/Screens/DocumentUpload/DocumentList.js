@@ -62,9 +62,9 @@ function DocumentList(props) {
     hideOverallToDate();
   };
 
-  const getDailyExpenseBilldetails = () => {
+  const getDocumentUploadDetails = () => {
     setIsLoading(true);
-    Api.get('/api/v1/daily/expenses/bill').then(res => {
+    Api.get('/api/v1/document/details').then(res => {
       const data = res?.data?.getDetails;
       setData(data);
       setFilterData(data);
@@ -75,7 +75,7 @@ function DocumentList(props) {
 
   const searchFilterFunction = text => {
     const newData = filterData.filter(item => {
-      const itemData = `${item.headerId.dailyExpensesHeaderName.toUpperCase()}
+      const itemData = `${item.headerId.documentHeaderName.toUpperCase()}
        ${item.billId.toUpperCase()}
        `;
       const textData = text.toUpperCase();
@@ -87,14 +87,14 @@ function DocumentList(props) {
 
   const deleteBill = () => {
     const id = getDetails?.item?.id;
-    Api.delete(`/api/v1/daily/expenses/bill/${id}`).then(res => {
-      getDailyExpenseBilldetails();
+    Api.delete(`/api/v1/document/details/${id}`).then(res => {
+      getDocumentUploadDetails();
       alert('Deleted Successfully');
     });
   };
 
   const getOverallFilterdate = () => {
-    Api.get('/api/v1/daily/expenses/filter', {
+    Api.get('/api/v1/document/details/filter', {
       params: {
         fromDate: selectedOverallFromDate,
         toDate: selectedOverallToDate,
@@ -107,7 +107,7 @@ function DocumentList(props) {
 
   useEffect(() => {
     if (isFocused) {
-      getDailyExpenseBilldetails();
+      getDocumentUploadDetails();
     }
     return () => {
       setIsLoading(true);
@@ -206,7 +206,7 @@ function DocumentList(props) {
               }}>
               <TouchableOpacity
                 onPress={() => {
-                  getDailyExpenseBilldetails();
+                  getDocumentUploadDetails();
                   setSelectedOverallFromDate('');
                   setSelectedOverallToDate('');
                 }}
@@ -256,7 +256,7 @@ function DocumentList(props) {
                     refreshing={refreshing}
                     onRefresh={() => {
                       setRefreshing(true);
-                      getDailyExpenseBilldetails();
+                      getDocumentUploadDetails();
                       setSelectedOverallFromDate('');
                       setSelectedOverallToDate('');
                       setSearchValue('');
@@ -296,7 +296,9 @@ function DocumentList(props) {
                               Document Name
                             </Text>
                             <Text style={styles.cardLeftText}>Document</Text>
-                            <Text style={styles.cardLeftText}>Document Type</Text>
+                            <Text style={styles.cardLeftText}>
+                              Document Type
+                            </Text>
                             <Text style={styles.cardLeftText}>Remarks</Text>
                           </View>
                           <View style={{padding: 10}}>
@@ -310,7 +312,7 @@ function DocumentList(props) {
                             <Text
                               style={styles.cardRightText}
                               numberOfLines={1}>
-                              {/* {item?.item?.headerId?.dailyExpensesHeaderName} */}
+                              {/* {item?.item?.headerId?.documentHeaderName} */}
                             </Text>
                             <Text
                               style={styles.cardRightText}
@@ -344,7 +346,7 @@ function DocumentList(props) {
             ) : (
               <View style={styles.noContentView}>
                 <Text style={styles.noContentText}>
-                  Daily Expenses Yet To Be Created...!
+                  Document Upload Yet To Be Created...!
                 </Text>
               </View>
             )}

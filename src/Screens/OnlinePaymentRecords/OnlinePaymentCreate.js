@@ -21,8 +21,14 @@ import {styles} from '../../CascadingStyleSheet/commonStyles';
 import Api from '../../Api';
 
 const errorHandlingSchema = yup.object().shape({
-  googlePay: yup.number().required('Googlepay Number is required'),
-  phonepay: yup.number().required('Phonepay Number is required'),
+  googlePay: yup
+    .number()
+    .typeError('Enter Numbers Only')
+    .required('Googlepay Number is required'),
+  phonepay: yup
+    .number()
+    .typeError('Enter Numbers Only')
+    .required('Phonepay Number is required'),
   debitcard: yup.number().required('Debit card Number is required'),
   others: yup.string().required('Other details required'),
   total: yup.number().required('Total is required'),
@@ -259,7 +265,7 @@ function OnlinePaymentCreate() {
                   <View style={styles.sectionStyle}>
                     <TextInput
                       style={styles.inputStyle}
-                      placeholder="others.."
+                      placeholder="others"
                       name="others"
                       onChangeText={handleChange('others')}
                       onBlur={handleBlur('others')}
@@ -292,14 +298,23 @@ function OnlinePaymentCreate() {
                   </HelperText>
 
                   <Text style={styles.label}>Remarks</Text>
-                  <View style={styles.sectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Remarks"
+                  <View style={styles.SectionStyle}>
+                    <Input
                       name="remarks"
                       onChangeText={handleChange('remarks')}
                       onBlur={handleBlur('remarks')}
                       value={values.remarks}
+                      mode="outlined"
+                      multiline
+                      numberOfLines={5}
+                      underlineColor="transparent"
+                      style={styles.addressTextInput}
+                      placeholder="Remarks"
+                      placeholderTextColor="gray"
+                      theme={{
+                        roundness: 5,
+                        colors: 'black',
+                      }}
                     />
                   </View>
                   <HelperText
@@ -311,7 +326,7 @@ function OnlinePaymentCreate() {
 
                   <View style={styles.createSectionStyle}>
                     <TouchableOpacity
-                      style={styles.createButton}
+                      style={style.createButton}
                       onPress={handleSubmit}>
                       <Text style={styles.createButtonText}>
                         Confirm Payment
@@ -330,3 +345,20 @@ function OnlinePaymentCreate() {
 }
 
 export default OnlinePaymentCreate;
+
+const style = StyleSheet.create({
+  createButton: {
+    backgroundColor: '#0D59A9',
+    width: '100%',
+    height: 40,
+    borderRadius: 5,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 20,
+  },
+  SectionStyle: {
+    width: '100%',
+    paddingTop: 3,
+  },
+});

@@ -202,7 +202,7 @@ function AMCExpensesList(props) {
               style={{
                 alignItems: 'center',
                 paddingBottom: 10,
-                paddingTop:10,
+                paddingTop: 10,
                 flexDirection: 'row',
                 justifyContent: 'flex-end',
               }}>
@@ -211,6 +211,7 @@ function AMCExpensesList(props) {
                   getAmcExpenseBilldetails();
                   setSelectedOverallFromDate('');
                   setSelectedOverallToDate('');
+                  setSearchValue('');
                 }}
                 style={{
                   height: 40,
@@ -220,8 +221,15 @@ function AMCExpensesList(props) {
                   alignItems: 'center',
                   justifyContent: 'center',
                   marginRight: 20,
+                  flexDirection: 'row',
                 }}>
                 <Text style={styles.applyText}>Refresh</Text>
+                <Trash
+                  style={{marginLeft: 10}}
+                  name="refresh"
+                  color={'#fff'}
+                  size={16}
+                />
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => getOverallFilterdate()}

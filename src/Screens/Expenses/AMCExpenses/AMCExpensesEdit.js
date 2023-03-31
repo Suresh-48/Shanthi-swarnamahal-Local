@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
     padding: 10,
     flexDirection: 'row',
     color: 'black',
-    backgroundColor: 'gray',
+    backgroundColor: '#dddddd',
   },
   panSectionStyle: {
     width: '100%',
