@@ -20,8 +20,9 @@ import IconUser from 'react-native-vector-icons/FontAwesome5';
 
 export default function EmployeeReport() {
   const [data, setData] = useState([]);
+  console.log('data', data);
   const [refreshing, setRefreshing] = useState(false);
-  const header = ['S.No', 'Name', 'Acc.No', 'Amount'];
+  const header = ['Emp Id', 'Name', 'Acc.No', 'Bank Amount', 'Cash Amount'];
   const [isLoading, setIsLoading] = useState(true);
   const [empData, setEmpData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
@@ -33,10 +34,11 @@ export default function EmployeeReport() {
 
   let employeeData = data?.map((list, index) => {
     return [
-      index + 1,
+      list?.empId,
       list?.name ? list?.name : '-',
       list?.bankId ? list?.bankId?.accountNumber : '-',
       list?.amount ? list?.amount : '-',
+      list?.amount ? list?.cash : '-',
     ];
   });
 
@@ -112,11 +114,12 @@ export default function EmployeeReport() {
       base64: true,
       fileType: 'xml',
     };
-
+    console.log('options', options);
     try {
       const results = await RNHTMLtoPDF.convert(options);
       fileVIew(results.filePath);
     } catch (err) {
+      console.log('err', err);
       console.error(err);
     }
   };

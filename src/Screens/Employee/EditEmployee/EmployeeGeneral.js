@@ -73,14 +73,14 @@ export default function EmployeeGeneral(props) {
       .max(10, 'Enter valid Alternative Phone Number')
       .nullable('Enter valid Alternative Phone Number'),
 
-    password: yup
-      .string()
-      .matches(
-        '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*])',
-        'Password Should Contain Uppercase, Lowercase, Numbers and Special Characters',
-      )
-      .min(8, 'Password Required Minimum 8 Characters')
-      .nullable(),
+    // password: yup
+    //   .string()
+    //   .matches(
+    //     '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*])',
+    //     'Password Should Contain Uppercase, Lowercase, Numbers and Special Characters',
+    //   )
+    //   .min(8, 'Password Required Minimum 8 Characters')
+    //   .nullable(),
     // confirmPassword: yup
     //   .string()
     //   .oneOf([yup.ref('password'), null], 'Passwords must match')
@@ -111,7 +111,7 @@ export default function EmployeeGeneral(props) {
     salary: yup
       .number()
       .typeError('Enter Numbers Only')
-      .required('Salary is required'),
+      .required('Cash is required'),
     amount: yup
       .number()
       .typeError('Enter Numbers Only')
@@ -246,7 +246,7 @@ export default function EmployeeGeneral(props) {
         gender: values.gender,
         phone: values.phoneNumber,
         alterNativeNumber: values.alterNativeNumber,
-        password: values.password,
+        // password: values.password,
         // confirmPassword: values.confirmPassword,
         jobTitle: values.jobTitle,
         department: values.department,
@@ -257,7 +257,7 @@ export default function EmployeeGeneral(props) {
         bikeDetails: values.bikeDetails,
         remarks: values.remarks,
         status: values.status,
-        role: values.role,
+        // role: values.role,
         amount: values.amount,
         joiningDate: joiningDate ? joiningDate : employeeDetails.joiningDate,
         relievingDate: relievingDate
@@ -291,7 +291,7 @@ export default function EmployeeGeneral(props) {
           gender: employeeDetails.gender,
           phoneNumber: employeeDetails.phone,
           alterNativeNumber: employeeDetails.alterNativeNumber,
-          password: employeeDetails.password,
+          // password: employeeDetails.password,
           // confirmPassword: employeeDetails.confirmPassword,
           jobTitle: employeeDetails.jobTitle,
           department: employeeDetails.department,
@@ -306,7 +306,7 @@ export default function EmployeeGeneral(props) {
           status: employeeDetails.status,
           joiningDate: employeeDetails.joiningDate,
           relievingDate: employeeDetails.relievingDate,
-          role: employeeDetails.role,
+          // role: employeeDetails.role,
         }}
         validationSchema={errorHandlingSchema}
         onSubmit={values => {
@@ -473,7 +473,7 @@ export default function EmployeeGeneral(props) {
                       {touched.alterNativeNumber && errors.alterNativeNumber}
                     </HelperText>
 
-                    <Text style={styles.label}>Password</Text>
+                    {/* <Text style={styles.label}>Password</Text>
                     <View
                       style={
                         userRole === 'employee'
@@ -502,7 +502,7 @@ export default function EmployeeGeneral(props) {
                       visible={errors.password}
                       style={styles.errorText}>
                       {touched.password && errors.password}
-                    </HelperText>
+                    </HelperText> */}
 
                     <Text style={styles.label}>Job Title</Text>
                     <View style={styles.SectionStyle}>
@@ -691,7 +691,7 @@ export default function EmployeeGeneral(props) {
                       {touched.panCard && errors.panCard}
                     </HelperText>
 
-                    <Text style={styles.label}>Salary</Text>
+                    <Text style={styles.label}>Cash</Text>
                     <View style={styles.SectionStyle}>
                       <TextInput
                         name="salary"
@@ -767,7 +767,7 @@ export default function EmployeeGeneral(props) {
                       {touched.bikeDetails && errors.bikeDetails}
                     </HelperText>
 
-                    <Text style={styles.label}>Role</Text>
+                    {/* <Text style={styles.label}>Role</Text>
                     <View
                       style={
                         userRole === 'employee'
@@ -802,7 +802,7 @@ export default function EmployeeGeneral(props) {
                       visible={errors.role}
                       style={styles.errorText}>
                       {touched.role && errors.role}
-                    </HelperText>
+                    </HelperText> */}
 
                     <Text style={styles.label}>Status</Text>
                     <View
