@@ -17,15 +17,19 @@ import RNHTMLtoPDF from 'react-native-html-to-pdf';
 import FileViewer from 'react-native-file-viewer';
 import {useIsFocused} from '@react-navigation/native';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
+import XLSX from 'xlsx';
+import RNFetchBlob from 'rn-fetch-blob';
+import {styles} from '../../CascadingStyleSheet/commonStyles';
 
 export default function EmployeeReport() {
   const [data, setData] = useState([]);
-  console.log('data', data);
   const [refreshing, setRefreshing] = useState(false);
   const header = ['Emp Id', 'Name', 'Acc.No', 'Bank Amount', 'Cash Amount'];
+  const [exceData, setExceData] = useState();
   const [isLoading, setIsLoading] = useState(true);
   const [empData, setEmpData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
+  const [open, setOpen] = useState(false);
   const isFocused = useIsFocused();
 
   const noReportContent = [['No Reports To Display...!']];
@@ -38,9 +42,15 @@ export default function EmployeeReport() {
       list?.name ? list?.name : '-',
       list?.bankId ? list?.bankId?.accountNumber : '-',
       list?.amount ? list?.amount : '-',
-      list?.amount ? list?.cash : '-',
+      <TouchableOpacity style={styles.editButton} onPress={() => setOpen(true)}>
+        <Text style={styles.createButtonText}>
+          {list?.amount ? list?.amount : '-'}
+        </Text>
+      </TouchableOpacity>,
     ];
   });
+
+  // list?.amount ? list?.cash : '-',
 
   const tableData = `<html>
   <head>
@@ -108,18 +118,40 @@ export default function EmployeeReport() {
   `;
 
   const fileDocs = async () => {
-    let options = {
-      html: tableData,
-      fileName: 'Employees List',
-      base64: true,
-      fileType: 'xml',
-    };
-    console.log('options', options);
     try {
-      const results = await RNHTMLtoPDF.convert(options);
-      fileVIew(results.filePath);
+      // Create workbook and worksheet
+      const workbook = XLSX.utils.book_new();
+      const worksheet = XLSX.utils.json_to_sheet(exceData);
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
+      // Convert workbook to binary format
+      const excelData = XLSX.write(workbook, {
+        bookType: 'xlsx',
+        type: 'base64',
+      });
+      const path = RNFetchBlob.fs.dirs.DownloadDir + '/Employees_Report.xlsx';
+      // Write base64 data to file
+      RNFetchBlob.fs
+        .writeFile(path, excelData, 'base64')
+        .then(res => {
+          fileVIew(path);
+        })
+        .catch(error => console.error(error));
+      // PDF converter
+      
+      // let options = {
+      //   html: tableData,
+      //   fileName: 'Employees List',
+      //   base64: true,
+      //   fileType: 'xml',
+      // };
+
+      // try {
+      //   const results = await RNHTMLtoPDF.convert(options);
+      //   fileVIew(results.filePath);
+      // } catch (err) {
+      //   console.error(err);
+      // }
     } catch (err) {
-      console.log('err', err);
       console.error(err);
     }
   };
@@ -133,6 +165,24 @@ export default function EmployeeReport() {
     }).then(res => {
       const employeeData = res?.data?.userData;
       setData(employeeData);
+      const filteredItems = employeeData.map(
+        ({name, empId, bankId, amount}) => ({
+          name,
+          empId,
+          bankId,
+          amount,
+        }),
+      );
+      let newArray = filteredItems.map(item => {
+        return {
+          Name: item.name,
+          Empoyee_Id: item.empId,
+          Bank_Id: item.bankId?.accountNumber,
+          Bank_Amount: item.amount,
+          Cash_Amount: item.amount,
+        };
+      });
+      setExceData(newArray);
       setEmpData(employeeData);
       setRefreshing(false);
       setIsLoading(false);
@@ -164,6 +214,14 @@ export default function EmployeeReport() {
       getUserEmployee();
     }
   }, [isFocused]);
+
+  const updateCashAmount = (values, {resetForm}) => {
+    console.log('values', values);
+  };
+
+  const validation = yup.object().shape({
+    cashAmount: yup.string().required('Cash Amount is required'),
+  });
 
   return (
     <View style={styles.contentMain}>
@@ -234,6 +292,117 @@ export default function EmployeeReport() {
                 />
               </TableWrapper>
             </Table>
+            <Modal animationType="slide" transparent={true} visible={open}>
+              <View>Edit Cash Amount</View>
+              <Formik
+                // validateOnChange={false}
+                validateOnBlur={false}
+                initialValues={{
+                  cashAmount: '',
+                }}
+                validationSchema={validation}
+                onSubmit={(values, {resetForm}) =>
+                  updateCashAmount(values, {resetForm})
+                }>
+                {({
+                  handleChange,
+                  handleBlur,
+                  handleSubmit,
+                  values,
+                  errors,
+                  isValid,
+                  setFieldValue,
+                  touched,
+                }) => (
+                  <View>
+                    <ScrollView
+                      keyboardShouldPersistTaps="handled"
+                      showsVerticalScrollIndicator={false}>
+                      <KeyboardAvoidingView enabled>
+                        <Text style={style.label}>Cash Amount</Text>
+                        <View style={styles.SectionStyle}>
+                          <TextInput
+                            style={styles.inputStyle}
+                            placeholder="Enter Cash Amount"
+                            name="cashAmount"
+                            onChangeText={handleChange('cashAmount')}
+                            onBlur={handleBlur('cashAmount')}
+                            value={values.cashAmount}
+                          />
+                        </View>
+                        <HelperText
+                          type="error"
+                          visible={errors.cashAmount}
+                          style={styles.errorText}>
+                          {touched.cashAmount && errors.cashAmount}
+                        </HelperText>
+                        <View style={styles.createSectionStyle}>
+                          <TouchableOpacity
+                            style={styles.createButton}
+                            onPress={() => setOpen(false)}>
+                            <Text style={styles.createButtonText}>Cancel</Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            style={styles.createButton}
+                            onPress={handleSubmit}>
+                            <Text style={styles.createButtonText}>Update</Text>
+                          </TouchableOpacity>
+                        </View>
+                      </KeyboardAvoidingView>
+                    </ScrollView>
+                  </View>
+                )}
+              </Formik>
+              {/* <View style={styles.centeredViewAudio}>
+                <View style={styles.modalViewAudio}>
+                  <Text
+                    style={{color: 'black', fontSize: 18, fontWeight: 'bold'}}>
+                    Are you sure want to "Logout" ?
+                  </Text>
+                  <View style={{flexDirection: 'row'}}>
+                    <TouchableOpacity
+                      style={{
+                        width: 80,
+                        height: 40,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        backgroundColor: 'gray',
+                        borderRadius: 10,
+                        margin: 30,
+                        marginRight: 10,
+                        marginBottom: 0,
+                      }}
+                      onPress={() => {
+                        setOpenLogoutModal(false);
+                      }}>
+                      <Text style={{color: '#fff', fontWeight: 'bold'}}>
+                        Cancel
+                      </Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={{
+                        width: 80,
+                        height: 40,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        backgroundColor: '#D22B2B',
+                        borderRadius: 10,
+                        margin: 30,
+                        marginLeft: 10,
+                        marginBottom: 0,
+                      }}
+                      onPress={() => {
+                        userLogout();
+                        setOpenLogoutModal(false);
+                      }}>
+                      <Text style={{color: '#fff', fontWeight: 'bold'}}>
+                        ok
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </View> */}
+            </Modal>
           </ScrollView>
         </View>
       )}
