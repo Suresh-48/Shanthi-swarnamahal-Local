@@ -8,7 +8,9 @@ import {
   TouchableOpacity,
   Text,
   ActivityIndicator,
+  KeyboardAvoidingView,
   TextInput,
+  Modal,
 } from 'react-native';
 import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
 import Api from '../../Api';
@@ -20,6 +22,9 @@ import IconUser from 'react-native-vector-icons/FontAwesome5';
 import XLSX from 'xlsx';
 import RNFetchBlob from 'rn-fetch-blob';
 import {styles} from '../../CascadingStyleSheet/commonStyles';
+import {Formik, Form} from 'formik';
+import * as yup from 'yup';
+import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
 
 export default function EmployeeReport() {
   const [data, setData] = useState([]);
@@ -31,6 +36,7 @@ export default function EmployeeReport() {
   const [searchValue, setSearchValue] = useState('');
   const [open, setOpen] = useState(false);
   const isFocused = useIsFocused();
+  const [cashAmt, setCashAmt] = useState();
 
   const noReportContent = [['No Reports To Display...!']];
 
@@ -42,8 +48,13 @@ export default function EmployeeReport() {
       list?.name ? list?.name : '-',
       list?.bankId ? list?.bankId?.accountNumber : '-',
       list?.amount ? list?.amount : '-',
-      <TouchableOpacity style={styles.editButton} onPress={() => setOpen(true)}>
-        <Text style={styles.createButtonText}>
+      <TouchableOpacity
+        style={style.amount}
+        onPress={() => {
+          setOpen(true);
+          setCashAmt(list?.amount); 
+        }}>
+        <Text style={style.createButtonText}>
           {list?.amount ? list?.amount : '-'}
         </Text>
       </TouchableOpacity>,
@@ -128,7 +139,23 @@ export default function EmployeeReport() {
         bookType: 'xlsx',
         type: 'base64',
       });
-      const path = RNFetchBlob.fs.dirs.DownloadDir + '/Employees_Report.xlsx';
+
+      let dirs = RNFetchBlob.fs.dirs;
+      // RNFetchBlob.config({
+      //   // response data will be saved to this path if it has access right.
+      //   path: dirs.DocumentDir + '/path-to-file.anything',
+      //   addAndroidDownloads: {
+      //     useDownloadManager: true, // <-- this is the only thing required
+      //     // Optional, override notification setting (default to true)
+      //     // notification: true,
+      //     // Optional, but recommended since android DownloadManager will fail when
+      //     // the url does not contains a file extension, by default the mime type will be text/plain
+      //     mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      //     description: 'File downloaded by download manager.',
+      //   },
+      // });
+
+      const path = RNFetchBlob.fs.dirs.DocumentDir + '/Employees_Report.xlsx';
       // Write base64 data to file
       RNFetchBlob.fs
         .writeFile(path, excelData, 'base64')
@@ -137,7 +164,7 @@ export default function EmployeeReport() {
         })
         .catch(error => console.error(error));
       // PDF converter
-      
+
       // let options = {
       //   html: tableData,
       //   fileName: 'Employees List',
@@ -224,17 +251,15 @@ export default function EmployeeReport() {
   });
 
   return (
-    <View style={styles.contentMain}>
+    <View style={style.contentMain}>
       {isLoading ? (
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
-        <View style={styles.mainSec}>
-          <TouchableOpacity
-            style={styles.editButton}
-            onPress={() => fileDocs()}>
-            <Text style={styles.createButtonText}>View PDF</Text>
+        <View style={style.mainSec}>
+          <TouchableOpacity style={style.editButton} onPress={() => fileDocs()}>
+            <Text style={style.createButtonText}>View PDF</Text>
           </TouchableOpacity>
-          <View style={styles.topSec}>
+          <View style={style.topSec}>
             <IconUser name="search" size={18} color={'#0D59A9'} />
             <TextInput
               placeholder="Search Employee..."
@@ -243,7 +268,7 @@ export default function EmployeeReport() {
                 setSearchValue(values);
               }}
               value={searchValue}
-              style={styles.textStyle}
+              style={style.textStyle}
             />
           </View>
           <ScrollView
@@ -293,115 +318,99 @@ export default function EmployeeReport() {
               </TableWrapper>
             </Table>
             <Modal animationType="slide" transparent={true} visible={open}>
-              <View>Edit Cash Amount</View>
-              <Formik
-                // validateOnChange={false}
-                validateOnBlur={false}
-                initialValues={{
-                  cashAmount: '',
-                }}
-                validationSchema={validation}
-                onSubmit={(values, {resetForm}) =>
-                  updateCashAmount(values, {resetForm})
-                }>
-                {({
-                  handleChange,
-                  handleBlur,
-                  handleSubmit,
-                  values,
-                  errors,
-                  isValid,
-                  setFieldValue,
-                  touched,
-                }) => (
-                  <View>
-                    <ScrollView
-                      keyboardShouldPersistTaps="handled"
-                      showsVerticalScrollIndicator={false}>
-                      <KeyboardAvoidingView enabled>
-                        <Text style={style.label}>Cash Amount</Text>
-                        <View style={styles.SectionStyle}>
-                          <TextInput
-                            style={styles.inputStyle}
-                            placeholder="Enter Cash Amount"
-                            name="cashAmount"
-                            onChangeText={handleChange('cashAmount')}
-                            onBlur={handleBlur('cashAmount')}
-                            value={values.cashAmount}
-                          />
-                        </View>
-                        <HelperText
-                          type="error"
-                          visible={errors.cashAmount}
-                          style={styles.errorText}>
-                          {touched.cashAmount && errors.cashAmount}
-                        </HelperText>
-                        <View style={styles.createSectionStyle}>
-                          <TouchableOpacity
-                            style={styles.createButton}
-                            onPress={() => setOpen(false)}>
-                            <Text style={styles.createButtonText}>Cancel</Text>
-                          </TouchableOpacity>
-                          <TouchableOpacity
-                            style={styles.createButton}
-                            onPress={handleSubmit}>
-                            <Text style={styles.createButtonText}>Update</Text>
-                          </TouchableOpacity>
-                        </View>
-                      </KeyboardAvoidingView>
-                    </ScrollView>
-                  </View>
-                )}
-              </Formik>
-              {/* <View style={styles.centeredViewAudio}>
-                <View style={styles.modalViewAudio}>
-                  <Text
-                    style={{color: 'black', fontSize: 18, fontWeight: 'bold'}}>
-                    Are you sure want to "Logout" ?
-                  </Text>
-                  <View style={{flexDirection: 'row'}}>
-                    <TouchableOpacity
-                      style={{
-                        width: 80,
-                        height: 40,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        backgroundColor: 'gray',
-                        borderRadius: 10,
-                        margin: 30,
-                        marginRight: 10,
-                        marginBottom: 0,
-                      }}
-                      onPress={() => {
-                        setOpenLogoutModal(false);
-                      }}>
-                      <Text style={{color: '#fff', fontWeight: 'bold'}}>
-                        Cancel
-                      </Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={{
-                        width: 80,
-                        height: 40,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        backgroundColor: '#D22B2B',
-                        borderRadius: 10,
-                        margin: 30,
-                        marginLeft: 10,
-                        marginBottom: 0,
-                      }}
-                      onPress={() => {
-                        userLogout();
-                        setOpenLogoutModal(false);
-                      }}>
-                      <Text style={{color: '#fff', fontWeight: 'bold'}}>
-                        ok
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
+              <View style={style.editModal}>
+                <View style={style.modalView}>
+                  <Formik
+                    // validateOnChange={false}
+                    validateOnBlur={false}
+                    initialValues={{
+                      cashAmount: cashAmt,
+                    }}
+                    validationSchema={validation}
+                    onSubmit={(values, {resetForm}) =>
+                      updateCashAmount(values, {resetForm})
+                    }>
+                    {({
+                      handleChange,
+                      handleBlur,
+                      handleSubmit,
+                      values,
+                      errors,
+                      isValid,
+                      setFieldValue,
+                      touched,
+                    }) => (
+                      <ScrollView
+                        keyboardShouldPersistTaps="handled"
+                        showsVerticalScrollIndicator={false}>
+                        <KeyboardAvoidingView enabled>
+                          <Text
+                            style={{
+                              color: '#0D59A9',
+                              fontSize: 18,
+                              fontWeight: 'bold',
+                            }}>
+                            Edit Cash Amount
+                          </Text>
+                          <View style={style.SectionStyle}>
+                            <TextInput
+                              style={styles.inputStyle}
+                              placeholder="Enter Cash Amount"
+                              name="cashAmount"
+                              onChangeText={handleChange('cashAmount')}
+                              onBlur={handleBlur('cashAmount')}
+                              value={values.cashAmount}
+                            />
+                            <HelperText
+                              type="error"
+                              visible={errors.cashAmount}
+                              style={styles.errorText}>
+                              {touched.cashAmount && errors.cashAmount}
+                            </HelperText>
+                            <View style={{flexDirection: 'row'}}>
+                              <TouchableOpacity
+                                style={{
+                                  width: 100,
+                                  height: 40,
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  backgroundColor: 'gray',
+                                  borderRadius: 10,
+                                  marginRight: 10,
+                                  marginBottom: 10,
+                                }}
+                                onPress={() => {
+                                  setOpen(false);
+                                }}>
+                                <Text
+                                  style={{color: '#fff', fontWeight: 'bold'}}>
+                                  Cancel
+                                </Text>
+                              </TouchableOpacity>
+                              <TouchableOpacity
+                                style={{
+                                  width: 100,
+                                  height: 40,
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  backgroundColor: '#0D59A9',
+                                  borderRadius: 10,
+                                  marginLeft: 10,
+                                }}
+                                onPress={handleSubmit}>
+                                <Text
+                                  style={{color: '#fff', fontWeight: 'bold'}}>
+                                  Update
+                                </Text>
+                              </TouchableOpacity>
+                            </View>
+                          </View>
+                        </KeyboardAvoidingView>
+                      </ScrollView>
+                    )}
+                  </Formik>
                 </View>
-              </View> */}
+              </View>
             </Modal>
           </ScrollView>
         </View>
@@ -410,7 +419,50 @@ export default function EmployeeReport() {
   );
 }
 
-const styles = StyleSheet.create({
+const style = StyleSheet.create({
+  editModal: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
+  },
+  label: {
+    fontWeight: '500',
+    fontSize: 15,
+    paddingLeft: 0,
+    color: '#0D59A9',
+    marginBottom: 5,
+  },
+  amount: {
+    backgroundColor: '#0D59A9',
+    width: '90%',
+    height: 30,
+    borderRadius: 5,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'flex-end',
+    margin: '5%',
+  },
+  modalView: {
+    width: '90%',
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
   contentMain: {
     flex: 1,
     backgroundColor: '#fff',
@@ -421,6 +473,11 @@ const styles = StyleSheet.create({
     paddingBottom: 0,
     paddingTop: 15,
     flex: 1,
+  },
+  SectionStyle: {
+    width: '100%',
+    paddingTop: 3,
+    paddingBottom: 0,
   },
   editButton: {
     backgroundColor: '#0D59A9',
