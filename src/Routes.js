@@ -40,20 +40,20 @@ import Attendance from './Screens/Attendance/AttendanceList';
 import CreateAttendance from './Screens/Attendance/CreateAttendance';
 import TechnicianAttachment from './Screens/Technician/EditTechnician/TechnicianAttachment';
 import AttendanceReports from './Screens/AttendanceReports';
-import JewelMaking from './Screens/JewelMaking/JewelMaking';
-import JewelMakingsList from './Screens/JewelMaking/JewelMakingsList';
-import General from './Screens/JewelMaking/EditJewelMaking/General';
-import RequestedDesign from './Screens/JewelMaking/EditJewelMaking/RequestedDesign';
-import CompletedDesign from './Screens/JewelMaking/EditJewelMaking/CompletedDesign';
+// import JewelMaking from './Screens/JewelMaking/JewelMaking';
+// import JewelMakingsList from './Screens/JewelMaking/JewelMakingsList';
+// import General from './Screens/JewelMaking/EditJewelMaking/General';
+// import RequestedDesign from './Screens/JewelMaking/EditJewelMaking/RequestedDesign';
+// import CompletedDesign from './Screens/JewelMaking/EditJewelMaking/CompletedDesign';
 import AachariList from './Screens/Aachari/AachariList';
 import CreateAachari from './Screens/Aachari/CreateAachari';
 import AachariGeneral from './Screens/Aachari/EditAachari/AachariGeneral';
 import AachariBankDetails from './Screens/Aachari/EditAachari/AachariBankDetails';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import StatusOpen from './Screens/JewelMaking/JewelStatus/StatusOpen';
-import StatusInprogress from './Screens/JewelMaking/JewelStatus/StatusInprogress';
-import StatusReview from './Screens/JewelMaking/JewelStatus/StatusReview';
-import StatusCompleted from './Screens/JewelMaking/JewelStatus/StatusCompleted';
+// import StatusOpen from './Screens/JewelMaking/JewelStatus/StatusOpen';
+// import StatusInprogress from './Screens/JewelMaking/JewelStatus/StatusInprogress';
+// import StatusReview from './Screens/JewelMaking/JewelStatus/StatusReview';
+// import StatusCompleted from './Screens/JewelMaking/JewelStatus/StatusCompleted';
 import CreateOutwardProduct from './Screens/Outward/CreateOutwardProduct';
 import ProductOutwardList from './Screens/Outward/ProductOutwardList';
 import OutwardProductReport from './Screens/Outward/OutwardProductReport';
@@ -237,7 +237,7 @@ function EditEmployeeTabRoot(props) {
         }}>
         {() => <EmployeeAttachment {...props} />}
       </Tab.Screen>
-      {userRole === 'admin' || userRole === 'employee' ? null : (
+      {/* {userRole === 'admin' || userRole === 'employee' ? null : (
         <Tab.Screen
           name="user_permission"
           options={{
@@ -245,7 +245,7 @@ function EditEmployeeTabRoot(props) {
           }}>
           {() => <UserPermission {...props} />}
         </Tab.Screen>
-      )}
+      )} */}
     </Tab.Navigator>
   );
 }
@@ -671,7 +671,7 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {(userRole === 'employee' && employeeData?.jewelMaking === 'open') ||
+      {/* {(userRole === 'employee' && employeeData?.jewelMaking === 'open') ||
       (userRole === 'admin' && employeeData?.jewelMaking === 'open') ||
       userRole === 'super_admin' ? (
         <Drawer.Screen
@@ -700,7 +700,7 @@ function DrawerRoot(props) {
           }}
           component={JewelMakingsList}
         />
-      ) : null}
+      ) : null} */}
 
       {(userRole === 'employee' && employeeData?.attendance === 'open') ||
       (userRole === 'admin' && employeeData?.attendance === 'open') ||
@@ -1068,7 +1068,7 @@ function DrawerRoot(props) {
         }}
         component={HomeScreen}
       />
-      <Drawer.Screen
+      {/* <Drawer.Screen
         name="jewel_makings_list"
         options={{
           title: 'Jewel Makings',
@@ -1093,7 +1093,7 @@ function DrawerRoot(props) {
           ),
         }}
         component={JewelMakingsList}
-      />
+      /> */}
     </Drawer.Navigator>
   ) : null;
 }
@@ -1111,7 +1111,7 @@ function Routes() {
   }, []);
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="get_started">
+      <Stack.Navigator initialRouteName="drawer_root">
         <Stack.Screen
           name="get_started"
           options={{
@@ -1256,7 +1256,7 @@ function Routes() {
           }}
           component={EditAttendanceTabRoot}
         />
-        <Stack.Screen
+        {/* <Stack.Screen
           name="jewel_making_tab_root"
           options={{
             title: 'Jewel Makings & Repaired',
@@ -1267,7 +1267,7 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={JewelMakingTabRoot}
-        />
+        /> */}
         <Stack.Screen
           name="create_attendance"
           options={{
@@ -1281,7 +1281,7 @@ function Routes() {
           component={CreateAttendance}
         />
 
-        <Stack.Screen
+        {/* <Stack.Screen
           name="jewel_making"
           options={{
             title: 'Jewel Making & Repair',
@@ -1292,7 +1292,7 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={JewelMaking}
-        />
+        /> */}
         <Stack.Screen
           name="create_aachari"
           options={{
