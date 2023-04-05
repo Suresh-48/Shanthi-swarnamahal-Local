@@ -25,18 +25,25 @@ import {styles} from '../../CascadingStyleSheet/commonStyles';
 import {Formik, Form} from 'formik';
 import * as yup from 'yup';
 import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
+import IconCalendar from 'react-native-vector-icons/FontAwesome';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import moment from 'moment';
 
 export default function EmployeeReport() {
   const [data, setData] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
-  const header = ['Emp Id', 'Name', 'Acc.No', 'Bank Amount', 'Cash Amount'];
+  const header = ['Name', 'Emp Id', 'Acc.No', 'Bank Amount', 'Cash Amount'];
   const [exceData, setExceData] = useState();
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [empData, setEmpData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
   const [open, setOpen] = useState(false);
   const isFocused = useIsFocused();
   const [cashAmt, setCashAmt] = useState();
+  const [fromDatePicker, setFromDatePicker] = useState(false);
+  const [fromDate, setFromDate] = useState('');
+  const [overallToDatePicker, setOverallToDatePicker] = useState(false);
+  const [toDate, setToDate] = useState('');
 
   const noReportContent = [['No Reports To Display...!']];
 
@@ -44,18 +51,19 @@ export default function EmployeeReport() {
 
   let employeeData = data?.map((list, index) => {
     return [
-      list?.empId,
-      list?.name ? list?.name : '-',
+      list?.employeeId?.name ? list?.employeeId?.name : '-',
+      list?.employeeId?.empId,
       list?.bankId ? list?.bankId?.accountNumber : '-',
-      list?.amount ? list?.amount : '-',
+      list?.employeeId?.salaryAmount ? list?.employeeId?.salaryAmount : '-',
       <TouchableOpacity
         style={style.amount}
         onPress={() => {
           setOpen(true);
-          setCashAmt(list?.amount); 
+          setCashAmt(list?.amount);
         }}>
         <Text style={style.createButtonText}>
-          {list?.amount ? list?.amount : '-'}
+          {console.log('list', list)}
+          {list?.cashAmount ? list?.cashAmount : '-'}
         </Text>
       </TouchableOpacity>,
     ];
@@ -191,28 +199,28 @@ export default function EmployeeReport() {
       },
     }).then(res => {
       const employeeData = res?.data?.userData;
-      setData(employeeData);
-      const filteredItems = employeeData.map(
-        ({name, empId, bankId, amount}) => ({
-          name,
-          empId,
-          bankId,
-          amount,
-        }),
-      );
-      let newArray = filteredItems.map(item => {
-        return {
-          Name: item.name,
-          Empoyee_Id: item.empId,
-          Bank_Id: item.bankId?.accountNumber,
-          Bank_Amount: item.amount,
-          Cash_Amount: item.amount,
-        };
-      });
-      setExceData(newArray);
-      setEmpData(employeeData);
-      setRefreshing(false);
-      setIsLoading(false);
+      // setData(employeeData);
+      // const filteredItems = employeeData.map(
+      //   ({name, empId, bankId, amount}) => ({
+      //     name,
+      //     empId,
+      //     bankId,
+      //     amount,
+      //   }),
+      // );
+      // let newArray = filteredItems.map(item => {
+      //   return {
+      //     Name: item.name,
+      //     Empoyee_Id: item.empId,
+      //     Bank_Id: item.bankId?.accountNumber,
+      //     Bank_Amount: item.amount,
+      //     Cash_Amount: item.amount,
+      //   };
+      // });
+      // setExceData(newArray);
+      // setEmpData(employeeData);
+      // setRefreshing(false);
+      // setIsLoading(false);
     });
   };
 
@@ -227,7 +235,8 @@ export default function EmployeeReport() {
   };
 
   const searchFilterFunction = text => {
-    const newData = empData.filter(item => {
+    // const newData = empData.filter(item => {
+    const newData = data?.filter(item => {
       const itemData = `${item.name.toUpperCase()}`;
       const textData = text.toUpperCase();
 
@@ -238,12 +247,79 @@ export default function EmployeeReport() {
 
   useEffect(() => {
     if (isFocused) {
-      getUserEmployee();
+      // getUserEmployee();
     }
   }, [isFocused]);
 
   const updateCashAmount = (values, {resetForm}) => {
     console.log('values', values);
+  };
+
+  // From Date
+  const showFromDate = () => {
+    setFromDatePicker(true);
+  };
+
+  const hideFromDatePicker = () => {
+    setFromDatePicker(false);
+  };
+
+  const FromDateConfirm = date => {
+    setFromDate(date);
+    hideFromDatePicker();
+  };
+
+  // To Date
+  const showToDate = () => {
+    setOverallToDatePicker(true);
+  };
+
+  const hideToDate = () => {
+    setOverallToDatePicker(false);
+  };
+
+  const ToDateConfirm = date => {
+    setToDate(date);
+    hideToDate();
+  };
+
+  const genrateSalaryData = () => {
+    Api.post('/api/v1/employee/report/create', {
+      fromDate: fromDate,
+      toDate: toDate,
+    }).then(res => {
+      const data = res?.data?.createData;
+      // const filteredItems = data?.map(({name, empId, bankId, amount}) => ({
+      const filteredItems = data?.map(
+        ({cashAmount, employeeId, bankId, fromDate, toDate}) => ({
+          Cash_Amount: cashAmount,
+          Empoyee_Name: employeeId?.name,
+          Employee_Id: employeeId?.empId,
+          Bank_Account_Name: bankId?.accountName,
+          Bank_Account_Number: bankId?.accountNumber,
+          Salary_Amount: employeeId?.salaryAmount,
+          // To_Date: toDate,
+          IFSC_Code: bankId?.ifscCode,
+          // From_Date: fromDate,
+        }),
+      );
+      setData(data);
+      setEmpData(data);
+      setRefreshing(false);
+      setIsLoading(false);
+      console.log('filteredItems', filteredItems);
+      // let newArray = filteredItems.map(item => {
+      //   return {
+      //     Name: item.name,
+      //     Empoyee_Id: item.empId,
+      //     Bank_Id: item.bankId?.accountNumber,
+      //     Bank_Amount: item.amount,
+      //     Cash_Amount: item.amount,
+      //   };
+      // });
+      setExceData(filteredItems);
+      console.log('data.....', data);
+    });
   };
 
   const validation = yup.object().shape({
@@ -257,7 +333,7 @@ export default function EmployeeReport() {
       ) : (
         <View style={style.mainSec}>
           <TouchableOpacity style={style.editButton} onPress={() => fileDocs()}>
-            <Text style={style.createButtonText}>View PDF</Text>
+            <Text style={style.createButtonText}>View Excel</Text>
           </TouchableOpacity>
           <View style={style.topSec}>
             <IconUser name="search" size={18} color={'#0D59A9'} />
@@ -271,6 +347,83 @@ export default function EmployeeReport() {
               style={style.textStyle}
             />
           </View>
+          <View
+            style={{
+              flexDirection: 'row',
+              width: '100%',
+              justifyContent: 'space-between',
+              paddingBottom: 10,
+            }}>
+            <View style={{width: '48%'}}>
+              <TouchableOpacity
+                style={styles.overallInputStyle}
+                onPress={showFromDate}>
+                <IconCalendar name="calendar" size={18} color="#0D59A9" />
+                <Text
+                  style={
+                    fromDate
+                      ? {paddingLeft: 10, color: 'black', fontSize: 15}
+                      : {paddingLeft: 10, color: 'gray', fontSize: 13}
+                  }>
+                  {` ${
+                    fromDate
+                      ? moment(fromDate).format('DD MMM YYYY')
+                      : 'Select From Date'
+                  }`}
+                </Text>
+                <DateTimePickerModal
+                  isVisible={fromDatePicker}
+                  mode="date"
+                  onConfirm={FromDateConfirm}
+                  onCancel={hideFromDatePicker}
+                  value={fromDate}
+                  maximumDate={new Date()}
+                  // minimumDate={fromDate}
+                />
+              </TouchableOpacity>
+            </View>
+            <View style={{width: '48%'}}>
+              <TouchableOpacity
+                style={styles.overallInputStyle}
+                onPress={showToDate}>
+                <IconCalendar name="calendar" size={18} color="#0D59A9" />
+                <Text
+                  style={
+                    toDate
+                      ? {paddingLeft: 10, color: 'black', fontSize: 15}
+                      : {paddingLeft: 10, color: 'gray', fontSize: 13}
+                  }>
+                  {` ${
+                    toDate
+                      ? moment(toDate).format('DD MMM YYYY')
+                      : 'Select To Date'
+                  }`}
+                </Text>
+                <DateTimePickerModal
+                  isVisible={overallToDatePicker}
+                  mode="date"
+                  onConfirm={ToDateConfirm}
+                  onCancel={hideToDate}
+                  value={toDate}
+                  maximumDate={new Date()}
+                  minimumDate={fromDate}
+                />
+              </TouchableOpacity>
+            </View>
+          </View>
+          <View>
+            {/* <TouchableOpacity
+              style={styles.editButton}
+              onPress={() => genrateSalaryData()}>
+              <Text>Generate Excel</Text>
+            </TouchableOpacity> */}
+            <TouchableOpacity
+              style={style.editButton}
+              onPress={() => genrateSalaryData()}>
+              <Text style={style.createButtonText}>Generate</Text>
+            </TouchableOpacity>
+          </View>
+
           <ScrollView
             keyboardShouldPersistTaps="handled"
             refreshControl={
