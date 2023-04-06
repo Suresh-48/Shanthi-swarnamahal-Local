@@ -96,11 +96,61 @@ const styles = StyleSheet.create({
     padding: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor:"lightgrey"
+    backgroundColor: 'lightgrey',
   },
   mainDiv: {
     flex: 1,
     backgroundColor: '#fff',
+  },
+  addressTextInput: {
+    width: '100%',
+  },
+  imageModalView: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
+  },
+  imgModalView: {
+    width: 300,
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
+  topMain: {
+    padding: 20,
+    paddingTop: 15,
+    height: 120,
+    alignItems: 'center',
+    alignSelf: 'center',
+    width: '100%',
+  },
+  editSectionStyle: {
+    width: '100%',
+    borderRadius: 5,
+  },
+  editButton: {
+    backgroundColor: '#0D59A9',
+    width: 150,
+    height: 40,
+    borderRadius: 5,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'flex-end',
   },
 });
 

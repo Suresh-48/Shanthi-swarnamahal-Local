@@ -76,6 +76,7 @@ import AMCExpensesList from './Screens/Expenses/AMCExpenses/AMCExpensesList';
 import DailyExpensesEdit from './Screens/Expenses/DailyExpenses/DailyExpensesEdit';
 import AMCExpensesEdit from './Screens/Expenses/AMCExpenses/AMCExpensesEdit';
 import Master from './Screens/Master/Master';
+import MasterCreate from './Screens/Master/MasterCreate';
 
 const Drawer = createDrawerNavigator();
 
@@ -889,7 +890,7 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {(userRole === 'employee' && employeeData?.outward === 'open') ||
+      {/* {(userRole === 'employee' && employeeData?.outward === 'open') ||
       (userRole === 'admin' && employeeData?.outward === 'open') ||
       userRole === 'super_admin' ? (
         <Drawer.Screen
@@ -917,6 +918,37 @@ function DrawerRoot(props) {
             ),
           }}
           component={OnlinePaymentRecordTab}
+        />
+      ) : null} */}
+
+      {(userRole === 'employee' && employeeData?.outward === 'open') ||
+      (userRole === 'admin' && employeeData?.outward === 'open') ||
+      userRole === 'super_admin' ? (
+        <Drawer.Screen
+          name="master"
+          options={{
+            title: 'Master',
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+            drawerLabel: 'Master',
+            drawerIcon: ({color}) => (
+              <View style={styles.iconWidth}>
+                <IconSettings name="receipt-sharp" size={20} color={color} />
+              </View>
+            ),
+            headerRight: color => (
+              <TouchableOpacity
+                style={{marginRight: 20}}
+                onPress={() => {
+                  props.navigation.navigate('home_screen');
+                }}>
+                <IconSettings name="home" size={23} color={'#fff'} />
+              </TouchableOpacity>
+            ),
+          }}
+          component={Master}
         />
       ) : null}
 
@@ -1437,6 +1469,18 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={Master}
+        />
+        <Stack.Screen
+          name="master_create"
+          options={{
+            title: 'MasterCreate',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={MasterCreate}
         />
       </Stack.Navigator>
     </NavigationContainer>
