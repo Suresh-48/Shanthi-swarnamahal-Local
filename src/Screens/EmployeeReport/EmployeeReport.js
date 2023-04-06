@@ -32,7 +32,7 @@ import moment from 'moment';
 export default function EmployeeReport() {
   const [data, setData] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
-  const header = ['Name', 'Emp Id', 'Acc.No', 'Bank Amount', 'Cash Amount'];
+  const header = ['Name', 'Emp Id', 'Bank Amount', 'Cash Amount'];
   const [exceData, setExceData] = useState();
   const [isLoading, setIsLoading] = useState(false);
   const [empData, setEmpData] = useState([]);
@@ -41,9 +41,10 @@ export default function EmployeeReport() {
   const isFocused = useIsFocused();
   const [cashAmt, setCashAmt] = useState();
   const [fromDatePicker, setFromDatePicker] = useState(false);
-  const [fromDate, setFromDate] = useState('');
+  const [fromDate, setFromDate] = useState();
   const [overallToDatePicker, setOverallToDatePicker] = useState(false);
-  const [toDate, setToDate] = useState('');
+  const [toDate, setToDate] = useState(new Date());
+  const [reportId, setReportId] = useState();
 
   const noReportContent = [['No Reports To Display...!']];
 
@@ -53,16 +54,16 @@ export default function EmployeeReport() {
     return [
       list?.employeeId?.name ? list?.employeeId?.name : '-',
       list?.employeeId?.empId,
-      list?.bankId ? list?.bankId?.accountNumber : '-',
+      // list?.bankId ? list?.bankId?.accountNumber : '-',
       list?.employeeId?.salaryAmount ? list?.employeeId?.salaryAmount : '-',
       <TouchableOpacity
         style={style.amount}
         onPress={() => {
           setOpen(true);
-          setCashAmt(list?.amount);
+          setCashAmt(list?.cashAmount);
+          setReportId(list?.id);
         }}>
         <Text style={style.createButtonText}>
-          {console.log('list', list)}
           {list?.cashAmount ? list?.cashAmount : '-'}
         </Text>
       </TouchableOpacity>,
@@ -245,14 +246,30 @@ export default function EmployeeReport() {
     setData(newData);
   };
 
+  const getMonthFirstDate = () => {};
+
   useEffect(() => {
     if (isFocused) {
       // getUserEmployee();
+      var date = new Date();
+      const firstDate = new Date(date.getFullYear(), date.getMonth(), 1);
+      setFromDate(firstDate);
     }
   }, [isFocused]);
 
+  useEffect(() => {
+    genrateSalaryData();
+  }, [fromDate && toDate]);
+
   const updateCashAmount = (values, {resetForm}) => {
-    console.log('values', values);
+    Api.patch(`/api/v1/employee/report/update/${reportId}`, {
+      cashAmount: values.cashAmount,
+    }).then(res => {
+      alert('Cash Amount Updated');
+      genrateSalaryData();
+      setOpen(false);
+      resetForm({values: ''});
+    });
   };
 
   // From Date
@@ -292,14 +309,14 @@ export default function EmployeeReport() {
       // const filteredItems = data?.map(({name, empId, bankId, amount}) => ({
       const filteredItems = data?.map(
         ({cashAmount, employeeId, bankId, fromDate, toDate}) => ({
-          Cash_Amount: cashAmount,
           Empoyee_Name: employeeId?.name,
           Employee_Id: employeeId?.empId,
-          Bank_Account_Name: bankId?.accountName,
-          Bank_Account_Number: bankId?.accountNumber,
+          // Bank_Account_Name: bankId?.accountName,
+          // Bank_Account_Number: bankId?.accountNumber,
           Salary_Amount: employeeId?.salaryAmount,
+          Cash_Amount: cashAmount,
           // To_Date: toDate,
-          IFSC_Code: bankId?.ifscCode,
+          // IFSC_Code: bankId?.ifscCode,
           // From_Date: fromDate,
         }),
       );
@@ -307,7 +324,6 @@ export default function EmployeeReport() {
       setEmpData(data);
       setRefreshing(false);
       setIsLoading(false);
-      console.log('filteredItems', filteredItems);
       // let newArray = filteredItems.map(item => {
       //   return {
       //     Name: item.name,
@@ -318,12 +334,11 @@ export default function EmployeeReport() {
       //   };
       // });
       setExceData(filteredItems);
-      console.log('data.....', data);
     });
   };
 
   const validation = yup.object().shape({
-    cashAmount: yup.string().required('Cash Amount is required'),
+    cashAmount: yup.number().required('Cash Amount is required'),
   });
 
   return (
@@ -384,8 +399,13 @@ export default function EmployeeReport() {
             </View>
             <View style={{width: '48%'}}>
               <TouchableOpacity
-                style={styles.overallInputStyle}
-                onPress={showToDate}>
+                style={
+                  fromDate
+                    ? styles.overallInputStyle
+                    : styles.overallInputStyles
+                }
+                onPress={showToDate}
+                disabled={fromDate ? false : true}>
                 <IconCalendar name="calendar" size={18} color="#0D59A9" />
                 <Text
                   style={
@@ -509,6 +529,7 @@ export default function EmployeeReport() {
                             <TextInput
                               style={styles.inputStyle}
                               placeholder="Enter Cash Amount"
+                              keyboardType="numeric"
                               name="cashAmount"
                               onChangeText={handleChange('cashAmount')}
                               onBlur={handleBlur('cashAmount')}

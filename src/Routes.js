@@ -75,6 +75,7 @@ import AMCExpensesBill from './Screens/Expenses/AMCExpenses/AMCExpensesBill';
 import AMCExpensesList from './Screens/Expenses/AMCExpenses/AMCExpensesList';
 import DailyExpensesEdit from './Screens/Expenses/DailyExpenses/DailyExpensesEdit';
 import AMCExpensesEdit from './Screens/Expenses/AMCExpenses/AMCExpensesEdit';
+import Master from './Screens/Master/Master';
 
 const Drawer = createDrawerNavigator();
 
@@ -1424,6 +1425,18 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={AMCExpensesEdit}
+        />
+        <Stack.Screen
+          name="master"
+          options={{
+            title: 'Master',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={Master}
         />
       </Stack.Navigator>
     </NavigationContainer>
