@@ -75,6 +75,8 @@ import AMCExpensesBill from './Screens/Expenses/AMCExpenses/AMCExpensesBill';
 import AMCExpensesList from './Screens/Expenses/AMCExpenses/AMCExpensesList';
 import DailyExpensesEdit from './Screens/Expenses/DailyExpenses/DailyExpensesEdit';
 import AMCExpensesEdit from './Screens/Expenses/AMCExpenses/AMCExpensesEdit';
+import UsersCreate from './Screens/Users/UsersCreate';
+import UsersList from './Screens/Users/UsersList';
 
 const Drawer = createDrawerNavigator();
 
@@ -919,6 +921,37 @@ function DrawerRoot(props) {
         />
       ) : null}
 
+      {(userRole === 'employee' && employeeData?.outward === 'open') ||
+      (userRole === 'admin' && employeeData?.outward === 'open') ||
+      userRole === 'super_admin' ? (
+        <Drawer.Screen
+          name="users_list"
+          options={{
+            title: 'Users',
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+            drawerLabel: 'Users',
+            drawerIcon: ({color}) => (
+              <View style={styles.iconWidth}>
+                <IconSettings name="receipt-sharp" size={20} color={color} />
+              </View>
+            ),
+            headerRight: color => (
+              <TouchableOpacity
+                style={{marginRight: 20}}
+                onPress={() => {
+                  props.navigation.navigate('home_screen');
+                }}>
+                <IconSettings name="home" size={23} color={'#fff'} />
+              </TouchableOpacity>
+            ),
+          }}
+          component={UsersList}
+        />
+      ) : null}
+
       {/* {(userRole === 'employee' && employeeData?.outward === 'open') ||
       (userRole === 'admin' && employeeData?.outward === 'open') ||
       userRole === 'super_admin' ? (
@@ -1424,6 +1457,18 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={AMCExpensesEdit}
+        />
+        <Stack.Screen
+          name="users_create_screen"
+          options={{
+            title: 'Create User',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={UsersCreate}
         />
       </Stack.Navigator>
     </NavigationContainer>
