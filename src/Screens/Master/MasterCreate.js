@@ -23,14 +23,14 @@ import {useIsFocused} from '@react-navigation/native';
 
 const errorHandlingSchema = yup.object().shape({
   agnecyName: yup.string().required('Agnecy Name is required'),
-  typeOfService: yup.string().required('Type pf Service is required'),
+  typeOfService: yup.string().required('Type of Service is required'),
   phoneNumber: yup.number().required('Phone Number is required'),
   alterNativePhoneNum: yup
     .number()
     .required('Alter Native Phone Number is required'),
 });
 
-function MasterCreate() {
+function MasterCreate({navigation}) {
   const [imageUrl, setImageUrl] = useState();
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
   const [imageType, setImageType] = useState('');
@@ -40,9 +40,8 @@ function MasterCreate() {
   const [view, setView] = useState(false);
   const isFocused = useIsFocused();
 
-
-
   const submit = async (values, {resetForm}) => {
+    console.log('values', values);
     setIsLoading(true);
     await Api.post('/api/v1/master/', {
       agencyName: values.agnecyName,
@@ -59,13 +58,14 @@ function MasterCreate() {
       jobTitle: values.jobTitle,
       typeOfServices: values.typeOfService,
       image: imageUrl,
+      role: values.role,
       imageType: imageType,
     }).then(res => {
       console.log('res create', res);
       resetForm({values: ''});
       setIsLoading(false);
-      setView(false);
       alert('Master Created Successfully');
+      navigation.navigate('master');
     });
   };
 
@@ -146,7 +146,6 @@ function MasterCreate() {
     }
   };
 
-
   return (
     <View>
       <Formik
@@ -165,6 +164,7 @@ function MasterCreate() {
           seal: '',
           typeOfService: '',
           image: '',
+          role: '',
         }}
         validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
@@ -183,254 +183,318 @@ function MasterCreate() {
         }) => (
           <View style={styles.topView}>
             <ScrollView keyboardShouldPersistTaps="handled">
-              <View>
-                <KeyboardAvoidingView enabled>
-                  <Text style={style.labels}>Agency Name</Text>
-                  <View style={styles.sectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Agnecy Name"
-                      name="agnecyName"
-                      onChangeText={handleChange('agnecyName')}
-                      onBlur={handleBlur('agnecyName')}
-                      value={values.agnecyName}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.agnecyName}
-                    style={styles.errorText}>
-                    {touched.agnecyName && errors.agnecyName}
-                  </HelperText>
-
-                  <Text style={style.labels}>Email</Text>
-                  <View style={styles.sectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Email"
-                      name="email"
-                      onChangeText={handleChange('email')}
-                      onBlur={handleBlur('email')}
-                      value={values.email}
-                    />
-                  </View>
-
-                  <Text style={style.labels}>Phone Number</Text>
-                  <View style={styles.sectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Phone Number"
-                      name="phoneNumber"
-                      onChangeText={handleChange('phoneNumber')}
-                      onBlur={handleBlur('phoneNumber')}
-                      value={values.phoneNumber}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.phoneNumber}
-                    style={styles.errorText}>
-                    {touched.phoneNumber && errors.phoneNumber}
-                  </HelperText>
-
-                  <Text style={style.labels}>Alternative Phone Number</Text>
-                  <View style={styles.sectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Alter Native Phone Number"
-                      name="alterNativePhoneNum"
-                      onChangeText={handleChange('alterNativePhoneNum')}
-                      onBlur={handleBlur('alterNativePhoneNum')}
-                      value={values.alterNativePhoneNum}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.alterNativePhoneNum}
-                    style={styles.errorText}>
-                    {touched.alterNativePhoneNum && errors.alterNativePhoneNum}{' '}
-                  </HelperText>
-
-                  <Text style={style.labels}>Address</Text>
-                  <View style={styles.SectionStyle}>
-                    <Input
-                      name="address"
-                      onChangeText={handleChange('address')}
-                      onBlur={handleBlur('address')}
-                      value={values.address}
-                      mode="outlined"
-                      multiline
-                      numberOfLines={5}
-                      underlineColor="transparent"
-                      style={styles.addressTextInput}
-                      placeholder="Address"
-                      placeholderTextColor="gray"
-                      theme={{
-                        roundness: 5,
-                        colors: 'black',
-                      }}
-                    />
-                  </View>
-
-                  <Text style={style.labels}>Upload Image</Text>
-                  <View style={styles.uploadImage}>
-                    {imageUrl === '' ? (
-                      <TouchableOpacity
-                        name="image"
-                        onPress={() => {
-                          setLaunchModalOpen(true);
-                        }}
-                        style={styles.eventImage}>
-                        <Icon name="cloud-upload" size={40} color="#0D59A9" />
-                        <Text style={styles.eventImageText}>Upload Image</Text>
-                      </TouchableOpacity>
-                    ) : (
-                      <View style={styles.alignWidth}>
-                        <TouchableOpacity>
-                          <Image
-                            source={imagePreview}
-                            style={styles.uploadImageStyle}
-                          />
-                        </TouchableOpacity>
-                        <View style={styles.imageView}>
-                          <TouchableOpacity
-                            style={styles.uploadButton}
-                            onPress={() => setLaunchModalOpen(true)}>
-                            <Text style={styles.imageUpload}>Upload Image</Text>
-                          </TouchableOpacity>
-                          <TouchableOpacity
-                            style={styles.removeButton}
-                            onPress={() => setImageUrl('')}>
-                            <Text style={styles.imageUpload}>Remove Image</Text>
-                          </TouchableOpacity>
-                        </View>
-                      </View>
-                    )}
-                  </View>
-
-                  <Text style={style.labels}>Aadhar Card</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      name="aadhar"
-                      onChangeText={handleChange('aadhar')}
-                      onBlur={handleBlur('aadhar')}
-                      value={values.aadhar}
-                      underlineColor="transparent"
-                      style={styles.inputStyle}
-                      placeholder="Aadhar Card Number"
-                      maxLength={12}
-                    />
-                  </View>
-
-                  <Text style={style.labels}>Pan Card</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      name="panCard"
-                      onChangeText={handleChange('panCard')}
-                      onBlur={handleBlur('panCard')}
-                      value={values.panCard}
-                      style={styles.inputStyle}
-                      placeholder="Pan Card"
-                      maxLength={10}
-                    />
-                  </View>
-
-                  <Text style={style.labels}>Tan Card</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      name="tanCard"
-                      onChangeText={handleChange('tanCard')}
-                      onBlur={handleBlur('tanCard')}
-                      value={values.tanCard}
-                      style={styles.inputStyle}
-                      placeholder="Pan Card"
-                      maxLength={10}
-                    />
-                  </View>
-
-                  <Text style={style.labels}>GST Number</Text>
-                  <View style={styles.sectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="GST Number"
-                      name="gstNum"
-                      onChangeText={handleChange('gstNum')}
-                      onBlur={handleBlur('gstNum')}
-                      value={values.gstNum}
-                    />
-                  </View>
-
-                  <Text style={style.labels}>Seal</Text>
-                  <View style={styles.sectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Seal"
-                      name="seal"
-                      onChangeText={handleChange('seal')}
-                      onBlur={handleBlur('seal')}
-                      value={values.seal}
-                    />
-                  </View>
-
-                  <Text style={style.labels}>Job Title</Text>
-                  <View style={styles.sectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Job Title"
-                      name="jobTitle"
-                      onChangeText={handleChange('jobTitle')}
-                      onBlur={handleBlur('jobTitle')}
-                      value={values.jobTitle}
-                    />
-                  </View>
-
-                  <Text style={style.labels}>Type of Services</Text>
-                  <View style={styles.sectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Type of Service"
-                      name="typeOfService"
-                      onChangeText={handleChange('typeOfService')}
-                      onBlur={handleBlur('typeOfService')}
-                      value={values.typeOfService}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.typeOfService}
-                    style={styles.errorText}>
-                    {touched.typeOfService && errors.typeOfService}
-                  </HelperText>
-                  <Text style={style.labels}>Remarks</Text>
-                  <View style={styles.SectionStyle}>
-                    <Input
-                      name="remarks"
-                      onChangeText={handleChange('remarks')}
-                      onBlur={handleBlur('remarks')}
-                      value={values.remarks}
-                      mode="outlined"
-                      multiline
-                      numberOfLines={5}
-                      underlineColor="transparent"
-                      style={styles.addressTextInput}
-                      placeholder="Remarks"
-                      placeholderTextColor="gray"
-                      theme={{
-                        roundness: 5,
-                        colors: 'black',
-                      }}
-                    />
-                  </View>
-
-                  <View style={styles.createSectionStyle}>
+              <KeyboardAvoidingView enabled>
+                <Text style={style.labels}>Agency Name</Text>
+                <View style={styles.sectionStyle}>
+                  <TextInput
+                    style={styles.inputStyle}
+                    placeholder="Agnecy Name"
+                    name="agnecyName"
+                    onChangeText={handleChange('agnecyName')}
+                    onBlur={handleBlur('agnecyName')}
+                    value={values.agnecyName}
+                  />
+                </View>
+                <HelperText
+                  type="error"
+                  visible={errors.agnecyName}
+                  style={style.errorText}>
+                  {touched.agnecyName && errors.agnecyName}
+                </HelperText>
+                <Text style={style.labels}>Role</Text>
+                <View style={styles.sectionStyle}>
+                  <TextInput
+                    style={styles.inputStyle}
+                    placeholder="Role"
+                    name="role"
+                    onChangeText={handleChange('role')}
+                    onBlur={handleBlur('role')}
+                    value={values.role}
+                  />
+                </View>
+                <HelperText
+                  type="error"
+                  visible={errors.role}
+                  style={style.errorText}>
+                  {touched.role && errors.role}
+                </HelperText>
+                <Text style={style.labels}>Email</Text>
+                <View style={styles.sectionStyle}>
+                  <TextInput
+                    style={styles.inputStyle}
+                    placeholder="Email"
+                    name="email"
+                    onChangeText={handleChange('email')}
+                    onBlur={handleBlur('email')}
+                    value={values.email}
+                  />
+                </View>
+                <HelperText
+                  type="error"
+                  visible={errors.email}
+                  style={style.errorText}>
+                  {touched.email && errors.email}
+                </HelperText>
+                <Text style={style.labels}>Phone Number</Text>
+                <View style={styles.sectionStyle}>
+                  <TextInput
+                    style={styles.inputStyle}
+                    placeholder="Phone Number"
+                    name="phoneNumber"
+                    onChangeText={handleChange('phoneNumber')}
+                    onBlur={handleBlur('phoneNumber')}
+                    value={values.phoneNumber}
+                  />
+                </View>
+                <HelperText
+                  type="error"
+                  visible={errors.phoneNumber}
+                  style={styles.errorText}>
+                  {touched.phoneNumber && errors.phoneNumber}
+                </HelperText>
+                <Text style={style.labels}>Alternative Phone Number</Text>
+                <View style={styles.sectionStyle}>
+                  <TextInput
+                    style={styles.inputStyle}
+                    placeholder="Alter Native Phone Number"
+                    name="alterNativePhoneNum"
+                    onChangeText={handleChange('alterNativePhoneNum')}
+                    onBlur={handleBlur('alterNativePhoneNum')}
+                    value={values.alterNativePhoneNum}
+                  />
+                </View>
+                <HelperText
+                  type="error"
+                  visible={errors.alterNativePhoneNum}
+                  style={styles.errorText}>
+                  {touched.alterNativePhoneNum && errors.alterNativePhoneNum}{' '}
+                </HelperText>
+                <Text style={style.labels}>Address</Text>
+                <View style={styles.SectionStyle}>
+                  <Input
+                    name="address"
+                    onChangeText={handleChange('address')}
+                    onBlur={handleBlur('address')}
+                    value={values.address}
+                    mode="outlined"
+                    multiline
+                    numberOfLines={5}
+                    underlineColor="transparent"
+                    style={styles.addressTextInput}
+                    placeholder="Address"
+                    placeholderTextColor="gray"
+                    theme={{
+                      roundness: 5,
+                      colors: 'black',
+                    }}
+                  />
+                </View>
+                <HelperText
+                  type="error"
+                  visible={errors.address}
+                  style={style.errorText}>
+                  {touched.address && errors.address}
+                </HelperText>
+                <Text style={style.labels}>Upload Image</Text>
+                <View style={styles.uploadImage}>
+                  {imageUrl === '' ? (
                     <TouchableOpacity
-                      style={style.createButton}
-                      onPress={handleSubmit}>
-                      <Text style={styles.createButtonText}>Create Master</Text>
+                      name="image"
+                      onPress={() => {
+                        setLaunchModalOpen(true);
+                      }}
+                      style={styles.eventImage}>
+                      <Icon name="cloud-upload" size={40} color="#0D59A9" />
+                      <Text style={styles.eventImageText}>Upload Image</Text>
                     </TouchableOpacity>
-                  </View>
-                </KeyboardAvoidingView>
-              </View>
+                  ) : (
+                    <View style={styles.alignWidth}>
+                      <TouchableOpacity>
+                        <Image
+                          source={imagePreview}
+                          style={styles.uploadImageStyle}
+                        />
+                      </TouchableOpacity>
+                      <View style={styles.imageView}>
+                        <TouchableOpacity
+                          style={styles.uploadButton}
+                          onPress={() => setLaunchModalOpen(true)}>
+                          <Text style={styles.imageUpload}>Upload Image</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          style={styles.removeButton}
+                          onPress={() => setImageUrl('')}>
+                          <Text style={styles.imageUpload}>Remove Image</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  )}
+                  {imageUrl === '' ? (
+                    <HelperText
+                      type="error"
+                      visible={errors.image}
+                      style={styles.errorText}>
+                      {touched.image && errors.image}
+                    </HelperText>
+                  ) : null}
+                </View>
+                <Text style={style.labels}>Aadhar Card</Text>
+                <View style={styles.SectionStyle}>
+                  <TextInput
+                    name="aadhar"
+                    onChangeText={handleChange('aadhar')}
+                    onBlur={handleBlur('aadhar')}
+                    value={values.aadhar}
+                    underlineColor="transparent"
+                    style={styles.inputStyle}
+                    placeholder="Aadhar Card Number"
+                    maxLength={12}
+                  />
+                </View>
+                <HelperText
+                  type="error"
+                  visible={errors.aadhar}
+                  style={style.errorText}>
+                  {touched.aadhar && errors.aadhar}
+                </HelperText>
+                <Text style={style.labels}>Pan Card</Text>
+                <View style={styles.SectionStyle}>
+                  <TextInput
+                    name="panCard"
+                    onChangeText={handleChange('panCard')}
+                    onBlur={handleBlur('panCard')}
+                    value={values.panCard}
+                    style={styles.inputStyle}
+                    placeholder="Pan Card"
+                    maxLength={10}
+                  />
+                </View>
+                <HelperText
+                  type="error"
+                  visible={errors.panCard}
+                  style={style.errorText}>
+                  {touched.panCard && errors.panCard}
+                </HelperText>
+                <Text style={style.labels}>Tan Card</Text>
+                <View style={styles.SectionStyle}>
+                  <TextInput
+                    name="tanCard"
+                    onChangeText={handleChange('tanCard')}
+                    onBlur={handleBlur('tanCard')}
+                    value={values.tanCard}
+                    style={styles.inputStyle}
+                    placeholder="Pan Card"
+                    maxLength={10}
+                  />
+                </View>
+                <HelperText
+                  type="error"
+                  visible={errors.tanCard}
+                  style={style.errorText}>
+                  {touched.tanCard && errors.tanCard}
+                </HelperText>
+                <Text style={style.labels}>GST Number</Text>
+                <View style={styles.sectionStyle}>
+                  <TextInput
+                    style={styles.inputStyle}
+                    placeholder="GST Number"
+                    name="gstNum"
+                    onChangeText={handleChange('gstNum')}
+                    onBlur={handleBlur('gstNum')}
+                    value={values.gstNum}
+                  />
+                </View>
+                <HelperText
+                  type="error"
+                  visible={errors.gstNum}
+                  style={style.errorText}>
+                  {touched.gstNum && errors.gstNum}
+                </HelperText>
+                <Text style={style.labels}>Seal</Text>
+                <View style={styles.sectionStyle}>
+                  <TextInput
+                    style={styles.inputStyle}
+                    placeholder="Seal"
+                    name="seal"
+                    onChangeText={handleChange('seal')}
+                    onBlur={handleBlur('seal')}
+                    value={values.seal}
+                  />
+                </View>
+                <HelperText
+                  type="error"
+                  visible={errors.seal}
+                  style={style.errorText}>
+                  {touched.seal && errors.seal}
+                </HelperText>
+                <Text style={style.labels}>Job Title</Text>
+                <View style={styles.sectionStyle}>
+                  <TextInput
+                    style={styles.inputStyle}
+                    placeholder="Job Title"
+                    name="jobTitle"
+                    onChangeText={handleChange('jobTitle')}
+                    onBlur={handleBlur('jobTitle')}
+                    value={values.jobTitle}
+                  />
+                </View>
+                <HelperText
+                  type="error"
+                  visible={errors.jobTitle}
+                  style={style.errorText}>
+                  {touched.jobTitle && errors.jobTitle}
+                </HelperText>
+                <Text style={style.labels}>Type of Services</Text>
+                <View style={styles.sectionStyle}>
+                  <TextInput
+                    style={styles.inputStyle}
+                    placeholder="Type of Service"
+                    name="typeOfService"
+                    onChangeText={handleChange('typeOfService')}
+                    onBlur={handleBlur('typeOfService')}
+                    value={values.typeOfService}
+                  />
+                </View>
+                <HelperText
+                  type="error"
+                  visible={errors.typeOfService}
+                  style={styles.errorText}>
+                  {touched.typeOfService && errors.typeOfService}
+                </HelperText>
+                <Text style={style.labels}>Remarks</Text>
+                <View style={styles.SectionStyle}>
+                  <Input
+                    name="remarks"
+                    onChangeText={handleChange('remarks')}
+                    onBlur={handleBlur('remarks')}
+                    value={values.remarks}
+                    mode="outlined"
+                    multiline
+                    numberOfLines={5}
+                    underlineColor="transparent"
+                    style={styles.addressTextInput}
+                    placeholder="Remarks"
+                    placeholderTextColor="gray"
+                    theme={{
+                      roundness: 5,
+                      colors: 'black',
+                    }}
+                  />
+                </View>
+                <HelperText
+                  type="error"
+                  visible={errors.remarks}
+                  style={style.errorText}>
+                  {touched.remarks && errors.remarks}
+                </HelperText>
+                <View style={styles.createSectionStyle}>
+                  <TouchableOpacity
+                    style={style.createButton}
+                    onPress={handleSubmit}>
+                    <Text style={styles.createButtonText}>Create Master</Text>
+                  </TouchableOpacity>
+                </View>
+              </KeyboardAvoidingView>
             </ScrollView>
           </View>
         )}
@@ -440,3 +504,33 @@ function MasterCreate() {
 }
 
 export default MasterCreate;
+
+const style = StyleSheet.create({
+  createButton: {
+    backgroundColor: '#0D59A9',
+    width: '100%',
+    height: 40,
+    borderRadius: 5,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 20,
+  },
+  SectionStyle: {
+    width: '100%',
+    paddingTop: 3,
+  },
+  labels: {
+    fontWeight: '500',
+    fontSize: 15,
+    paddingLeft: 20,
+    color: '#0D59A9',
+  },
+  errorText: {
+    fontSize: 12,
+    color: 'red',
+    paddingLeft: 20,
+    paddingTop: 0,
+    paddingBottom: 5,
+  },
+});
