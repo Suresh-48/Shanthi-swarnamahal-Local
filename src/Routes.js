@@ -77,6 +77,7 @@ import DailyExpensesEdit from './Screens/Expenses/DailyExpenses/DailyExpensesEdi
 import AMCExpensesEdit from './Screens/Expenses/AMCExpenses/AMCExpensesEdit';
 import Master from './Screens/Master/Master';
 import MasterCreate from './Screens/Master/MasterCreate';
+import EditMaster from './Screens/Master/EditMaster';
 
 const Drawer = createDrawerNavigator();
 
@@ -1144,7 +1145,7 @@ function Routes() {
   }, []);
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="drawer_root">
+      <Stack.Navigator initialRouteName="get_started">
         <Stack.Screen
           name="get_started"
           options={{
@@ -1481,6 +1482,18 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={MasterCreate}
+        />
+        <Stack.Screen
+          name="edit_master"
+          options={{
+            title: 'EditMaster',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={EditMaster}
         />
       </Stack.Navigator>
     </NavigationContainer>

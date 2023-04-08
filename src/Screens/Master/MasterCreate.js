@@ -10,7 +10,7 @@ import {
   KeyboardAvoidingView,
   Image,
   Modal,
-  Card,
+  PermissionsAndroid,
   ActivityIndicator,
 } from 'react-native';
 import {TextInput as Input, HelperText} from 'react-native-paper';
@@ -20,15 +20,13 @@ import * as yup from 'yup';
 import {styles} from '../../CascadingStyleSheet/commonStyles';
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
+import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 
-const errorHandlingSchema = yup.object().shape({
-  agnecyName: yup.string().required('Agnecy Name is required'),
-  typeOfService: yup.string().required('Type of Service is required'),
-  phoneNumber: yup.number().required('Phone Number is required'),
-  alterNativePhoneNum: yup
-    .number()
-    .required('Alter Native Phone Number is required'),
-});
+const phoneRegExp =
+  /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
+
+const regexPancard = /([A-Z]){5}([0-9]){4}([A-Z]){1}$/;
+const tanCard = /([A-Z]){4}([0-9]){5}([A-Z]){1}$/;
 
 function MasterCreate({navigation}) {
   const [imageUrl, setImageUrl] = useState();
@@ -36,38 +34,41 @@ function MasterCreate({navigation}) {
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [data, setData] = useState([]);
-  const [view, setView] = useState(false);
   const isFocused = useIsFocused();
 
-  const submit = async (values, {resetForm}) => {
-    console.log('values', values);
-    setIsLoading(true);
-    await Api.post('/api/v1/master/', {
-      agencyName: values.agnecyName,
-      email: values.email,
-      alterNativePhoneNum: values.alterNativePhoneNum,
-      phoneNum: values.phoneNumber,
-      address: values.address,
-      remarks: values.remarks,
-      aadharNum: values.aadhar,
-      panCard: values.panCard,
-      tancardNum: values.tanCard,
-      gst: values.gstNum,
-      seal: values.seal,
-      jobTitle: values.jobTitle,
-      typeOfServices: values.typeOfService,
-      image: imageUrl,
-      role: values.role,
-      imageType: imageType,
-    }).then(res => {
-      console.log('res create', res);
-      resetForm({values: ''});
-      setIsLoading(false);
-      alert('Master Created Successfully');
-      navigation.navigate('master');
-    });
-  };
+  const errorHandlingSchema = yup.object().shape({
+    agnecyName: yup.string().required('Agnecy Name is required'),
+    typeOfService: yup.string().required('Type of Service is required'),
+    phoneNumber: yup
+      .string()
+      .matches(phoneRegExp, 'Phone Number is not valid')
+      .min(10, 'Enter valid Phone Number')
+      .max(10, 'Enter valid Phone Number'),
+    email: yup.string().required('Email is required'),
+    role: yup.string().required('Role is required'),
+    alterNativePhoneNum: yup
+      .string()
+      .matches(phoneRegExp, 'Alternative Number is not valid')
+      .min(10, 'Enter Valid Alternative Number')
+      .max(10, 'Enter Valid Alternative Number')
+      .nullable('Enter Valid Alternative Phone Number'),
+    address: yup.string(),
+    remarks: yup.string(),
+    aadharNum: yup
+      .string()
+      .matches(phoneRegExp, 'Enter Valid Aadhar Number')
+      .nullable(),
+
+    panCard: yup
+      .string()
+      .matches(regexPancard, 'Enter Valid Pan Number')
+      .nullable(),
+    tancardNum: yup.string().matches(tanCard, 'Enter Valid Tan Card Numbers'),
+    gst: yup.string(),
+    seal: yup.string(),
+    jobTitle: yup.string(),
+    image: imageUrl ? null : yup.string().nullable(),
+  });
 
   const openGallery = () => {
     let options = {
@@ -146,6 +147,33 @@ function MasterCreate({navigation}) {
     }
   };
 
+  const submit = async (values, {resetForm}) => {
+    setIsLoading(true);
+    await Api.post('/api/v1/master/', {
+      agencyName: values.agnecyName,
+      email: values.email,
+      alterNativePhoneNum: values.alterNativePhoneNum,
+      phoneNum: values.phoneNumber,
+      address: values.address,
+      remarks: values.remarks,
+      aadharNum: values.aadhar,
+      panCard: values.panCard,
+      tancardNum: values.tanCard,
+      gst: values.gstNum,
+      seal: values.seal,
+      jobTitle: values.jobTitle,
+      typeOfServices: values.typeOfService,
+      image: imageUrl,
+      role: values.role,
+      imageType: imageType,
+    }).then(res => {
+      resetForm({values: ''});
+      setIsLoading(false);
+      alert('Master Created Successfully');
+      navigation.navigate('master');
+    });
+  };
+
   return (
     <View>
       <Formik
@@ -163,10 +191,10 @@ function MasterCreate({navigation}) {
           jobTitle: '',
           seal: '',
           typeOfService: '',
-          image: '',
+          image: imageUrl ? null : '',
           role: '',
         }}
-        validationSchema={errorHandlingSchema}
+         validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
           submit(values, {resetForm});
         }}>
@@ -295,7 +323,7 @@ function MasterCreate({navigation}) {
                   style={style.errorText}>
                   {touched.address && errors.address}
                 </HelperText>
-                <Text style={style.labels}>Upload Image</Text>
+                <Text style={styles.label}>Upload Image</Text>
                 <View style={styles.uploadImage}>
                   {imageUrl === '' ? (
                     <TouchableOpacity
@@ -305,7 +333,9 @@ function MasterCreate({navigation}) {
                       }}
                       style={styles.eventImage}>
                       <Icon name="cloud-upload" size={40} color="#0D59A9" />
-                      <Text style={styles.eventImageText}>Upload Image</Text>
+                      <Text name="image" style={styles.eventImageText}>
+                        Upload Image
+                      </Text>
                     </TouchableOpacity>
                   ) : (
                     <View style={styles.alignWidth}>
@@ -329,15 +359,15 @@ function MasterCreate({navigation}) {
                       </View>
                     </View>
                   )}
-                  {imageUrl === '' ? (
-                    <HelperText
-                      type="error"
-                      visible={errors.image}
-                      style={styles.errorText}>
-                      {touched.image && errors.image}
-                    </HelperText>
-                  ) : null}
                 </View>
+                {imageUrl === '' ? (
+                  <HelperText
+                    type="error"
+                    visible={errors.image}
+                    style={styles.errorText}>
+                    {touched.image && errors.image}
+                  </HelperText>
+                ) : null}
                 <Text style={style.labels}>Aadhar Card</Text>
                 <View style={styles.SectionStyle}>
                   <TextInput
@@ -499,6 +529,51 @@ function MasterCreate({navigation}) {
           </View>
         )}
       </Formik>
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={launchModalOpen}
+        onRequestClose={() => setLaunchModalOpen(false)}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <View style={{alignItems: 'center'}}>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: 'gray',
+                  borderRadius: 10,
+                  margin: 10,
+                }}
+                onPress={() => {
+                  openCamera();
+                  setLaunchModalOpen(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Camera</Text>
+              </TouchableOpacity>
+              <Text style={{fontWeight: 'bold'}}>OR</Text>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#0D59A9',
+                  borderRadius: 10,
+                  margin: 10,
+                }}
+                onPress={() => {
+                  openGallery();
+                  setLaunchModalOpen(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Gallery</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }

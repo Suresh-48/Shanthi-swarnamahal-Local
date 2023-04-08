@@ -26,13 +26,11 @@ import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
 
 function Master({navigation}) {
-  const [imageUrl, setImageUrl] = useState();
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [data, setData] = useState([]);
-  console.log('data', data);
   const isFocused = useIsFocused();
   const [refreshing, setRefreshing] = useState(false);
   const [loadMore, setLoadMore] = useState(false);
@@ -41,7 +39,6 @@ function Master({navigation}) {
   const [searchData, setSearchData] = useState([]);
 
   const getAllMasterData = () => {
-    console.log('second');
     Api.get('/api/v1/master/').then(res => {
       const data = res?.data?.data?.data;
       setData(data);
@@ -53,7 +50,6 @@ function Master({navigation}) {
   };
   useEffect(() => {
     getAllMasterData();
-    console.log('first');
   }, []);
 
   const getLoader = () => {
@@ -106,7 +102,6 @@ function Master({navigation}) {
               <TextInput
                 placeholder="Search Master..."
                 onChangeText={values => {
-                  console.log('values', values);
                   searchFilterFunction(values);
                   setSearchValue(values);
                 }}
@@ -153,12 +148,11 @@ function Master({navigation}) {
                       <Card style={style.technicianCard} elevation={10}>
                         <TouchableOpacity
                           style={styles.technicianCardTouchable}
-                          // onPress={() => {
-                          //   navigation.navigate('aachari_tab_root', {
-                          //     aachariDetails: item?.item,
-                          //   });
-                          // }}
-                        >
+                          onPress={() => {
+                            navigation.navigate('edit_master', {
+                              MasterId: item?.item,
+                            });
+                          }}>
                           <View style={{flexDirection: 'column'}}>
                             <View style={{flexDirection: 'row'}}>
                               <Text style={style.leftText}>Agency Name</Text>
@@ -178,27 +172,18 @@ function Master({navigation}) {
                                 : {item?.item?.phoneNum}
                               </Text>
                             </View>
-
-                            {/* <View style={{flexDirection: 'row'}}>
-                              <Text style={style.leftText}>
-                                Alter Phone Number :
-                              </Text>
-                              <Text numberOfLines={1}>
-                                {item?.item?.alterNativePhoneNum}
-                              </Text>
-                            </View> */}
                             <View style={{flexDirection: 'row'}}>
                               <Text style={style.leftText}>Email</Text>
                               <Text numberOfLines={1}>
                                 : {item?.item?.email}
                               </Text>
                             </View>
-                            <View style={{flexDirection: 'row'}}>
+                            {/* <View style={{flexDirection: 'row'}}>
                               <Text style={style.leftText}>Address</Text>
                               <Text numberOfLines={1}>
                                 : {item?.item?.address}
                               </Text>
-                            </View>
+                            </View> */}
                             {/* <View style={{flexDirection: 'row'}}>
                               <Text style={style.leftText}>Aadhar No :</Text>
                               <Text numberOfLines={1}>
