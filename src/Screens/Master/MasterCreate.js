@@ -43,7 +43,8 @@ function MasterCreate({navigation}) {
       .string()
       .matches(phoneRegExp, 'Phone Number is not valid')
       .min(10, 'Enter valid Phone Number')
-      .max(10, 'Enter valid Phone Number'),
+      .max(10, 'Enter valid Phone Number')
+      .required('Type of Service is required'),
     email: yup.string().required('Email is required'),
     role: yup.string().required('Role is required'),
     alterNativePhoneNum: yup
@@ -149,6 +150,7 @@ function MasterCreate({navigation}) {
 
   const submit = async (values, {resetForm}) => {
     setIsLoading(true);
+    console.log('values', values);
     await Api.post('/api/v1/master/', {
       agencyName: values.agnecyName,
       email: values.email,
@@ -194,7 +196,7 @@ function MasterCreate({navigation}) {
           image: imageUrl ? null : '',
           role: '',
         }}
-         validationSchema={errorHandlingSchema}
+        validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
           submit(values, {resetForm});
         }}>

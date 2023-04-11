@@ -77,7 +77,7 @@ function Master({navigation}) {
 
   const searchFilterFunction = text => {
     const newData = searchData?.filter(item => {
-      const itemData = `${item.agencyName.toUpperCase()} ${item.phoneNum.toUpperCase()} ${item.jobTitle.toUpperCase()}`;
+      const itemData = `${item.agencyName.toUpperCase()} ${item.phoneNum.toUpperCase()} ${item.typeOfServices.toUpperCase()} ${item.email.toUpperCase()} ${item.jobTitle.toUpperCase()}`;
       const textData = text.toUpperCase();
 
       return itemData.indexOf(textData) > -1;
@@ -154,29 +154,29 @@ function Master({navigation}) {
                             });
                           }}>
                           <View style={{flexDirection: 'column'}}>
-                            <View style={{flexDirection: 'row'}}>
+                            <View style={{flexDirection: 'row', padding: 5}}>
                               <Text style={style.leftText}>Agency Name</Text>
+                              <Text style={{paddingRight: 13}}>:</Text>
                               <Text numberOfLines={1}>
-                                : {item?.item?.agencyName}
+                                {item?.item?.agencyName}
                               </Text>
                             </View>
-                            <View style={{flexDirection: 'row'}}>
+                            <View style={{flexDirection: 'row', padding: 5}}>
                               <Text style={style.leftText}>Role</Text>
-                              <Text numberOfLines={1}>
-                                : {item?.item?.role}
-                              </Text>
+                              <Text style={{paddingRight: 13}}>:</Text>
+                              <Text numberOfLines={1}>{item?.item?.role}</Text>
                             </View>
-                            <View style={{flexDirection: 'row'}}>
+                            <View style={{flexDirection: 'row', padding: 5}}>
                               <Text style={style.leftText}>Phone Number</Text>
+                              <Text style={{paddingRight: 13}}>:</Text>
                               <Text numberOfLines={1}>
-                                : {item?.item?.phoneNum}
+                                {item?.item?.phoneNum}
                               </Text>
                             </View>
-                            <View style={{flexDirection: 'row'}}>
+                            <View style={{flexDirection: 'row', padding: 5}}>
                               <Text style={style.leftText}>Email</Text>
-                              <Text numberOfLines={1}>
-                                : {item?.item?.email}
-                              </Text>
+                              <Text style={{paddingRight: 13}}>:</Text>
+                              <Text numberOfLines={1}>{item?.item?.email}</Text>
                             </View>
                             {/* <View style={{flexDirection: 'row'}}>
                               <Text style={style.leftText}>Address</Text>
@@ -216,12 +216,13 @@ function Master({navigation}) {
                                 {item?.item?.jobTitle}
                               </Text>
                             </View> */}
-                            <View style={{flexDirection: 'row'}}>
+                            <View style={{flexDirection: 'row', padding: 5}}>
                               <Text style={style.leftText}>
                                 Type Of Services
                               </Text>
+                              <Text style={{paddingRight: 13}}>:</Text>
                               <Text numberOfLines={1}>
-                                : {item?.item?.typeOfServices}
+                                {item?.item?.typeOfServices}
                               </Text>
                             </View>
                             {/* <View style={{flexDirection: 'row'}}>

@@ -612,7 +612,7 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {(userRole === 'employee' && employeeData?.aachari === 'open') ||
+      {/* {(userRole === 'employee' && employeeData?.aachari === 'open') ||
       (userRole === 'admin' && employeeData?.aachari === 'open') ||
       userRole === 'super_admin' ? (
         <Drawer.Screen
@@ -641,9 +641,9 @@ function DrawerRoot(props) {
           }}
           component={AachariList}
         />
-      ) : null}
+      ) : null} */}
 
-      {(userRole === 'employee' && employeeData?.technician === 'open') ||
+      {/* {(userRole === 'employee' && employeeData?.technician === 'open') ||
       (userRole === 'admin' && employeeData?.technician === 'open') ||
       userRole === 'super_admin' ? (
         <Drawer.Screen
@@ -672,7 +672,7 @@ function DrawerRoot(props) {
           }}
           component={TechniciansList}
         />
-      ) : null}
+      ) : null} */}
 
       {/* {(userRole === 'employee' && employeeData?.jewelMaking === 'open') ||
       (userRole === 'admin' && employeeData?.jewelMaking === 'open') ||
