@@ -39,24 +39,24 @@ export default function HomeScreen({navigation}) {
                 name: 'Employees',
               }
             : null,
-          (userRole === 'employee' && employeeData?.technician === 'open') ||
-          (userRole === 'admin' && employeeData?.technician === 'open') ||
-          userRole === 'super_admin'
-            ? {
-                key: '2',
-                src: require('../../Images/TechnicianImg.png'),
-                name: 'Technicians',
-              }
-            : null,
-          (userRole === 'employee' && employeeData?.aachari === 'open') ||
-          (userRole === 'admin' && employeeData?.aachari === 'open') ||
-          userRole === 'super_admin'
-            ? {
-                key: '3',
-                src: require('../../Images/Aachari.png'),
-                name: 'Aachari',
-              }
-            : null,
+          // (userRole === 'employee' && employeeData?.technician === 'open') ||
+          // (userRole === 'admin' && employeeData?.technician === 'open') ||
+          // userRole === 'super_admin'
+          //   ? {
+          //       key: '2',
+          //       src: require('../../Images/TechnicianImg.png'),
+          //       name: 'Technicians',
+          //     }
+          //   : null,
+          // (userRole === 'employee' && employeeData?.aachari === 'open') ||
+          // (userRole === 'admin' && employeeData?.aachari === 'open') ||
+          // userRole === 'super_admin'
+          //   ? {
+          //       key: '3',
+          //       src: require('../../Images/Aachari.png'),
+          //       name: 'Aachari',
+          //     }
+          //   : null,
           (userRole === 'employee' && employeeData?.inward === 'open') ||
           (userRole === 'admin' && employeeData?.inward === 'open') ||
           userRole === 'super_admin'

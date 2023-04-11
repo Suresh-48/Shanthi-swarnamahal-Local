@@ -32,7 +32,7 @@ import moment from 'moment';
 export default function EmployeeReport() {
   const [data, setData] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
-  const header = ['Name', 'Emp Id', 'Bank Amount', 'Cash Amount'];
+  const header = ['Emp Id', 'Name', 'Bank Amount', 'Cash Amount'];
   const [exceData, setExceData] = useState();
   const [isLoading, setIsLoading] = useState(false);
   const [empData, setEmpData] = useState([]);
@@ -52,8 +52,8 @@ export default function EmployeeReport() {
 
   let employeeData = data?.map((list, index) => {
     return [
-      list?.employeeId?.name ? list?.employeeId?.name : '-',
       list?.employeeId?.empId,
+      list?.employeeId?.name ? list?.employeeId?.name : '-',
       // list?.bankId ? list?.bankId?.accountNumber : '-',
       list?.employeeId?.salaryAmount ? list?.employeeId?.salaryAmount : '-',
       <TouchableOpacity
@@ -235,16 +235,16 @@ export default function EmployeeReport() {
       });
   };
 
-  const searchFilterFunction = text => {
-    // const newData = empData.filter(item => {
-    const newData = data?.filter(item => {
-      const itemData = `${item.name.toUpperCase()}`;
-      const textData = text.toUpperCase();
+  // const searchFilterFunction = text => {
+  //   // const newData = empData.filter(item => {
+  //   const newData = data?.filter(item => {
+  //     const itemData = `${item.name.toUpperCase()}`;
+  //     const textData = text.toUpperCase();
 
-      return itemData.indexOf(textData) > -1;
-    });
-    setData(newData);
-  };
+  //     return itemData.indexOf(textData) > -1;
+  //   });
+  //   setData(newData);
+  // };
 
   const getMonthFirstDate = () => {};
 
@@ -350,7 +350,7 @@ export default function EmployeeReport() {
           <TouchableOpacity style={style.editButton} onPress={() => fileDocs()}>
             <Text style={style.createButtonText}>View Excel</Text>
           </TouchableOpacity>
-          <View style={style.topSec}>
+          {/* <View style={style.topSec}>
             <IconUser name="search" size={18} color={'#0D59A9'} />
             <TextInput
               placeholder="Search Employee..."
@@ -361,7 +361,7 @@ export default function EmployeeReport() {
               value={searchValue}
               style={style.textStyle}
             />
-          </View>
+          </View> */}
           <View
             style={{
               flexDirection: 'row',
