@@ -8,7 +8,9 @@ import {
   TouchableOpacity,
   Text,
   ActivityIndicator,
+  KeyboardAvoidingView,
   TextInput,
+  Modal,
 } from 'react-native';
 import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
 import Api from '../../Api';
@@ -17,15 +19,32 @@ import RNHTMLtoPDF from 'react-native-html-to-pdf';
 import FileViewer from 'react-native-file-viewer';
 import {useIsFocused} from '@react-navigation/native';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
+import XLSX from 'xlsx';
+import RNFetchBlob from 'rn-fetch-blob';
+import {styles} from '../../CascadingStyleSheet/commonStyles';
+import {Formik, Form} from 'formik';
+import * as yup from 'yup';
+import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
+import IconCalendar from 'react-native-vector-icons/FontAwesome';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import moment from 'moment';
 
 export default function EmployeeReport() {
   const [data, setData] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
-  const header = ['S.No', 'Name', 'Acc.No', 'Amount'];
-  const [isLoading, setIsLoading] = useState(true);
+  const header = ['Emp Id', 'Name', 'Bank Amount', 'Cash Amount'];
+  const [exceData, setExceData] = useState();
+  const [isLoading, setIsLoading] = useState(false);
   const [empData, setEmpData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
+  const [open, setOpen] = useState(false);
   const isFocused = useIsFocused();
+  const [cashAmt, setCashAmt] = useState();
+  const [fromDatePicker, setFromDatePicker] = useState(false);
+  const [fromDate, setFromDate] = useState();
+  const [overallToDatePicker, setOverallToDatePicker] = useState(false);
+  const [toDate, setToDate] = useState(new Date());
+  const [reportId, setReportId] = useState();
 
   const noReportContent = [['No Reports To Display...!']];
 
@@ -33,12 +52,25 @@ export default function EmployeeReport() {
 
   let employeeData = data?.map((list, index) => {
     return [
-      index + 1,
-      list?.name ? list?.name : '-',
-      list?.bankId ? list?.bankId?.accountNumber : '-',
-      list?.amount ? list?.amount : '-',
+      list?.employeeId?.empId,
+      list?.employeeId?.name ? list?.employeeId?.name : '-',
+      // list?.bankId ? list?.bankId?.accountNumber : '-',
+      list?.employeeId?.salaryAmount ? list?.employeeId?.salaryAmount : '-',
+      <TouchableOpacity
+        style={style.amount}
+        onPress={() => {
+          setOpen(true);
+          setCashAmt(list?.cashAmount);
+          setReportId(list?.id);
+        }}>
+        <Text style={style.createButtonText}>
+          {list?.cashAmount ? list?.cashAmount : '-'}
+        </Text>
+      </TouchableOpacity>,
     ];
   });
+
+  // list?.amount ? list?.cash : '-',
 
   const tableData = `<html>
   <head>
@@ -106,16 +138,55 @@ export default function EmployeeReport() {
   `;
 
   const fileDocs = async () => {
-    let options = {
-      html: tableData,
-      fileName: 'Employees List',
-      base64: true,
-      fileType: 'xml',
-    };
-
     try {
-      const results = await RNHTMLtoPDF.convert(options);
-      fileVIew(results.filePath);
+      // Create workbook and worksheet
+      const workbook = XLSX.utils.book_new();
+      const worksheet = XLSX.utils.json_to_sheet(exceData);
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
+      // Convert workbook to binary format
+      const excelData = XLSX.write(workbook, {
+        bookType: 'xlsx',
+        type: 'base64',
+      });
+
+      let dirs = RNFetchBlob.fs.dirs;
+      // RNFetchBlob.config({
+      //   // response data will be saved to this path if it has access right.
+      //   path: dirs.DocumentDir + '/path-to-file.anything',
+      //   addAndroidDownloads: {
+      //     useDownloadManager: true, // <-- this is the only thing required
+      //     // Optional, override notification setting (default to true)
+      //     // notification: true,
+      //     // Optional, but recommended since android DownloadManager will fail when
+      //     // the url does not contains a file extension, by default the mime type will be text/plain
+      //     mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      //     description: 'File downloaded by download manager.',
+      //   },
+      // });
+
+      const path = RNFetchBlob.fs.dirs.DocumentDir + '/Employees_Report.xlsx';
+      // Write base64 data to file
+      RNFetchBlob.fs
+        .writeFile(path, excelData, 'base64')
+        .then(res => {
+          fileVIew(path);
+        })
+        .catch(error => console.error(error));
+      // PDF converter
+
+      // let options = {
+      //   html: tableData,
+      //   fileName: 'Employees List',
+      //   base64: true,
+      //   fileType: 'xml',
+      // };
+
+      // try {
+      //   const results = await RNHTMLtoPDF.convert(options);
+      //   fileVIew(results.filePath);
+      // } catch (err) {
+      //   console.error(err);
+      // }
     } catch (err) {
       console.error(err);
     }
@@ -129,10 +200,28 @@ export default function EmployeeReport() {
       },
     }).then(res => {
       const employeeData = res?.data?.userData;
-      setData(employeeData);
-      setEmpData(employeeData);
-      setRefreshing(false);
-      setIsLoading(false);
+      // setData(employeeData);
+      // const filteredItems = employeeData.map(
+      //   ({name, empId, bankId, amount}) => ({
+      //     name,
+      //     empId,
+      //     bankId,
+      //     amount,
+      //   }),
+      // );
+      // let newArray = filteredItems.map(item => {
+      //   return {
+      //     Name: item.name,
+      //     Empoyee_Id: item.empId,
+      //     Bank_Id: item.bankId?.accountNumber,
+      //     Bank_Amount: item.amount,
+      //     Cash_Amount: item.amount,
+      //   };
+      // });
+      // setExceData(newArray);
+      // setEmpData(employeeData);
+      // setRefreshing(false);
+      // setIsLoading(false);
     });
   };
 
@@ -146,34 +235,122 @@ export default function EmployeeReport() {
       });
   };
 
-  const searchFilterFunction = text => {
-    const newData = empData.filter(item => {
-      const itemData = `${item.name.toUpperCase()}`;
-      const textData = text.toUpperCase();
+  // const searchFilterFunction = text => {
+  //   // const newData = empData.filter(item => {
+  //   const newData = data?.filter(item => {
+  //     const itemData = `${item.name.toUpperCase()}`;
+  //     const textData = text.toUpperCase();
 
-      return itemData.indexOf(textData) > -1;
-    });
-    setData(newData);
-  };
+  //     return itemData.indexOf(textData) > -1;
+  //   });
+  //   setData(newData);
+  // };
+
+  const getMonthFirstDate = () => {};
 
   useEffect(() => {
     if (isFocused) {
-      getUserEmployee();
+      // getUserEmployee();
+      var date = new Date();
+      const firstDate = new Date(date.getFullYear(), date.getMonth(), 1);
+      setFromDate(firstDate);
     }
   }, [isFocused]);
 
+  useEffect(() => {
+    genrateSalaryData();
+  }, [fromDate && toDate]);
+
+  const updateCashAmount = (values, {resetForm}) => {
+    Api.patch(`/api/v1/employee/report/update/${reportId}`, {
+      cashAmount: values.cashAmount,
+    }).then(res => {
+      alert('Cash Amount Updated');
+      genrateSalaryData();
+      setOpen(false);
+      resetForm({values: ''});
+    });
+  };
+
+  // From Date
+  const showFromDate = () => {
+    setFromDatePicker(true);
+  };
+
+  const hideFromDatePicker = () => {
+    setFromDatePicker(false);
+  };
+
+  const FromDateConfirm = date => {
+    setFromDate(date);
+    hideFromDatePicker();
+  };
+
+  // To Date
+  const showToDate = () => {
+    setOverallToDatePicker(true);
+  };
+
+  const hideToDate = () => {
+    setOverallToDatePicker(false);
+  };
+
+  const ToDateConfirm = date => {
+    setToDate(date);
+    hideToDate();
+  };
+
+  const genrateSalaryData = () => {
+    Api.post('/api/v1/employee/report/create', {
+      fromDate: fromDate,
+      toDate: toDate,
+    }).then(res => {
+      const data = res?.data?.createData;
+      // const filteredItems = data?.map(({name, empId, bankId, amount}) => ({
+      const filteredItems = data?.map(
+        ({cashAmount, employeeId, bankId, fromDate, toDate}) => ({
+          Empoyee_Name: employeeId?.name,
+          Employee_Id: employeeId?.empId,
+          // Bank_Account_Name: bankId?.accountName,
+          // Bank_Account_Number: bankId?.accountNumber,
+          Salary_Amount: employeeId?.salaryAmount,
+          Cash_Amount: cashAmount,
+          // To_Date: toDate,
+          // IFSC_Code: bankId?.ifscCode,
+          // From_Date: fromDate,
+        }),
+      );
+      setData(data);
+      setEmpData(data);
+      setRefreshing(false);
+      setIsLoading(false);
+      // let newArray = filteredItems.map(item => {
+      //   return {
+      //     Name: item.name,
+      //     Empoyee_Id: item.empId,
+      //     Bank_Id: item.bankId?.accountNumber,
+      //     Bank_Amount: item.amount,
+      //     Cash_Amount: item.amount,
+      //   };
+      // });
+      setExceData(filteredItems);
+    });
+  };
+
+  const validation = yup.object().shape({
+    cashAmount: yup.number().required('Cash Amount is required'),
+  });
+
   return (
-    <View style={styles.contentMain}>
+    <View style={style.contentMain}>
       {isLoading ? (
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
-        <View style={styles.mainSec}>
-          <TouchableOpacity
-            style={styles.editButton}
-            onPress={() => fileDocs()}>
-            <Text style={styles.createButtonText}>View PDF</Text>
+        <View style={style.mainSec}>
+          <TouchableOpacity style={style.editButton} onPress={() => fileDocs()}>
+            <Text style={style.createButtonText}>View Excel</Text>
           </TouchableOpacity>
-          <View style={styles.topSec}>
+          {/* <View style={style.topSec}>
             <IconUser name="search" size={18} color={'#0D59A9'} />
             <TextInput
               placeholder="Search Employee..."
@@ -182,9 +359,91 @@ export default function EmployeeReport() {
                 setSearchValue(values);
               }}
               value={searchValue}
-              style={styles.textStyle}
+              style={style.textStyle}
             />
+          </View> */}
+          <View
+            style={{
+              flexDirection: 'row',
+              width: '100%',
+              justifyContent: 'space-between',
+              paddingBottom: 10,
+            }}>
+            <View style={{width: '48%'}}>
+              <TouchableOpacity
+                style={styles.overallInputStyle}
+                onPress={showFromDate}>
+                <IconCalendar name="calendar" size={18} color="#0D59A9" />
+                <Text
+                  style={
+                    fromDate
+                      ? {paddingLeft: 10, color: 'black', fontSize: 15}
+                      : {paddingLeft: 10, color: 'gray', fontSize: 13}
+                  }>
+                  {` ${
+                    fromDate
+                      ? moment(fromDate).format('DD MMM YYYY')
+                      : 'Select From Date'
+                  }`}
+                </Text>
+                <DateTimePickerModal
+                  isVisible={fromDatePicker}
+                  mode="date"
+                  onConfirm={FromDateConfirm}
+                  onCancel={hideFromDatePicker}
+                  value={fromDate}
+                  maximumDate={new Date()}
+                  // minimumDate={fromDate}
+                />
+              </TouchableOpacity>
+            </View>
+            <View style={{width: '48%'}}>
+              <TouchableOpacity
+                style={
+                  fromDate
+                    ? styles.overallInputStyle
+                    : styles.overallInputStyles
+                }
+                onPress={showToDate}
+                disabled={fromDate ? false : true}>
+                <IconCalendar name="calendar" size={18} color="#0D59A9" />
+                <Text
+                  style={
+                    toDate
+                      ? {paddingLeft: 10, color: 'black', fontSize: 15}
+                      : {paddingLeft: 10, color: 'gray', fontSize: 13}
+                  }>
+                  {` ${
+                    toDate
+                      ? moment(toDate).format('DD MMM YYYY')
+                      : 'Select To Date'
+                  }`}
+                </Text>
+                <DateTimePickerModal
+                  isVisible={overallToDatePicker}
+                  mode="date"
+                  onConfirm={ToDateConfirm}
+                  onCancel={hideToDate}
+                  value={toDate}
+                  maximumDate={new Date()}
+                  minimumDate={fromDate}
+                />
+              </TouchableOpacity>
+            </View>
           </View>
+          <View>
+            {/* <TouchableOpacity
+              style={styles.editButton}
+              onPress={() => genrateSalaryData()}>
+              <Text>Generate Excel</Text>
+            </TouchableOpacity> */}
+            <TouchableOpacity
+              style={style.editButton}
+              onPress={() => genrateSalaryData()}>
+              <Text style={style.createButtonText}>Generate</Text>
+            </TouchableOpacity>
+          </View>
+
           <ScrollView
             keyboardShouldPersistTaps="handled"
             refreshControl={
@@ -231,6 +490,102 @@ export default function EmployeeReport() {
                 />
               </TableWrapper>
             </Table>
+            <Modal animationType="slide" transparent={true} visible={open}>
+              <View style={style.editModal}>
+                <View style={style.modalView}>
+                  <Formik
+                    // validateOnChange={false}
+                    validateOnBlur={false}
+                    initialValues={{
+                      cashAmount: cashAmt,
+                    }}
+                    validationSchema={validation}
+                    onSubmit={(values, {resetForm}) =>
+                      updateCashAmount(values, {resetForm})
+                    }>
+                    {({
+                      handleChange,
+                      handleBlur,
+                      handleSubmit,
+                      values,
+                      errors,
+                      isValid,
+                      setFieldValue,
+                      touched,
+                    }) => (
+                      <ScrollView
+                        keyboardShouldPersistTaps="handled"
+                        showsVerticalScrollIndicator={false}>
+                        <KeyboardAvoidingView enabled>
+                          <Text
+                            style={{
+                              color: '#0D59A9',
+                              fontSize: 18,
+                              fontWeight: 'bold',
+                            }}>
+                            Edit Cash Amount
+                          </Text>
+                          <View style={style.SectionStyle}>
+                            <TextInput
+                              style={styles.inputStyle}
+                              placeholder="Enter Cash Amount"
+                              keyboardType="numeric"
+                              name="cashAmount"
+                              onChangeText={handleChange('cashAmount')}
+                              onBlur={handleBlur('cashAmount')}
+                              value={values.cashAmount}
+                            />
+                            <HelperText
+                              type="error"
+                              visible={errors.cashAmount}
+                              style={styles.errorText}>
+                              {touched.cashAmount && errors.cashAmount}
+                            </HelperText>
+                            <View style={{flexDirection: 'row'}}>
+                              <TouchableOpacity
+                                style={{
+                                  width: 100,
+                                  height: 40,
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  backgroundColor: 'gray',
+                                  borderRadius: 10,
+                                  marginRight: 10,
+                                  marginBottom: 10,
+                                }}
+                                onPress={() => {
+                                  setOpen(false);
+                                }}>
+                                <Text
+                                  style={{color: '#fff', fontWeight: 'bold'}}>
+                                  Cancel
+                                </Text>
+                              </TouchableOpacity>
+                              <TouchableOpacity
+                                style={{
+                                  width: 100,
+                                  height: 40,
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  backgroundColor: '#0D59A9',
+                                  borderRadius: 10,
+                                  marginLeft: 10,
+                                }}
+                                onPress={handleSubmit}>
+                                <Text
+                                  style={{color: '#fff', fontWeight: 'bold'}}>
+                                  Update
+                                </Text>
+                              </TouchableOpacity>
+                            </View>
+                          </View>
+                        </KeyboardAvoidingView>
+                      </ScrollView>
+                    )}
+                  </Formik>
+                </View>
+              </View>
+            </Modal>
           </ScrollView>
         </View>
       )}
@@ -238,7 +593,50 @@ export default function EmployeeReport() {
   );
 }
 
-const styles = StyleSheet.create({
+const style = StyleSheet.create({
+  editModal: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
+  },
+  label: {
+    fontWeight: '500',
+    fontSize: 15,
+    paddingLeft: 0,
+    color: '#0D59A9',
+    marginBottom: 5,
+  },
+  amount: {
+    backgroundColor: '#0D59A9',
+    width: '90%',
+    height: 30,
+    borderRadius: 5,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'flex-end',
+    margin: '5%',
+  },
+  modalView: {
+    width: '90%',
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
   contentMain: {
     flex: 1,
     backgroundColor: '#fff',
@@ -249,6 +647,11 @@ const styles = StyleSheet.create({
     paddingBottom: 0,
     paddingTop: 15,
     flex: 1,
+  },
+  SectionStyle: {
+    width: '100%',
+    paddingTop: 3,
+    paddingBottom: 0,
   },
   editButton: {
     backgroundColor: '#0D59A9',

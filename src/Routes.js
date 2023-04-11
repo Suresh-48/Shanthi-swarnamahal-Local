@@ -40,20 +40,20 @@ import Attendance from './Screens/Attendance/AttendanceList';
 import CreateAttendance from './Screens/Attendance/CreateAttendance';
 import TechnicianAttachment from './Screens/Technician/EditTechnician/TechnicianAttachment';
 import AttendanceReports from './Screens/AttendanceReports';
-import JewelMaking from './Screens/JewelMaking/JewelMaking';
-import JewelMakingsList from './Screens/JewelMaking/JewelMakingsList';
-import General from './Screens/JewelMaking/EditJewelMaking/General';
-import RequestedDesign from './Screens/JewelMaking/EditJewelMaking/RequestedDesign';
-import CompletedDesign from './Screens/JewelMaking/EditJewelMaking/CompletedDesign';
+// import JewelMaking from './Screens/JewelMaking/JewelMaking';
+// import JewelMakingsList from './Screens/JewelMaking/JewelMakingsList';
+// import General from './Screens/JewelMaking/EditJewelMaking/General';
+// import RequestedDesign from './Screens/JewelMaking/EditJewelMaking/RequestedDesign';
+// import CompletedDesign from './Screens/JewelMaking/EditJewelMaking/CompletedDesign';
 import AachariList from './Screens/Aachari/AachariList';
 import CreateAachari from './Screens/Aachari/CreateAachari';
 import AachariGeneral from './Screens/Aachari/EditAachari/AachariGeneral';
 import AachariBankDetails from './Screens/Aachari/EditAachari/AachariBankDetails';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import StatusOpen from './Screens/JewelMaking/JewelStatus/StatusOpen';
-import StatusInprogress from './Screens/JewelMaking/JewelStatus/StatusInprogress';
-import StatusReview from './Screens/JewelMaking/JewelStatus/StatusReview';
-import StatusCompleted from './Screens/JewelMaking/JewelStatus/StatusCompleted';
+// import StatusOpen from './Screens/JewelMaking/JewelStatus/StatusOpen';
+// import StatusInprogress from './Screens/JewelMaking/JewelStatus/StatusInprogress';
+// import StatusReview from './Screens/JewelMaking/JewelStatus/StatusReview';
+// import StatusCompleted from './Screens/JewelMaking/JewelStatus/StatusCompleted';
 import CreateOutwardProduct from './Screens/Outward/CreateOutwardProduct';
 import ProductOutwardList from './Screens/Outward/ProductOutwardList';
 import OutwardProductReport from './Screens/Outward/OutwardProductReport';
@@ -78,6 +78,9 @@ import AMCExpensesEdit from './Screens/Expenses/AMCExpenses/AMCExpensesEdit';
 import UsersCreate from './Screens/Users/UsersCreate';
 import UsersList from './Screens/Users/UsersList';
 import UsersEdit from './Screens/Users/UsersEdit';
+import Master from './Screens/Master/Master';
+import MasterCreate from './Screens/Master/MasterCreate';
+import EditMaster from './Screens/Master/EditMaster';
 
 const Drawer = createDrawerNavigator();
 
@@ -240,7 +243,7 @@ function EditEmployeeTabRoot(props) {
         }}>
         {() => <EmployeeAttachment {...props} />}
       </Tab.Screen>
-      {userRole === 'admin' || userRole === 'employee' ? null : (
+      {/* {userRole === 'admin' || userRole === 'employee' ? null : (
         <Tab.Screen
           name="user_permission"
           options={{
@@ -248,7 +251,7 @@ function EditEmployeeTabRoot(props) {
           }}>
           {() => <UserPermission {...props} />}
         </Tab.Screen>
-      )}
+      )} */}
     </Tab.Navigator>
   );
 }
@@ -612,7 +615,7 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {(userRole === 'employee' && employeeData?.aachari === 'open') ||
+      {/* {(userRole === 'employee' && employeeData?.aachari === 'open') ||
       (userRole === 'admin' && employeeData?.aachari === 'open') ||
       userRole === 'super_admin' ? (
         <Drawer.Screen
@@ -641,9 +644,9 @@ function DrawerRoot(props) {
           }}
           component={AachariList}
         />
-      ) : null}
+      ) : null} */}
 
-      {(userRole === 'employee' && employeeData?.technician === 'open') ||
+      {/* {(userRole === 'employee' && employeeData?.technician === 'open') ||
       (userRole === 'admin' && employeeData?.technician === 'open') ||
       userRole === 'super_admin' ? (
         <Drawer.Screen
@@ -672,9 +675,9 @@ function DrawerRoot(props) {
           }}
           component={TechniciansList}
         />
-      ) : null}
+      ) : null} */}
 
-      {(userRole === 'employee' && employeeData?.jewelMaking === 'open') ||
+      {/* {(userRole === 'employee' && employeeData?.jewelMaking === 'open') ||
       (userRole === 'admin' && employeeData?.jewelMaking === 'open') ||
       userRole === 'super_admin' ? (
         <Drawer.Screen
@@ -703,7 +706,7 @@ function DrawerRoot(props) {
           }}
           component={JewelMakingsList}
         />
-      ) : null}
+      ) : null} */}
 
       {(userRole === 'employee' && employeeData?.attendance === 'open') ||
       (userRole === 'admin' && employeeData?.attendance === 'open') ||
@@ -891,7 +894,7 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {(userRole === 'employee' && employeeData?.outward === 'open') ||
+      {/* {(userRole === 'employee' && employeeData?.outward === 'open') ||
       (userRole === 'admin' && employeeData?.outward === 'open') ||
       userRole === 'super_admin' ? (
         <Drawer.Screen
@@ -919,6 +922,37 @@ function DrawerRoot(props) {
             ),
           }}
           component={OnlinePaymentRecordTab}
+        />
+      ) : null} */}
+
+      {(userRole === 'employee' && employeeData?.outward === 'open') ||
+      (userRole === 'admin' && employeeData?.outward === 'open') ||
+      userRole === 'super_admin' ? (
+        <Drawer.Screen
+          name="master"
+          options={{
+            title: 'Master',
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+            drawerLabel: 'Master',
+            drawerIcon: ({color}) => (
+              <View style={styles.iconWidth}>
+                <IconSettings name="receipt-sharp" size={20} color={color} />
+              </View>
+            ),
+            headerRight: color => (
+              <TouchableOpacity
+                style={{marginRight: 20}}
+                onPress={() => {
+                  props.navigation.navigate('home_screen');
+                }}>
+                <IconSettings name="home" size={23} color={'#fff'} />
+              </TouchableOpacity>
+            ),
+          }}
+          component={Master}
         />
       ) : null}
 
@@ -1102,7 +1136,7 @@ function DrawerRoot(props) {
         }}
         component={HomeScreen}
       />
-      <Drawer.Screen
+      {/* <Drawer.Screen
         name="jewel_makings_list"
         options={{
           title: 'Jewel Makings',
@@ -1127,7 +1161,7 @@ function DrawerRoot(props) {
           ),
         }}
         component={JewelMakingsList}
-      />
+      /> */}
     </Drawer.Navigator>
   ) : null;
 }
@@ -1290,7 +1324,7 @@ function Routes() {
           }}
           component={EditAttendanceTabRoot}
         />
-        <Stack.Screen
+        {/* <Stack.Screen
           name="jewel_making_tab_root"
           options={{
             title: 'Jewel Makings & Repaired',
@@ -1301,7 +1335,7 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={JewelMakingTabRoot}
-        />
+        /> */}
         <Stack.Screen
           name="create_attendance"
           options={{
@@ -1315,7 +1349,7 @@ function Routes() {
           component={CreateAttendance}
         />
 
-        <Stack.Screen
+        {/* <Stack.Screen
           name="jewel_making"
           options={{
             title: 'Jewel Making & Repair',
@@ -1326,7 +1360,7 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={JewelMaking}
-        />
+        /> */}
         <Stack.Screen
           name="create_aachari"
           options={{
@@ -1482,6 +1516,42 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={UsersEdit}
+        />
+        <Stack.Screen
+          name="master"
+          options={{
+            title: 'Master',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={Master}
+        />
+        <Stack.Screen
+          name="master_create"
+          options={{
+            title: 'MasterCreate',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={MasterCreate}
+        />
+        <Stack.Screen
+          name="edit_master"
+          options={{
+            title: 'EditMaster',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={EditMaster}
         />
       </Stack.Navigator>
     </NavigationContainer>
