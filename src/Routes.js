@@ -77,6 +77,7 @@ import DailyExpensesEdit from './Screens/Expenses/DailyExpenses/DailyExpensesEdi
 import AMCExpensesEdit from './Screens/Expenses/AMCExpenses/AMCExpensesEdit';
 import UsersCreate from './Screens/Users/UsersCreate';
 import UsersList from './Screens/Users/UsersList';
+import UsersEdit from './Screens/Users/UsersEdit';
 
 const Drawer = createDrawerNavigator();
 
@@ -766,7 +767,7 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {(userRole === 'employee' && employeeData?.inwardCreate === 'open') ||
+      {/* {(userRole === 'employee' && employeeData?.inwardCreate === 'open') ||
       (userRole === 'admin' && employeeData?.inwardCreate === 'open') ||
       userRole === 'super_admin' ? (
         <Drawer.Screen
@@ -795,7 +796,7 @@ function DrawerRoot(props) {
           }}
           component={CreateInwardProduct}
         />
-      ) : null}
+      ) : null} */}
 
       {(userRole === 'employee' && employeeData?.inward === 'open') ||
       (userRole === 'admin' && employeeData?.inward === 'open') ||
@@ -1469,6 +1470,18 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={UsersCreate}
+        />
+        <Stack.Screen
+          name="users_edit_screen"
+          options={{
+            title: 'Edit User',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={UsersEdit}
         />
       </Stack.Navigator>
     </NavigationContainer>

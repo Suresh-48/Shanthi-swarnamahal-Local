@@ -95,7 +95,7 @@ function UsersCreate() {
   };
 
   const submitForm = values => {
-    Api.post('api/v1/specialUser/permission/create', {
+    Api.post('api/v1/specialUser/permission/details', {
       userId: user.id,
       password: values.password,
       empView: empView,
