@@ -51,10 +51,10 @@ export default function CreateEmployee(props) {
       .string()
       .typeError('Gender is required')
       .required('Gender is required'),
-    role: yup
-      .string()
-      .typeError('Role is required')
-      .required('Role is required'),
+    // role: yup
+    //   .string()
+    //   .typeError('Role is required')
+    //   .required('Role is required'),
     phoneNumber: yup
       .string()
       .required('Phone Number is required')
@@ -69,22 +69,22 @@ export default function CreateEmployee(props) {
       .max(10, 'Enter valid Alternative Number')
       .nullable('Enter valid Alternative Phone Number'),
 
-    password: yup
-      .string()
-      .matches(
-        '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*])',
-        'Password Should Contain Uppercase, Lowercase, Numbers and Special Characters',
-      )
-      .min(8, 'Password Required Minimum 8 Characters')
-      .nullable(),
-    confirmPassword: yup
-      .string()
-      .oneOf([yup.ref('password'), null], 'Passwords must match')
-      .matches(
-        '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*])',
-        'Confirm Password Should Contain Uppercase, Lowercase, Numbers and Special Characters',
-      )
-      .nullable(),
+    // password: yup
+    //   .string()
+    //   .matches(
+    //     '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*])',
+    //     'Password Should Contain Uppercase, Lowercase, Numbers and Special Characters',
+    //   )
+    //   .min(8, 'Password Required Minimum 8 Characters')
+    //   .nullable(),
+    // confirmPassword: yup
+    //   .string()
+    //   .oneOf([yup.ref('password'), null], 'Passwords must match')
+    //   .matches(
+    //     '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*])',
+    //     'Confirm Password Should Contain Uppercase, Lowercase, Numbers and Special Characters',
+    //   )
+    //   .nullable(),
     jobTitle: yup.string().required('Job Title is required'),
     address: yup.string().required('Address is required'),
     aadhar: yup
@@ -98,7 +98,7 @@ export default function CreateEmployee(props) {
     salary: yup
       .number()
       .typeError('Enter Numbers Only')
-      .required('Salary is required'),
+      .required('Cash is required'),
     amount: yup
       .number()
       .typeError('Enter Numbers Only')
@@ -228,19 +228,20 @@ export default function CreateEmployee(props) {
 
   const submit = async (values, {resetForm}) => {
     setOpenCreateModal(true);
+    console.log('values', values);
     if (values.phoneNumber === values.alterNativeNumber) {
       setOpenCreateModal(false);
       setAlertModalOpen(true);
     } else {
       Api.post('api/v1/user/create', {
-        role: values.role,
+        // role: values.role,
         name: values.name,
         email: values.email,
         gender: values.gender,
         phone: values.phoneNumber,
         alterNativeNumber: values.alterNativeNumber,
-        password: values.password,
-        confirmPassword: values.confirmPassword,
+        // password: values.password,
+        // confirmPassword: values.confirmPassword,
         jobTitle: values.jobTitle,
         department: values.department,
         address: values.address,
@@ -258,6 +259,7 @@ export default function CreateEmployee(props) {
       }).then(res => {
         setOpenCreateModal(false);
         const data = res?.data;
+        console.log('res', res);
         if (res?.data?.status == 'Created') {
           resetForm({values: ''});
           alert(
@@ -292,8 +294,8 @@ export default function CreateEmployee(props) {
           gender: 'Male',
           phoneNumber: '',
           alterNativeNumber: '',
-          password: '',
-          confirmPassword: '',
+          // password: '',
+          // confirmPassword: '',
           jobTitle: '',
           department: '',
           address: '',
@@ -307,7 +309,7 @@ export default function CreateEmployee(props) {
           bikeDetails: '',
           remarks: '',
           status: true,
-          role: '',
+          // role: '',
         }}
         validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
@@ -420,7 +422,7 @@ export default function CreateEmployee(props) {
                     {touched.alterNativeNumber && errors.alterNativeNumber}
                   </HelperText>
 
-                  <Text style={styles.label}>Password</Text>
+                  {/* <Text style={styles.label}>Password</Text>
                   <View style={styles.passwordSection}>
                     <TextInput
                       style={styles.passwordText}
@@ -443,9 +445,9 @@ export default function CreateEmployee(props) {
                     visible={errors.password}
                     style={styles.errorText}>
                     {touched.password && errors.password}
-                  </HelperText>
+                  </HelperText> */}
 
-                  <Text style={styles.label}>Confirm Password</Text>
+                  {/* <Text style={styles.label}>Confirm Password</Text>
                   <View style={styles.passwordSection}>
                     <TextInput
                       style={styles.passwordText}
@@ -468,7 +470,7 @@ export default function CreateEmployee(props) {
                     visible={errors.confirmPassword}
                     style={styles.errorText}>
                     {touched.confirmPassword && errors.confirmPassword}
-                  </HelperText>
+                  </HelperText> */}
 
                   <Text style={styles.label}>Job Title</Text>
                   <View style={styles.SectionStyle}>
@@ -612,7 +614,7 @@ export default function CreateEmployee(props) {
                     {touched.panCard && errors.panCard}
                   </HelperText>
 
-                  <Text style={styles.label}>Salary</Text>
+                  <Text style={styles.label}>Cash</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
                       name="salary"
@@ -676,7 +678,7 @@ export default function CreateEmployee(props) {
                     {touched.bikeDetails && errors.bikeDetails}
                   </HelperText>
 
-                  <Text style={styles.label}>Role</Text>
+                  {/* <Text style={styles.label}>Role</Text>
                   <View style={styles.pickerSelectView}>
                     <RNPickerSelect
                       placeholder={{
@@ -705,7 +707,7 @@ export default function CreateEmployee(props) {
                     visible={errors.role}
                     style={styles.errorText}>
                     {touched.role && errors.role}
-                  </HelperText>
+                  </HelperText> */}
 
                   <Text style={styles.label}>Status</Text>
                   <View style={styles.pickerSelectView}>
