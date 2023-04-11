@@ -1,0 +1,289 @@
+import React, {useEffect, useState} from 'react';
+import {
+  StyleSheet,
+  Text,
+  View,
+  TouchableOpacity,
+  Image,
+  TextInput,
+  ActivityIndicator,
+  FlatList,
+  RefreshControl,
+} from 'react-native';
+import IconUser from 'react-native-vector-icons/FontAwesome5';
+import {Card} from 'react-native-paper';
+import Api from '../../Api';
+import {useIsFocused} from '@react-navigation/native';
+
+function UsersList({navigation}) {
+  const [usersData, setUsersData] = useState([]);
+  const [empData, setEmpData] = useState([]);
+  const [searchValue, setSearchValue] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [loadMore, setLoadMore] = useState(false);
+  const [limit, setLimit] = useState(10);
+
+  const isFocused = useIsFocused();
+
+  const searchFilterFunction = text => {
+    const newData = empData.filter(item => {
+      const itemData = `${item.userId.name.toUpperCase()} ${item.userId.phone.toUpperCase()} ${item.userId.empId.toUpperCase()}`;
+      const textData = text.toUpperCase();
+
+      return itemData.indexOf(textData) > -1;
+    });
+    setUsersData(newData);
+  };
+
+  //load more
+  const renderLoader = () => {
+    return (
+      <View style={{alignItems: 'center', marginVertical: 15}}>
+        {usersData?.length < 10
+          ? null
+          : loadMore === true && (
+              <ActivityIndicator size={38} color={'#0D59A9'} />
+            )}
+      </View>
+    );
+  };
+
+  const getLoader = () => {
+    if (!searchValue) {
+      setLimit(limit + 10);
+      setLoadMore(true);
+      setTimeout(() => {
+        setLoadMore(false);
+      }, 2000);
+    }
+  };
+
+  const getUsersData = () => {
+    Api.get('api/v1/specialUser/permission/details').then(res => {
+      const data = res?.data?.getAllDetails;
+      setUsersData(data);
+      setEmpData(data);
+      setIsLoading(false);
+    });
+  };
+
+  useEffect(() => {
+    if (isFocused) {
+      getUsersData();
+    }
+    return () => {
+      setIsLoading(true);
+    };
+  }, [isFocused]);
+  return (
+    <View style={styles.mainView}>
+      <Text></Text>
+      {isLoading ? (
+        <ActivityIndicator size={38} color={'#0D59A9'} />
+      ) : (
+        <View style={styles.bottomStyle}>
+          <View style={styles.topMain}>
+            <View style={styles.editSectionStyle}>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('users_create_screen')}
+                style={styles.editButton}>
+                <Text style={styles.createButtonText}>Create</Text>
+              </TouchableOpacity>
+            </View>
+            <View style={styles.topSec}>
+              <IconUser name="search" size={18} color={'#0D59A9'} />
+              <TextInput
+                placeholder="Search Users..."
+                onChangeText={values => {
+                  searchFilterFunction(values);
+                  setSearchValue(values);
+                }}
+                value={searchValue}
+                style={styles.textStyle}
+              />
+            </View>
+          </View>
+
+          <View style={styles.containerView}>
+            {usersData?.length > 0 ? (
+              <FlatList
+                data={usersData.slice(0, limit)}
+                keyExtractor={(item, index) => {
+                  index.toString();
+                }}
+                refreshControl={
+                  <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={() => {
+                      setRefreshing(true);
+                      getUsersData();
+                    }}
+                  />
+                }
+                renderItem={item => {
+                  return (
+                    <View style={styles.cardContent}>
+                      <Card style={styles.technicianCard} elevation={10}>
+                        <TouchableOpacity
+                          style={styles.technicianCardTouchable}
+                          onPress={() => {
+                            navigation.navigate('users_edit_screen', {
+                              usersDetails: item?.item,
+                            });
+                          }}>
+                          <View style={styles.imageStyle}>
+                            <Image
+                              style={styles.cardImage}
+                              source={
+                                item?.item?.userId?.imageUrl
+                                  ? {uri: item?.item?.userId?.imageUrl}
+                                  : require('../../Images/NoImg.png')
+                              }
+                            />
+                          </View>
+                          <View style={styles.cardRight}>
+                            <Text
+                              style={styles.technicianDetails}
+                              numberOfLines={1}>
+                              {item?.item?.userId?.name}
+                            </Text>
+                            <Text
+                              style={styles.technicianDetails}
+                              numberOfLines={1}>
+                              {item?.item?.userId?.empId}
+                            </Text>
+                            <Text
+                              style={styles.technicianDetails}
+                              numberOfLines={1}>
+                              {item?.item?.userId?.phone}
+                            </Text>
+                            <Text
+                              style={styles.technicianDetails}
+                              numberOfLines={1}>
+                              {item?.item?.role}
+                            </Text>
+                          </View>
+                        </TouchableOpacity>
+                      </Card>
+                    </View>
+                  );
+                }}
+                ListFooterComponent={renderLoader}
+                onEndReached={getLoader}
+                onEndReachedThreshold={1}
+              />
+            ) : (
+              <View style={styles.noContentView}>
+                <Text style={styles.noCOntentText}>
+                  Users Yet To Be Created...!
+                </Text>
+              </View>
+            )}
+          </View>
+        </View>
+      )}
+    </View>
+  );
+}
+
+export default UsersList;
+
+const styles = StyleSheet.create({
+  mainView: {
+    flex: 1,
+    justifyContent: 'center',
+    backgroundColor: '#fff',
+  },
+  bottomStyle: {flex: 1},
+  editSectionStyle: {
+    width: '100%',
+    borderRadius: 5,
+  },
+  containerView: {height: '88%', flex: 1, paddingTop: 15},
+  editButton: {
+    backgroundColor: '#0D59A9',
+    width: 150,
+    height: 40,
+    borderRadius: 5,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'flex-end',
+  },
+  createButtonText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 15,
+  },
+  technicianCard: {
+    width: '90%',
+    height: 130,
+    borderRadius: 10,
+    margin: 5,
+    marginLeft: 0,
+    marginRight: 0,
+  },
+  cardContent: {
+    width: '100%',
+    alignItems: 'center',
+  },
+  technicianCardTouchable: {flex: 1, flexDirection: 'row', borderRadius: 10},
+  cardImage: {
+    width: '97%',
+    height: '97%',
+    borderRadius: 10,
+  },
+  cardRight: {
+    paddingLeft: 25,
+    width: '60%',
+    overflow: 'hidden',
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  technicianDetails: {
+    paddingTop: 5,
+    paddingBottom: 5,
+    width: '100%',
+    fontSize: 15,
+    color: 'black',
+  },
+  imageStyle: {
+    width: '40%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+  },
+  textStyle: {
+    width: '90%',
+    paddingLeft: 15,
+  },
+  topMain: {
+    padding: 20,
+    paddingTop: 15,
+    height: 120,
+    alignItems: 'center',
+    alignSelf: 'center',
+    width: '100%',
+  },
+  topSec: {
+    backgroundColor: 'white',
+    width: '100%',
+    height: 45,
+    borderRadius: 5,
+    elevation: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: 15,
+    margin: 15,
+  },
+  noCOntentText: {fontSize: 16},
+  noContentView: {
+    height: 500,
+    width: '100%',
+    alignItems: 'center',
+    alignSelf: 'center',
+    justifyContent: 'center',
+  },
+});

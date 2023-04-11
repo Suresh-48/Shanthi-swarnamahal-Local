@@ -75,6 +75,9 @@ import AMCExpensesBill from './Screens/Expenses/AMCExpenses/AMCExpensesBill';
 import AMCExpensesList from './Screens/Expenses/AMCExpenses/AMCExpensesList';
 import DailyExpensesEdit from './Screens/Expenses/DailyExpenses/DailyExpensesEdit';
 import AMCExpensesEdit from './Screens/Expenses/AMCExpenses/AMCExpensesEdit';
+import UsersCreate from './Screens/Users/UsersCreate';
+import UsersList from './Screens/Users/UsersList';
+import UsersEdit from './Screens/Users/UsersEdit';
 import Master from './Screens/Master/Master';
 import MasterCreate from './Screens/Master/MasterCreate';
 import EditMaster from './Screens/Master/EditMaster';
@@ -767,7 +770,7 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {(userRole === 'employee' && employeeData?.inwardCreate === 'open') ||
+      {/* {(userRole === 'employee' && employeeData?.inwardCreate === 'open') ||
       (userRole === 'admin' && employeeData?.inwardCreate === 'open') ||
       userRole === 'super_admin' ? (
         <Drawer.Screen
@@ -796,7 +799,7 @@ function DrawerRoot(props) {
           }}
           component={CreateInwardProduct}
         />
-      ) : null}
+      ) : null} */}
 
       {(userRole === 'employee' && employeeData?.inward === 'open') ||
       (userRole === 'admin' && employeeData?.inward === 'open') ||
@@ -950,6 +953,37 @@ function DrawerRoot(props) {
             ),
           }}
           component={Master}
+        />
+      ) : null}
+
+      {(userRole === 'employee' && employeeData?.outward === 'open') ||
+      (userRole === 'admin' && employeeData?.outward === 'open') ||
+      userRole === 'super_admin' ? (
+        <Drawer.Screen
+          name="users_list"
+          options={{
+            title: 'Users',
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+            drawerLabel: 'Users',
+            drawerIcon: ({color}) => (
+              <View style={styles.iconWidth}>
+                <IconSettings name="receipt-sharp" size={20} color={color} />
+              </View>
+            ),
+            headerRight: color => (
+              <TouchableOpacity
+                style={{marginRight: 20}}
+                onPress={() => {
+                  props.navigation.navigate('home_screen');
+                }}>
+                <IconSettings name="home" size={23} color={'#fff'} />
+              </TouchableOpacity>
+            ),
+          }}
+          component={UsersList}
         />
       ) : null}
 
@@ -1458,6 +1492,30 @@ function Routes() {
             headerTintColor: '#fff',
           }}
           component={AMCExpensesEdit}
+        />
+        <Stack.Screen
+          name="users_create_screen"
+          options={{
+            title: 'Create User',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={UsersCreate}
+        />
+        <Stack.Screen
+          name="users_edit_screen"
+          options={{
+            title: 'Edit User',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={UsersEdit}
         />
         <Stack.Screen
           name="master"
