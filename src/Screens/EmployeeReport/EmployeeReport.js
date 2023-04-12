@@ -26,13 +26,59 @@ import {Formik, Form} from 'formik';
 import * as yup from 'yup';
 import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
+import ArrowIcon from 'react-native-vector-icons/AntDesign';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 
 export default function EmployeeReport() {
   const [data, setData] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
-  const header = ['Emp Id', 'Name', 'Bank Amount', 'Cash Amount'];
+  const header = [
+    <View style={{flexDirection: 'row', justifyContent: 'center'}}>
+      <Text style={{color: '#fff', textAlign: 'center'}}>
+        Emp Id
+        <ArrowIcon
+          name="arrowup"
+          size={16}
+          color={'#fff'}
+          onPress={() => filteEmpIdOrder()}
+        />
+      </Text>
+    </View>,
+    <View style={{flexDirection: 'row', justifyContent: 'center'}}>
+      <Text style={{color: '#fff', textAlign: 'center'}}>
+        Name
+        <ArrowIcon
+          name="arrowup"
+          size={16}
+          color={'#fff'}
+          onPress={() => filterAlphaOrder()}
+        />
+      </Text>
+    </View>,
+    <View style={{flexDirection: 'row', justifyContent: 'center'}}>
+      <Text style={{color: '#fff', textAlign: 'center'}}>
+        Bank Amount
+        <ArrowIcon
+          name="arrowup"
+          size={16}
+          color={'#fff'}
+          onPress={() => filteBankAmountOrder()}
+        />
+      </Text>
+    </View>,
+    <View style={{flexDirection: 'row', justifyContent: 'center'}}>
+      <Text style={{color: '#fff', textAlign: 'center'}}>
+        Cash Amount
+        <ArrowIcon
+          name="arrowup"
+          size={16}
+          color={'#fff'}
+          onPress={() => cashAmountOrder()}
+        />
+      </Text>
+    </View>,
+  ];
   const [exceData, setExceData] = useState();
   const [isLoading, setIsLoading] = useState(false);
   const [empData, setEmpData] = useState([]);
@@ -50,21 +96,52 @@ export default function EmployeeReport() {
 
   const role = SUPER_ADMIN;
 
-  let employeeData = data?.map((list, index) => {
+  const filterAlphaOrder = () => {
+    console.log('exceData', exceData);
+    const data = exceData?.sort((a, b) =>
+      a.Empoyee_Name.localeCompare(b.Empoyee_Name),
+    );
+    console.log('data', data);
+    setData(data);
+    // setEmpData(data);
+    setExceData(data);
+  };
+
+  const filteBankAmountOrder = () => {
+    console.log('exceData', exceData);
+    const data = exceData?.sort((a, b) => a.Salary_Amount - b.Salary_Amount);
+    setData(data);
+    setExceData(data);
+  };
+
+  const filteEmpIdOrder = () => {
+    const data = exceData?.sort();
+    console.log('data ff', data);
+    setData(data);
+    setExceData(data);
+  };
+
+  const cashAmountOrder = () => {
+    console.log('exceData', exceData);
+    const data = exceData?.sort((a, b) => a.Cash_Amount - b.Cash_Amount);
+    setData(data);
+    setExceData(data);
+  };
+  let employeeData = exceData?.map((list, index) => {
     return [
-      list?.employeeId?.empId,
-      list?.employeeId?.name ? list?.employeeId?.name : '-',
+      list?.Employee_Id,
+      list?.Empoyee_Name ? list?.Empoyee_Name : '-',
       // list?.bankId ? list?.bankId?.accountNumber : '-',
-      list?.employeeId?.salaryAmount ? list?.employeeId?.salaryAmount : '-',
+      list?.Salary_Amount ? list?.Salary_Amount : '-',
       <TouchableOpacity
         style={style.amount}
         onPress={() => {
           setOpen(true);
-          setCashAmt(list?.cashAmount);
+          setCashAmt(list?.Cash_Amount);
           setReportId(list?.id);
         }}>
         <Text style={style.createButtonText}>
-          {list?.cashAmount ? list?.cashAmount : '-'}
+          {list?.Cash_Amount ? list?.Cash_Amount : '-'}
         </Text>
       </TouchableOpacity>,
     ];
@@ -334,6 +411,7 @@ export default function EmployeeReport() {
       //   };
       // });
       setExceData(filteredItems);
+      console.log('filteredItems', filteredItems);
     });
   };
 
@@ -586,6 +664,7 @@ export default function EmployeeReport() {
                 </View>
               </View>
             </Modal>
+            <View></View>
           </ScrollView>
         </View>
       )}

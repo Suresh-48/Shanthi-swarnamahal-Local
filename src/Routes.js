@@ -11,6 +11,8 @@ import IconTech from 'react-native-vector-icons/MaterialIcons';
 import IconSettings from 'react-native-vector-icons/Ionicons';
 import Document from 'react-native-vector-icons/FontAwesome';
 import NoteBook from 'react-native-vector-icons/MaterialCommunityIcons';
+import IconUsers from 'react-native-vector-icons/FontAwesome';
+import MasterIcon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 //COMPONENTS
 import Login from './Screens/Login/Login';
@@ -939,7 +941,7 @@ function DrawerRoot(props) {
             drawerLabel: 'Master',
             drawerIcon: ({color}) => (
               <View style={styles.iconWidth}>
-                <IconSettings name="receipt-sharp" size={20} color={color} />
+                <MasterIcon name="mastodon" size={25} color={color} />
               </View>
             ),
             headerRight: color => (
@@ -970,7 +972,7 @@ function DrawerRoot(props) {
             drawerLabel: 'Users',
             drawerIcon: ({color}) => (
               <View style={styles.iconWidth}>
-                <IconSettings name="receipt-sharp" size={20} color={color} />
+                <IconUsers name="users" size={20} color={color} />
               </View>
             ),
             headerRight: color => (
