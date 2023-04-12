@@ -131,7 +131,11 @@ function UsersCreate() {
       outwardEdit: outwardEdit,
       outwardDelete: outwardDelete,
     }).then(res => {
-      alert('Created Successfully');
+      if (res?.status === 200) {
+        alert('Created Successfully');
+      } else {
+        alert('User already exist');
+      }
     });
   };
 
@@ -174,9 +178,7 @@ function UsersCreate() {
                     setUser(item);
                     setOpenModal(false);
                   }}>
-                  <Text style={{paddingLeft: 20, color: 'black'}}>
-                    {item.name}
-                  </Text>
+                  <Text style={{color: 'black'}}>{item.name}</Text>
                 </Pressable>
               </View>
             </View>

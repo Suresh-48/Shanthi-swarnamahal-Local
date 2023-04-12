@@ -65,6 +65,7 @@ function UsersList({navigation}) {
       setUsersData(data);
       setEmpData(data);
       setIsLoading(false);
+      setRefreshing(false);
     });
   };
 
