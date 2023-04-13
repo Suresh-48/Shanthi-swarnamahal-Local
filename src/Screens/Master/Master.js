@@ -92,30 +92,29 @@ function Master({navigation}) {
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
         <View style={style.mainSec}>
+          <View style={styles.topMain}>
+            <View style={styles.editSectionStyle}>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('master_create')}
+                style={styles.editButton}>
+                <Text style={styles.createButtonText}>Create</Text>
+              </TouchableOpacity>
+            </View>
+            <View style={styles.topSec}>
+              <IconUser name="search" size={18} color={'#0D59A9'} />
+              <TextInput
+                placeholder="Search Master..."
+                onChangeText={values => {
+                  searchFilterFunction(values);
+                  setSearchValue(values);
+                }}
+                value={searchValue}
+                style={style.textStyle}
+              />
+            </View>
+          </View>
           <ScrollView keyboardShouldPersistTaps="handled">
             <KeyboardAvoidingView enabled>
-              <View style={styles.topMain}>
-                <View style={styles.editSectionStyle}>
-                  <TouchableOpacity
-                    onPress={() => navigation.navigate('master_create')}
-                    style={styles.editButton}>
-                    <Text style={styles.createButtonText}>Create</Text>
-                  </TouchableOpacity>
-                </View>
-                <View style={styles.topSec}>
-                  <IconUser name="search" size={18} color={'#0D59A9'} />
-                  <TextInput
-                    placeholder="Search Master..."
-                    onChangeText={values => {
-                      searchFilterFunction(values);
-                      setSearchValue(values);
-                    }}
-                    // value={searchValue}
-                    style={styles.textStyle}
-                  />
-                </View>
-              </View>
-
               <View style={styles.containerView}>
                 {/* {data?.length > 0 ? (
               data.map((list, index) => (
@@ -493,5 +492,21 @@ const style = StyleSheet.create({
   leftText: {
     fontWeight: 'bold',
     width: '46%',
+  },
+  textStyle: {
+    width: '90%',
+    paddingLeft: 15,
+    backgroundColor: '#fff',
+  },
+  topSec: {
+    backgroundColor: '#f4f4f4',
+    width: '100%',
+    height: 45,
+    borderRadius: 5,
+    elevation: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: 15,
+    margin: 15,
   },
 });
