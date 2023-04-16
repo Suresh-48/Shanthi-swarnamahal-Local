@@ -39,6 +39,7 @@ function Master({navigation}) {
   const [searchData, setSearchData] = useState([]);
 
   const getAllMasterData = () => {
+    setIsLoading(true);
     Api.get('/api/v1/master/').then(res => {
       const data = res?.data?.data?.data;
       setData(data);
@@ -86,33 +87,37 @@ function Master({navigation}) {
   };
 
   return (
-    <View>
-      <ScrollView keyboardShouldPersistTaps="handled">
-        <KeyboardAvoidingView enabled>
-          <View style={styles.topMain}>
-            <View style={styles.editSectionStyle}>
-              <TouchableOpacity
-                onPress={() => navigation.navigate('master_create')}
-                style={styles.editButton}>
-                <Text style={styles.createButtonText}>Create</Text>
-              </TouchableOpacity>
-            </View>
-            <View style={styles.topSec}>
-              <IconUser name="search" size={18} color={'#0D59A9'} />
-              <TextInput
-                placeholder="Search Master..."
-                onChangeText={values => {
-                  searchFilterFunction(values);
-                  setSearchValue(values);
-                }}
-                // value={searchValue}
-                style={styles.textStyle}
-              />
-            </View>
-          </View>
+    <View style={style.contentMain}>
+      {isLoading ? (
+        <ActivityIndicator size={38} color={'#0D59A9'} />
+      ) : (
+        <View style={style.mainSec}>
+          <ScrollView keyboardShouldPersistTaps="handled">
+            <KeyboardAvoidingView enabled>
+              <View style={styles.topMain}>
+                <View style={styles.editSectionStyle}>
+                  <TouchableOpacity
+                    onPress={() => navigation.navigate('master_create')}
+                    style={styles.editButton}>
+                    <Text style={styles.createButtonText}>Create</Text>
+                  </TouchableOpacity>
+                </View>
+                <View style={styles.topSec}>
+                  <IconUser name="search" size={18} color={'#0D59A9'} />
+                  <TextInput
+                    placeholder="Search Master..."
+                    onChangeText={values => {
+                      searchFilterFunction(values);
+                      setSearchValue(values);
+                    }}
+                    // value={searchValue}
+                    style={styles.textStyle}
+                  />
+                </View>
+              </View>
 
-          <View style={styles.containerView}>
-            {/* {data?.length > 0 ? (
+              <View style={styles.containerView}>
+                {/* {data?.length > 0 ? (
               data.map((list, index) => (
                 <View style={styles.cardContent}>
                   <Card>
@@ -127,113 +132,126 @@ function Master({navigation}) {
                 </Text>
               </View>
             )} */}
-            {data?.length > 0 ? (
-              <FlatList
-                data={data?.slice(0, limit)}
-                keyExtractor={(item, index) => {
-                  index.toString();
-                }}
-                refreshControl={
-                  <RefreshControl
-                    refreshing={refreshing}
-                    onRefresh={() => {
-                      setRefreshing(true);
-                      getAllMasterData();
+                {data?.length > 0 ? (
+                  <FlatList
+                    data={data?.slice(0, limit)}
+                    keyExtractor={(item, index) => {
+                      index.toString();
                     }}
-                  />
-                }
-                renderItem={item => {
-                  return (
-                    <View style={styles.cardContent}>
-                      <Card style={style.technicianCard} elevation={10}>
-                        <TouchableOpacity
-                          style={styles.technicianCardTouchable}
-                          onPress={() => {
-                            navigation.navigate('edit_master', {
-                              MasterId: item?.item,
-                            });
-                          }}>
-                          <View style={{flexDirection: 'column'}}>
-                            <View style={{flexDirection: 'row', padding: 5}}>
-                              <Text style={style.leftText}>Agency Name</Text>
-                              <Text style={{paddingRight: 13}}>:</Text>
-                              <Text numberOfLines={1}>
-                                {item?.item?.agencyName}
-                              </Text>
-                            </View>
-                            <View style={{flexDirection: 'row', padding: 5}}>
-                              <Text style={style.leftText}>Role</Text>
-                              <Text style={{paddingRight: 13}}>:</Text>
-                              <Text numberOfLines={1}>{item?.item?.role}</Text>
-                            </View>
-                            <View style={{flexDirection: 'row', padding: 5}}>
-                              <Text style={style.leftText}>Phone Number</Text>
-                              <Text style={{paddingRight: 13}}>:</Text>
-                              <Text numberOfLines={1}>
-                                {item?.item?.phoneNum}
-                              </Text>
-                            </View>
-                            <View style={{flexDirection: 'row', padding: 5}}>
-                              <Text style={style.leftText}>Email</Text>
-                              <Text style={{paddingRight: 13}}>:</Text>
-                              <Text numberOfLines={1}>{item?.item?.email}</Text>
-                            </View>
-                            {/* <View style={{flexDirection: 'row'}}>
+                    refreshControl={
+                      <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={() => {
+                          setRefreshing(true);
+                          getAllMasterData();
+                        }}
+                      />
+                    }
+                    renderItem={item => {
+                      return (
+                        <View style={styles.cardContent}>
+                          <Card style={style.technicianCard} elevation={10}>
+                            <TouchableOpacity
+                              style={styles.technicianCardTouchable}
+                              onPress={() => {
+                                navigation.navigate('edit_master', {
+                                  MasterId: item?.item,
+                                });
+                              }}>
+                              <View style={{flexDirection: 'column'}}>
+                                <View
+                                  style={{flexDirection: 'row', padding: 5}}>
+                                  <Text style={style.leftText}>
+                                    Agency Name
+                                  </Text>
+                                  <Text style={{paddingRight: 13}}>:</Text>
+                                  <Text numberOfLines={1}>
+                                    {item?.item?.agencyName}
+                                  </Text>
+                                </View>
+                                <View
+                                  style={{flexDirection: 'row', padding: 5}}>
+                                  <Text style={style.leftText}>Role</Text>
+                                  <Text style={{paddingRight: 13}}>:</Text>
+                                  <Text numberOfLines={1}>
+                                    {item?.item?.role}
+                                  </Text>
+                                </View>
+                                <View
+                                  style={{flexDirection: 'row', padding: 5}}>
+                                  <Text style={style.leftText}>
+                                    Phone Number
+                                  </Text>
+                                  <Text style={{paddingRight: 13}}>:</Text>
+                                  <Text numberOfLines={1}>
+                                    {item?.item?.phoneNum}
+                                  </Text>
+                                </View>
+                                <View
+                                  style={{flexDirection: 'row', padding: 5}}>
+                                  <Text style={style.leftText}>Email</Text>
+                                  <Text style={{paddingRight: 13}}>:</Text>
+                                  <Text numberOfLines={1}>
+                                    {item?.item?.email}
+                                  </Text>
+                                </View>
+                                {/* <View style={{flexDirection: 'row'}}>
                               <Text style={style.leftText}>Address</Text>
                               <Text numberOfLines={1}>
                                 : {item?.item?.address}
                               </Text>
                             </View> */}
-                            {/* <View style={{flexDirection: 'row'}}>
+                                {/* <View style={{flexDirection: 'row'}}>
                               <Text style={style.leftText}>Aadhar No :</Text>
                               <Text numberOfLines={1}>
                                 {item?.item?.aadharNum}
                               </Text>
                             </View> */}
-                            {/* <View style={{flexDirection: 'row'}}>
+                                {/* <View style={{flexDirection: 'row'}}>
                               <Text style={style.leftText}>PAN Card :</Text>
                               <Text numberOfLines={1}>
                                 {item?.item?.panCard}
                               </Text>
                             </View> */}
-                            {/* <View style={{flexDirection: 'row'}}>
+                                {/* <View style={{flexDirection: 'row'}}>
                               <Text style={style.leftText}>TAN No :</Text>
                               <Text numberOfLines={1}>
                                 {item?.item?.tancardNum}
                               </Text>
                             </View> */}
-                            {/* <View style={{flexDirection: 'row'}}>
+                                {/* <View style={{flexDirection: 'row'}}>
                               <Text style={style.leftText}>GST No :</Text>
                               <Text numberOfLines={1}>{item?.item?.gst}</Text>
                             </View> */}
-                            {/* <View style={{flexDirection: 'row'}}>
+                                {/* <View style={{flexDirection: 'row'}}>
                               <Text style={style.leftText}>Seal :</Text>
                               <Text numberOfLines={1}>{item?.item?.seal}</Text>
                             </View> */}
-                            {/* <View style={{flexDirection: 'row'}}>
+                                {/* <View style={{flexDirection: 'row'}}>
                               <Text style={style.leftText}>Job Title :</Text>
                               <Text numberOfLines={1}>
                                 {item?.item?.jobTitle}
                               </Text>
                             </View> */}
-                            <View style={{flexDirection: 'row', padding: 5}}>
-                              <Text style={style.leftText}>
-                                Type Of Services
-                              </Text>
-                              <Text style={{paddingRight: 13}}>:</Text>
-                              <Text numberOfLines={1}>
-                                {item?.item?.typeOfServices}
-                              </Text>
-                            </View>
-                            {/* <View style={{flexDirection: 'row'}}>
+                                <View
+                                  style={{flexDirection: 'row', padding: 5}}>
+                                  <Text style={style.leftText}>
+                                    Type Of Services
+                                  </Text>
+                                  <Text style={{paddingRight: 13}}>:</Text>
+                                  <Text numberOfLines={1}>
+                                    {item?.item?.typeOfServices}
+                                  </Text>
+                                </View>
+                                {/* <View style={{flexDirection: 'row'}}>
                               <Text style={style.leftText}>Remarks :</Text>
                               <Text numberOfLines={1}>
                                 {item?.item?.remarks}
                               </Text>
                             </View> */}
-                          </View>
+                              </View>
 
-                          {/* <View>
+                              {/* <View>
                             <Text style={styles.cardLeftText}>Agency Name</Text>
                             <Text style={styles.cardLeftText}>Role</Text>
                             {console.log('item', item)}
@@ -340,71 +358,77 @@ function Master({navigation}) {
                               {item?.remarks}
                             </Text>
                           </View> */}
-                        </TouchableOpacity>
-                      </Card>
-                    </View>
-                  );
-                }}
-                ListFooterComponent={renderLoader}
-                onEndReached={getLoader}
-                onEndReachedThreshold={0.5}
-              />
-            ) : (
-              <View style={styles.noContentView}>
-                <Text style={styles.noContentText}>
-                  Master Yet To Be Created...!
-                </Text>
+                            </TouchableOpacity>
+                          </Card>
+                        </View>
+                      );
+                    }}
+                    ListFooterComponent={renderLoader}
+                    onEndReached={getLoader}
+                    onEndReachedThreshold={0.5}
+                  />
+                ) : (
+                  <View style={styles.noContentView}>
+                    <Text style={styles.noContentText}>
+                      Master Yet To Be Created...!
+                    </Text>
+                  </View>
+                )}
               </View>
-            )}
-          </View>
-        </KeyboardAvoidingView>
-      </ScrollView>
+            </KeyboardAvoidingView>
+          </ScrollView>
 
-      <Modal
-        animationType="slide"
-        transparent={true}
-        visible={launchModalOpen}
-        onRequestClose={() => setLaunchModalOpen(false)}>
-        <View style={styles.imageModalView}>
-          <View style={styles.imgModalView}>
-            <View style={{alignItems: 'center'}}>
-              <TouchableOpacity
-                style={{
-                  width: 80,
-                  height: 40,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: 'gray',
-                  borderRadius: 10,
-                  margin: 10,
-                }}
-                onPress={() => {
-                  openCamera();
-                  setLaunchModalOpen(false);
-                }}>
-                <Text style={{color: '#fff', fontWeight: 'bold'}}>Camera</Text>
-              </TouchableOpacity>
-              <Text style={{fontWeight: 'bold'}}>OR</Text>
-              <TouchableOpacity
-                style={{
-                  width: 80,
-                  height: 40,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: '#0D59A9',
-                  borderRadius: 10,
-                  margin: 10,
-                }}
-                onPress={() => {
-                  openGallery();
-                  setLaunchModalOpen(false);
-                }}>
-                <Text style={{color: '#fff', fontWeight: 'bold'}}>Gallery</Text>
-              </TouchableOpacity>
+          <Modal
+            animationType="slide"
+            transparent={true}
+            visible={launchModalOpen}
+            onRequestClose={() => setLaunchModalOpen(false)}>
+            <View style={styles.imageModalView}>
+              <View style={styles.imgModalView}>
+                <View style={{alignItems: 'center'}}>
+                  <TouchableOpacity
+                    style={{
+                      width: 80,
+                      height: 40,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: 'gray',
+                      borderRadius: 10,
+                      margin: 10,
+                    }}
+                    onPress={() => {
+                      openCamera();
+                      setLaunchModalOpen(false);
+                    }}>
+                    <Text style={{color: '#fff', fontWeight: 'bold'}}>
+                      Camera
+                    </Text>
+                  </TouchableOpacity>
+                  <Text style={{fontWeight: 'bold'}}>OR</Text>
+                  <TouchableOpacity
+                    style={{
+                      width: 80,
+                      height: 40,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: '#0D59A9',
+                      borderRadius: 10,
+                      margin: 10,
+                    }}
+                    onPress={() => {
+                      openGallery();
+                      setLaunchModalOpen(false);
+                    }}>
+                    <Text style={{color: '#fff', fontWeight: 'bold'}}>
+                      Gallery
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
             </View>
-          </View>
+          </Modal>
         </View>
-      </Modal>
+      )}
     </View>
   );
 }
@@ -421,6 +445,17 @@ const style = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 20,
+  },
+  mainSec: {
+    // padding: 20,
+    paddingBottom: 0,
+    paddingTop: 15,
+    flex: 1,
+  },
+  contentMain: {
+    flex: 1,
+    backgroundColor: '#fff',
+    justifyContent: 'center',
   },
   technicianCard: {
     width: '90%',

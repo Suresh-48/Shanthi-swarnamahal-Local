@@ -34,55 +34,40 @@ export default function EmployeeReport() {
   const [data, setData] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
   const header = [
-    <View style={{flexDirection: 'row', justifyContent: 'center'}}>
-      <Text style={{color: '#fff', textAlign: 'center'}}>
-        Emp Id
-        <ArrowIcon
-          name="arrowup"
-          size={16}
-          color={'#fff'}
-          onPress={() => filteEmpIdOrder()}
-        />
-      </Text>
-    </View>,
-    <View style={{flexDirection: 'row', justifyContent: 'center'}}>
-      <Text style={{color: '#fff', textAlign: 'center'}}>
+    'Emp Id',
+    <View style={style.center}>
+      <Text style={style.textColor}>
         Name
         <ArrowIcon
           name="arrowup"
-          size={16}
+          size={12}
           color={'#fff'}
           onPress={() => filterAlphaOrder()}
         />
       </Text>
     </View>,
-    <View style={{flexDirection: 'row', justifyContent: 'center'}}>
-      <Text style={{color: '#fff', textAlign: 'center'}}>
-        Bank Amount
-        <ArrowIcon
-          name="arrowup"
-          size={16}
-          color={'#fff'}
-          onPress={() => filteBankAmountOrder()}
-        />
-      </Text>
+    <View style={style.center}>
+      <Text style={style.textColor}>Bank Amt</Text>
+      <ArrowIcon
+        name="arrowup"
+        size={12}
+        color={'#fff'}
+        onPress={() => filteBankAmountOrder()}
+      />
     </View>,
-    <View style={{flexDirection: 'row', justifyContent: 'center'}}>
-      <Text style={{color: '#fff', textAlign: 'center'}}>
-        Cash Amount
-        <ArrowIcon
-          name="arrowup"
-          size={16}
-          color={'#fff'}
-          onPress={() => cashAmountOrder()}
-        />
-      </Text>
+    <View style={style.center}>
+      <Text style={style.textColor}>Cash Amt</Text>
+      <ArrowIcon
+        name="arrowup"
+        size={12}
+        color={'#fff'}
+        onPress={() => cashAmountOrder()}
+      />
     </View>,
   ];
   const [exceData, setExceData] = useState();
   const [isLoading, setIsLoading] = useState(false);
-  const [empData, setEmpData] = useState([]);
-  const [searchValue, setSearchValue] = useState('');
+  // const [empData, setEmpData] = useState([]);
   const [open, setOpen] = useState(false);
   const isFocused = useIsFocused();
   const [cashAmt, setCashAmt] = useState();
@@ -91,47 +76,15 @@ export default function EmployeeReport() {
   const [overallToDatePicker, setOverallToDatePicker] = useState(false);
   const [toDate, setToDate] = useState(new Date());
   const [reportId, setReportId] = useState();
-
+  const [table, setTable] = useState([]);
   const noReportContent = [['No Reports To Display...!']];
 
   const role = SUPER_ADMIN;
 
-  const filterAlphaOrder = () => {
-    console.log('exceData', exceData);
-    const data = exceData?.sort((a, b) =>
-      a.Empoyee_Name.localeCompare(b.Empoyee_Name),
-    );
-    console.log('data', data);
-    setData(data);
-    // setEmpData(data);
-    setExceData(data);
-  };
-
-  const filteBankAmountOrder = () => {
-    console.log('exceData', exceData);
-    const data = exceData?.sort((a, b) => a.Salary_Amount - b.Salary_Amount);
-    setData(data);
-    setExceData(data);
-  };
-
-  const filteEmpIdOrder = () => {
-    const data = exceData?.sort();
-    console.log('data ff', data);
-    setData(data);
-    setExceData(data);
-  };
-
-  const cashAmountOrder = () => {
-    console.log('exceData', exceData);
-    const data = exceData?.sort((a, b) => a.Cash_Amount - b.Cash_Amount);
-    setData(data);
-    setExceData(data);
-  };
-  let employeeData = exceData?.map((list, index) => {
+  let employeeData = table?.map((list, index) => {
     return [
       list?.Employee_Id,
       list?.Empoyee_Name ? list?.Empoyee_Name : '-',
-      // list?.bankId ? list?.bankId?.accountNumber : '-',
       list?.Salary_Amount ? list?.Salary_Amount : '-',
       <TouchableOpacity
         style={style.amount}
@@ -140,14 +93,29 @@ export default function EmployeeReport() {
           setCashAmt(list?.Cash_Amount);
           setReportId(list?.id);
         }}>
-        <Text style={style.createButtonText}>
+        <Text style={style.createButton} key={index}>
           {list?.Cash_Amount ? list?.Cash_Amount : '-'}
         </Text>
       </TouchableOpacity>,
     ];
   });
 
-  // list?.amount ? list?.cash : '-',
+  const filterAlphaOrder = () => {
+    const data = table?.sort((a, b) =>
+      a.Empoyee_Name.localeCompare(b.Empoyee_Name),
+    );
+    setTable([...data]);
+  };
+
+  const filteBankAmountOrder = () => {
+    const data = table?.sort((a, b) => a.Salary_Amount - b.Salary_Amount);
+    setTable([...data]);
+  };
+
+  const cashAmountOrder = () => {
+    const data = table?.sort((a, b) => a.Cash_Amount - b.Cash_Amount);
+    setTable([...data]);
+  };
 
   const tableData = `<html>
   <head>
@@ -269,38 +237,34 @@ export default function EmployeeReport() {
     }
   };
 
-  const getUserEmployee = values => {
-    Api.get(`api/v1/user/employee/list`, {
-      params: {
-        role: role,
-        EmployeeReport: true,
-      },
-    }).then(res => {
-      const employeeData = res?.data?.userData;
-      // setData(employeeData);
-      // const filteredItems = employeeData.map(
-      //   ({name, empId, bankId, amount}) => ({
-      //     name,
-      //     empId,
-      //     bankId,
-      //     amount,
-      //   }),
-      // );
-      // let newArray = filteredItems.map(item => {
-      //   return {
-      //     Name: item.name,
-      //     Empoyee_Id: item.empId,
-      //     Bank_Id: item.bankId?.accountNumber,
-      //     Bank_Amount: item.amount,
-      //     Cash_Amount: item.amount,
-      //   };
-      // });
-      // setExceData(newArray);
-      // setEmpData(employeeData);
-      // setRefreshing(false);
-      // setIsLoading(false);
-    });
-  };
+  // const getUserEmployee = values => {
+  //   Api.get(`api/v1/user/employee/list`, {
+  //     params: {
+  //       role: role,
+  //       EmployeeReport: true,
+  //     },
+  //   }).then(res => {
+  //     const employeeData = res?.data?.userData;
+  //     // setData(employeeData);
+  //     // const filteredItems = employeeData.map(
+  //     //   ({name, empId, bankId, amount}) => ({
+  //     //     name,
+  //     //     empId,
+  //     //     bankId,
+  //     //     amount,
+  //     //   }),
+  //     // );
+  //     // let newArray = filteredItems.map(item => {
+  //     //   return {
+  //     //     Name: item.name,
+  //     //     Empoyee_Id: item.empId,
+  //     //     Bank_Id: item.bankId?.accountNumber,
+  //     //     Bank_Amount: item.amount,
+  //     //     Cash_Amount: item.amount,
+  //     //   };
+  //     // });
+  //   });
+  // };
 
   const fileVIew = filePath => {
     const path = FileViewer.open(filePath) // absolute-path-to-my-local-file.
@@ -311,19 +275,6 @@ export default function EmployeeReport() {
         // error
       });
   };
-
-  // const searchFilterFunction = text => {
-  //   // const newData = empData.filter(item => {
-  //   const newData = data?.filter(item => {
-  //     const itemData = `${item.name.toUpperCase()}`;
-  //     const textData = text.toUpperCase();
-
-  //     return itemData.indexOf(textData) > -1;
-  //   });
-  //   setData(newData);
-  // };
-
-  const getMonthFirstDate = () => {};
 
   useEffect(() => {
     if (isFocused) {
@@ -339,9 +290,11 @@ export default function EmployeeReport() {
   }, [fromDate && toDate]);
 
   const updateCashAmount = (values, {resetForm}) => {
+    setIsLoading(true);
     Api.patch(`/api/v1/employee/report/update/${reportId}`, {
       cashAmount: values.cashAmount,
     }).then(res => {
+      setIsLoading(false);
       alert('Cash Amount Updated');
       genrateSalaryData();
       setOpen(false);
@@ -378,6 +331,7 @@ export default function EmployeeReport() {
   };
 
   const genrateSalaryData = () => {
+    setIsLoading(true);
     Api.post('/api/v1/employee/report/create', {
       fromDate: fromDate,
       toDate: toDate,
@@ -397,8 +351,15 @@ export default function EmployeeReport() {
           // From_Date: fromDate,
         }),
       );
+      const filteredItem = data?.map(({cashAmount, employeeId, id}) => ({
+        Empoyee_Name: employeeId?.name,
+        Employee_Id: employeeId?.empId,
+        Salary_Amount: employeeId?.salaryAmount,
+        Cash_Amount: cashAmount,
+        id: id,
+      }));
       setData(data);
-      setEmpData(data);
+      // setEmpData(data);
       setRefreshing(false);
       setIsLoading(false);
       // let newArray = filteredItems.map(item => {
@@ -411,7 +372,7 @@ export default function EmployeeReport() {
       //   };
       // });
       setExceData(filteredItems);
-      console.log('filteredItems', filteredItems);
+      setTable(filteredItem);
     });
   };
 
@@ -428,18 +389,6 @@ export default function EmployeeReport() {
           <TouchableOpacity style={style.editButton} onPress={() => fileDocs()}>
             <Text style={style.createButtonText}>View Excel</Text>
           </TouchableOpacity>
-          {/* <View style={style.topSec}>
-            <IconUser name="search" size={18} color={'#0D59A9'} />
-            <TextInput
-              placeholder="Search Employee..."
-              onChangeText={values => {
-                searchFilterFunction(values);
-                setSearchValue(values);
-              }}
-              value={searchValue}
-              style={style.textStyle}
-            />
-          </View> */}
           <View
             style={{
               flexDirection: 'row',
@@ -510,11 +459,6 @@ export default function EmployeeReport() {
             </View>
           </View>
           <View>
-            {/* <TouchableOpacity
-              style={styles.editButton}
-              onPress={() => genrateSalaryData()}>
-              <Text>Generate Excel</Text>
-            </TouchableOpacity> */}
             <TouchableOpacity
               style={style.editButton}
               onPress={() => genrateSalaryData()}>
@@ -529,7 +473,7 @@ export default function EmployeeReport() {
                 refreshing={refreshing}
                 onRefresh={() => {
                   setRefreshing(true);
-                  getUserEmployee();
+                  genrateSalaryData();
                 }}
                 colors={['#0D59A9']}
                 progressBackgroundColor="#fff"
@@ -540,7 +484,7 @@ export default function EmployeeReport() {
                 data={header}
                 style={{backgroundColor: '#0D59A9'}}
                 height={40}
-                flexArr={[0.7, 1.3, 1.3, 0.7]}
+                flexArr={[0.7, 1.3, 1, 1]}
                 textStyle={{
                   textAlign: 'center',
                   fontSize: 11,
@@ -556,9 +500,7 @@ export default function EmployeeReport() {
                   data={
                     employeeData?.length > 0 ? employeeData : noReportContent
                   }
-                  flexArr={
-                    employeeData?.length > 0 ? [0.7, 1.3, 1.3, 0.7] : [1]
-                  }
+                  flexArr={employeeData?.length > 0 ? [0.7, 1.3, 1, 1] : [1]}
                   textStyle={{
                     textAlign: 'center',
                     fontSize: 11,
@@ -688,15 +630,14 @@ const style = StyleSheet.create({
     marginBottom: 5,
   },
   amount: {
-    backgroundColor: '#0D59A9',
     width: '90%',
     height: 30,
-    borderRadius: 5,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'flex-end',
     margin: '5%',
+    fontSize: 12,
   },
   modalView: {
     width: '90%',
@@ -748,6 +689,12 @@ const style = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 15,
   },
+  createButton: {
+    color: 'blue',
+    fontWeight: 'bold',
+    fontSize: 12,
+    textDecorationLine: 'underline',
+  },
   topSec: {
     backgroundColor: 'white',
     width: '100%',
@@ -762,5 +709,16 @@ const style = StyleSheet.create({
   textStyle: {
     width: '90%',
     paddingLeft: 15,
+  },
+  center: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    fontSize: 11,
+  },
+  textColor: {
+    color: '#fff',
+    fontSize: 11,
+    fontWeight: '500',
   },
 });
