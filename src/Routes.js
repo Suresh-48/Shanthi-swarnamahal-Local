@@ -84,6 +84,8 @@ import Master from './Screens/Master/Master';
 import MasterCreate from './Screens/Master/MasterCreate';
 import EditMaster from './Screens/Master/EditMaster';
 
+import {useIsFocused} from '@react-navigation/native';
+
 const Drawer = createDrawerNavigator();
 
 const Stack = createNativeStackNavigator();
@@ -502,6 +504,40 @@ function DrawerRoot(props) {
 
   const [userRole, setUserRole] = useState();
   const [employeeData, setEmployeeData] = useState([]);
+  const [empView, setEmpView] = useState('');
+  const [empCreate, setEmpCreate] = useState('');
+  const [empEdit, setEmpEdit] = useState('');
+  const [empDelete, setEmpDelete] = useState('');
+  const [empReportView, setEmpReportView] = useState('');
+  const [empReportCreate, setEmpReportCreate] = useState('');
+  const [empReportEdit, setEmpReportEdit] = useState('');
+  const [empReportDelete, setEmpReportDelete] = useState('');
+  const [usersView, setUsersView] = useState('');
+  const [usersCreate, setUsersCreate] = useState('');
+  const [usersEdit, setUsersEdit] = useState('');
+  const [usersDelete, setUsersDelete] = useState('');
+  const [masterView, setMasterView] = useState('');
+  const [masterCreate, setMasterCreate] = useState('');
+  const [masterEdit, setMasterEdit] = useState('');
+  const [masterDelete, setMasterDelete] = useState('');
+  const [attendanceView, setAttendanceView] = useState('');
+  const [attendanceCreate, setAttendanceCreate] = useState('');
+  const [attendanceEdit, setAttendanceEdit] = useState('');
+  const [attendanceDelete, setAttendanceDelete] = useState('');
+  const [attendanceReportView, setAttendanceReportView] = useState('');
+  const [attendanceReportCreate, setAttendanceReportCreate] = useState('');
+  const [attendanceReportEdit, setAttendanceReportEdit] = useState('');
+  const [attendanceReportDelete, setAttendanceReportDelete] = useState('');
+  const [inwardView, setInwardView] = useState('');
+  const [inwardCreate, setInwardCreate] = useState('');
+  const [inwardEdit, setInwardEdit] = useState('');
+  const [inwardDelete, setInwardDelete] = useState('');
+  const [outwardView, setOutwardView] = useState('');
+  const [outwardCreate, setOutwardCreate] = useState('');
+  const [outwardEdit, setOutwardEdit] = useState('');
+  const [outwardDelete, setOutwardDelete] = useState('');
+
+  const isFocused = useIsFocused();
 
   const getUserRole = async () => {
     const userRole = await AsyncStorage.getItem('role');
@@ -516,14 +552,93 @@ function DrawerRoot(props) {
     });
   };
 
-  useEffect(() => {
-    getUserData();
-    getUserRole();
-  }, []);
+  useEffect(async () => {
+    if (isFocused) {
+      getUserData();
+      getUserRole();
+      await AsyncStorage.multiGet([
+        'empView',
+        'empCreate',
+        'empEdit',
+        'empDelete',
+        'empReportView',
+        'empReportCreate',
+        'empReportEdit',
+        'empReportDelete',
+        'usersView',
+        'usersCreate',
+        'usersEdit',
+        'usersDelete',
+        'masterView',
+        'masterCreate',
+        'masterEdit',
+        'masterDelete',
+        'attendanceView',
+        'attendanceCreate',
+        'attendanceEdit',
+        'attendanceDelete',
+        'attendanceReportView',
+        'attendanceReportCreate',
+        'attendanceReportEdit',
+        'attendanceReportDelete',
+        'inwardView',
+        'inwardCreate',
+        'inwardEdit',
+        'inwardDelete',
+        'outwardView',
+        'outwardCreate',
+        'outwardEdit',
+        'outwardDelete',
+      ]).then(response => {
+        setEmpView(response[0][1]);
+        setEmpCreate(response[1][1]);
+        setEmpEdit(response[2][1]);
+        setEmpDelete(response[3][1]);
 
-  return userRole === 'employee' ||
-    userRole === 'admin' ||
-    userRole === 'super_admin' ? (
+        setEmpReportView(response[4][1]);
+        setEmpReportCreate(response[5][1]);
+        setEmpReportEdit(response[6][1]);
+        setEmpReportDelete(response[7][1]);
+
+        setUsersView(response[8][1]);
+        setUsersCreate(response[9][1]);
+        setUsersEdit(response[10][1]);
+        setUsersDelete(response[11][1]);
+
+        setMasterView(response[12][1]);
+        setMasterCreate(response[13][1]);
+        setMasterEdit(response[14][1]);
+        setMasterDelete(response[15][1]);
+
+        setAttendanceView(response[16][1]);
+        setAttendanceCreate(response[17][1]);
+        setAttendanceEdit(response[18][1]);
+        setAttendanceDelete(response[19][1]);
+
+        setAttendanceReportView(response[20][1]);
+        setAttendanceReportCreate(response[21][1]);
+        setAttendanceReportEdit(response[22][1]);
+        setAttendanceReportDelete(response[23][1]);
+
+        setInwardView(response[24][1]);
+        setInwardCreate(response[25][1]);
+        setInwardEdit(response[26][1]);
+        setInwardDelete(response[27][1]);
+
+        setOutwardView(response[28][1]);
+        setOutwardCreate(response[29][1]);
+        setOutwardEdit(response[30][1]);
+        setOutwardDelete(response[31][1]);
+
+        setExpensesView(response[32][1]);
+        setExpensesCreate(response[33][1]);
+        setExpensesEdit(response[34][1]);
+        setExpensesDelete(response[35][1]);
+      });
+    }
+  }, [isFocused]);
+
+  return (
     <Drawer.Navigator
       drawerContent={props => <CustomDrawer {...props} />}
       initialRouteName="home_screen"
@@ -555,9 +670,8 @@ function DrawerRoot(props) {
         }}
         component={HomeScreen}
       />
-      {(userRole === 'employee' && employeeData?.employees === 'open') ||
-      (userRole === 'admin' && employeeData?.employees === 'open') ||
-      userRole === 'super_admin' ? (
+      {userRole === 'super_admin' ||
+      (userRole === 'employee' && empView === true) ? (
         <Drawer.Screen
           name="employee_list"
           options={{
@@ -586,9 +700,8 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {(userRole === 'employee' && employeeData?.employeesReport === 'open') ||
-      (userRole === 'admin' && employeeData?.employeesReport === 'open') ||
-      userRole === 'super_admin' ? (
+      {userRole === 'super_admin' ||
+      (userRole === 'employee' && empReportView === true) ? (
         <Drawer.Screen
           name="employee_report"
           options={{
@@ -617,9 +730,7 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {/* {(userRole === 'employee' && employeeData?.aachari === 'open') ||
-      (userRole === 'admin' && employeeData?.aachari === 'open') ||
-      userRole === 'super_admin' ? (
+      {/* {userRole === 'super_admin' || (userRole === 'employee' && empView === true) ? (
         <Drawer.Screen
           name="aachari_list"
           options={{
@@ -648,9 +759,7 @@ function DrawerRoot(props) {
         />
       ) : null} */}
 
-      {/* {(userRole === 'employee' && employeeData?.technician === 'open') ||
-      (userRole === 'admin' && employeeData?.technician === 'open') ||
-      userRole === 'super_admin' ? (
+      {/* {userRole === 'super_admin' || (userRole === 'employee' && empView === true) ? (
         <Drawer.Screen
           name="technician_list"
           options={{
@@ -679,9 +788,7 @@ function DrawerRoot(props) {
         />
       ) : null} */}
 
-      {/* {(userRole === 'employee' && employeeData?.jewelMaking === 'open') ||
-      (userRole === 'admin' && employeeData?.jewelMaking === 'open') ||
-      userRole === 'super_admin' ? (
+      {/* {userRole === 'super_admin' || (userRole === 'employee' && empView === true) ? (
         <Drawer.Screen
           name="jewel_makings_list"
           options={{
@@ -710,9 +817,8 @@ function DrawerRoot(props) {
         />
       ) : null} */}
 
-      {(userRole === 'employee' && employeeData?.attendance === 'open') ||
-      (userRole === 'admin' && employeeData?.attendance === 'open') ||
-      userRole === 'super_admin' ? (
+      {userRole === 'super_admin' ||
+      (userRole === 'employee' && attendanceView === true) ? (
         <Drawer.Screen
           name="attendance"
           options={{
@@ -741,9 +847,8 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {(userRole === 'employee' && employeeData?.attendanceReport === 'open') ||
-      (userRole === 'admin' && employeeData?.attendanceReport === 'open') ||
-      userRole === 'super_admin' ? (
+      {userRole === 'super_admin' ||
+      (userRole === 'employee' && attendanceReportView === true) ? (
         <Drawer.Screen
           name="attendance_reports"
           options={{
@@ -772,40 +877,8 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {/* {(userRole === 'employee' && employeeData?.inwardCreate === 'open') ||
-      (userRole === 'admin' && employeeData?.inwardCreate === 'open') ||
-      userRole === 'super_admin' ? (
-        <Drawer.Screen
-          name="create_product_inward"
-          options={{
-            title: 'Create Inward Product',
-            headerStyle: {
-              backgroundColor: '#0D59A9',
-            },
-            headerTintColor: '#fff',
-            drawerLabel: 'Create Inward',
-            drawerIcon: ({color}) => (
-              <View style={styles.iconWidth}>
-                <IconUser name="file-invoice" size={25} color={color} />
-              </View>
-            ),
-            headerRight: color => (
-              <TouchableOpacity
-                style={{marginRight: 20}}
-                onPress={() => {
-                  props.navigation.navigate('home_screen');
-                }}>
-                <IconSettings name="home" size={23} color={'#fff'} />
-              </TouchableOpacity>
-            ),
-          }}
-          component={CreateInwardProduct}
-        />
-      ) : null} */}
-
-      {(userRole === 'employee' && employeeData?.inward === 'open') ||
-      (userRole === 'admin' && employeeData?.inward === 'open') ||
-      userRole === 'super_admin' ? (
+      {userRole === 'super_admin' ||
+      (userRole === 'employee' && inwardView === true) ? (
         <Drawer.Screen
           name="product_inward_list"
           options={{
@@ -834,9 +907,8 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {(userRole === 'employee' && employeeData?.outward === 'open') ||
-      (userRole === 'admin' && employeeData?.outward === 'open') ||
-      userRole === 'super_admin' ? (
+      {userRole === 'super_admin' ||
+      (userRole === 'employee' && outwardView === true) ? (
         <Drawer.Screen
           name="product_outward_list"
           options={{
@@ -865,9 +937,8 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {(userRole === 'employee' && employeeData?.outward === 'open') ||
-      (userRole === 'admin' && employeeData?.outward === 'open') ||
-      userRole === 'super_admin' ? (
+      {userRole === 'super_admin' ||
+      (userRole === 'employee' && expensesView === true) ? (
         <Drawer.Screen
           name="expenses"
           options={{
@@ -896,40 +967,8 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {/* {(userRole === 'employee' && employeeData?.outward === 'open') ||
-      (userRole === 'admin' && employeeData?.outward === 'open') ||
-      userRole === 'super_admin' ? (
-        <Drawer.Screen
-          name="online_payment_record"
-          options={{
-            title: 'Online Payment Record',
-            headerStyle: {
-              backgroundColor: '#0D59A9',
-            },
-            headerTintColor: '#fff',
-            drawerLabel: 'Online Payment Record',
-            drawerIcon: ({color}) => (
-              <View style={styles.iconWidth}>
-                <IconSettings name="receipt-sharp" size={20} color={color} />
-              </View>
-            ),
-            headerRight: color => (
-              <TouchableOpacity
-                style={{marginRight: 20}}
-                onPress={() => {
-                  props.navigation.navigate('home_screen');
-                }}>
-                <IconSettings name="home" size={23} color={'#fff'} />
-              </TouchableOpacity>
-            ),
-          }}
-          component={OnlinePaymentRecordTab}
-        />
-      ) : null} */}
-
-      {(userRole === 'employee' && employeeData?.outward === 'open') ||
-      (userRole === 'admin' && employeeData?.outward === 'open') ||
-      userRole === 'super_admin' ? (
+      {userRole === 'super_admin' ||
+      (userRole === 'employee' && masterView === true) ? (
         <Drawer.Screen
           name="master"
           options={{
@@ -958,9 +997,8 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {(userRole === 'employee' && employeeData?.outward === 'open') ||
-      (userRole === 'admin' && employeeData?.outward === 'open') ||
-      userRole === 'super_admin' ? (
+      {userRole === 'super_admin' ||
+      (userRole === 'employee' && usersView === true) ? (
         <Drawer.Screen
           name="users_list"
           options={{
@@ -988,184 +1026,8 @@ function DrawerRoot(props) {
           component={UsersList}
         />
       ) : null}
-
-      {/* {(userRole === 'employee' && employeeData?.outward === 'open') ||
-      (userRole === 'admin' && employeeData?.outward === 'open') ||
-      userRole === 'super_admin' ? (
-        <Drawer.Screen
-          name="document_upload"
-          options={{
-            title: 'Document Upload',
-            headerStyle: {
-              backgroundColor: '#0D59A9',
-            },
-            headerTintColor: '#fff',
-            drawerLabel: 'Document Upload',
-            drawerIcon: ({color}) => (
-              <View style={styles.iconWidth}>
-                <IconSettings name="receipt-sharp" size={20} color={color} />
-              </View>
-            ),
-            headerRight: color => (
-              <TouchableOpacity
-                style={{marginRight: 20}}
-                onPress={() => {
-                  props.navigation.navigate('home_screen');
-                }}>
-                <IconSettings name="home" size={23} color={'#fff'} />
-              </TouchableOpacity>
-            ),
-          }}
-          component={DocumentUpload}
-        />
-      ) : null} */}
-
-      {/* <Drawer.Screen
-        name="settings"
-        options={{
-          title: 'Settings',
-          headerStyle: {
-            backgroundColor: '#0D59A9',
-          },
-          headerTintColor: '#fff',
-          drawerLabel: 'Settings',
-          drawerIcon: ({color}) => (
-            <View style={styles.iconWidth}>
-              <IconSettings name="settings" size={22} color={color} />
-            </View>
-          ),
-          headerRight: color => (
-            <TouchableOpacity
-              style={{marginRight: 20}}
-              onPress={() => {
-                props.navigation.navigate('home_screen');
-              }}>
-              <IconSettings name="home" size={23} color={'#fff'} />
-            </TouchableOpacity>
-          ),
-        }}
-        component={Settings}
-      /> */}
     </Drawer.Navigator>
-  ) : userRole === 'technician' ? (
-    <Drawer.Navigator
-      drawerContent={props => <CustomDrawer {...props} />}
-      initialRouteName="home_screen"
-      screenOptions={{
-        drawerActiveBackgroundColor: '#0D59A9',
-        drawerActiveTintColor: '#fff',
-        drawerInactiveTintColor: 'black',
-        drawerLabelStyle: {
-          marginLeft: -20,
-          fontFamily: 'Roboto-Medium',
-          fontSize: 16,
-          fontWeight: '600',
-        },
-      }}>
-      <Drawer.Screen
-        name="home_screen"
-        options={{
-          title: 'Home',
-          headerStyle: {
-            backgroundColor: '#0D59A9',
-          },
-          headerTintColor: '#fff',
-          drawerLabel: 'Home',
-          drawerIcon: ({color}) => (
-            <View style={styles.iconWidth}>
-              <IconSettings name="home" size={22} color={color} />
-            </View>
-          ),
-        }}
-        component={HomeScreen}
-      />
-      <Drawer.Screen
-        name="technician_list"
-        options={{
-          title: 'Technicians List',
-          headerStyle: {
-            backgroundColor: '#0D59A9',
-          },
-          headerTintColor: '#fff',
-          drawerLabel: 'Technicians',
-          drawerIcon: ({color}) => (
-            <View style={styles.iconWidth}>
-              <IconTech name="handyman" size={22} color={color} />
-            </View>
-          ),
-          headerRight: color => (
-            <TouchableOpacity
-              style={{marginRight: 20}}
-              onPress={() => {
-                props.navigation.navigate('home_screen');
-              }}>
-              <IconSettings name="home" size={23} color={'#fff'} />
-            </TouchableOpacity>
-          ),
-        }}
-        component={TechniciansList}
-      />
-    </Drawer.Navigator>
-  ) : userRole === 'aachari' ? (
-    <Drawer.Navigator
-      drawerContent={props => <CustomDrawer {...props} />}
-      initialRouteName="home_screen"
-      screenOptions={{
-        drawerActiveBackgroundColor: '#0D59A9',
-        drawerActiveTintColor: '#fff',
-        drawerInactiveTintColor: 'black',
-        drawerLabelStyle: {
-          marginLeft: -20,
-          fontFamily: 'Roboto-Medium',
-          fontSize: 16,
-          fontWeight: '600',
-        },
-      }}>
-      <Drawer.Screen
-        name="home_screen"
-        options={{
-          title: 'Home',
-          headerStyle: {
-            backgroundColor: '#0D59A9',
-          },
-          headerTintColor: '#fff',
-          drawerLabel: 'Home',
-          drawerIcon: ({color}) => (
-            <View style={styles.iconWidth}>
-              <IconSettings name="home" size={22} color={color} />
-            </View>
-          ),
-        }}
-        component={HomeScreen}
-      />
-      {/* <Drawer.Screen
-        name="jewel_makings_list"
-        options={{
-          title: 'Jewel Makings',
-          headerStyle: {
-            backgroundColor: '#0D59A9',
-          },
-          headerTintColor: '#fff',
-          drawerLabel: 'Jewel Makings',
-          drawerIcon: ({color}) => (
-            <View style={styles.iconWidth}>
-              <Document name="diamond" size={21} color={color} />
-            </View>
-          ),
-          headerRight: color => (
-            <TouchableOpacity
-              style={{marginRight: 20}}
-              onPress={() => {
-                props.navigation.navigate('home_screen');
-              }}>
-              <IconSettings name="home" size={23} color={'#fff'} />
-            </TouchableOpacity>
-          ),
-        }}
-        component={JewelMakingsList}
-      /> */}
-    </Drawer.Navigator>
-  ) : null;
+  );
 }
 
 function Routes() {

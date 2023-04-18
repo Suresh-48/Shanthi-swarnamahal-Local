@@ -88,7 +88,7 @@ export default function Login({navigation}) {
         ];
         const usersView = ['usersView', JSON.stringify(data.usersView)];
         const usersCreate = ['usersCreate', JSON.stringify(data.usersCreate)];
-        const usersEdit = ['usersCreate', JSON.stringify(data.usersCreate)];
+        const usersEdit = ['usersEdit', JSON.stringify(data.usersCreate)];
         const usersDelete = ['usersDelete', JSON.stringify(data.usersDelete)];
         const masterView = ['masterView', JSON.stringify(data.masterView)];
         const masterCreate = [
@@ -152,6 +152,22 @@ export default function Login({navigation}) {
           'outwardDelete',
           JSON.stringify(data.outwardDelete),
         ];
+        const expensesView = [
+          'expensesView',
+          JSON.stringify(data.expensesView),
+        ];
+        const expensesCreate = [
+          'expensesCreate',
+          JSON.stringify(data.expensesCreate),
+        ];
+        const expensesEdit = [
+          'expensesEdit',
+          JSON.stringify(data.expensesCreate),
+        ];
+        const expensesDelete = [
+          'expensesDelete',
+          JSON.stringify(data.expensesDelete),
+        ];
 
         try {
           await AsyncStorage.multiSet([
@@ -187,6 +203,10 @@ export default function Login({navigation}) {
             outwardCreate,
             outwardEdit,
             outwardDelete,
+            expensesView,
+            expensesCreate,
+            expensesEdit,
+            expensesDelete,
           ]);
         } catch (err) {
           console.log('err', err);
