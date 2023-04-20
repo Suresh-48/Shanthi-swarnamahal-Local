@@ -14,6 +14,7 @@ import IconUser from 'react-native-vector-icons/FontAwesome5';
 import {Card} from 'react-native-paper';
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 function UsersList({navigation}) {
   const [usersData, setUsersData] = useState([]);
@@ -23,6 +24,11 @@ function UsersList({navigation}) {
   const [refreshing, setRefreshing] = useState(false);
   const [loadMore, setLoadMore] = useState(false);
   const [limit, setLimit] = useState(10);
+  const [userRole, setUserRole] = useState('');
+  const [usersCreateAccess, setUsersCreateAccess] = useState('');
+  const [usersViewAccess, setUsersViewAccess] = useState('');
+  const [usersEditAccess, setUsersEditAccess] = useState('');
+  const [usersDeleteAccess, setUsersDeleteAccess] = useState('');
 
   const isFocused = useIsFocused();
 
@@ -70,6 +76,24 @@ function UsersList({navigation}) {
   };
 
   useEffect(() => {
+    async function fetchData() {
+      try {
+        const userRole = await AsyncStorage.getItem('role');
+        const usersCreateAccess = await AsyncStorage.getItem('usersCreate');
+        const usersViewAccess = await AsyncStorage.getItem('usersView');
+        const usersEditAccess = await AsyncStorage.getItem('usersEdit');
+        const usersDeleteAccess = await AsyncStorage.getItem('usersDelete');
+
+        setUserRole(userRole);
+        setUsersCreateAccess(usersCreateAccess);
+        setUsersViewAccess(usersViewAccess);
+        setUsersEditAccess(usersEditAccess);
+        setUsersDeleteAccess(usersDeleteAccess);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
     if (isFocused) {
       getUsersData();
     }
@@ -86,102 +110,107 @@ function UsersList({navigation}) {
         <View style={styles.bottomStyle}>
           <View style={styles.topMain}>
             <View style={styles.editSectionStyle}>
-              <TouchableOpacity
-                onPress={() => navigation.navigate('users_create_screen')}
-                style={styles.editButton}>
-                <Text style={styles.createButtonText}>Create</Text>
-              </TouchableOpacity>
+              {userRole === 'super_admin' || usersCreateAccess === 'true' ? (
+                <TouchableOpacity
+                  onPress={() => navigation.navigate('users_create_screen')}
+                  style={styles.editButton}>
+                  <Text style={styles.createButtonText}>Create</Text>
+                </TouchableOpacity>
+              ) : null}
             </View>
-            <View style={styles.topSec}>
-              <IconUser name="search" size={18} color={'#0D59A9'} />
-              <TextInput
-                placeholder="Search Users..."
-                onChangeText={values => {
-                  searchFilterFunction(values);
-                  setSearchValue(values);
-                }}
-                value={searchValue}
-                style={styles.textStyle}
-              />
-            </View>
-          </View>
-
-          <View style={styles.containerView}>
-            {usersData?.length > 0 ? (
-              <FlatList
-                data={usersData.slice(0, limit)}
-                keyExtractor={(item, index) => {
-                  index.toString();
-                }}
-                refreshControl={
-                  <RefreshControl
-                    refreshing={refreshing}
-                    onRefresh={() => {
-                      setRefreshing(true);
-                      getUsersData();
-                    }}
-                  />
-                }
-                renderItem={item => {
-                  return (
-                    <View style={styles.cardContent}>
-                      <Card style={styles.technicianCard} elevation={10}>
-                        <TouchableOpacity
-                          style={styles.technicianCardTouchable}
-                          onPress={() => {
-                            navigation.navigate('users_edit_screen', {
-                              usersDetails: item?.item,
-                            });
-                          }}>
-                          <View style={styles.imageStyle}>
-                            <Image
-                              style={styles.cardImage}
-                              source={
-                                item?.item?.userId?.imageUrl
-                                  ? {uri: item?.item?.userId?.imageUrl}
-                                  : require('../../Images/NoImg.png')
-                              }
-                            />
-                          </View>
-                          <View style={styles.cardRight}>
-                            <Text
-                              style={styles.technicianDetails}
-                              numberOfLines={1}>
-                              {item?.item?.userId?.name}
-                            </Text>
-                            <Text
-                              style={styles.technicianDetails}
-                              numberOfLines={1}>
-                              {item?.item?.userId?.empId}
-                            </Text>
-                            <Text
-                              style={styles.technicianDetails}
-                              numberOfLines={1}>
-                              {item?.item?.userId?.phone}
-                            </Text>
-                            <Text
-                              style={styles.technicianDetails}
-                              numberOfLines={1}>
-                              {item?.item?.role}
-                            </Text>
-                          </View>
-                        </TouchableOpacity>
-                      </Card>
-                    </View>
-                  );
-                }}
-                ListFooterComponent={renderLoader}
-                onEndReached={getLoader}
-                onEndReachedThreshold={1}
-              />
-            ) : (
-              <View style={styles.noContentView}>
-                <Text style={styles.noCOntentText}>
-                  Users Yet To Be Created...!
-                </Text>
+            {userRole === 'super_admin' || usersViewAccess === 'true' ? (
+              <View style={styles.topSec}>
+                <IconUser name="search" size={18} color={'#0D59A9'} />
+                <TextInput
+                  placeholder="Search Users..."
+                  onChangeText={values => {
+                    searchFilterFunction(values);
+                    setSearchValue(values);
+                  }}
+                  value={searchValue}
+                  style={styles.textStyle}
+                />
               </View>
-            )}
+            ) : null}
           </View>
+          {userRole === 'super_admin' || usersViewAccess === 'true' ? (
+            <View style={styles.containerView}>
+              {usersData?.length > 0 ? (
+                <FlatList
+                  data={usersData.slice(0, limit)}
+                  keyExtractor={(item, index) => {
+                    index.toString();
+                  }}
+                  refreshControl={
+                    <RefreshControl
+                      refreshing={refreshing}
+                      onRefresh={() => {
+                        setRefreshing(true);
+                        getUsersData();
+                      }}
+                    />
+                  }
+                  renderItem={item => {
+                    return (
+                      <View style={styles.cardContent}>
+                        <Card style={styles.technicianCard} elevation={10}>
+                          <TouchableOpacity
+                            style={styles.technicianCardTouchable}
+                            onPress={() => {
+                              navigation.navigate('users_edit_screen', {
+                                usersDetails: item?.item,
+                              });
+                            }}>
+                            <View style={styles.imageStyle}>
+                              <Image
+                                style={styles.cardImage}
+                                source={
+                                  item?.item?.userId?.imageUrl
+                                    ? {uri: item?.item?.userId?.imageUrl}
+                                    : require('../../Images/NoImg.png')
+                                }
+                              />
+                            </View>
+                            <View style={styles.cardRight}>
+                              <Text
+                                style={styles.technicianDetails}
+                                numberOfLines={1}>
+                                {item?.item?.userId?.name}
+                              </Text>
+                              <Text
+                                style={styles.technicianDetails}
+                                numberOfLines={1}>
+                                {item?.item?.userId?.empId}
+                              </Text>
+                              <Text
+                                style={styles.technicianDetails}
+                                numberOfLines={1}>
+                                {item?.item?.userId?.phone}
+                              </Text>
+                              <Text
+                                style={styles.technicianDetails}
+                                numberOfLines={1}>
+                                {item?.item?.role}
+                              </Text>
+                            </View>
+                          </TouchableOpacity>
+                        </Card>
+                      </View>
+                    );
+                  }}
+                  ListFooterComponent={renderLoader}
+                  onEndReached={getLoader}
+                  onEndReachedThreshold={1}
+                />
+              ) : (
+                <View style={styles.noContentView}>
+                  <Text style={styles.noCOntentText}>
+                    Users Yet To Be Created...!
+                  </Text>
+                </View>
+              )}
+            </View>
+          ) : null}
         </View>
       )}
     </View>

@@ -84,8 +84,6 @@ import Master from './Screens/Master/Master';
 import MasterCreate from './Screens/Master/MasterCreate';
 import EditMaster from './Screens/Master/EditMaster';
 
-import {useIsFocused} from '@react-navigation/native';
-
 const Drawer = createDrawerNavigator();
 
 const Stack = createNativeStackNavigator();
@@ -501,142 +499,40 @@ function DocumentUpload(props) {
 
 function DrawerRoot(props) {
   // const userRole = props?.route?.params?.role;
+  const permissionData = props?.route?.params?.data;
 
   const [userRole, setUserRole] = useState();
+
   const [employeeData, setEmployeeData] = useState([]);
-  const [empView, setEmpView] = useState('');
-  const [empCreate, setEmpCreate] = useState('');
-  const [empEdit, setEmpEdit] = useState('');
-  const [empDelete, setEmpDelete] = useState('');
-  const [empReportView, setEmpReportView] = useState('');
-  const [empReportCreate, setEmpReportCreate] = useState('');
-  const [empReportEdit, setEmpReportEdit] = useState('');
-  const [empReportDelete, setEmpReportDelete] = useState('');
-  const [usersView, setUsersView] = useState('');
-  const [usersCreate, setUsersCreate] = useState('');
-  const [usersEdit, setUsersEdit] = useState('');
-  const [usersDelete, setUsersDelete] = useState('');
-  const [masterView, setMasterView] = useState('');
-  const [masterCreate, setMasterCreate] = useState('');
-  const [masterEdit, setMasterEdit] = useState('');
-  const [masterDelete, setMasterDelete] = useState('');
-  const [attendanceView, setAttendanceView] = useState('');
-  const [attendanceCreate, setAttendanceCreate] = useState('');
-  const [attendanceEdit, setAttendanceEdit] = useState('');
-  const [attendanceDelete, setAttendanceDelete] = useState('');
-  const [attendanceReportView, setAttendanceReportView] = useState('');
-  const [attendanceReportCreate, setAttendanceReportCreate] = useState('');
-  const [attendanceReportEdit, setAttendanceReportEdit] = useState('');
-  const [attendanceReportDelete, setAttendanceReportDelete] = useState('');
-  const [inwardView, setInwardView] = useState('');
-  const [inwardCreate, setInwardCreate] = useState('');
-  const [inwardEdit, setInwardEdit] = useState('');
-  const [inwardDelete, setInwardDelete] = useState('');
-  const [outwardView, setOutwardView] = useState('');
-  const [outwardCreate, setOutwardCreate] = useState('');
-  const [outwardEdit, setOutwardEdit] = useState('');
-  const [outwardDelete, setOutwardDelete] = useState('');
+  const [empMain, setEmpMain] = useState(permissionData?.empMain);
+  const [empReportMain, setEmpReportMain] = useState(
+    permissionData?.empReportMain,
+  );
+  const [usersMain, setUsersMain] = useState(permissionData?.usersMain);
+  const [masterMain, setMasterMain] = useState(permissionData?.masterMain);
+  const [attendanceMain, setAttendanceMain] = useState(
+    permissionData?.attendanceMain,
+  );
+  const [attendanceReportMain, setAttendanceReportMain] = useState(
+    permissionData?.attendanceReportMain,
+  );
+  const [inwardMain, setInwardMain] = useState(permissionData?.inwardMain);
+  const [outwardMain, setOutwardMain] = useState(permissionData?.outwardMain);
+  const [expensesMain, setExpensesMain] = useState(
+    permissionData?.expensesMain,
+  );
 
-  const isFocused = useIsFocused();
-
-  const getUserRole = async () => {
-    const userRole = await AsyncStorage.getItem('role');
-    setUserRole(userRole);
-  };
-
-  const getUserData = async () => {
-    const userId = await AsyncStorage.getItem('userId');
-    Api.get(`api/v1/user/employee/${userId}`).then(res => {
-      const employeeData = res?.data?.userData[0]?.permissionModules[0];
-      setEmployeeData(employeeData);
-    });
-  };
-
-  useEffect(async () => {
-    if (isFocused) {
-      getUserData();
-      getUserRole();
-      await AsyncStorage.multiGet([
-        'empView',
-        'empCreate',
-        'empEdit',
-        'empDelete',
-        'empReportView',
-        'empReportCreate',
-        'empReportEdit',
-        'empReportDelete',
-        'usersView',
-        'usersCreate',
-        'usersEdit',
-        'usersDelete',
-        'masterView',
-        'masterCreate',
-        'masterEdit',
-        'masterDelete',
-        'attendanceView',
-        'attendanceCreate',
-        'attendanceEdit',
-        'attendanceDelete',
-        'attendanceReportView',
-        'attendanceReportCreate',
-        'attendanceReportEdit',
-        'attendanceReportDelete',
-        'inwardView',
-        'inwardCreate',
-        'inwardEdit',
-        'inwardDelete',
-        'outwardView',
-        'outwardCreate',
-        'outwardEdit',
-        'outwardDelete',
-      ]).then(response => {
-        setEmpView(response[0][1]);
-        setEmpCreate(response[1][1]);
-        setEmpEdit(response[2][1]);
-        setEmpDelete(response[3][1]);
-
-        setEmpReportView(response[4][1]);
-        setEmpReportCreate(response[5][1]);
-        setEmpReportEdit(response[6][1]);
-        setEmpReportDelete(response[7][1]);
-
-        setUsersView(response[8][1]);
-        setUsersCreate(response[9][1]);
-        setUsersEdit(response[10][1]);
-        setUsersDelete(response[11][1]);
-
-        setMasterView(response[12][1]);
-        setMasterCreate(response[13][1]);
-        setMasterEdit(response[14][1]);
-        setMasterDelete(response[15][1]);
-
-        setAttendanceView(response[16][1]);
-        setAttendanceCreate(response[17][1]);
-        setAttendanceEdit(response[18][1]);
-        setAttendanceDelete(response[19][1]);
-
-        setAttendanceReportView(response[20][1]);
-        setAttendanceReportCreate(response[21][1]);
-        setAttendanceReportEdit(response[22][1]);
-        setAttendanceReportDelete(response[23][1]);
-
-        setInwardView(response[24][1]);
-        setInwardCreate(response[25][1]);
-        setInwardEdit(response[26][1]);
-        setInwardDelete(response[27][1]);
-
-        setOutwardView(response[28][1]);
-        setOutwardCreate(response[29][1]);
-        setOutwardEdit(response[30][1]);
-        setOutwardDelete(response[31][1]);
-
-        setExpensesView(response[32][1]);
-        setExpensesCreate(response[33][1]);
-        setExpensesEdit(response[34][1]);
-        setExpensesDelete(response[35][1]);
-      });
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
     }
-  }, [isFocused]);
+    fetchData();
+  }, []);
 
   return (
     <Drawer.Navigator
@@ -657,6 +553,7 @@ function DrawerRoot(props) {
         name="home_screen"
         options={{
           title: 'Home',
+          headerTitleAlign: 'center',
           headerStyle: {
             backgroundColor: '#0D59A9',
           },
@@ -670,8 +567,7 @@ function DrawerRoot(props) {
         }}
         component={HomeScreen}
       />
-      {userRole === 'super_admin' ||
-      (userRole === 'employee' && empView === true) ? (
+      {userRole === 'super_admin' || empMain ? (
         <Drawer.Screen
           name="employee_list"
           options={{
@@ -700,8 +596,7 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {userRole === 'super_admin' ||
-      (userRole === 'employee' && empReportView === true) ? (
+      {userRole === 'super_admin' || empReportMain ? (
         <Drawer.Screen
           name="employee_report"
           options={{
@@ -817,8 +712,7 @@ function DrawerRoot(props) {
         />
       ) : null} */}
 
-      {userRole === 'super_admin' ||
-      (userRole === 'employee' && attendanceView === true) ? (
+      {userRole === 'super_admin' || attendanceMain ? (
         <Drawer.Screen
           name="attendance"
           options={{
@@ -847,8 +741,7 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {userRole === 'super_admin' ||
-      (userRole === 'employee' && attendanceReportView === true) ? (
+      {userRole === 'super_admin' || attendanceReportMain ? (
         <Drawer.Screen
           name="attendance_reports"
           options={{
@@ -877,8 +770,7 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {userRole === 'super_admin' ||
-      (userRole === 'employee' && inwardView === true) ? (
+      {userRole === 'super_admin' || inwardMain ? (
         <Drawer.Screen
           name="product_inward_list"
           options={{
@@ -907,8 +799,7 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {userRole === 'super_admin' ||
-      (userRole === 'employee' && outwardView === true) ? (
+      {userRole === 'super_admin' || outwardMain ? (
         <Drawer.Screen
           name="product_outward_list"
           options={{
@@ -937,8 +828,7 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {userRole === 'super_admin' ||
-      (userRole === 'employee' && expensesView === true) ? (
+      {userRole === 'super_admin' || expensesMain ? (
         <Drawer.Screen
           name="expenses"
           options={{
@@ -967,8 +857,7 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {userRole === 'super_admin' ||
-      (userRole === 'employee' && masterView === true) ? (
+      {userRole === 'super_admin' || masterMain ? (
         <Drawer.Screen
           name="master"
           options={{
@@ -997,8 +886,7 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {userRole === 'super_admin' ||
-      (userRole === 'employee' && usersView === true) ? (
+      {userRole === 'super_admin' || usersMain ? (
         <Drawer.Screen
           name="users_list"
           options={{

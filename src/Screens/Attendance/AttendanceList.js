@@ -26,6 +26,10 @@ export default function AttendanceList({navigation}) {
   const [searchData, setSearchData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
   const [role, setRole] = useState();
+  const [attendanceViewAccess, setAttendanceViewAccess] = useState('');
+  const [attendanceCreateAccess, setAttendanceCreateAccess] = useState('');
+  const [attendanceEditAccess, setAttendanceEditAccess] = useState('');
+  const [userRole, setUserRole] = useState('');
 
   const isFocused = useIsFocused();
 
@@ -75,6 +79,28 @@ export default function AttendanceList({navigation}) {
   };
 
   useEffect(() => {
+    async function fetchData() {
+      try {
+        const userRole = await AsyncStorage.getItem('role');
+        const attendanceCreateAccess = await AsyncStorage.getItem(
+          'attendanceCreate',
+        );
+        const attendanceViewAccess = await AsyncStorage.getItem(
+          'attendanceView',
+        );
+        const attendanceEditAccess = await AsyncStorage.getItem(
+          'attendanceEdit',
+        );
+
+        setUserRole(userRole);
+        setAttendanceCreateAccess(attendanceCreateAccess);
+        setAttendanceViewAccess(attendanceViewAccess);
+        setAttendanceEditAccess(attendanceEditAccess);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
     if (isFocused) {
       getUserAttendance();
     }
@@ -85,112 +111,133 @@ export default function AttendanceList({navigation}) {
 
   return (
     <View style={styles.mainView}>
-      {isLoading ? (
-        <ActivityIndicator size={38} color={'#0D59A9'} />
-      ) : (
-        <View style={styles.mainViewTwo}>
-          <View style={styles.editSectionStyle}>
-            <TouchableOpacity
-              style={styles.editButton}
-              onPress={() => navigation.navigate('create_attendance')}>
-              <Text style={styles.createButtonText}>+ Add Attendance</Text>
-            </TouchableOpacity>
-          </View> 
-          <View style={styles.topSec}>
-            <IconUser name="search" size={18} color={'#0D59A9'} />
-            <TextInput
-              placeholder="Search Product..."
-              onChangeText={values => {
-                searchFilterFunction(values);
-                setSearchValue(values);
-              }}
-              value={searchValue}
-              style={styles.textStyle}
-            />
-          </View>
-
-          <View style={styles.containerView}>
-            {attendanceData?.length > 0 ? (
-              <FlatList
-                data={attendanceData.slice(0, limit)}
-                keyExtractor={(item, index) => {
-                  index.toString();
-                }}
-                refreshControl={
-                  <RefreshControl
-                    refreshing={refreshing}
-                    onRefresh={() => {
-                      setRefreshing(true);
-                      getUserAttendance();
-                    }}
-                  />
-                }
-                renderItem={item => {
-                  return (
-                    <View style={styles.cardContent}>
-                      <Card style={styles.attendanceCard}>
-                        <TouchableOpacity
-                          style={
-                            item?.item?.type === 'absent' || item?.item?.type === 'leave'
-                              ? styles.attendanceAbsentCard
-                              : styles.attendancePresentCard
-                          }
-                          onPress={() =>
-                            navigation.navigate('edit_attendance_tab_root', {
-                              attendanceDetails: item?.item,
-                              role: role,
-                            })
-                          }>
-                          <View style={styles.mainContent}>
-                            <View style={styles.contentBottom}>
-                              <Text style={styles.contentText}>Name</Text>
-                              <Text style={styles.contentText}>Date</Text>
-                              <Text style={styles.contentText}>
-                                Working Time
-                              </Text>
-                              <Text style={styles.contentText}>Status</Text>
-                            </View>
-                            <View style={{padding: 5}}>
-                              <Text style={styles.colonStyle}> :</Text>
-                              <Text style={styles.colonStyle}> :</Text>
-                              <Text style={styles.colonStyle}> :</Text>
-                              <Text style={styles.colonStyle}> :</Text>
-                            </View>
-                            <View style={styles.contentBottom}>
-                              <Text style={styles.contentBottomOne}>
-                                {item?.item?.userId?.name}
-                              </Text>
-                              <Text style={styles.contentBottomOne}>
-                                {moment(item?.item?.date).format('DD MMM YYYY')}
-                              </Text>
-                              <Text style={styles.contentBottomOne}>
-                                {item?.item?.loginTime} -{' '}
-                                {item?.item?.logoutTime}
-                              </Text>
-                              <Text style={styles.contentBottomOne}>
-                                {item?.item?.type} 
-                              </Text>
-                            </View>
-                          </View>
-                        </TouchableOpacity>
-                      </Card>
-                    </View>
-                  );
-                }}
-                ListFooterComponent={renderLoader}
-                onEndReached={getLoader}
-                onEndReachedThreshold={0.5}
-              />
-            ) : (
-              <View style={styles.noContentView}>
-                <Text style={styles.noCOntentText}>
-                  Today Attendance Yet To Be Created...!
-                </Text>
+      <View style={{flex: 1, justifyContent: 'center'}}>
+        {isLoading ? (
+          <ActivityIndicator size={38} color={'#0D59A9'} />
+        ) : (
+          <View style={styles.mainViewTwo}>
+            <View style={styles.editSectionStyle}>
+              {userRole === 'super_admin' ||
+              attendanceCreateAccess === 'true' ? (
+                <TouchableOpacity
+                  style={styles.editButton}
+                  onPress={() => navigation.navigate('create_attendance')}>
+                  <Text style={styles.createButtonText}>+ Add Attendance</Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+            {userRole === 'super_admin' ||
+            attendanceViewAccess === 'true' ||
+            attendanceEditAccess === 'true' ? (
+              <View style={styles.topSec}>
+                <IconUser name="search" size={18} color={'#0D59A9'} />
+                <TextInput
+                  placeholder="Search Product..."
+                  onChangeText={values => {
+                    searchFilterFunction(values);
+                    setSearchValue(values);
+                  }}
+                  value={searchValue}
+                  style={styles.textStyle}
+                />
               </View>
-            )}
+            ) : null}
+            {userRole === 'super_admin' || attendanceViewAccess === 'true' ? (
+              <View style={styles.containerView}>
+                {attendanceData?.length > 0 ? (
+                  <FlatList
+                    data={attendanceData.slice(0, limit)}
+                    keyExtractor={(item, index) => {
+                      index.toString();
+                    }}
+                    refreshControl={
+                      <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={() => {
+                          setRefreshing(true);
+                          getUserAttendance();
+                        }}
+                      />
+                    }
+                    renderItem={item => {
+                      return (
+                        <View style={styles.cardContent}>
+                          <Card style={styles.attendanceCard}>
+                            <TouchableOpacity
+                              style={
+                                item?.item?.type === 'absent' ||
+                                item?.item?.type === 'leave'
+                                  ? styles.attendanceAbsentCard
+                                  : styles.attendancePresentCard
+                              }
+                              onPress={() => {
+                                if (
+                                  userRole === 'super_admin' ||
+                                  attendanceEditAccess === 'true'
+                                ) {
+                                  navigation.navigate(
+                                    'edit_attendance_tab_root',
+                                    {
+                                      attendanceDetails: item?.item,
+                                      role: role,
+                                    },
+                                  );
+                                }
+                              }}>
+                              <View style={styles.mainContent}>
+                                <View style={styles.contentBottom}>
+                                  <Text style={styles.contentText}>Name</Text>
+                                  <Text style={styles.contentText}>Date</Text>
+                                  <Text style={styles.contentText}>
+                                    Working Time
+                                  </Text>
+                                  <Text style={styles.contentText}>Status</Text>
+                                </View>
+                                <View style={{padding: 5}}>
+                                  <Text style={styles.colonStyle}> :</Text>
+                                  <Text style={styles.colonStyle}> :</Text>
+                                  <Text style={styles.colonStyle}> :</Text>
+                                  <Text style={styles.colonStyle}> :</Text>
+                                </View>
+                                <View style={styles.contentBottom}>
+                                  <Text style={styles.contentBottomOne}>
+                                    {item?.item?.userId?.name}
+                                  </Text>
+                                  <Text style={styles.contentBottomOne}>
+                                    {moment(item?.item?.date).format(
+                                      'DD MMM YYYY',
+                                    )}
+                                  </Text>
+                                  <Text style={styles.contentBottomOne}>
+                                    {item?.item?.loginTime} -{' '}
+                                    {item?.item?.logoutTime}
+                                  </Text>
+                                  <Text style={styles.contentBottomOne}>
+                                    {item?.item?.type}
+                                  </Text>
+                                </View>
+                              </View>
+                            </TouchableOpacity>
+                          </Card>
+                        </View>
+                      );
+                    }}
+                    ListFooterComponent={renderLoader}
+                    onEndReached={getLoader}
+                    onEndReachedThreshold={0.5}
+                  />
+                ) : (
+                  <View style={styles.noContentView}>
+                    <Text style={styles.noCOntentText}>
+                      Today Attendance Yet To Be Created...!
+                    </Text>
+                  </View>
+                )}
+              </View>
+            ) : null}
           </View>
-        </View>
-      )}
+        )}
+      </View>
     </View>
   );
 }
@@ -213,13 +260,13 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 10,
     justifyContent: 'center',
-    paddingLeft:10
+    paddingLeft: 10,
   },
   attendanceAbsentCard: {
     flex: 1,
     borderRadius: 10,
     justifyContent: 'center',
-    paddingLeft:10,
+    paddingLeft: 10,
     backgroundColor: '#DCDCDC',
   },
   mainViewTwo: {flex: 1},
@@ -277,7 +324,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingLeft: 15,
     margin: 20,
-    marginBottom:10,
+    marginBottom: 10,
   },
   textStyle: {
     width: '90%',

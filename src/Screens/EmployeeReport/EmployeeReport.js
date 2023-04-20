@@ -14,11 +14,9 @@ import {
 } from 'react-native';
 import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
 import Api from '../../Api';
-import {SUPER_ADMIN} from '../../Constants/role';
 import RNHTMLtoPDF from 'react-native-html-to-pdf';
 import FileViewer from 'react-native-file-viewer';
 import {useIsFocused} from '@react-navigation/native';
-import IconUser from 'react-native-vector-icons/FontAwesome5';
 import XLSX from 'xlsx';
 import RNFetchBlob from 'rn-fetch-blob';
 import {styles} from '../../CascadingStyleSheet/commonStyles';
@@ -29,10 +27,27 @@ import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import ArrowIcon from 'react-native-vector-icons/AntDesign';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function EmployeeReport() {
   const [data, setData] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [empReportViewAccess, setEmpReportViewAccess] = useState('');
+  const [empReportEditAccess, setEmpReportEditAccess] = useState('');
+  const [exceData, setExceData] = useState();
+  const [isLoading, setIsLoading] = useState(false);
+  // const [empData, setEmpData] = useState([]);
+  const [open, setOpen] = useState(false);
+  const isFocused = useIsFocused();
+  const [cashAmt, setCashAmt] = useState();
+  const [fromDatePicker, setFromDatePicker] = useState(false);
+  const [fromDate, setFromDate] = useState();
+  const [overallToDatePicker, setOverallToDatePicker] = useState(false);
+  const [toDate, setToDate] = useState(new Date());
+  const [reportId, setReportId] = useState();
+  const [table, setTable] = useState([]);
+  const [userRole, setUserRole] = useState('');
+  const noReportContent = [['No Reports To Display...!']];
   const header = [
     'Emp Id',
     <View style={style.center}>
@@ -65,21 +80,6 @@ export default function EmployeeReport() {
       />
     </View>,
   ];
-  const [exceData, setExceData] = useState();
-  const [isLoading, setIsLoading] = useState(false);
-  // const [empData, setEmpData] = useState([]);
-  const [open, setOpen] = useState(false);
-  const isFocused = useIsFocused();
-  const [cashAmt, setCashAmt] = useState();
-  const [fromDatePicker, setFromDatePicker] = useState(false);
-  const [fromDate, setFromDate] = useState();
-  const [overallToDatePicker, setOverallToDatePicker] = useState(false);
-  const [toDate, setToDate] = useState(new Date());
-  const [reportId, setReportId] = useState();
-  const [table, setTable] = useState([]);
-  const noReportContent = [['No Reports To Display...!']];
-
-  const role = SUPER_ADMIN;
 
   let employeeData = table?.map((list, index) => {
     return [
@@ -89,9 +89,11 @@ export default function EmployeeReport() {
       <TouchableOpacity
         style={style.amount}
         onPress={() => {
-          setOpen(true);
-          setCashAmt(list?.Cash_Amount);
-          setReportId(list?.id);
+          if (userRole === 'super_admin' || empReportEditAccess === 'true') {
+            setOpen(true);
+            setCashAmt(list?.Cash_Amount);
+            setReportId(list?.id);
+          }
         }}>
         <Text style={style.createButton} key={index}>
           {list?.Cash_Amount ? list?.Cash_Amount : '-'}
@@ -116,71 +118,6 @@ export default function EmployeeReport() {
     const data = table?.sort((a, b) => a.Cash_Amount - b.Cash_Amount);
     setTable([...data]);
   };
-
-  const tableData = `<html>
-  <head>
-    <style>
-      body {
-        font-family: 'Helvetica';
-        font-size: 12px;
-      }
-      table {
-        width: 100%;
-        border-collapse: collapse;
-      }
-      th, td {
-        border: 1px solid #000;
-        padding: 5px;
-      }
-      th {
-        background-color: #ccc;
-      }
-      h2 {
-        align-items:center;
-        justify-content: center;
-        display: flex;
-      }
-      header {
-        height:20px;
-        align-items:center;
-        justify-content: center;
-        display: flex;
-      }
-      img {
-        width:100px;
-        height:100%;
-        padding-top:0px;
-      }
-    </style>
-  </head>
-  <body>
-  <header>
-    <h1>Shanthi Swarna Mahal</h1>
-  </header>
-<h2>Employees List</h2>
-<table>
-  <tr>
-    <th>Emp ID</th>
-    <th>Emp Name</th>
-    <th>Acc No</th>
-    <th>Amount</th>
-  </tr>
-    ${data?.map(
-      (item, index) => `
-      <tr>
-      <td>${index + 1}</td>
-      <td>${item?.name ? item?.name : '-'}</td>
-      <td>${
-        item?.bankId?.accountNumber ? item?.bankId?.accountNumber : '-'
-      }</td>
-      <td>${item?.amount ? item?.amount : '-'}
-      </tr>
-      `,
-    )}
-</table>
-  </body>
-  </html>
-  `;
 
   const fileDocs = async () => {
     try {
@@ -214,7 +151,7 @@ export default function EmployeeReport() {
       RNFetchBlob.fs
         .writeFile(path, excelData, 'base64')
         .then(res => {
-          fileVIew(path);
+          fileView(path);
         })
         .catch(error => console.error(error));
       // PDF converter
@@ -228,7 +165,7 @@ export default function EmployeeReport() {
 
       // try {
       //   const results = await RNHTMLtoPDF.convert(options);
-      //   fileVIew(results.filePath);
+      //   fileView(results.filePath);
       // } catch (err) {
       //   console.error(err);
       // }
@@ -237,36 +174,7 @@ export default function EmployeeReport() {
     }
   };
 
-  // const getUserEmployee = values => {
-  //   Api.get(`api/v1/user/employee/list`, {
-  //     params: {
-  //       role: role,
-  //       EmployeeReport: true,
-  //     },
-  //   }).then(res => {
-  //     const employeeData = res?.data?.userData;
-  //     // setData(employeeData);
-  //     // const filteredItems = employeeData.map(
-  //     //   ({name, empId, bankId, amount}) => ({
-  //     //     name,
-  //     //     empId,
-  //     //     bankId,
-  //     //     amount,
-  //     //   }),
-  //     // );
-  //     // let newArray = filteredItems.map(item => {
-  //     //   return {
-  //     //     Name: item.name,
-  //     //     Empoyee_Id: item.empId,
-  //     //     Bank_Id: item.bankId?.accountNumber,
-  //     //     Bank_Amount: item.amount,
-  //     //     Cash_Amount: item.amount,
-  //     //   };
-  //     // });
-  //   });
-  // };
-
-  const fileVIew = filePath => {
+  const fileView = filePath => {
     const path = FileViewer.open(filePath) // absolute-path-to-my-local-file.
       .then(() => {
         // success
@@ -277,8 +185,21 @@ export default function EmployeeReport() {
   };
 
   useEffect(() => {
+    async function fetchData() {
+      try {
+        const userRole = await AsyncStorage.getItem('role');
+        const empReportViewAccess = await AsyncStorage.getItem('empReportView');
+        const empReportEditAccess = await AsyncStorage.getItem('empReportEdit');
+
+        setUserRole(userRole);
+        setEmpReportViewAccess(empReportViewAccess);
+        setEmpReportEditAccess(empReportEditAccess);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
     if (isFocused) {
-      // getUserEmployee();
       var date = new Date();
       const firstDate = new Date(date.getFullYear(), date.getMonth(), 1);
       setFromDate(firstDate);
@@ -382,234 +303,250 @@ export default function EmployeeReport() {
 
   return (
     <View style={style.contentMain}>
-      {isLoading ? (
-        <ActivityIndicator size={38} color={'#0D59A9'} />
-      ) : (
-        <View style={style.mainSec}>
-          <TouchableOpacity style={style.editButton} onPress={() => fileDocs()}>
-            <Text style={style.createButtonText}>View Excel</Text>
-          </TouchableOpacity>
-          <View
-            style={{
-              flexDirection: 'row',
-              width: '100%',
-              justifyContent: 'space-between',
-              paddingBottom: 10,
-            }}>
-            <View style={{width: '48%'}}>
+      {userRole === 'super_admin' || empReportViewAccess === 'true' ? (
+        <View style={{flex: 1, justifyContent: 'center'}}>
+          {isLoading ? (
+            <ActivityIndicator size={38} color={'#0D59A9'} />
+          ) : (
+            <View style={style.mainSec}>
               <TouchableOpacity
-                style={styles.overallInputStyle}
-                onPress={showFromDate}>
-                <IconCalendar name="calendar" size={18} color="#0D59A9" />
-                <Text
-                  style={
-                    fromDate
-                      ? {paddingLeft: 10, color: 'black', fontSize: 15}
-                      : {paddingLeft: 10, color: 'gray', fontSize: 13}
-                  }>
-                  {` ${
-                    fromDate
-                      ? moment(fromDate).format('DD MMM YYYY')
-                      : 'Select From Date'
-                  }`}
-                </Text>
-                <DateTimePickerModal
-                  isVisible={fromDatePicker}
-                  mode="date"
-                  onConfirm={FromDateConfirm}
-                  onCancel={hideFromDatePicker}
-                  value={fromDate}
-                  maximumDate={new Date()}
-                  // minimumDate={fromDate}
-                />
+                style={style.editButton}
+                onPress={() => fileDocs()}>
+                <Text style={style.createButtonText}>View Excel</Text>
               </TouchableOpacity>
-            </View>
-            <View style={{width: '48%'}}>
-              <TouchableOpacity
-                style={
-                  fromDate
-                    ? styles.overallInputStyle
-                    : styles.overallInputStyles
-                }
-                onPress={showToDate}
-                disabled={fromDate ? false : true}>
-                <IconCalendar name="calendar" size={18} color="#0D59A9" />
-                <Text
-                  style={
-                    toDate
-                      ? {paddingLeft: 10, color: 'black', fontSize: 15}
-                      : {paddingLeft: 10, color: 'gray', fontSize: 13}
-                  }>
-                  {` ${
-                    toDate
-                      ? moment(toDate).format('DD MMM YYYY')
-                      : 'Select To Date'
-                  }`}
-                </Text>
-                <DateTimePickerModal
-                  isVisible={overallToDatePicker}
-                  mode="date"
-                  onConfirm={ToDateConfirm}
-                  onCancel={hideToDate}
-                  value={toDate}
-                  maximumDate={new Date()}
-                  minimumDate={fromDate}
-                />
-              </TouchableOpacity>
-            </View>
-          </View>
-          <View>
-            <TouchableOpacity
-              style={style.editButton}
-              onPress={() => genrateSalaryData()}>
-              <Text style={style.createButtonText}>Generate</Text>
-            </TouchableOpacity>
-          </View>
-
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            refreshControl={
-              <RefreshControl
-                refreshing={refreshing}
-                onRefresh={() => {
-                  setRefreshing(true);
-                  genrateSalaryData();
-                }}
-                colors={['#0D59A9']}
-                progressBackgroundColor="#fff"
-              />
-            }>
-            <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
-              <Row
-                data={header}
-                style={{backgroundColor: '#0D59A9'}}
-                height={40}
-                flexArr={[0.7, 1.3, 1, 1]}
-                textStyle={{
-                  textAlign: 'center',
-                  fontSize: 11,
-                  color: '#fff',
-                  fontWeight: 'bold',
-                }}
-              />
-              <TableWrapper
+              <View
                 style={{
                   flexDirection: 'row',
+                  width: '100%',
+                  justifyContent: 'space-between',
+                  paddingBottom: 10,
                 }}>
-                <Rows
-                  data={
-                    employeeData?.length > 0 ? employeeData : noReportContent
-                  }
-                  flexArr={employeeData?.length > 0 ? [0.7, 1.3, 1, 1] : [1]}
-                  textStyle={{
-                    textAlign: 'center',
-                    fontSize: 11,
-                    height: 40,
-                    textAlignVertical: 'center',
-                  }}
-                />
-              </TableWrapper>
-            </Table>
-            <Modal animationType="slide" transparent={true} visible={open}>
-              <View style={style.editModal}>
-                <View style={style.modalView}>
-                  <Formik
-                    // validateOnChange={false}
-                    validateOnBlur={false}
-                    initialValues={{
-                      cashAmount: cashAmt,
-                    }}
-                    validationSchema={validation}
-                    onSubmit={(values, {resetForm}) =>
-                      updateCashAmount(values, {resetForm})
-                    }>
-                    {({
-                      handleChange,
-                      handleBlur,
-                      handleSubmit,
-                      values,
-                      errors,
-                      isValid,
-                      setFieldValue,
-                      touched,
-                    }) => (
-                      <ScrollView
-                        keyboardShouldPersistTaps="handled"
-                        showsVerticalScrollIndicator={false}>
-                        <KeyboardAvoidingView enabled>
-                          <Text
-                            style={{
-                              color: '#0D59A9',
-                              fontSize: 18,
-                              fontWeight: 'bold',
-                            }}>
-                            Edit Cash Amount
-                          </Text>
-                          <View style={style.SectionStyle}>
-                            <TextInput
-                              style={styles.inputStyle}
-                              placeholder="Enter Cash Amount"
-                              keyboardType="numeric"
-                              name="cashAmount"
-                              onChangeText={handleChange('cashAmount')}
-                              onBlur={handleBlur('cashAmount')}
-                              value={values.cashAmount}
-                            />
-                            <HelperText
-                              type="error"
-                              visible={errors.cashAmount}
-                              style={styles.errorText}>
-                              {touched.cashAmount && errors.cashAmount}
-                            </HelperText>
-                            <View style={{flexDirection: 'row'}}>
-                              <TouchableOpacity
-                                style={{
-                                  width: 100,
-                                  height: 40,
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  backgroundColor: 'gray',
-                                  borderRadius: 10,
-                                  marginRight: 10,
-                                  marginBottom: 10,
-                                }}
-                                onPress={() => {
-                                  setOpen(false);
-                                }}>
-                                <Text
-                                  style={{color: '#fff', fontWeight: 'bold'}}>
-                                  Cancel
-                                </Text>
-                              </TouchableOpacity>
-                              <TouchableOpacity
-                                style={{
-                                  width: 100,
-                                  height: 40,
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  backgroundColor: '#0D59A9',
-                                  borderRadius: 10,
-                                  marginLeft: 10,
-                                }}
-                                onPress={handleSubmit}>
-                                <Text
-                                  style={{color: '#fff', fontWeight: 'bold'}}>
-                                  Update
-                                </Text>
-                              </TouchableOpacity>
-                            </View>
-                          </View>
-                        </KeyboardAvoidingView>
-                      </ScrollView>
-                    )}
-                  </Formik>
+                <View style={{width: '48%'}}>
+                  <TouchableOpacity
+                    style={styles.overallInputStyle}
+                    onPress={showFromDate}>
+                    <IconCalendar name="calendar" size={18} color="#0D59A9" />
+                    <Text
+                      style={
+                        fromDate
+                          ? {paddingLeft: 10, color: 'black', fontSize: 15}
+                          : {paddingLeft: 10, color: 'gray', fontSize: 13}
+                      }>
+                      {` ${
+                        fromDate
+                          ? moment(fromDate).format('DD MMM YYYY')
+                          : 'Select From Date'
+                      }`}
+                    </Text>
+                    <DateTimePickerModal
+                      isVisible={fromDatePicker}
+                      mode="date"
+                      onConfirm={FromDateConfirm}
+                      onCancel={hideFromDatePicker}
+                      value={fromDate}
+                      maximumDate={new Date()}
+                      // minimumDate={fromDate}
+                    />
+                  </TouchableOpacity>
+                </View>
+                <View style={{width: '48%'}}>
+                  <TouchableOpacity
+                    style={
+                      fromDate
+                        ? styles.overallInputStyle
+                        : styles.overallInputStyles
+                    }
+                    onPress={showToDate}
+                    disabled={fromDate ? false : true}>
+                    <IconCalendar name="calendar" size={18} color="#0D59A9" />
+                    <Text
+                      style={
+                        toDate
+                          ? {paddingLeft: 10, color: 'black', fontSize: 15}
+                          : {paddingLeft: 10, color: 'gray', fontSize: 13}
+                      }>
+                      {` ${
+                        toDate
+                          ? moment(toDate).format('DD MMM YYYY')
+                          : 'Select To Date'
+                      }`}
+                    </Text>
+                    <DateTimePickerModal
+                      isVisible={overallToDatePicker}
+                      mode="date"
+                      onConfirm={ToDateConfirm}
+                      onCancel={hideToDate}
+                      value={toDate}
+                      maximumDate={new Date()}
+                      minimumDate={fromDate}
+                    />
+                  </TouchableOpacity>
                 </View>
               </View>
-            </Modal>
-            <View></View>
-          </ScrollView>
+              <View>
+                <TouchableOpacity
+                  style={style.editButton}
+                  onPress={() => genrateSalaryData()}>
+                  <Text style={style.createButtonText}>Generate</Text>
+                </TouchableOpacity>
+              </View>
+
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                refreshControl={
+                  <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={() => {
+                      setRefreshing(true);
+                      genrateSalaryData();
+                    }}
+                    colors={['#0D59A9']}
+                    progressBackgroundColor="#fff"
+                  />
+                }>
+                <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
+                  <Row
+                    data={header}
+                    style={{backgroundColor: '#0D59A9'}}
+                    height={40}
+                    flexArr={[0.7, 1.3, 1, 1]}
+                    textStyle={{
+                      textAlign: 'center',
+                      fontSize: 11,
+                      color: '#fff',
+                      fontWeight: 'bold',
+                    }}
+                  />
+                  <TableWrapper
+                    style={{
+                      flexDirection: 'row',
+                    }}>
+                    <Rows
+                      data={
+                        employeeData?.length > 0
+                          ? employeeData
+                          : noReportContent
+                      }
+                      flexArr={
+                        employeeData?.length > 0 ? [0.7, 1.3, 1, 1] : [1]
+                      }
+                      textStyle={{
+                        textAlign: 'center',
+                        fontSize: 11,
+                        height: 40,
+                        textAlignVertical: 'center',
+                      }}
+                    />
+                  </TableWrapper>
+                </Table>
+                <Modal animationType="slide" transparent={true} visible={open}>
+                  <View style={style.editModal}>
+                    <View style={style.modalView}>
+                      <Formik
+                        // validateOnChange={false}
+                        validateOnBlur={false}
+                        initialValues={{
+                          cashAmount: cashAmt,
+                        }}
+                        validationSchema={validation}
+                        onSubmit={(values, {resetForm}) =>
+                          updateCashAmount(values, {resetForm})
+                        }>
+                        {({
+                          handleChange,
+                          handleBlur,
+                          handleSubmit,
+                          values,
+                          errors,
+                          isValid,
+                          setFieldValue,
+                          touched,
+                        }) => (
+                          <ScrollView
+                            keyboardShouldPersistTaps="handled"
+                            showsVerticalScrollIndicator={false}>
+                            <KeyboardAvoidingView enabled>
+                              <Text
+                                style={{
+                                  color: '#0D59A9',
+                                  fontSize: 18,
+                                  fontWeight: 'bold',
+                                }}>
+                                Edit Cash Amount
+                              </Text>
+                              <View style={style.SectionStyle}>
+                                <TextInput
+                                  style={styles.inputStyle}
+                                  placeholder="Enter Cash Amount"
+                                  keyboardType="numeric"
+                                  name="cashAmount"
+                                  onChangeText={handleChange('cashAmount')}
+                                  onBlur={handleBlur('cashAmount')}
+                                  value={values.cashAmount}
+                                />
+                                <HelperText
+                                  type="error"
+                                  visible={errors.cashAmount}
+                                  style={styles.errorText}>
+                                  {touched.cashAmount && errors.cashAmount}
+                                </HelperText>
+                                <View style={{flexDirection: 'row'}}>
+                                  <TouchableOpacity
+                                    style={{
+                                      width: 100,
+                                      height: 40,
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      backgroundColor: 'gray',
+                                      borderRadius: 10,
+                                      marginRight: 10,
+                                      marginBottom: 10,
+                                    }}
+                                    onPress={() => {
+                                      setOpen(false);
+                                    }}>
+                                    <Text
+                                      style={{
+                                        color: '#fff',
+                                        fontWeight: 'bold',
+                                      }}>
+                                      Cancel
+                                    </Text>
+                                  </TouchableOpacity>
+                                  <TouchableOpacity
+                                    style={{
+                                      width: 100,
+                                      height: 40,
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      backgroundColor: '#0D59A9',
+                                      borderRadius: 10,
+                                      marginLeft: 10,
+                                    }}
+                                    onPress={handleSubmit}>
+                                    <Text
+                                      style={{
+                                        color: '#fff',
+                                        fontWeight: 'bold',
+                                      }}>
+                                      Update
+                                    </Text>
+                                  </TouchableOpacity>
+                                </View>
+                              </View>
+                            </KeyboardAvoidingView>
+                          </ScrollView>
+                        )}
+                      </Formik>
+                    </View>
+                  </View>
+                </Modal>
+                <View></View>
+              </ScrollView>
+            </View>
+          )}
         </View>
-      )}
+      ) : null}
     </View>
   );
 }

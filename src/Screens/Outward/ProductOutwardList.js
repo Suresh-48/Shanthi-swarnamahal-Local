@@ -15,6 +15,7 @@ import {
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function ProductOutwardList({navigation}) {
   const [productData, setProductData] = useState([]);
@@ -22,17 +23,13 @@ export default function ProductOutwardList({navigation}) {
   const [searchValue, setSearchValue] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [userRole, setUserRole] = useState('');
+  const [outwardCreateAccess, setOutwardCreateAccess] = useState('');
+  const [outwardViewAccess, setOutwardViewAccess] = useState('');
+  const [outwardEditAccess, setOutwardEditAccess] = useState('');
+  const [outwardDeleteAccess, setOutwardDeleteAccess] = useState('');
 
   const isFocused = useIsFocused();
-
-  useEffect(() => {
-    if (isFocused) {
-      getOutwardProductList();
-    }
-    return () => {
-      setIsLoading(true);
-    };
-  }, [isFocused]);
 
   const getOutwardProductList = () => {
     Api.get('/api/v1/inward/product/list').then(res => {
@@ -56,6 +53,33 @@ export default function ProductOutwardList({navigation}) {
   let productListData = productData?.map(list => {
     return {key: list?.productId.productName, value: list};
   });
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const userRole = await AsyncStorage.getItem('role');
+        const outwardCreateAccess = await AsyncStorage.getItem('outwardCreate');
+        const outwardViewAccess = await AsyncStorage.getItem('outwardView');
+        const outwardEditAccess = await AsyncStorage.getItem('outwardEdit');
+        const outwardDeleteAccess = await AsyncStorage.getItem('outwardDelete');
+
+        setUserRole(userRole);
+        setOutwardCreateAccess(outwardCreateAccess);
+        setOutwardViewAccess(outwardViewAccess);
+        setOutwardEditAccess(outwardEditAccess);
+        setOutwardDeleteAccess(outwardDeleteAccess);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
+    if (isFocused) {
+      getOutwardProductList();
+    }
+    return () => {
+      setIsLoading(true);
+    };
+  }, [isFocused]);
   return (
     <View style={styles.mainBody}>
       {isLoading ? (
@@ -98,11 +122,16 @@ export default function ProductOutwardList({navigation}) {
                     renderItem={({item}) => (
                       <View style={styles.cardAlign}>
                         <TouchableOpacity
-                          onPress={() =>
-                            navigation.navigate('create_outward_product', {
-                              product: item.value,
-                            })
-                          }
+                          onPress={() => {
+                            if (
+                              userRole === 'super_admin' ||
+                              outwardEditAccess === 'true'
+                            ) {
+                              navigation.navigate('create_outward_product', {
+                                product: item.value,
+                              });
+                            }
+                          }}
                           style={{
                             width: '100%',
                             height: '100%',

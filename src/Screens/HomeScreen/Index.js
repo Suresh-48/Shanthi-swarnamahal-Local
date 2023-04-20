@@ -24,98 +24,68 @@ export default function HomeScreen({navigation}) {
   const [employeeData, setEmployeeData] = useState([]);
   const [openLogoutModal, setOpenLogoutModal] = useState(false);
   const [openExpensesModal, setOpenExpensesModal] = useState(false);
+  const [empMain, setEmpMain] = useState('');
+  const [empReportMain, setEmpReportMain] = useState('');
+  const [masterMain, setMasterMain] = useState('');
+  const [usersMain, setUsersMain] = useState('');
+  const [attendanceMain, setAttendanceMain] = useState('');
+  const [attendanceReportMain, setAttendanceReportMain] = useState('');
+  const [inwardMain, setInwardMain] = useState('');
+  const [outwardMain, setOutwardMain] = useState('');
+  const [expensesMain, setExpensesMain] = useState('');
 
-  const dataList =
-    userRole === 'employee' ||
-    userRole === 'admin' ||
-    userRole === 'super_admin'
-      ? [
-          (userRole === 'employee' && employeeData?.employees === 'open') ||
-          (userRole === 'admin' && employeeData?.employees === 'open') ||
-          userRole === 'super_admin'
-            ? {
-                key: '1',
-                src: require('../../Images/EmployeesImg.png'),
-                name: 'Employees',
-              }
-            : null,
-          // (userRole === 'employee' && employeeData?.technician === 'open') ||
-          // (userRole === 'admin' && employeeData?.technician === 'open') ||
-          // userRole === 'super_admin'
-          //   ? {
-          //       key: '2',
-          //       src: require('../../Images/TechnicianImg.png'),
-          //       name: 'Technicians',
-          //     }
-          //   : null,
-          // (userRole === 'employee' && employeeData?.aachari === 'open') ||
-          // (userRole === 'admin' && employeeData?.aachari === 'open') ||
-          // userRole === 'super_admin'
-          //   ? {
-          //       key: '3',
-          //       src: require('../../Images/Aachari.png'),
-          //       name: 'Aachari',
-          //     }
-          //   : null,
-          (userRole === 'employee' && employeeData?.inward === 'open') ||
-          (userRole === 'admin' && employeeData?.inward === 'open') ||
-          userRole === 'super_admin'
-            ? {
-                key: '4',
-                src: '',
-                name: 'Inward',
-              }
-            : null,
-          (userRole === 'employee' && employeeData?.outward === 'open') ||
-          (userRole === 'admin' && employeeData?.outward === 'open') ||
-          userRole === 'super_admin'
-            ? {
-                key: '5',
-                src: '',
-                name: 'Outward',
-              }
-            : null,
-          (userRole === 'employee' && employeeData?.inwardCreate === 'open') ||
-          (userRole === 'admin' && employeeData?.inwardCreate === 'open') ||
-          userRole === 'super_admin'
-            ? {
-                key: '6',
-                src: '',
-                name: 'Create Inward',
-              }
-            : null,
-          (userRole === 'employee' && employeeData?.inwardCreate === 'open') ||
-          (userRole === 'admin' && employeeData?.inwardCreate === 'open') ||
-          userRole === 'super_admin'
-            ? {
-                key: '7',
-                src: '',
-                name: 'Expenses',
-              }
-            : null,
-        ]
-      : userRole === 'aachari'
-      ? [
-          {
-            name: 'Jewel Makings',
-            role: 'aachari',
-          },
-        ]
-      : userRole === 'employee'
-      ? [
-          {
-            src: require('../../Images/EmployeesImg.png'),
-            name: 'Employee',
-            role: 'employee',
-          },
-        ]
-      : [
-          {
-            key: '2',
-            src: require('../../Images/TechnicianImg.png'),
-            name: 'Technicians',
-          },
-        ];
+  const dataList = [
+    userRole === 'super_admin' || empMain === 'true'
+      ? {
+          key: '1',
+          src: require('../../Images/EmployeesImg.png'),
+          name: 'Employees',
+        }
+      : null,
+    userRole === 'super_admin' || attendanceMain === 'true'
+      ? {
+          key: '2',
+          src: '',
+          name: 'Attendance',
+        }
+      : null,
+    userRole === 'super_admin' || inwardMain === 'true'
+      ? {
+          key: '3',
+          src: '',
+          name: 'Inward',
+        }
+      : null,
+
+    userRole === 'super_admin' || outwardMain === 'true'
+      ? {
+          key: '4',
+          src: '',
+          name: 'Outward',
+        }
+      : null,
+    userRole === 'super_admin' || masterMain === 'true'
+      ? {
+          key: '5',
+          src: '',
+          name: 'Master',
+        }
+      : null,
+    userRole === 'super_admin' || expensesMain === 'true'
+      ? {
+          key: '6',
+          src: '',
+          name: 'Expenses',
+        }
+      : null,
+    userRole === 'super_admin' || usersMain === 'true'
+      ? {
+          key: '7',
+          src: '',
+          name: 'Users',
+        }
+      : null,
+  ];
 
   const renderItem = ({item, index}) => {
     return (
@@ -125,48 +95,38 @@ export default function HomeScreen({navigation}) {
             item.key === '1'
               ? navigation.navigate('employee_list')
               : item.key === '2'
-              ? navigation.navigate('technician_list')
+              ? navigation.navigate('attendance')
               : item.key === '3'
-              ? navigation.navigate('aachari_list')
-              : item.key === '4'
               ? navigation.navigate('product_inward_list')
-              : item.key === '5'
+              : item.key === '4'
               ? navigation.navigate('product_outward_list')
-              : item.role === 'aachari'
-              ? navigation.navigate('jewel_makings_list')
-              : item.role === 'employee'
-              ? navigation.navigate('employee_list')
+              : item.key === '5'
+              ? navigation.navigate('master')
               : item.key === '6'
-              ? navigation.navigate('create_product_inward')
-              : item.key === '7'
               ? setOpenExpensesModal(true)
+              : item.key === '7'
+              ? navigation.navigate('users_list')
               : null
           }
           style={
             item.empty ? styles.renderCardBtnInvisible : styles.renderCardBtn
           }>
-          {item.key === '4' ? (
+          {item.key === '2' ? (
+            <Box name="clipboard-list" size={45} />
+          ) : item.key === '3' ? (
             <Box name="box" size={45} />
-          ) : item.key === '5' ? (
+          ) : item.key === '4' ? (
             <Box name="box-open" size={40} />
-          ) : item.role === 'aachari' ? (
-            <Document name="diamond" size={40} />
-          ) : item.role === 'employee' ? (
-            <Box name="user-tie" size={40} />
+          ) : item.key === '5' ? (
+            <NoteBook name="mastodon" size={45} />
           ) : item.key === '6' ? (
-            <Box name="file-invoice" size={40} />
-          ) : item.key === '7' ? (
             <NoteBook name="notebook-edit" size={45} />
+          ) : item.key === '7' ? (
+            <Document name="users" size={45} />
           ) : (
             <Image
               style={
-                item.key === '1'
-                  ? styles.imageStyleOne
-                  : item.key === '2'
-                  ? styles.imageStyleTwo
-                  : item.key === '3'
-                  ? styles.imageStyleThree
-                  : styles.imageStyleTwo
+                item.key === '1' ? styles.imageStyleOne : styles.imageStyleTwo
               }
               source={item.src}
             />
@@ -206,11 +166,6 @@ export default function HomeScreen({navigation}) {
     });
   };
 
-  const getUserRole = async () => {
-    const userRole = await AsyncStorage.getItem('role');
-    setUserRole(userRole);
-  };
-
   //index to get index of home screen when index == 0 in navigation stack
   const index = useNavigationState(state => state.index);
 
@@ -221,7 +176,36 @@ export default function HomeScreen({navigation}) {
 
   useEffect(() => {
     getUserData();
-    getUserRole();
+    async function fetchData() {
+      try {
+        const userRole = await AsyncStorage.getItem('role');
+        const empMain = await AsyncStorage.getItem('empMain');
+        const empReportMain = await AsyncStorage.getItem('empReportMain');
+        const usersMain = await AsyncStorage.getItem('usersMain');
+        const masterMain = await AsyncStorage.getItem('masterMain');
+        const attendanceMain = await AsyncStorage.getItem('attendanceMain');
+        const attendanceReportMain = await AsyncStorage.getItem(
+          'attendanceReportMain',
+        );
+        const inwardMain = await AsyncStorage.getItem('inwardMain');
+        const outwardMain = await AsyncStorage.getItem('outwardMain');
+        const expensesMain = await AsyncStorage.getItem('expensesMain');
+
+        setUserRole(userRole);
+        setEmpMain(empMain);
+        setEmpReportMain(empReportMain);
+        setUsersMain(usersMain);
+        setMasterMain(masterMain);
+        setAttendanceMain(attendanceMain);
+        setAttendanceReportMain(attendanceReportMain);
+        setInwardMain(inwardMain);
+        setOutwardMain(outwardMain);
+        setExpensesMain(expensesMain);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
     // if index==0 this is initial screen 'Home Screen'
     if (index == 0) {
       BackHandler.addEventListener('hardwareBackPress', backAction);
@@ -232,13 +216,9 @@ export default function HomeScreen({navigation}) {
 
   return (
     <View style={styles.mainView}>
-      <View style={{marginTop: 30, padding: 10, paddingTop: 0}}>
+      <View style={{marginTop: 10, padding: 10, paddingTop: 0}}>
         <FlatList
-          data={
-            userRole === 'aachari' || userRole === 'employee'
-              ? dataList
-              : formData(dataList, numColumns)
-          }
+          data={formData(dataList, numColumns)}
           renderItem={renderItem}
           keyExtractor={(item, index) => index.toString()}
           numColumns={numColumns}

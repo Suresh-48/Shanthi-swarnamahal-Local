@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import Api from '../../../Api';
 import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 function DailyExpensesCreate() {
   const [openModal, setOpenModal] = useState(false);
@@ -20,6 +21,12 @@ function DailyExpensesCreate() {
   const [headerNameDetails, setHeaderNameDetails] = useState('');
   const [updateModal, setUpdateModal] = useState(false);
   const [deleteModal, setDeleteModal] = useState(false);
+  const [userRole, setUserRole] = useState('');
+  const [expensesCreateAccess, setExpensesCreateAccess] = useState('');
+  const [expensesViewAccess, setExpensesViewAccess] = useState('');
+  const [expensesEditAccess, setExpensesEditAccess] = useState('');
+  console.log('expensesEditAccess', expensesEditAccess);
+  const [expensesDeleteAccess, setExpensesDeleteAccess] = useState('');
 
   const header = ['S.No', 'Name', 'Edit', 'Delete'];
 
@@ -74,28 +81,40 @@ function DailyExpensesCreate() {
       index + 1,
       list?.dailyExpensesHeaderName,
       <View>
-        <TouchableOpacity
-          onPress={() => {
-            setUpdateModal(true);
-            setHeaderNameDetails(list);
-          }}
-          style={{alignItems: 'center', justifyContent: 'center'}}>
-          <Text style={{fontSize: 12, color: 'blue', fontWeight: 'bold'}}>
-            Edit
-          </Text>
-        </TouchableOpacity>
+        {userRole === 'super_admin' || expensesEditAccess === 'true' ? (
+          <TouchableOpacity
+            onPress={() => {
+              setUpdateModal(true);
+              setHeaderNameDetails(list);
+            }}
+            style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Text style={{fontSize: 12, color: 'blue', fontWeight: 'bold'}}>
+              Edit
+            </Text>
+          </TouchableOpacity>
+        ) : (
+          <View style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Text>-</Text>
+          </View>
+        )}
       </View>,
       <View>
-        <TouchableOpacity
-          onPress={() => {
-            setDeleteModal(true);
-            setHeaderNameDetails(list);
-          }}
-          style={{alignItems: 'center', justifyContent: 'center'}}>
-          <Text style={{fontSize: 12, color: '#D22B2B', fontWeight: 'bold'}}>
-            Delete
-          </Text>
-        </TouchableOpacity>
+        {userRole === 'super_admin' || expensesDeleteAccess === 'true' ? (
+          <TouchableOpacity
+            onPress={() => {
+              setDeleteModal(true);
+              setHeaderNameDetails(list);
+            }}
+            style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Text style={{fontSize: 12, color: '#D22B2B', fontWeight: 'bold'}}>
+              Delete
+            </Text>
+          </TouchableOpacity>
+        ) : (
+          <View style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Text>-</Text>
+          </View>
+        )}
       </View>,
     ];
   });
@@ -111,6 +130,28 @@ function DailyExpensesCreate() {
   };
 
   useEffect(() => {
+    async function fetchData() {
+      try {
+        const userRole = await AsyncStorage.getItem('role');
+        const expensesCreateAccess = await AsyncStorage.getItem(
+          'expensesCreate',
+        );
+        const expensesViewAccess = await AsyncStorage.getItem('expensesView');
+        const expensesEditAccess = await AsyncStorage.getItem('expensesEdit');
+        const expensesDeleteAccess = await AsyncStorage.getItem(
+          'expensesDelete',
+        );
+
+        setUserRole(userRole);
+        setExpensesCreateAccess(expensesCreateAccess);
+        setExpensesViewAccess(expensesViewAccess);
+        setExpensesEditAccess(expensesEditAccess);
+        setExpensesDeleteAccess(expensesDeleteAccess);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
     getHeaderName();
   }, []);
 
@@ -118,57 +159,61 @@ function DailyExpensesCreate() {
     <View style={styles.mainDiv}>
       <View style={styles.secDiv}>
         <View style={styles.editSectionStyle}>
-          <TouchableOpacity
-            onPress={() => setOpenModal(true)}
-            style={styles.editButton}>
-            <Text style={styles.createButtonText}>Create</Text>
-          </TouchableOpacity>
+          {userRole === 'super_admin' || expensesViewAccess === 'true' ? (
+            <TouchableOpacity
+              onPress={() => setOpenModal(true)}
+              style={styles.editButton}>
+              <Text style={styles.createButtonText}>Create</Text>
+            </TouchableOpacity>
+          ) : null}
         </View>
         <View>
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            refreshControl={
-              <RefreshControl
-                refreshing={refreshing}
-                onRefresh={() => {
-                  setRefreshing(true);
-                  getHeaderName();
-                }}
-                colors={['#0D59A9']}
-                progressBackgroundColor="#fff"
-              />
-            }>
-            <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
-              <Row
-                data={header}
-                style={{backgroundColor: '#0D59A9'}}
-                height={40}
-                flexArr={[1, 1, 1, 1]}
-                textStyle={{
-                  textAlign: 'center',
-                  fontSize: 11,
-                  color: '#fff',
-                  fontWeight: 'bold',
-                }}
-              />
-              <TableWrapper
-                style={{
-                  flexDirection: 'row',
-                }}>
-                <Rows
-                  data={headerData?.length > 0 ? headerData : noReportContent}
-                  flexArr={[1, 1, 1, 1]}
+          {userRole === 'super_admin' || expensesViewAccess === 'true' ? (
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              refreshControl={
+                <RefreshControl
+                  refreshing={refreshing}
+                  onRefresh={() => {
+                    setRefreshing(true);
+                    getHeaderName();
+                  }}
+                  colors={['#0D59A9']}
+                  progressBackgroundColor="#fff"
+                />
+              }>
+              <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
+                <Row
+                  data={header}
+                  style={{backgroundColor: '#0D59A9'}}
+                  height={40}
+                  flexArr={[1, 1.4, 0.8, 0.8]}
                   textStyle={{
                     textAlign: 'center',
                     fontSize: 11,
-                    height: 40,
-                    textAlignVertical: 'center',
+                    color: '#fff',
+                    fontWeight: 'bold',
                   }}
-                  style={{height: 30}}
                 />
-              </TableWrapper>
-            </Table>
-          </ScrollView>
+                <TableWrapper
+                  style={{
+                    flexDirection: 'row',
+                  }}>
+                  <Rows
+                    data={headerData?.length > 0 ? headerData : noReportContent}
+                    flexArr={[1, 1.4, 0.8, 0.8]}
+                    textStyle={{
+                      textAlign: 'center',
+                      fontSize: 11,
+                      height: 40,
+                      textAlignVertical: 'center',
+                    }}
+                    style={{height: 30}}
+                  />
+                </TableWrapper>
+              </Table>
+            </ScrollView>
+          ) : null}
         </View>
       </View>
 
@@ -290,7 +335,7 @@ export default DailyExpensesCreate;
 
 const styles = StyleSheet.create({
   mainDiv: {flex: 1, backgroundColor: '#fff'},
-  secDiv: {padding: 20, flex: 1,paddingBottom:0,},
+  secDiv: {padding: 20, flex: 1, paddingBottom: 0},
   editSectionStyle: {
     width: '100%',
     marginBottom: 20,
