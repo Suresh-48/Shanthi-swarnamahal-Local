@@ -552,7 +552,7 @@ function DrawerRoot(props) {
       <Drawer.Screen
         name="home_screen"
         options={{
-          title: 'Home',
+          title: 'Shanthi SwarnaMahal',
           headerTitleAlign: 'center',
           headerStyle: {
             backgroundColor: '#0D59A9',

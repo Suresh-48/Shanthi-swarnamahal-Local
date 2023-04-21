@@ -108,8 +108,13 @@ function Master({navigation}) {
       }
     }
     fetchData();
-    getAllMasterData();
-  }, []);
+    if (isFocused) {
+      getAllMasterData();
+    }
+    return () => {
+      setIsLoading(true);
+    };
+  }, [isFocused]);
 
   return (
     <View style={style.contentMain}>

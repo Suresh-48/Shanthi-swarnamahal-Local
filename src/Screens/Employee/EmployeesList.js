@@ -110,10 +110,13 @@ export default function EmployeeList({navigation}) {
         setEmpViewAccess(empViewAccess);
         setEmpEditAccess(empEditAccess);
         setEmpDeleteAccess(empDeleteAccess);
-        userRole === 'employee' ? getUserData() : getEmployeeData();
       } catch (error) {
         console.error(error);
       }
+    }
+    if (isFocused) {
+      // userRole === 'employee' ? getUserData() :
+       getEmployeeData();
     }
     fetchData();
     return () => {
