@@ -25,10 +25,7 @@ function UsersList({navigation}) {
   const [loadMore, setLoadMore] = useState(false);
   const [limit, setLimit] = useState(10);
   const [userRole, setUserRole] = useState('');
-  const [usersCreateAccess, setUsersCreateAccess] = useState('');
-  const [usersViewAccess, setUsersViewAccess] = useState('');
-  const [usersEditAccess, setUsersEditAccess] = useState('');
-  const [usersDeleteAccess, setUsersDeleteAccess] = useState('');
+  const [dataAccess, setDataAccess] = useState('');
 
   const isFocused = useIsFocused();
 
@@ -78,17 +75,16 @@ function UsersList({navigation}) {
   useEffect(() => {
     async function fetchData() {
       try {
-        const userRole = await AsyncStorage.getItem('role');
-        const usersCreateAccess = await AsyncStorage.getItem('usersCreate');
-        const usersViewAccess = await AsyncStorage.getItem('usersView');
-        const usersEditAccess = await AsyncStorage.getItem('usersEdit');
-        const usersDeleteAccess = await AsyncStorage.getItem('usersDelete');
+        const value = await AsyncStorage.getItem('dataAccess');
+        if (value !== null) {
+          // The value previously saved in AsyncStorage as a string
+          const dataAccess = JSON.parse(value);
+          // Do something with the retrieved dataAccess object
+          setDataAccess(dataAccess);
+        }
 
+        const userRole = await AsyncStorage.getItem('role');
         setUserRole(userRole);
-        setUsersCreateAccess(usersCreateAccess);
-        setUsersViewAccess(usersViewAccess);
-        setUsersEditAccess(usersEditAccess);
-        setUsersDeleteAccess(usersDeleteAccess);
       } catch (error) {
         console.error(error);
       }
@@ -110,7 +106,7 @@ function UsersList({navigation}) {
         <View style={styles.bottomStyle}>
           <View style={styles.topMain}>
             <View style={styles.editSectionStyle}>
-              {userRole === 'super_admin' || usersCreateAccess === 'true' ? (
+              {userRole === 'super_admin' || dataAccess[0]?.usersCreate ? (
                 <TouchableOpacity
                   onPress={() => navigation.navigate('users_create_screen')}
                   style={styles.editButton}>
@@ -118,7 +114,7 @@ function UsersList({navigation}) {
                 </TouchableOpacity>
               ) : null}
             </View>
-            {userRole === 'super_admin' || usersViewAccess === 'true' ? (
+            {userRole === 'super_admin' || dataAccess[0]?.usersView ? (
               <View style={styles.topSec}>
                 <IconUser name="search" size={18} color={'#0D59A9'} />
                 <TextInput
@@ -133,7 +129,7 @@ function UsersList({navigation}) {
               </View>
             ) : null}
           </View>
-          {userRole === 'super_admin' || usersViewAccess === 'true' ? (
+          {userRole === 'super_admin' || dataAccess[0]?.usersView ? (
             <View style={styles.containerView}>
               {usersData?.length > 0 ? (
                 <FlatList
@@ -186,11 +182,6 @@ function UsersList({navigation}) {
                                 style={styles.technicianDetails}
                                 numberOfLines={1}>
                                 {item?.item?.userId?.phone}
-                              </Text>
-                              <Text
-                                style={styles.technicianDetails}
-                                numberOfLines={1}>
-                                {item?.item?.role}
                               </Text>
                             </View>
                           </TouchableOpacity>
@@ -248,7 +239,7 @@ const styles = StyleSheet.create({
   },
   technicianCard: {
     width: '90%',
-    height: 130,
+    height: 100,
     borderRadius: 10,
     margin: 5,
     marginLeft: 0,

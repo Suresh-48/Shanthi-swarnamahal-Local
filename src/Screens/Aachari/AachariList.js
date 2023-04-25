@@ -99,9 +99,7 @@ export default function AachariList({navigation}) {
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
         <View style={styles.bottomStyle}>
-          {userRole === 'super_admin' ||
-          userRole === 'admin' ||
-          userRole === 'employee' ? (
+          {userRole === 'super_admin' || userRole === 'admin' ? (
             <View style={styles.topMain}>
               <View style={styles.editSectionStyle}>
                 <TouchableOpacity

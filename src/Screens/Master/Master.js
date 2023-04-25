@@ -39,10 +39,7 @@ function Master({navigation}) {
   const [searchValue, setSearchValue] = useState('');
   const [searchData, setSearchData] = useState([]);
   const [userRole, setUserRole] = useState('');
-  const [masterCreateAccess, setMasterCreateAccess] = useState('');
-  const [masterViewAccess, setMasterViewAccess] = useState('');
-  const [masterEditAccess, setMasterEditAccess] = useState('');
-  const [masterDeleteAccess, setMasterDeleteAccess] = useState('');
+  const [dataAccess, setDataAccess] = useState('');
 
   const getAllMasterData = () => {
     setIsLoading(true);
@@ -92,17 +89,16 @@ function Master({navigation}) {
   useEffect(() => {
     async function fetchData() {
       try {
-        const userRole = await AsyncStorage.getItem('role');
-        const masterCreateAccess = await AsyncStorage.getItem('masterCreate');
-        const masterViewAccess = await AsyncStorage.getItem('masterView');
-        const masterEditAccess = await AsyncStorage.getItem('masterEdit');
-        const masterDeleteAccess = await AsyncStorage.getItem('masterDelete');
+        const value = await AsyncStorage.getItem('dataAccess');
+        if (value !== null) {
+          // The value previously saved in AsyncStorage as a string
+          const dataAccess = JSON.parse(value);
+          // Do something with the retrieved dataAccess object
+          setDataAccess(dataAccess);
+        }
 
+        const userRole = await AsyncStorage.getItem('role');
         setUserRole(userRole);
-        setMasterCreateAccess(masterCreateAccess);
-        setMasterViewAccess(masterViewAccess);
-        setMasterEditAccess(masterEditAccess);
-        setMasterDeleteAccess(masterDeleteAccess);
       } catch (error) {
         console.error(error);
       }
@@ -124,7 +120,7 @@ function Master({navigation}) {
         <View style={style.mainSec}>
           <View style={styles.topMain}>
             <View style={styles.editSectionStyle}>
-              {userRole === 'super_admin' || masterCreateAccess === 'true' ? (
+              {userRole === 'super_admin' || dataAccess[0]?.masterCreate ? (
                 <TouchableOpacity
                   onPress={() => navigation.navigate('master_create')}
                   style={styles.editButton}>
@@ -132,7 +128,7 @@ function Master({navigation}) {
                 </TouchableOpacity>
               ) : null}
             </View>
-            {userRole === 'super_admin' || masterViewAccess === 'true' ? (
+            {userRole === 'super_admin' || dataAccess[0]?.masterView ? (
               <View style={styles.topSec}>
                 <IconUser name="search" size={18} color={'#0D59A9'} />
                 <TextInput
@@ -149,7 +145,7 @@ function Master({navigation}) {
           </View>
 
           <ScrollView keyboardShouldPersistTaps="handled">
-            {userRole === 'super_admin' || masterViewAccess === 'true' ? (
+            {userRole === 'super_admin' || dataAccess[0]?.masterView ? (
               <KeyboardAvoidingView enabled>
                 <View style={styles.containerView}>
                   {data?.length > 0 ? (
@@ -176,7 +172,7 @@ function Master({navigation}) {
                                 onPress={() => {
                                   if (
                                     userRole === 'super_admin' ||
-                                    masterEditAccess === 'true'
+                                    dataAccess[0]?.masterEdit
                                   ) {
                                     navigation.navigate('edit_master', {
                                       MasterId: item?.item,

@@ -23,13 +23,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 function DailyExpensesBill() {
   const [data, setData] = useState([]);
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
-  const [headerDate, setHeaderDate] = useState('');
+  const [headerDate, setHeaderDate] = useState(new Date());
   const [isDueDatePickerVisible, setDueDatePickerVisibility] = useState(false);
   const [headerDueDate, setDueHeaderDate] = useState('');
   const [filterDate, setFilterDate] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [userRole, setUserRole] = useState('');
-  const [expensesCreateAccess, setExpensesCreateAccess] = useState('');
+  const [dataAccess, setDataAccess] = useState('');
 
   const isFocused = useIsFocused();
 
@@ -43,9 +43,8 @@ function DailyExpensesBill() {
   };
 
   const handleDateConfirm = date => {
-    const getDate = moment(date).format('DD MMM YYYY');
     setFilterDate(date);
-    setHeaderDate(getDate);
+    setHeaderDate(date);
     hideDatePicker();
   };
 
@@ -59,8 +58,7 @@ function DailyExpensesBill() {
   };
 
   const handleDueDateConfirm = date => {
-    const getDate = moment(date).format('DD MMM YYYY');
-    setDueHeaderDate(getDate);
+    setDueHeaderDate(date);
     hideDueDatePicker();
   };
 
@@ -74,7 +72,7 @@ function DailyExpensesBill() {
     headerDate: yup.string().required('Date is required'),
     amount: yup.string().required('Amount is required'),
     headerDueDate: yup.string().required('Due Date is required'),
-    remarks: yup.string().required('Remarks is required'),
+    // remarks: yup.string().required('Remarks is required'),
   });
 
   const getHeaderName = () => {
@@ -86,33 +84,37 @@ function DailyExpensesBill() {
   };
 
   const postBilldata = (values, {resetForm}) => {
-    Api.post('/api/v1/daily/expenses/bill', {
-      headerId: values.headerName,
-      name: values.name,
-      billId: values.id,
-      date: values.headerDate,
-      amount: values.amount,
-      dueDate: values.headerDueDate,
-      remarks: values.remarks,
-      filterDate: filterDate,
-    }).then(res => {
-      alert('Created Successfully');
-      resetForm({values: ''});
-      setHeaderDate('');
-      setDueHeaderDate('');
-    });
+    console.log('values', values);
+    // Api.post('/api/v1/daily/expenses/bill', {
+    //   headerId: values.headerName,
+    //   name: values.name,
+    //   billId: values.id,
+    //   date: moment(values.headerDate).format('DD MMM YYYY'),
+    //   amount: values.amount,
+    //   dueDate: moment(values.headerDueDate).format('DD MMM YYYY'),
+    //   remarks: values.remarks,
+    //   filterDate: filterDate,
+    // }).then(res => {
+    //   alert('Created Successfully');
+    //   resetForm({values: ''});
+    //   setHeaderDate('');
+    //   setDueHeaderDate('');
+    // });
   };
 
   useEffect(() => {
     async function fetchData() {
       try {
-        const userRole = await AsyncStorage.getItem('role');
-        const expensesCreateAccess = await AsyncStorage.getItem(
-          'expensesCreate',
-        );
+        const value = await AsyncStorage.getItem('dataAccess');
+        if (value !== null) {
+          // The value previously saved in AsyncStorage as a string
+          const dataAccess = JSON.parse(value);
+          // Do something with the retrieved dataAccess object
+          setDataAccess(dataAccess);
+        }
 
+        const userRole = await AsyncStorage.getItem('role');
         setUserRole(userRole);
-        setExpensesCreateAccess(expensesCreateAccess);
       } catch (error) {
         console.error(error);
       }
@@ -128,7 +130,7 @@ function DailyExpensesBill() {
 
   return (
     <View style={styles.mainDiv}>
-      {userRole === 'super_admin' || expensesCreateAccess === 'true' ? (
+      {userRole === 'super_admin' || dataAccess[0]?.expensesCreate ? (
         <View style={{flex: 1}}>
           {isLoading ? (
             <View style={{flex: 1, justifyContent: 'center'}}>
@@ -264,7 +266,6 @@ function DailyExpensesBill() {
                                 onConfirm={handleDateConfirm}
                                 onCancel={hideDatePicker}
                                 value={(values.headerDate = headerDate)}
-                                maximumDate={new Date()}
                               />
                             </TouchableOpacity>
                           </View>

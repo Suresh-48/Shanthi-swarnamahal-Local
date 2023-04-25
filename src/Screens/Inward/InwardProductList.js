@@ -23,10 +23,7 @@ export default function InwardProductList({navigation}) {
   const [searchValue, setSearchValue] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [inwardViewAccess, setInwardViewAccess] = useState('');
-  const [inwardCreateAccess, setInwardCreateAccess] = useState('');
-  const [inwardEditAccess, setInwardEditAccess] = useState('');
-  const [inwardDeleteAccess, setInwardDeleteAccess] = useState('');
+  const [dataAccess, setDataAccess] = useState('');
   const [userRole, setUserRole] = useState('');
 
   const isFocused = useIsFocused();
@@ -55,25 +52,24 @@ export default function InwardProductList({navigation}) {
   });
 
   useEffect(() => {
-    if (isFocused) {
-      async function fetchData() {
-        try {
-          const userRole = await AsyncStorage.getItem('role');
-          const inwardCreateAccess = await AsyncStorage.getItem('inwardCreate');
-          const inwardViewAccess = await AsyncStorage.getItem('inwardView');
-          const inwardEditAccess = await AsyncStorage.getItem('inwardEdit');
-          const inwardDeleteAccess = await AsyncStorage.getItem('inwardDelete');
-
-          setUserRole(userRole);
-          setInwardCreateAccess(inwardCreateAccess);
-          setInwardViewAccess(inwardViewAccess);
-          setInwardEditAccess(inwardEditAccess);
-          setInwardDeleteAccess(inwardDeleteAccess);
-        } catch (error) {
-          console.error(error);
+    async function fetchData() {
+      try {
+        const value = await AsyncStorage.getItem('dataAccess');
+        if (value !== null) {
+          // The value previously saved in AsyncStorage as a string
+          const dataAccess = JSON.parse(value);
+          // Do something with the retrieved dataAccess object
+          setDataAccess(dataAccess);
         }
+
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
       }
-      fetchData();
+    }
+    fetchData();
+    if (isFocused) {
       getInwardProductList();
     }
     return () => {
@@ -88,7 +84,7 @@ export default function InwardProductList({navigation}) {
         <View style={{flex: 1}}>
           <View style={styles.topMain}>
             <View style={styles.editSectionStyle}>
-              {userRole === 'super_admin' || inwardViewAccess === 'true' ? (
+              {userRole === 'super_admin' || dataAccess[0]?.inwardView ? (
                 <TouchableOpacity
                   onPress={() => navigation.navigate('create_product_inward')}
                   style={styles.editButton}>
@@ -97,9 +93,9 @@ export default function InwardProductList({navigation}) {
               ) : null}
             </View>
             {userRole === 'super_admin' ||
-            inwardViewAccess === 'true' ||
-            inwardEditAccess === 'true' ||
-            inwardDeleteAccess === 'true' ? (
+            dataAccess[0]?.inwardView ||
+            dataAccess[0]?.inwardEdit ||
+            dataAccess[0]?.inwardDelete ? (
               <View style={styles.topSec}>
                 <IconUser name="search" size={18} color={'#0D59A9'} />
                 <TextInput
@@ -114,7 +110,7 @@ export default function InwardProductList({navigation}) {
               </View>
             ) : null}
           </View>
-          {userRole === 'super_admin' || inwardViewAccess === 'true' ? (
+          {userRole === 'super_admin' || dataAccess[0]?.inwardView ? (
             <ScrollView
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={styles.scrollStyle}
@@ -140,7 +136,7 @@ export default function InwardProductList({navigation}) {
                             onPress={() => {
                               if (
                                 userRole === 'super_admin' ||
-                                inwardEditAccess === 'true'
+                                dataAccess[0]?.inwardEdit
                               ) {
                                 navigation.navigate('inward_details', {
                                   product: item.value,

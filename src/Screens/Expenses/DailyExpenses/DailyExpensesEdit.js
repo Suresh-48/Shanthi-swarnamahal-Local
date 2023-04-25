@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { TextInput as Input, HelperText} from 'react-native-paper';
+import {TextInput as Input, HelperText} from 'react-native-paper';
 import {Formik} from 'formik';
 import * as yup from 'yup';
 import Icon from 'react-native-vector-icons/FontAwesome';
@@ -17,7 +17,7 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import Api from '../../../Api';
 
 function DailyExpensesEdit(props) {
-  const [getDetails, setGetDetails] = useState(props.route.params.item);
+  const [getDetails, setGetDetails] = useState(props.route.params.list);
   const [date, setDate] = useState('');
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [dueDate, setDueDate] = useState('');
@@ -63,7 +63,7 @@ function DailyExpensesEdit(props) {
   };
 
   const updateDetails = values => {
-    const id = getDetails?.item?.id;
+    const id = getDetails?.id;
     Api.put(`/api/v1/daily/expenses/bill/${id}`, {
       name: values.name,
       date: date ? date : values.date,
@@ -81,13 +81,13 @@ function DailyExpensesEdit(props) {
         <Formik
           validationSchema={validation}
           initialValues={{
-            headerName: getDetails?.item?.headerId?.dailyExpensesHeaderName,
-            name: getDetails?.item?.name,
-            id: getDetails?.item?.billId,
-            date: date ? date : getDetails?.item?.date,
-            amount: getDetails?.item?.amount,
-            dueDate: dueDate ? dueDate : getDetails?.item?.dueDate,
-            remarks: getDetails?.item?.remarks,
+            headerName: getDetails?.headerId?.dailyExpensesHeaderName,
+            name: getDetails?.name,
+            id: getDetails?.billId,
+            date: date ? date : getDetails?.date,
+            amount: getDetails?.amount,
+            dueDate: dueDate ? dueDate : getDetails?.dueDate,
+            remarks: getDetails?.remarks,
           }}
           onSubmit={values => updateDetails(values)}>
           {({
@@ -356,7 +356,6 @@ const styles = StyleSheet.create({
   createSectionStyle: {
     width: '100%',
     borderRadius: 15,
-    padding: 20,
     paddingTop: 0,
     paddingBottom: 10,
     justifyContent: 'center',

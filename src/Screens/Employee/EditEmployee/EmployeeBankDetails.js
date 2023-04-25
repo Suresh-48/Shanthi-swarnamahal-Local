@@ -145,18 +145,13 @@ export default function EmployeeBankDetails(props) {
                 <Text style={styles.label}>Bank Name</Text>
                 <View style={styles.sectionStyle}>
                   <TextInput
-                    style={
-                      userRole === 'employee'
-                        ? styles.inputStyleDis
-                        : styles.inputStyle
-                    }
+                    style={styles.inputStyle}
                     placeholder="Bank Name"
                     name="bankName"
                     onChangeText={handleChange('bankName')}
                     onBlur={handleBlur('bankName')}
                     value={values.bankName}
                     autoCapitalize={'characters'}
-                    editable={userRole === 'employee' ? false : true}
                   />
                 </View>
                 <HelperText
@@ -169,18 +164,13 @@ export default function EmployeeBankDetails(props) {
                 <Text style={styles.label}>Account Holder Name</Text>
                 <View style={styles.sectionStyle}>
                   <TextInput
-                    style={
-                      userRole === 'employee'
-                        ? styles.inputStyleDis
-                        : styles.inputStyle
-                    }
+                    style={styles.inputStyle}
                     placeholder="Account Holder Name"
                     name="accountName"
                     onChangeText={handleChange('accountName')}
                     onBlur={handleBlur('accountName')}
                     value={values.accountName}
                     autoCapitalize={'characters'}
-                    editable={userRole === 'employee' ? false : true}
                   />
                 </View>
                 <HelperText
@@ -193,18 +183,13 @@ export default function EmployeeBankDetails(props) {
                 <Text style={styles.label}>Account Number</Text>
                 <View style={styles.sectionStyle}>
                   <TextInput
-                    style={
-                      userRole === 'employee'
-                        ? styles.inputStyleDis
-                        : styles.inputStyle
-                    }
+                    style={styles.inputStyle}
                     placeholder="Account Number"
                     name="accountNumber"
                     onChangeText={handleChange('accountNumber')}
                     onBlur={handleBlur('accountNumber')}
                     value={values.accountNumber}
                     keyboardType="numeric"
-                    editable={userRole === 'employee' ? false : true}
                   />
                 </View>
                 <HelperText
@@ -215,12 +200,7 @@ export default function EmployeeBankDetails(props) {
                 </HelperText>
 
                 <Text style={styles.label}>Account Type</Text>
-                <View
-                  style={
-                    userRole === 'employee'
-                      ? styles.pickerSelectViewDis
-                      : styles.pickerSelectView
-                  }>
+                <View style={styles.pickerSelectView}>
                   <RNPickerSelect
                     placeholder={{
                       label: 'Select Account Type...',
@@ -237,7 +217,6 @@ export default function EmployeeBankDetails(props) {
                     name="accountType"
                     value={values.accountType}
                     useNativeAndroidPickerStyle={true}
-                    disabled={userRole === 'employee' ? true : false}
                   />
                 </View>
                 <HelperText
@@ -250,18 +229,13 @@ export default function EmployeeBankDetails(props) {
                 <Text style={styles.label}>IFSC</Text>
                 <View style={styles.sectionStyle}>
                   <TextInput
-                    style={
-                      userRole === 'employee'
-                        ? styles.inputStyleDis
-                        : styles.inputStyle
-                    }
+                    style={styles.inputStyle}
                     placeholder="IFSC"
                     name="ifsc"
                     onChangeText={handleChange('ifsc')}
                     onBlur={handleBlur('ifsc')}
                     value={values.ifsc}
                     autoCapitalize={'characters'}
-                    editable={userRole === 'employee' ? false : true}
                   />
                 </View>
                 <HelperText
@@ -274,18 +248,13 @@ export default function EmployeeBankDetails(props) {
                 <Text style={styles.label}>Branch Name</Text>
                 <View style={styles.sectionStyle}>
                   <TextInput
-                    style={
-                      userRole === 'employee'
-                        ? styles.inputStyleDis
-                        : styles.inputStyle
-                    }
+                    style={styles.inputStyle}
                     placeholder="Branch Name"
                     name="branchName"
                     onChangeText={handleChange('branchName')}
                     onBlur={handleBlur('branchName')}
                     value={values.branchName}
                     autoCapitalize={'characters'}
-                    editable={userRole === 'employee' ? false : true}
                   />
                 </View>
                 <HelperText
@@ -295,19 +264,17 @@ export default function EmployeeBankDetails(props) {
                   {touched.branchName && errors.branchName}
                 </HelperText>
 
-                {userRole === 'employee' ? null : (
-                  <View style={styles.createSectionStyle}>
-                    <TouchableOpacity
-                      style={styles.createButton}
-                      onPress={handleSubmit}>
-                      <Text style={styles.createButtonText}>
-                        {userBankDetails?._id === undefined || null
-                          ? 'Create'
-                          : 'Save Changes'}
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                )}
+                <View style={styles.createSectionStyle}>
+                  <TouchableOpacity
+                    style={styles.createButton}
+                    onPress={handleSubmit}>
+                    <Text style={styles.createButtonText}>
+                      {userBankDetails?._id === undefined || null
+                        ? 'Create'
+                        : 'Save Changes'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
               </KeyboardAvoidingView>
             </View>
           </ScrollView>
@@ -342,15 +309,6 @@ const styles = StyleSheet.create({
     height: 45,
     padding: 10,
     color: 'black',
-  },
-  inputStyleDis: {
-    borderRadius: 5,
-    borderWidth: 1,
-    width: '100%',
-    height: 45,
-    padding: 10,
-    color: 'black',
-    backgroundColor: '#dddddd',
   },
   errorText: {
     fontSize: 12,
@@ -393,16 +351,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     height: 45,
     marginTop: 2,
-  },
-  pickerSelectViewDis: {
-    width: '90%',
-    borderRadius: 5,
-    justifyContent: 'center',
-    alignSelf: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    height: 45,
-    marginTop: 2,
-    backgroundColor: '#dddddd',
   },
 });
