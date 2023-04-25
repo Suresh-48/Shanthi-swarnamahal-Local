@@ -24,6 +24,7 @@ import * as yup from 'yup';
 import {styles} from '../../CascadingStyleSheet/commonStyles';
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 function Master({navigation}) {
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
@@ -37,6 +38,8 @@ function Master({navigation}) {
   const [limit, setLimit] = useState(10);
   const [searchValue, setSearchValue] = useState('');
   const [searchData, setSearchData] = useState([]);
+  const [userRole, setUserRole] = useState('');
+  const [dataAccess, setDataAccess] = useState('');
 
   const getAllMasterData = () => {
     setIsLoading(true);
@@ -49,9 +52,6 @@ function Master({navigation}) {
       setLoadMore(false);
     });
   };
-  useEffect(() => {
-    getAllMasterData();
-  }, []);
 
   const getLoader = () => {
     if (!searchValue) {
@@ -86,6 +86,32 @@ function Master({navigation}) {
     setData(newData);
   };
 
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const value = await AsyncStorage.getItem('dataAccess');
+        if (value !== null) {
+          // The value previously saved in AsyncStorage as a string
+          const dataAccess = JSON.parse(value);
+          // Do something with the retrieved dataAccess object
+          setDataAccess(dataAccess);
+        }
+
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
+    if (isFocused) {
+      getAllMasterData();
+    }
+    return () => {
+      setIsLoading(true);
+    };
+  }, [isFocused]);
+
   return (
     <View style={style.contentMain}>
       {isLoading ? (
@@ -94,287 +120,132 @@ function Master({navigation}) {
         <View style={style.mainSec}>
           <View style={styles.topMain}>
             <View style={styles.editSectionStyle}>
-              <TouchableOpacity
-                onPress={() => navigation.navigate('master_create')}
-                style={styles.editButton}>
-                <Text style={styles.createButtonText}>Create</Text>
-              </TouchableOpacity>
+              {userRole === 'super_admin' || dataAccess[0]?.masterCreate ? (
+                <TouchableOpacity
+                  onPress={() => navigation.navigate('master_create')}
+                  style={styles.editButton}>
+                  <Text style={styles.createButtonText}>Create</Text>
+                </TouchableOpacity>
+              ) : null}
             </View>
-            <View style={styles.topSec}>
-              <IconUser name="search" size={18} color={'#0D59A9'} />
-              <TextInput
-                placeholder="Search Master..."
-                onChangeText={values => {
-                  searchFilterFunction(values);
-                  setSearchValue(values);
-                }}
-                value={searchValue}
-                style={style.textStyle}
-              />
-            </View>
+            {userRole === 'super_admin' || dataAccess[0]?.masterView ? (
+              <View style={styles.topSec}>
+                <IconUser name="search" size={18} color={'#0D59A9'} />
+                <TextInput
+                  placeholder="Search Master..."
+                  onChangeText={values => {
+                    searchFilterFunction(values);
+                    setSearchValue(values);
+                  }}
+                  value={searchValue}
+                  style={style.textStyle}
+                />
+              </View>
+            ) : null}
           </View>
-          <ScrollView keyboardShouldPersistTaps="handled">
-            <KeyboardAvoidingView enabled>
-              <View style={styles.containerView}>
-                {/* {data?.length > 0 ? (
-              data.map((list, index) => (
-                <View style={styles.cardContent}>
-                  <Card>
-                    <Text>{list?.gst}</Text>
-                  </Card>
-                </View>
-              ))
-            ) : (
-              <View style={styles.noContentView}>
-                <Text style={styles.noContentText}>
-                  Master Yet To Be Created...!
-                </Text>
-              </View>
-            )} */}
-                {data?.length > 0 ? (
-                  <FlatList
-                    data={data?.slice(0, limit)}
-                    keyExtractor={(item, index) => {
-                      index.toString();
-                    }}
-                    refreshControl={
-                      <RefreshControl
-                        refreshing={refreshing}
-                        onRefresh={() => {
-                          setRefreshing(true);
-                          getAllMasterData();
-                        }}
-                      />
-                    }
-                    renderItem={item => {
-                      return (
-                        <View style={styles.cardContent}>
-                          <Card style={style.technicianCard} elevation={10}>
-                            <TouchableOpacity
-                              style={styles.technicianCardTouchable}
-                              onPress={() => {
-                                navigation.navigate('edit_master', {
-                                  MasterId: item?.item,
-                                });
-                              }}>
-                              <View style={{flexDirection: 'column'}}>
-                                <View
-                                  style={{flexDirection: 'row', padding: 5}}>
-                                  <Text style={style.leftText}>
-                                    Agency Name
-                                  </Text>
-                                  <Text style={{paddingRight: 13}}>:</Text>
-                                  <Text numberOfLines={1}>
-                                    {item?.item?.agencyName}
-                                  </Text>
-                                </View>
-                                <View
-                                  style={{flexDirection: 'row', padding: 5}}>
-                                  <Text style={style.leftText}>Role</Text>
-                                  <Text style={{paddingRight: 13}}>:</Text>
-                                  <Text numberOfLines={1}>
-                                    {item?.item?.role}
-                                  </Text>
-                                </View>
-                                <View
-                                  style={{flexDirection: 'row', padding: 5}}>
-                                  <Text style={style.leftText}>
-                                    Phone Number
-                                  </Text>
-                                  <Text style={{paddingRight: 13}}>:</Text>
-                                  <Text numberOfLines={1}>
-                                    {item?.item?.phoneNum}
-                                  </Text>
-                                </View>
-                                <View
-                                  style={{flexDirection: 'row', padding: 5}}>
-                                  <Text style={style.leftText}>Email</Text>
-                                  <Text style={{paddingRight: 13}}>:</Text>
-                                  <Text numberOfLines={1}>
-                                    {item?.item?.email}
-                                  </Text>
-                                </View>
-                                {/* <View style={{flexDirection: 'row'}}>
-                              <Text style={style.leftText}>Address</Text>
-                              <Text numberOfLines={1}>
-                                : {item?.item?.address}
-                              </Text>
-                            </View> */}
-                                {/* <View style={{flexDirection: 'row'}}>
-                              <Text style={style.leftText}>Aadhar No :</Text>
-                              <Text numberOfLines={1}>
-                                {item?.item?.aadharNum}
-                              </Text>
-                            </View> */}
-                                {/* <View style={{flexDirection: 'row'}}>
-                              <Text style={style.leftText}>PAN Card :</Text>
-                              <Text numberOfLines={1}>
-                                {item?.item?.panCard}
-                              </Text>
-                            </View> */}
-                                {/* <View style={{flexDirection: 'row'}}>
-                              <Text style={style.leftText}>TAN No :</Text>
-                              <Text numberOfLines={1}>
-                                {item?.item?.tancardNum}
-                              </Text>
-                            </View> */}
-                                {/* <View style={{flexDirection: 'row'}}>
-                              <Text style={style.leftText}>GST No :</Text>
-                              <Text numberOfLines={1}>{item?.item?.gst}</Text>
-                            </View> */}
-                                {/* <View style={{flexDirection: 'row'}}>
-                              <Text style={style.leftText}>Seal :</Text>
-                              <Text numberOfLines={1}>{item?.item?.seal}</Text>
-                            </View> */}
-                                {/* <View style={{flexDirection: 'row'}}>
-                              <Text style={style.leftText}>Job Title :</Text>
-                              <Text numberOfLines={1}>
-                                {item?.item?.jobTitle}
-                              </Text>
-                            </View> */}
-                                <View
-                                  style={{flexDirection: 'row', padding: 5}}>
-                                  <Text style={style.leftText}>
-                                    Type Of Services
-                                  </Text>
-                                  <Text style={{paddingRight: 13}}>:</Text>
-                                  <Text numberOfLines={1}>
-                                    {item?.item?.typeOfServices}
-                                  </Text>
-                                </View>
-                                {/* <View style={{flexDirection: 'row'}}>
-                              <Text style={style.leftText}>Remarks :</Text>
-                              <Text numberOfLines={1}>
-                                {item?.item?.remarks}
-                              </Text>
-                            </View> */}
-                              </View>
 
-                              {/* <View>
-                            <Text style={styles.cardLeftText}>Agency Name</Text>
-                            <Text style={styles.cardLeftText}>Role</Text>
-                            {console.log('item', item)}
-                            <Text style={styles.cardLeftText}>
-                              Phone Number
-                            </Text>
-                            <Text style={styles.cardLeftText}>
-                              Alter Native Phone Number
-                            </Text>
-                            <Text style={styles.cardLeftText}>Email</Text>
-                            <Text style={styles.cardLeftText}>Address</Text>
-                            <Text style={styles.cardLeftText}>Aadhar No</Text>
-                            <Text style={styles.cardLeftText}>PAN Card</Text>
-                            <Text style={styles.cardLeftText}>TAN No</Text>
-                            <Text style={styles.cardLeftText}>GST No</Text>
-                            <Text style={styles.cardLeftText}>Seal</Text>
-                            <Text style={styles.cardLeftText}>Job Title</Text>
-                            <Text style={styles.cardLeftText}>
-                              Type Of Services
-                            </Text>
-                            <Text style={styles.cardLeftText}>Remarks</Text>
+          <ScrollView keyboardShouldPersistTaps="handled">
+            {userRole === 'super_admin' || dataAccess[0]?.masterView ? (
+              <KeyboardAvoidingView enabled>
+                <View style={styles.containerView}>
+                  {data?.length > 0 ? (
+                    <FlatList
+                      data={data?.slice(0, limit)}
+                      keyExtractor={(item, index) => {
+                        index.toString();
+                      }}
+                      refreshControl={
+                        <RefreshControl
+                          refreshing={refreshing}
+                          onRefresh={() => {
+                            setRefreshing(true);
+                            getAllMasterData();
+                          }}
+                        />
+                      }
+                      renderItem={item => {
+                        return (
+                          <View style={styles.cardContent}>
+                            <Card style={style.technicianCard} elevation={10}>
+                              <TouchableOpacity
+                                style={styles.technicianCardTouchable}
+                                onPress={() => {
+                                  if (
+                                    userRole === 'super_admin' ||
+                                    dataAccess[0]?.masterEdit
+                                  ) {
+                                    navigation.navigate('edit_master', {
+                                      MasterId: item?.item,
+                                    });
+                                  }
+                                }}>
+                                <View style={{flexDirection: 'column'}}>
+                                  <View
+                                    style={{flexDirection: 'row', padding: 5}}>
+                                    <Text style={style.leftText}>
+                                      Agency Name
+                                    </Text>
+                                    <Text style={{paddingRight: 13}}>:</Text>
+                                    <Text numberOfLines={1}>
+                                      {item?.item?.agencyName}
+                                    </Text>
+                                  </View>
+                                  <View
+                                    style={{flexDirection: 'row', padding: 5}}>
+                                    <Text style={style.leftText}>Role</Text>
+                                    <Text style={{paddingRight: 13}}>:</Text>
+                                    <Text numberOfLines={1}>
+                                      {item?.item?.role}
+                                    </Text>
+                                  </View>
+                                  <View
+                                    style={{flexDirection: 'row', padding: 5}}>
+                                    <Text style={style.leftText}>
+                                      Phone Number
+                                    </Text>
+                                    <Text style={{paddingRight: 13}}>:</Text>
+                                    <Text numberOfLines={1}>
+                                      {item?.item?.phoneNum}
+                                    </Text>
+                                  </View>
+                                  <View
+                                    style={{flexDirection: 'row', padding: 5}}>
+                                    <Text style={style.leftText}>Email</Text>
+                                    <Text style={{paddingRight: 13}}>:</Text>
+                                    <Text numberOfLines={1}>
+                                      {item?.item?.email}
+                                    </Text>
+                                  </View>
+                                  <View
+                                    style={{flexDirection: 'row', padding: 5}}>
+                                    <Text style={style.leftText}>
+                                      Type Of Services
+                                    </Text>
+                                    <Text style={{paddingRight: 13}}>:</Text>
+                                    <Text numberOfLines={1}>
+                                      {item?.item?.typeOfServices}
+                                    </Text>
+                                  </View>
+                                </View>
+                              </TouchableOpacity>
+                            </Card>
                           </View>
-                          <View style={{padding: 10}}>
-                            <Text style={styles.colonStyle}> :</Text>
-                            <Text style={styles.colonStyle}> :</Text>
-                            <Text style={styles.colonStyle}> :</Text>
-                            <Text style={styles.colonStyle}> :</Text>
-                            <Text style={styles.colonStyle}> :</Text>
-                            <Text style={styles.colonStyle}> :</Text>
-                            <Text style={styles.colonStyle}> :</Text>
-                            <Text style={styles.colonStyle}> :</Text>
-                            <Text style={styles.colonStyle}> :</Text>
-                            <Text style={styles.colonStyle}> :</Text>
-                            <Text style={styles.colonStyle}> :</Text>
-                            <Text style={styles.colonStyle}> :</Text>
-                            <Text style={styles.colonStyle}> :</Text>
-                            <Text style={styles.colonStyle}> :</Text>
-                          </View>
-                          <View style={{width: '50%'}}>
-                            <Text
-                              style={styles.cardRightText}
-                              numberOfLines={1}>
-                              {item?.item?.agencyName}
-                            </Text>
-                            <Text
-                              style={styles.cardRightText}
-                              numberOfLines={1}>
-                              {item?.item?.role}
-                            </Text>
-                            <Text
-                              style={styles.cardRightText}
-                              numberOfLines={1}>
-                              {item?.phoneNum}
-                            </Text>
-                            <Text style={styles.cardRightText}>
-                              {item?.alterNativePhoneNum}
-                            </Text>
-                            <Text style={styles.cardRightText}>
-                              {item?.email}
-                            </Text>
-                            <Text
-                              style={styles.cardRightText}
-                              numberOfLines={1}>
-                              {item?.address}
-                            </Text>
-                            <Text
-                              style={styles.cardRightText}
-                              numberOfLines={1}>
-                              {item?.aadharNum}
-                            </Text>
-                            <Text
-                              style={styles.cardRightText}
-                              numberOfLines={1}>
-                              {item?.panCard}
-                            </Text>
-                            <Text
-                              style={styles.cardRightText}
-                              numberOfLines={1}>
-                              {item?.tancardNum}
-                            </Text>
-                            <Text
-                              style={styles.cardRightText}
-                              numberOfLines={1}>
-                              {item?.gst}
-                            </Text>
-                            <Text
-                              style={styles.cardRightText}
-                              numberOfLines={1}>
-                              {item?.seal}
-                            </Text>
-                            <Text
-                              style={styles.cardRightText}
-                              numberOfLines={1}>
-                              {item?.jobTitle}
-                            </Text>
-                            <Text
-                              style={styles.cardRightText}
-                              numberOfLines={1}>
-                              {item?.typeOfServices}
-                            </Text>
-                            <Text
-                              style={styles.cardRightText}
-                              numberOfLines={1}>
-                              {item?.remarks}
-                            </Text>
-                          </View> */}
-                            </TouchableOpacity>
-                          </Card>
-                        </View>
-                      );
-                    }}
-                    ListFooterComponent={renderLoader}
-                    onEndReached={getLoader}
-                    onEndReachedThreshold={0.5}
-                  />
-                ) : (
-                  <View style={styles.noContentView}>
-                    <Text style={styles.noContentText}>
-                      Master Yet To Be Created...!
-                    </Text>
-                  </View>
-                )}
-              </View>
-            </KeyboardAvoidingView>
+                        );
+                      }}
+                      ListFooterComponent={renderLoader}
+                      onEndReached={getLoader}
+                      onEndReachedThreshold={0.5}
+                    />
+                  ) : (
+                    <View style={styles.noContentView}>
+                      <Text style={styles.noContentText}>
+                        Master Yet To Be Created...!
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              </KeyboardAvoidingView>
+            ) : null}
           </ScrollView>
 
           <Modal

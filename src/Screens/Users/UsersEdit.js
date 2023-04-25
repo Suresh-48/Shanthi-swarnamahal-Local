@@ -127,6 +127,46 @@ function UsersEdit(props) {
   const [outwardDelete, setOutwardDelete] = useState(
     isUsersDetails.userSpecialPermission[0].outwardDelete,
   );
+  const [expensesView, setExpensesView] = useState(
+    isUsersDetails.userSpecialPermission[0].expensesView,
+  );
+  const [expensesCreate, setExpensesCreate] = useState(
+    isUsersDetails.userSpecialPermission[0].expensesCreate,
+  );
+  const [expensesEdit, setExpensesEdit] = useState(
+    isUsersDetails.userSpecialPermission[0].expensesEdit,
+  );
+  const [expensesDelete, setExpensesDelete] = useState(
+    isUsersDetails.userSpecialPermission[0].expensesDelete,
+  );
+
+  const [empMain, setEmpMain] = useState(
+    isUsersDetails.userSpecialPermission[0].empMain,
+  );
+  const [empReportMain, setEmpReportMain] = useState(
+    isUsersDetails.userSpecialPermission[0].empReportMain,
+  );
+  const [usersMain, setUsersMain] = useState(
+    isUsersDetails.userSpecialPermission[0].usersMain,
+  );
+  const [masterMain, setMasterMain] = useState(
+    isUsersDetails.userSpecialPermission[0].masterMain,
+  );
+  const [attendanceMain, setAttendanceMain] = useState(
+    isUsersDetails.userSpecialPermission[0].attendanceMain,
+  );
+  const [attendanceReportMain, setAttendanceReportMain] = useState(
+    isUsersDetails.userSpecialPermission[0].attendanceReportMain,
+  );
+  const [inwardMain, setInwardMain] = useState(
+    isUsersDetails.userSpecialPermission[0].inwardMain,
+  );
+  const [outwardMain, setOutwardMain] = useState(
+    isUsersDetails.userSpecialPermission[0].outwardMain,
+  );
+  const [expensesMain, setExpensesMain] = useState(
+    isUsersDetails.userSpecialPermission[0].expensesMain,
+  );
 
   const isFocused = useIsFocused();
 
@@ -195,6 +235,19 @@ function UsersEdit(props) {
       outwardCreate: outwardCreate,
       outwardEdit: outwardEdit,
       outwardDelete: outwardDelete,
+      expensesView: expensesView,
+      expensesCreate: expensesCreate,
+      expensesEdit: expensesEdit,
+      expensesDelete: expensesDelete,
+      empMain: empMain,
+      empReportMain: empReportMain,
+      attendanceMain: attendanceMain,
+      usersMain: usersMain,
+      attendanceReportMain: attendanceReportMain,
+      masterMain: masterMain,
+      inwardMain: inwardMain,
+      outwardMain: outwardMain,
+      expensesMain: expensesMain,
     }).then(res => {
       alert('Updated');
     });
@@ -354,8 +407,26 @@ function UsersEdit(props) {
               </View>
               <View>
                 <View style={styles.checkBoxAlign}>
-                  <View style={{paddingBottom: 10}}>
-                    <Text style={{fontWeight: 'bold'}}>Employees</Text>
+                  <View
+                    style={{
+                      paddingBottom: 10,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}>
+                    <Text style={{fontWeight: 'bold', paddingBottom: 5}}>
+                      Employees
+                    </Text>
+                    <Checkbox
+                      status={empMain ? 'checked' : 'unchecked'}
+                      color={'green'}
+                      onPress={() => {
+                        setEmpMain(!empMain);
+                        setEmpView(false);
+                        setEmpCreate(false);
+                        setEmpEdit(false);
+                        setEmpDelete(false);
+                      }}
+                    />
                   </View>
                   <View
                     style={{
@@ -406,8 +477,26 @@ function UsersEdit(props) {
                 </View>
 
                 <View style={styles.checkBoxAlign}>
-                  <View style={{paddingBottom: 10}}>
-                    <Text style={{fontWeight: 'bold'}}>Employees Report</Text>
+                  <View
+                    style={{
+                      paddingBottom: 10,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}>
+                    <Text style={{fontWeight: 'bold', paddingBottom: 5}}>
+                      Employees Report
+                    </Text>
+                    <Checkbox
+                      status={empReportMain ? 'checked' : 'unchecked'}
+                      color={'green'}
+                      onPress={() => {
+                        setEmpReportMain(!empReportMain);
+                        setEmpReportView(false);
+                        setEmpReportCreate(false);
+                        setEmpReportEdit(false);
+                        setEmpReportDelete(false);
+                      }}
+                    />
                   </View>
                   <View
                     style={{
@@ -458,8 +547,26 @@ function UsersEdit(props) {
                 </View>
 
                 <View style={styles.checkBoxAlign}>
-                  <View style={{paddingBottom: 10}}>
-                    <Text style={{fontWeight: 'bold'}}>Users</Text>
+                  <View
+                    style={{
+                      paddingBottom: 10,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}>
+                    <Text style={{fontWeight: 'bold', paddingBottom: 5}}>
+                      Users
+                    </Text>
+                    <Checkbox
+                      status={usersMain ? 'checked' : 'unchecked'}
+                      color={'green'}
+                      onPress={() => {
+                        setUsersMain(!usersMain);
+                        setUsersView(false);
+                        setUsersCreate(false);
+                        setUsersEdit(false);
+                        setUsersDelete(false);
+                      }}
+                    />
                   </View>
                   <View
                     style={{
@@ -510,8 +617,26 @@ function UsersEdit(props) {
                 </View>
 
                 <View style={styles.checkBoxAlign}>
-                  <View style={{paddingBottom: 10}}>
-                    <Text style={{fontWeight: 'bold'}}>Master</Text>
+                  <View
+                    style={{
+                      paddingBottom: 10,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}>
+                    <Text style={{fontWeight: 'bold', paddingBottom: 5}}>
+                      Master
+                    </Text>
+                    <Checkbox
+                      status={masterMain ? 'checked' : 'unchecked'}
+                      color={'green'}
+                      onPress={() => {
+                        setMasterMain(!masterMain);
+                        setMasterView(false);
+                        setMasterCreate(false);
+                        setMasterEdit(false);
+                        setMasterDelete(false);
+                      }}
+                    />
                   </View>
                   <View
                     style={{
@@ -562,8 +687,24 @@ function UsersEdit(props) {
                 </View>
 
                 <View style={styles.checkBoxAlign}>
-                  <View style={{paddingBottom: 10}}>
+                  <View
+                    style={{
+                      paddingBottom: 10,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}>
                     <Text style={{fontWeight: 'bold'}}>Attendance</Text>
+                    <Checkbox
+                      status={attendanceMain ? 'checked' : 'unchecked'}
+                      color={'green'}
+                      onPress={() => {
+                        setAttendanceMain(!attendanceMain);
+                        setAttendanceView(false);
+                        setAttendanceCreate(false);
+                        setAttendanceEdit(false);
+                        setAttendanceDelete(false);
+                      }}
+                    />
                   </View>
                   <View
                     style={{
@@ -614,8 +755,26 @@ function UsersEdit(props) {
                 </View>
 
                 <View style={styles.checkBoxAlign}>
-                  <View style={{paddingBottom: 10}}>
-                    <Text style={{fontWeight: 'bold'}}>Attendance Report</Text>
+                  <View
+                    style={{
+                      paddingBottom: 10,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}>
+                    <Text style={{fontWeight: 'bold', paddingBottom: 5}}>
+                      Attendance Report
+                    </Text>
+                    <Checkbox
+                      status={attendanceReportMain ? 'checked' : 'unchecked'}
+                      color={'green'}
+                      onPress={() => {
+                        setAttendanceReportMain(!attendanceReportMain);
+                        setAttendanceReportView(false);
+                        setAttendanceReportCreate(false);
+                        setAttendanceReportEdit(false);
+                        setAttendanceReportDelete(false);
+                      }}
+                    />
                   </View>
                   <View
                     style={{
@@ -670,8 +829,26 @@ function UsersEdit(props) {
                 </View>
 
                 <View style={styles.checkBoxAlign}>
-                  <View style={{paddingBottom: 10}}>
-                    <Text style={{fontWeight: 'bold'}}>Inward</Text>
+                  <View
+                    style={{
+                      paddingBottom: 10,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}>
+                    <Text style={{fontWeight: 'bold', paddingBottom: 5}}>
+                      Inward
+                    </Text>
+                    <Checkbox
+                      status={inwardMain ? 'checked' : 'unchecked'}
+                      color={'green'}
+                      onPress={() => {
+                        setInwardMain(!inwardMain);
+                        setInwardView(false);
+                        setInwardCreate(false);
+                        setInwardEdit(false);
+                        setInwardDelete(false);
+                      }}
+                    />
                   </View>
                   <View
                     style={{
@@ -722,8 +899,26 @@ function UsersEdit(props) {
                 </View>
 
                 <View style={styles.checkBoxAlign}>
-                  <View style={{paddingBottom: 10}}>
-                    <Text style={{fontWeight: 'bold'}}>Outward</Text>
+                  <View
+                    style={{
+                      paddingBottom: 10,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}>
+                    <Text style={{fontWeight: 'bold', paddingBottom: 5}}>
+                      Outward
+                    </Text>
+                    <Checkbox
+                      status={outwardMain ? 'checked' : 'unchecked'}
+                      color={'green'}
+                      onPress={() => {
+                        setOutwardMain(!outwardMain);
+                        setOutwardView(false);
+                        setOutwardCreate(false);
+                        setOutwardEdit(false);
+                        setOutwardDelete(false);
+                      }}
+                    />
                   </View>
                   <View
                     style={{
@@ -767,6 +962,80 @@ function UsersEdit(props) {
                         color={'#0D59A9'}
                         onPress={() => {
                           setOutwardDelete(!outwardDelete);
+                        }}
+                      />
+                    </View>
+                  </View>
+                </View>
+
+                <View style={styles.checkBoxAlign}>
+                  <View
+                    style={{
+                      paddingBottom: 10,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}>
+                    <Text style={{fontWeight: 'bold', paddingBottom: 5}}>
+                      Expenses
+                    </Text>
+                    <Checkbox
+                      status={expensesMain ? 'checked' : 'unchecked'}
+                      color={'green'}
+                      onPress={() => {
+                        setExpensesMain(!expensesMain);
+                        setExpensesView(false);
+                        setExpensesCreate(false);
+                        setExpensesEdit(false);
+                        setExpensesDelete(false);
+                      }}
+                    />
+                  </View>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-evenly',
+                    }}>
+                    <View>
+                      <Text>View</Text>
+                      <Checkbox
+                        disabled={expensesMain ? false : true}
+                        status={expensesView ? 'checked' : 'unchecked'}
+                        color={'#0D59A9'}
+                        onPress={() => {
+                          setExpensesView(!expensesView);
+                        }}
+                      />
+                    </View>
+                    <View>
+                      <Text>Create</Text>
+                      <Checkbox
+                        disabled={expensesMain ? false : true}
+                        status={expensesCreate ? 'checked' : 'unchecked'}
+                        color={'#0D59A9'}
+                        onPress={() => {
+                          setExpensesCreate(!expensesCreate);
+                        }}
+                      />
+                    </View>
+                    <View>
+                      <Text>Edit</Text>
+                      <Checkbox
+                        disabled={expensesMain ? false : true}
+                        status={expensesEdit ? 'checked' : 'unchecked'}
+                        color={'#0D59A9'}
+                        onPress={() => {
+                          setExpensesEdit(!expensesEdit);
+                        }}
+                      />
+                    </View>
+                    <View>
+                      <Text>Delete</Text>
+                      <Checkbox
+                        disabled={expensesMain ? false : true}
+                        status={expensesDelete ? 'checked' : 'unchecked'}
+                        color={'#0D59A9'}
+                        onPress={() => {
+                          setExpensesDelete(!expensesDelete);
                         }}
                       />
                     </View>

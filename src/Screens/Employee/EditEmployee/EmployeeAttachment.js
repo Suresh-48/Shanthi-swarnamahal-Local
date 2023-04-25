@@ -278,7 +278,6 @@ export default function EmployeeAttachment(props) {
           )}
         </ScrollView>
       )}
-      {userRole === 'employee' ? null : (
         <View style={styles.sectionStyle}>
           <TouchableOpacity
             style={styles.buttonStyle}
@@ -287,7 +286,6 @@ export default function EmployeeAttachment(props) {
             <Text style={styles.buttonTextStyle}>Upload Documents</Text>
           </TouchableOpacity>
         </View>
-      )}
       <Modal
         animationType="fade"
         transparent={true}

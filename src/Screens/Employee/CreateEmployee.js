@@ -263,9 +263,7 @@ export default function CreateEmployee(props) {
         if (res?.data?.status == 'Created') {
           resetForm({values: ''});
           alert(
-            res?.data?.user?.role === 'employee'
-              ? 'Employee Created Successfully...!!!'
-              : 'Admin Created Successfully...!!!',
+           'Created'
           );
           props.navigation.navigate('employee_list');
         } else {

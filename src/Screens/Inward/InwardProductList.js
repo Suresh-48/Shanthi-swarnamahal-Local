@@ -15,6 +15,7 @@ import {
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function InwardProductList({navigation}) {
   const [productData, setProductData] = useState([]);
@@ -22,17 +23,10 @@ export default function InwardProductList({navigation}) {
   const [searchValue, setSearchValue] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [dataAccess, setDataAccess] = useState('');
+  const [userRole, setUserRole] = useState('');
 
   const isFocused = useIsFocused();
-
-  useEffect(() => {
-    if (isFocused) {
-      getInwardProductList();
-    }
-    return () => {
-      setIsLoading(true);
-    };
-  }, [isFocused]);
 
   const getInwardProductList = () => {
     Api.get('/api/v1/inward/product/list').then(res => {
@@ -56,6 +50,32 @@ export default function InwardProductList({navigation}) {
   let productListData = productData?.map(list => {
     return {key: list?.productId?.productName, value: list?.productId};
   });
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const value = await AsyncStorage.getItem('dataAccess');
+        if (value !== null) {
+          // The value previously saved in AsyncStorage as a string
+          const dataAccess = JSON.parse(value);
+          // Do something with the retrieved dataAccess object
+          setDataAccess(dataAccess);
+        }
+
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
+    if (isFocused) {
+      getInwardProductList();
+    }
+    return () => {
+      setIsLoading(true);
+    };
+  }, [isFocused]);
   return (
     <View style={styles.mainBody}>
       {isLoading ? (
@@ -64,88 +84,101 @@ export default function InwardProductList({navigation}) {
         <View style={{flex: 1}}>
           <View style={styles.topMain}>
             <View style={styles.editSectionStyle}>
-              <TouchableOpacity
-                onPress={() => navigation.navigate('create_product_inward')}
-                style={styles.editButton}>
-                <Text style={styles.createButtonText}>Create</Text>
-              </TouchableOpacity>
+              {userRole === 'super_admin' || dataAccess[0]?.inwardView ? (
+                <TouchableOpacity
+                  onPress={() => navigation.navigate('create_product_inward')}
+                  style={styles.editButton}>
+                  <Text style={styles.createButtonText}>Create</Text>
+                </TouchableOpacity>
+              ) : null}
             </View>
-            <View style={styles.topSec}>
-              <IconUser name="search" size={18} color={'#0D59A9'} />
-              <TextInput
-                placeholder="Search Product..."
-                onChangeText={values => {
-                  searchFilterFunction(values);
-                  setSearchValue(values);
-                }}
-                value={searchValue}
-                style={styles.textStyle}
-              />
-            </View>
+            {userRole === 'super_admin' ||
+            dataAccess[0]?.inwardView ||
+            dataAccess[0]?.inwardEdit ||
+            dataAccess[0]?.inwardDelete ? (
+              <View style={styles.topSec}>
+                <IconUser name="search" size={18} color={'#0D59A9'} />
+                <TextInput
+                  placeholder="Search Product..."
+                  onChangeText={values => {
+                    searchFilterFunction(values);
+                    setSearchValue(values);
+                  }}
+                  value={searchValue}
+                  style={styles.textStyle}
+                />
+              </View>
+            ) : null}
           </View>
-
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={styles.scrollStyle}
-            refreshControl={
-              <RefreshControl
-                refreshing={refreshing}
-                onRefresh={() => {
-                  setRefreshing(true);
-                  getInwardProductList();
-                }}
-                colors={['#0D59A9']}
-                progressBackgroundColor="#fff"
-              />
-            }>
-            <View style={styles.ContainerExplore}>
-              <KeyboardAvoidingView enabled>
-                {productListData?.length > 0 ? (
-                  <FlatList
-                    data={productListData}
-                    renderItem={({item}) => (
-                      <View style={styles.cardAlign}>
-                        <TouchableOpacity
-                          onPress={() =>
-                            navigation.navigate('inward_details', {
-                              product: item.value,
-                            })
-                          }
-                          style={{
-                            width: '100%',
-                            height: '100%',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            alignContent: 'center',
-                            borderRadius: 5,
-                          }}>
-                          <Image
-                            source={{uri: item.value.imageUrl}}
-                            style={styles.imageView}
-                          />
-
-                          <View
+          {userRole === 'super_admin' || dataAccess[0]?.inwardView ? (
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={styles.scrollStyle}
+              refreshControl={
+                <RefreshControl
+                  refreshing={refreshing}
+                  onRefresh={() => {
+                    setRefreshing(true);
+                    getInwardProductList();
+                  }}
+                  colors={['#0D59A9']}
+                  progressBackgroundColor="#fff"
+                />
+              }>
+              <View style={styles.ContainerExplore}>
+                <KeyboardAvoidingView enabled>
+                  {productListData?.length > 0 ? (
+                    <FlatList
+                      data={productListData}
+                      renderItem={({item}) => (
+                        <View style={styles.cardAlign}>
+                          <TouchableOpacity
+                            onPress={() => {
+                              if (
+                                userRole === 'super_admin' ||
+                                dataAccess[0]?.inwardEdit
+                              ) {
+                                navigation.navigate('inward_details', {
+                                  product: item.value,
+                                });
+                              }
+                            }}
                             style={{
-                              position: 'absolute',
-                              justifyContent: 'center',
+                              width: '100%',
+                              height: '100%',
                               alignItems: 'center',
+                              justifyContent: 'center',
+                              alignContent: 'center',
+                              borderRadius: 5,
                             }}>
-                            <Text style={styles.CardText}> {item.key} </Text>
-                          </View>
-                        </TouchableOpacity>
-                      </View>
-                    )}
-                  />
-                ) : (
-                  <View style={styles.noContentView}>
-                    <Text style={styles.noCOntentText}>
-                      Inward Products Yet To Be Created...!
-                    </Text>
-                  </View>
-                )}
-              </KeyboardAvoidingView>
-            </View>
-          </ScrollView>
+                            <Image
+                              source={{uri: item.value.imageUrl}}
+                              style={styles.imageView}
+                            />
+
+                            <View
+                              style={{
+                                position: 'absolute',
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                              }}>
+                              <Text style={styles.CardText}> {item.key} </Text>
+                            </View>
+                          </TouchableOpacity>
+                        </View>
+                      )}
+                    />
+                  ) : (
+                    <View style={styles.noContentView}>
+                      <Text style={styles.noCOntentText}>
+                        Inward Products Yet To Be Created...!
+                      </Text>
+                    </View>
+                  )}
+                </KeyboardAvoidingView>
+              </View>
+            </ScrollView>
+          ) : null}
         </View>
       )}
     </View>

@@ -158,7 +158,7 @@ function DocumentCreate() {
                 }}>
                 <Rows
                   data={headerData?.length > 0 ? headerData : noReportContent}
-                  flexArr={[1, 1, 1, 1]}
+                  flexArr={headerData?.length > 0 ? [1, 1, 1, 1] : [1]}
                   textStyle={{
                     textAlign: 'center',
                     fontSize: 11,

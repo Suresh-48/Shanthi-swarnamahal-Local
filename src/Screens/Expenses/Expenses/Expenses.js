@@ -12,11 +12,11 @@ function Expenses({navigation}) {
             <Text style={styles.txt}>Daily Expenses</Text>
           </TouchableOpacity>
         </View>
-        <View style={styles.btnDivOne}>
+        {/* <View style={styles.btnDivOne}>
           <TouchableOpacity style={styles.btn}  onPress={() => navigation.navigate('amc_expenses_tabRoot')}>
             <Text style={styles.txt}>AMC Expenses</Text>
           </TouchableOpacity>
-        </View>
+        </View> */}
       </View>
     </View>
   );

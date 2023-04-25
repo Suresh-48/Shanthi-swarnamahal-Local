@@ -62,139 +62,6 @@ export default function Login({navigation}) {
     audioRecorderPlayer.removeRecordBackListener();
   };
 
-  const getUsersPermission = async userId => {
-    Api.get(`api/v1/specialUser/permission/get/access/${userId}`).then(
-      async res => {
-        const data = res?.data?.getPermissionDetails?.userSpecialPermission[0];
-        const empView = ['empView', JSON.stringify(data.empView)];
-        const empCreate = ['empCreate', JSON.stringify(data.empCreate)];
-        const empEdit = ['empEdit', JSON.stringify(data.empEdit)];
-        const empDelete = ['empDelete', JSON.stringify(data.empDelete)];
-        const empReportView = [
-          'empReportView',
-          JSON.stringify(data.empReportView),
-        ];
-        const empReportCreate = [
-          'empReportCreate',
-          JSON.stringify(data.empReportCreate),
-        ];
-        const empReportEdit = [
-          'empReportEdit',
-          JSON.stringify(data.empReportEdit),
-        ];
-        const empReportDelete = [
-          'empReportDelete',
-          JSON.stringify(data.empReportDelete),
-        ];
-        const usersView = ['usersView', JSON.stringify(data.usersView)];
-        const usersCreate = ['usersCreate', JSON.stringify(data.usersCreate)];
-        const usersEdit = ['usersCreate', JSON.stringify(data.usersCreate)];
-        const usersDelete = ['usersDelete', JSON.stringify(data.usersDelete)];
-        const masterView = ['masterView', JSON.stringify(data.masterView)];
-        const masterCreate = [
-          'masterCreate',
-          JSON.stringify(data.masterCreate),
-        ];
-        const masterEdit = ['masterEdit', JSON.stringify(data.masterEdit)];
-        const masterDelete = [
-          'masterDelete',
-          JSON.stringify(data.masterDelete),
-        ];
-        const attendanceView = [
-          'attendanceView',
-          JSON.stringify(data.attendanceView),
-        ];
-        const attendanceCreate = [
-          'attendanceCreate',
-          JSON.stringify(data.attendanceCreate),
-        ];
-        const attendanceEdit = [
-          'attendanceEdit',
-          JSON.stringify(data.attendanceEdit),
-        ];
-        const attendanceDelete = [
-          'attendanceDelete',
-          JSON.stringify(data.attendanceDelete),
-        ];
-        const attendanceReportView = [
-          'attendanceReportView',
-          JSON.stringify(data.attendanceReportView),
-        ];
-        const attendanceReportCreate = [
-          'attendanceReportCreate',
-          JSON.stringify(data.attendanceReportCreate),
-        ];
-        const attendanceReportEdit = [
-          'attendanceReportEdit',
-          JSON.stringify(data.attendanceReportEdit, JSON),
-        ];
-        const attendanceReportDelete = [
-          'attendanceReportDelete',
-          JSON.stringify(data.attendanceReportDelete),
-        ];
-        const inwardView = ['inwardView', JSON.stringify(data.inwardView)];
-        const inwardCreate = [
-          'inwardCreate',
-          JSON.stringify(data.inwardCreate),
-        ];
-        const inwardEdit = ['inwardEdit', JSON.stringify(data.inwardEdit)];
-        const inwardDelete = [
-          'inwardDelete',
-          JSON.stringify(data.inwardDelete),
-        ];
-        const outwardView = ['outwardView', JSON.stringify(data.outwardView)];
-        const outwardCreate = [
-          'outwardCreate',
-          JSON.stringify(data.outwardCreate),
-        ];
-        const outwardEdit = ['outwardEdit', JSON.stringify(data.outwardEdit)];
-        const outwardDelete = [
-          'outwardDelete',
-          JSON.stringify(data.outwardDelete),
-        ];
-
-        try {
-          await AsyncStorage.multiSet([
-            empView,
-            empCreate,
-            empEdit,
-            empDelete,
-            empReportView,
-            empReportCreate,
-            empReportEdit,
-            empReportDelete,
-            usersView,
-            usersCreate,
-            usersEdit,
-            usersDelete,
-            masterView,
-            masterCreate,
-            masterEdit,
-            masterDelete,
-            attendanceView,
-            attendanceCreate,
-            attendanceEdit,
-            attendanceDelete,
-            attendanceReportView,
-            attendanceReportCreate,
-            attendanceReportEdit,
-            attendanceReportDelete,
-            inwardView,
-            inwardCreate,
-            inwardEdit,
-            inwardDelete,
-            outwardView,
-            outwardCreate,
-            outwardEdit,
-            outwardDelete,
-          ]);
-        } catch (err) {
-          console.log('err', err);
-        }
-      },
-    );
-  };
-
   const loginSubmit = async (values, {resetForm}) => {
     setOpenModal(true);
     await messaging().getToken();
@@ -207,15 +74,15 @@ export default function Login({navigation}) {
     })
       .then(async response => {
         setOpenModal(false);
-        const data = response?.data;
+        const userData = response?.data;
 
-        if (data.status == 'Created') {
-          const userId = ['userId', data?.user?.id];
-          const name = ['name', data?.user?.name];
-          const email = ['email', data?.user?.email];
-          const phone = ['phone', data?.user?.phone];
-          const role = ['role', data?.user?.role];
-          const password = ['password', data?.user?.password];
+        if (userData.status == 'Created') {
+          const userId = ['userId', userData?.user?.id];
+          const name = ['name', userData?.user?.name];
+          const email = ['email', userData?.user?.email];
+          const phone = ['phone', userData?.user?.phone];
+          const role = ['role', userData?.user?.role];
+          const password = ['password', userData?.user?.password];
 
           await AsyncStorage.multiSet([
             userId,
@@ -225,10 +92,34 @@ export default function Login({navigation}) {
             role,
             password,
           ]);
+
           getStoragePermission(); //Get Permission For Internal and External Storage
-          navigation.navigate('drawer_root', {role: data?.user?.role});
-          resetForm({values: ''});
-          getUsersPermission(data?.user?.id);
+          if (userData?.user?.role === 'super_admin') {
+            resetForm({values: ''});
+            navigation.navigate('drawer_root', {
+              role: userData?.user?.role,
+              id: userData?.user?.id,
+            });
+          }
+
+          if (userData?.user?.role != 'super_admin') {
+            Api.get(
+              `api/v1/specialUser/permission/get/access/${userData?.user?.id}`,
+            ).then(async res => {
+              console.log('res?.data?.getPermissionDetails?.userSpecialPermission', )
+              const data =
+                res?.data?.getPermissionDetails?.userSpecialPermission;
+
+              const stringValue = JSON.stringify(data);
+              await AsyncStorage.setItem('dataAccess', stringValue);
+              navigation.navigate('drawer_root', {
+                role: userData?.user?.role,
+                id: userData?.user?.id,
+                data,
+              });
+              resetForm({values: ''});
+            });
+          }
         }
       })
       .catch(error => {

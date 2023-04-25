@@ -9,15 +9,18 @@ import {
   View,
   Modal,
   ActivityIndicator,
+  ScrollView,
 } from 'react-native';
 import IconUser from 'react-native-vector-icons/FontAwesome';
 import moment from 'moment';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import {Card} from 'react-native-paper';
+import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
 import Api from '../../../Api';
 import Trash from 'react-native-vector-icons/FontAwesome';
+import Edit from 'react-native-vector-icons/FontAwesome5';
 import {useIsFocused} from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 function DailyExpensesList(props) {
   const [selectedOverallFromDate, setSelectedOverallFromDate] = useState('');
@@ -31,8 +34,14 @@ function DailyExpensesList(props) {
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [getDetails, setGetDetails] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [userRole, setUserRole] = useState('');
+  const [dataAccess, setDataAccess] = useState('');
 
   const isFocused = useIsFocused();
+
+  const header = ['Header', 'Name', 'Date', 'Amount', 'Edit', 'Delete'];
+
+  const noReportContent = [['No Reports To Display...!']];
 
   // From Date
   const showOverallFromDate = () => {
@@ -86,7 +95,7 @@ function DailyExpensesList(props) {
   };
 
   const deleteBill = () => {
-    const id = getDetails?.item?.id;
+    const id = getDetails?.id;
     Api.delete(`/api/v1/daily/expenses/bill/${id}`).then(res => {
       getDailyExpenseBilldetails();
       alert('Deleted Successfully');
@@ -105,7 +114,66 @@ function DailyExpensesList(props) {
     });
   };
 
+  let headerData = data?.map((list, index) => {
+    return [
+      list?.headerId?.dailyExpensesHeaderName,
+      list?.name,
+      moment(list?.date).format('DD MMM YYYY'),
+      list?.amount,
+      <View>
+        {userRole === 'super_admin' || dataAccess[0]?.expensesEdit ? (
+          <TouchableOpacity
+            onPress={() => {
+              props.navigation.navigate('daily_expenses_edit', {
+                list,
+              });
+            }}
+            style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Edit name="edit" color={'#0D59A9'} size={14} />
+          </TouchableOpacity>
+        ) : (
+          <View style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Text>-</Text>
+          </View>
+        )}
+      </View>,
+      <View>
+        {userRole === 'super_admin' || dataAccess[0]?.expensesDelete ? (
+          <TouchableOpacity
+            onPress={() => {
+              setOpenDeleteModal(true);
+              setGetDetails(list);
+            }}
+            style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Trash name="trash" color={'#D22B2B'} size={15} />
+          </TouchableOpacity>
+        ) : (
+          <View style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Text>-</Text>
+          </View>
+        )}
+      </View>,
+    ];
+  });
+
   useEffect(() => {
+    async function fetchData() {
+      try {
+        const value = await AsyncStorage.getItem('dataAccess');
+        if (value !== null) {
+          // The value previously saved in AsyncStorage as a string
+          const dataAccess = JSON.parse(value);
+          // Do something with the retrieved dataAccess object
+          setDataAccess(dataAccess);
+        }
+
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
     if (isFocused) {
       getDailyExpenseBilldetails();
     }
@@ -116,304 +184,256 @@ function DailyExpensesList(props) {
 
   return (
     <View style={styles.mainDiv}>
-      {isLoading ? (
-        <View style={{flex: 1, justifyContent: 'center'}}>
-          <ActivityIndicator size={38} color={'#0D59A9'} />
-        </View>
-      ) : (
-        <View style={styles.secDiv}>
-          <View style={{padding: 20}}>
-            <View style={styles.topSec}>
-              <IconUser name="search" size={18} color={'#0D59A9'} />
-              <TextInput
-                placeholder="Search By Name Or ID"
-                style={styles.textStyle}
-                onChangeText={values => {
-                  searchFilterFunction(values);
-                  setSearchValue(values);
-                }}
-                value={searchValue}
-              />
+      {userRole === 'super_admin' || dataAccess[0]?.expensesView ? (
+        <View style={{flex: 1}}>
+          {isLoading ? (
+            <View style={{flex: 1, justifyContent: 'center'}}>
+              <ActivityIndicator size={38} color={'#0D59A9'} />
             </View>
-            <View
-              style={{
-                flexDirection: 'row',
-                width: '100%',
-                justifyContent: 'space-between',
-                paddingBottom: 10,
-                paddingTop: 20,
-              }}>
-              <View style={{width: '48%'}}>
-                <TouchableOpacity
-                  style={styles.overallInputStyle}
-                  onPress={showOverallFromDate}>
-                  <IconCalendar name="calendar" size={18} color="#0D59A9" />
-                  <Text
-                    style={
-                      selectedOverallFromDate
-                        ? {paddingLeft: 10, color: 'black', fontSize: 15}
-                        : {paddingLeft: 10, color: 'gray', fontSize: 13}
-                    }>
-                    {` ${
-                      selectedOverallFromDate
-                        ? moment(selectedOverallFromDate).format('DD MMM YYYY')
-                        : 'Select From Date'
-                    }`}
-                  </Text>
-                  <DateTimePickerModal
-                    isVisible={overallFromDatePicker}
-                    mode="date"
-                    onConfirm={handleOverallFromDateConfirm}
-                    onCancel={hideOverallFromDate}
-                    value={selectedOverallFromDate}
+          ) : (
+            <View style={styles.secDiv}>
+              <View style={{padding: 20}}>
+                <View style={styles.topSec}>
+                  <IconUser name="search" size={18} color={'#0D59A9'} />
+                  <TextInput
+                    placeholder="Search By Name Or ID"
+                    style={styles.textStyle}
+                    onChangeText={values => {
+                      searchFilterFunction(values);
+                      setSearchValue(values);
+                    }}
+                    value={searchValue}
                   />
-                </TouchableOpacity>
-              </View>
-              <View style={{width: '48%'}}>
-                <TouchableOpacity
-                  style={styles.overallInputStyle}
-                  onPress={showOverallToDate}>
-                  <IconCalendar name="calendar" size={18} color="#0D59A9" />
-                  <Text
-                    style={
-                      selectedOverallToDate
-                        ? {paddingLeft: 10, color: 'black', fontSize: 15}
-                        : {paddingLeft: 10, color: 'gray', fontSize: 13}
-                    }>
-                    {` ${
-                      selectedOverallToDate
-                        ? moment(selectedOverallToDate).format('DD MMM YYYY')
-                        : 'Select To Date'
-                    }`}
-                  </Text>
-                  <DateTimePickerModal
-                    isVisible={overallToDatePicker}
-                    mode="date"
-                    onConfirm={handleOverallToDateConfirm}
-                    onCancel={hideOverallToDate}
-                    value={selectedOverallToDate}
-                  />
-                </TouchableOpacity>
-              </View>
-            </View>
-            <View
-              style={{
-                alignItems: 'center',
-                paddingBottom: 10,
-                paddingTop: 10,
-                flexDirection: 'row',
-                justifyContent: 'flex-end',
-              }}>
-              <TouchableOpacity
-                onPress={() => {
-                  getDailyExpenseBilldetails();
-                  setSelectedOverallFromDate('');
-                  setSelectedOverallToDate('');
-                  setSearchValue('');
-                }}
-                style={{
-                  height: 40,
-                  width: 120,
-                  backgroundColor: '#0D59A9',
-                  borderRadius: 5,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginRight: 20,
-                  flexDirection: 'row',
-                }}>
-                <Text style={styles.applyText}>Refresh</Text>
-                <Trash
-                  style={{marginLeft: 10}}
-                  name="refresh"
-                  color={'#fff'}
-                  size={16}
-                />
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => getOverallFilterdate()}
-                style={{
-                  height: 40,
-                  width: 120,
-                  backgroundColor:
-                    selectedOverallFromDate && selectedOverallToDate
-                      ? '#0D59A9'
-                      : 'gray',
-                  borderRadius: 5,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-                disabled={
-                  selectedOverallFromDate && selectedOverallToDate
-                    ? false
-                    : true
-                }>
-                <Text style={styles.applyText}>Search</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-          <View style={styles.containerView}>
-            {data?.length > 0 ? (
-              <FlatList
-                // data={data.slice(0, limit)}
-                data={data}
-                keyExtractor={(item, index) => {
-                  index.toString();
-                }}
-                refreshControl={
-                  <RefreshControl
-                    refreshing={refreshing}
-                    onRefresh={() => {
-                      setRefreshing(true);
+                </View>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    width: '100%',
+                    justifyContent: 'space-between',
+                    paddingBottom: 10,
+                    paddingTop: 20,
+                  }}>
+                  <View style={{width: '48%'}}>
+                    <TouchableOpacity
+                      style={styles.overallInputStyle}
+                      onPress={showOverallFromDate}>
+                      <IconCalendar name="calendar" size={18} color="#0D59A9" />
+                      <Text
+                        style={
+                          selectedOverallFromDate
+                            ? {paddingLeft: 10, color: 'black', fontSize: 15}
+                            : {paddingLeft: 10, color: 'gray', fontSize: 13}
+                        }>
+                        {` ${
+                          selectedOverallFromDate
+                            ? moment(selectedOverallFromDate).format(
+                                'DD MMM YYYY',
+                              )
+                            : 'Select From Date'
+                        }`}
+                      </Text>
+                      <DateTimePickerModal
+                        isVisible={overallFromDatePicker}
+                        mode="date"
+                        onConfirm={handleOverallFromDateConfirm}
+                        onCancel={hideOverallFromDate}
+                        value={selectedOverallFromDate}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                  <View style={{width: '48%'}}>
+                    <TouchableOpacity
+                      style={styles.overallInputStyle}
+                      onPress={showOverallToDate}>
+                      <IconCalendar name="calendar" size={18} color="#0D59A9" />
+                      <Text
+                        style={
+                          selectedOverallToDate
+                            ? {paddingLeft: 10, color: 'black', fontSize: 15}
+                            : {paddingLeft: 10, color: 'gray', fontSize: 13}
+                        }>
+                        {` ${
+                          selectedOverallToDate
+                            ? moment(selectedOverallToDate).format(
+                                'DD MMM YYYY',
+                              )
+                            : 'Select To Date'
+                        }`}
+                      </Text>
+                      <DateTimePickerModal
+                        isVisible={overallToDatePicker}
+                        mode="date"
+                        onConfirm={handleOverallToDateConfirm}
+                        onCancel={hideOverallToDate}
+                        value={selectedOverallToDate}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+                <View
+                  style={{
+                    alignItems: 'center',
+                    paddingBottom: 10,
+                    paddingTop: 10,
+                    flexDirection: 'row',
+                    justifyContent: 'flex-end',
+                  }}>
+                  <TouchableOpacity
+                    onPress={() => {
                       getDailyExpenseBilldetails();
                       setSelectedOverallFromDate('');
                       setSelectedOverallToDate('');
                       setSearchValue('');
                     }}
-                  />
-                }
-                renderItem={item => {
-                  return (
-                    <View style={styles.cardContent}>
-                      <Card style={styles.cardStyle}>
-                        <View
-                          style={{
-                            justifyContent: 'center',
-                            alignItems: 'flex-end',
-                            paddingRight: 10,
-                            paddingTop: 10,
-                          }}>
-                          <TouchableOpacity
-                            onPress={() => {
-                              setOpenDeleteModal(true);
-                              setGetDetails(item);
-                            }}>
-                            <Trash name="trash" color={'#D22B2B'} size={20} />
-                          </TouchableOpacity>
-                        </View>
-
-                        <TouchableOpacity
-                          style={styles.cardBtn}
-                          onPress={() => {
-                            props.navigation.navigate('daily_expenses_edit', {
-                              item,
-                            });
-                          }}>
-                          <View>
-                            <Text style={styles.cardLeftText}>Header Name</Text>
-                            <Text style={styles.cardLeftText}>Name</Text>
-                            <Text style={styles.cardLeftText}>id</Text>
-                            <Text style={styles.cardLeftText}>Date</Text>
-                            <Text style={styles.cardLeftText}>Amount</Text>
-                            <Text style={styles.cardLeftText}>Due Date</Text>
-                            <Text style={styles.cardLeftText}>Remarks</Text>
-                          </View>
-                          <View style={{padding: 10}}>
-                            <Text style={styles.colonStyle}> :</Text>
-                            <Text style={styles.colonStyle}> :</Text>
-                            <Text style={styles.colonStyle}> :</Text>
-                            <Text style={styles.colonStyle}> :</Text>
-                            <Text style={styles.colonStyle}> :</Text>
-                            <Text style={styles.colonStyle}> :</Text>
-                            <Text style={styles.colonStyle}> :</Text>
-                          </View>
-                          <View style={{width: '50%'}}>
-                            <Text
-                              style={styles.cardRightText}
-                              numberOfLines={1}>
-                              {item?.item?.headerId?.dailyExpensesHeaderName}
-                            </Text>
-                            <Text
-                              style={styles.cardRightText}
-                              numberOfLines={1}>
-                              {item?.item?.name}
-                            </Text>
-                            <Text
-                              style={styles.cardRightText}
-                              numberOfLines={1}>
-                              {item?.item?.billId}
-                            </Text>
-
-                            <Text
-                              style={styles.cardRightText}
-                              numberOfLines={1}>
-                              {moment(item?.item?.date).format('DD MMM YYYY')}
-                            </Text>
-
-                            <Text style={styles.cardRightText}>
-                              {item?.item?.amount}
-                            </Text>
-                            <Text style={styles.cardRightText}>
-                              {item?.item?.dueDate}
-                            </Text>
-                            <Text
-                              style={styles.cardRightText}
-                              numberOfLines={1}>
-                              {item?.item?.remarks}
-                            </Text>
-                          </View>
-                        </TouchableOpacity>
-                      </Card>
-                    </View>
-                  );
-                }}
-                // ListFooterComponent={renderLoader}
-                // onEndReached={getLoader}
-                onEndReachedThreshold={0.5}
-              />
-            ) : (
-              <View style={styles.noContentView}>
-                <Text style={styles.noContentText}>
-                  Daily Expenses Yet To Be Created...!
-                </Text>
+                    style={{
+                      height: 40,
+                      width: 120,
+                      backgroundColor: '#0D59A9',
+                      borderRadius: 5,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      marginRight: 20,
+                      flexDirection: 'row',
+                    }}>
+                    <Text style={styles.applyText}>Refresh</Text>
+                    <Trash
+                      style={{marginLeft: 10}}
+                      name="refresh"
+                      color={'#fff'}
+                      size={16}
+                    />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => getOverallFilterdate()}
+                    style={{
+                      height: 40,
+                      width: 120,
+                      backgroundColor:
+                        selectedOverallFromDate && selectedOverallToDate
+                          ? '#0D59A9'
+                          : 'gray',
+                      borderRadius: 5,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                    disabled={
+                      selectedOverallFromDate && selectedOverallToDate
+                        ? false
+                        : true
+                    }>
+                    <Text style={styles.applyText}>Search</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
-            )}
-          </View>
-        </View>
-      )}
-      <Modal animationType="slide" transparent={true} visible={openDeleteModal}>
-        <View style={styles.centeredViewAudio}>
-          <View style={styles.modalViewAudio}>
-            <Text style={{color: 'black', fontSize: 18, fontWeight: 'bold'}}>
-              Are you sure want to Delete ?
-            </Text>
-            <View style={{flexDirection: 'row'}}>
-              <TouchableOpacity
-                style={{
-                  width: 80,
-                  height: 40,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: 'gray',
-                  borderRadius: 10,
-                  margin: 30,
-                  marginRight: 10,
-                }}
-                onPress={() => {
-                  setOpenDeleteModal(false);
-                }}>
-                <Text style={{color: '#fff', fontWeight: 'bold'}}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={{
-                  width: 80,
-                  height: 40,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: '#D22B2B',
-                  borderRadius: 10,
-                  margin: 30,
-                  marginLeft: 10,
-                }}
-                onPress={() => {
-                  setOpenDeleteModal(false);
-                  deleteBill();
-                }}>
-                <Text style={{color: '#fff', fontWeight: 'bold'}}>Delete</Text>
-              </TouchableOpacity>
+
+              <View style={styles.containerView}>
+                <ScrollView
+                  keyboardShouldPersistTaps="handled"
+                  refreshControl={
+                    <RefreshControl
+                      refreshing={refreshing}
+                      onRefresh={() => {
+                        setRefreshing(true);
+                        getDailyExpenseBilldetails();
+                      }}
+                      colors={['#0D59A9']}
+                      progressBackgroundColor="#fff"
+                    />
+                  }>
+                  <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
+                    <Row
+                      data={header}
+                      style={{backgroundColor: '#0D59A9'}}
+                      height={40}
+                      flexArr={[1, 1.5, 0.7, 1, 0.5, 0.6]}
+                      textStyle={{
+                        textAlign: 'center',
+                        fontSize: 11,
+                        color: '#fff',
+                        fontWeight: 'bold',
+                      }}
+                    />
+                    <TableWrapper
+                      style={{
+                        flexDirection: 'row',
+                      }}>
+                      <Rows
+                        data={
+                          headerData?.length > 0 ? headerData : noReportContent
+                        }
+                        flexArr={
+                          headerData?.length > 0
+                            ? [1, 1.5, 0.7, 1, 0.5, 0.6]
+                            : [1]
+                        }
+                        textStyle={{
+                          textAlign: 'center',
+                          fontSize: 11,
+                          height: 40,
+                          textAlignVertical: 'center',
+                        }}
+                        style={{height: 30}}
+                      />
+                    </TableWrapper>
+                  </Table>
+                </ScrollView>
+              </View>
             </View>
-          </View>
+          )}
+          <Modal
+            animationType="slide"
+            transparent={true}
+            visible={openDeleteModal}>
+            <View style={styles.centeredViewAudio}>
+              <View style={styles.modalViewAudio}>
+                <Text
+                  style={{color: 'black', fontSize: 18, fontWeight: 'bold'}}>
+                  Are you sure want to Delete ?
+                </Text>
+                <View style={{flexDirection: 'row'}}>
+                  <TouchableOpacity
+                    style={{
+                      width: 80,
+                      height: 40,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: 'gray',
+                      borderRadius: 10,
+                      margin: 30,
+                      marginRight: 10,
+                    }}
+                    onPress={() => {
+                      setOpenDeleteModal(false);
+                    }}>
+                    <Text style={{color: '#fff', fontWeight: 'bold'}}>
+                      Cancel
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={{
+                      width: 80,
+                      height: 40,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: '#D22B2B',
+                      borderRadius: 10,
+                      margin: 30,
+                      marginLeft: 10,
+                    }}
+                    onPress={() => {
+                      setOpenDeleteModal(false);
+                      deleteBill();
+                    }}>
+                    <Text style={{color: '#fff', fontWeight: 'bold'}}>
+                      Delete
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+          </Modal>
         </View>
-      </Modal>
+      ) : null}
     </View>
   );
 }
@@ -447,33 +467,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   applyText: {color: 'white', fontSize: 15, fontWeight: 'bold'},
-  cardStyle: {
-    borderRadius: 10,
-    elevation: 10,
-    width: '90%',
-    margin: 5,
-    marginLeft: 0,
-    marginRight: 0,
-    backgroundColor: '#fff',
-  },
-  cardBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  containerView: {flex: 1},
-  cardContent: {
-    // width: '100%',
-    alignItems: 'center',
-  },
-  cardLeftText: {
-    padding: 7,
-    paddingLeft: 15,
-    fontSize: 14,
-    fontWeight: 'bold',
-    paddingTop: 0,
-  },
-  colonStyle: {padding: 7, fontSize: 15, fontWeight: 'bold', paddingTop: 0},
-  cardRightText: {padding: 7.8, paddingLeft: 10, fontSize: 14, paddingTop: 0},
+  containerView: {flex: 1, padding: 20, paddingTop: 0},
   modalViewAudio: {
     width: 300,
     // height: 200,
@@ -498,13 +492,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'gray',
     opacity: 0.9,
-  },
-  noContentText: {fontSize: 16},
-  noContentView: {
-    height: 500,
-    width: '100%',
-    alignItems: 'center',
-    alignSelf: 'center',
-    justifyContent: 'center',
   },
 });

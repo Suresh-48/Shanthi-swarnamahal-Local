@@ -98,8 +98,7 @@ export default function TechnicianList({navigation}) {
       ) : (
         <View style={styles.viewBottom}>
           {userRole === 'super_admin' ||
-          userRole === 'admin' ||
-          userRole === 'employee' ? (
+          userRole === 'admin' ? (
             <View style={styles.topMain}>
               <View style={styles.editSectionStyle}>
                 <TouchableOpacity
