@@ -47,37 +47,41 @@ export default function EmployeeReport() {
   const [reportId, setReportId] = useState();
   const [table, setTable] = useState([]);
   const [userRole, setUserRole] = useState('');
+  const [bankAmtIcon, setBankAmtIcon] = useState(false);
+  const [cashamt, setCashAmount] = useState(false);
+  const [name, setName] = useState(false);
   const noReportContent = [['No Reports To Display...!']];
   const header = [
     'Emp Id',
     <View style={style.center}>
-      <Text style={style.textColor}>
+      <Text style={style.textColor} onPress={() => filterAlphaOrder()}>
         Name
-        <ArrowIcon
-          name="arrowup"
-          size={12}
-          color={'#fff'}
-          onPress={() => filterAlphaOrder()}
-        />
+        {name ? (
+          <ArrowIcon name="arrowdown" size={12} color={'#fff'} />
+        ) : (
+          <ArrowIcon name="arrowup" size={12} color={'#fff'} />
+        )}
       </Text>
     </View>,
     <View style={style.center}>
-      <Text style={style.textColor}>Bank Amt</Text>
-      <ArrowIcon
-        name="arrowup"
-        size={12}
-        color={'#fff'}
-        onPress={() => filteBankAmountOrder()}
-      />
+      <Text style={style.textColor} onPress={() => filteBankAmountOrder()}>
+        Bank Amt
+      </Text>
+      {bankAmtIcon ? (
+        <ArrowIcon name="arrowdown" size={12} color={'#fff'} />
+      ) : (
+        <ArrowIcon name="arrowup" size={12} color={'#fff'} />
+      )}
     </View>,
     <View style={style.center}>
-      <Text style={style.textColor}>Cash Amt</Text>
-      <ArrowIcon
-        name="arrowup"
-        size={12}
-        color={'#fff'}
-        onPress={() => cashAmountOrder()}
-      />
+      <Text style={style.textColor} onPress={() => cashAmountOrder()}>
+        Cash Amt
+      </Text>
+      {cashamt ? (
+        <ArrowIcon name="arrowdown" size={12} color={'#fff'} />
+      ) : (
+        <ArrowIcon name="arrowup" size={12} color={'#fff'} />
+      )}
     </View>,
   ];
 
@@ -107,16 +111,25 @@ export default function EmployeeReport() {
       a.Empoyee_Name.localeCompare(b.Empoyee_Name),
     );
     setTable([...data]);
+    setName(true);
+    setCashAmount(false);
+    setBankAmtIcon(false);
   };
 
   const filteBankAmountOrder = () => {
     const data = table?.sort((a, b) => a.Salary_Amount - b.Salary_Amount);
     setTable([...data]);
+    setName(false);
+    setCashAmount(false);
+    setBankAmtIcon(true);
   };
 
   const cashAmountOrder = () => {
     const data = table?.sort((a, b) => a.Cash_Amount - b.Cash_Amount);
     setTable([...data]);
+    setName(false);
+    setCashAmount(true);
+    setBankAmtIcon(false);
   };
 
   const fileDocs = async () => {
