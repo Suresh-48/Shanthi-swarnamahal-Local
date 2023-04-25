@@ -22,11 +22,7 @@ function DailyExpensesCreate() {
   const [updateModal, setUpdateModal] = useState(false);
   const [deleteModal, setDeleteModal] = useState(false);
   const [userRole, setUserRole] = useState('');
-  const [expensesCreateAccess, setExpensesCreateAccess] = useState('');
-  const [expensesViewAccess, setExpensesViewAccess] = useState('');
-  const [expensesEditAccess, setExpensesEditAccess] = useState('');
-  console.log('expensesEditAccess', expensesEditAccess);
-  const [expensesDeleteAccess, setExpensesDeleteAccess] = useState('');
+  const [dataAccess, setDataAccess] = useState('');
 
   const header = ['S.No', 'Name', 'Edit', 'Delete'];
 
@@ -81,7 +77,7 @@ function DailyExpensesCreate() {
       index + 1,
       list?.dailyExpensesHeaderName,
       <View>
-        {userRole === 'super_admin' || expensesEditAccess === 'true' ? (
+        {userRole === 'super_admin' || dataAccess[0]?.expensesEdit ? (
           <TouchableOpacity
             onPress={() => {
               setUpdateModal(true);
@@ -99,7 +95,7 @@ function DailyExpensesCreate() {
         )}
       </View>,
       <View>
-        {userRole === 'super_admin' || expensesDeleteAccess === 'true' ? (
+        {userRole === 'super_admin' || dataAccess[0]?.expensesDelete ? (
           <TouchableOpacity
             onPress={() => {
               setDeleteModal(true);
@@ -132,21 +128,16 @@ function DailyExpensesCreate() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const userRole = await AsyncStorage.getItem('role');
-        const expensesCreateAccess = await AsyncStorage.getItem(
-          'expensesCreate',
-        );
-        const expensesViewAccess = await AsyncStorage.getItem('expensesView');
-        const expensesEditAccess = await AsyncStorage.getItem('expensesEdit');
-        const expensesDeleteAccess = await AsyncStorage.getItem(
-          'expensesDelete',
-        );
+        const value = await AsyncStorage.getItem('dataAccess');
+        if (value !== null) {
+          // The value previously saved in AsyncStorage as a string
+          const dataAccess = JSON.parse(value);
+          // Do something with the retrieved dataAccess object
+          setDataAccess(dataAccess);
+        }
 
+        const userRole = await AsyncStorage.getItem('role');
         setUserRole(userRole);
-        setExpensesCreateAccess(expensesCreateAccess);
-        setExpensesViewAccess(expensesViewAccess);
-        setExpensesEditAccess(expensesEditAccess);
-        setExpensesDeleteAccess(expensesDeleteAccess);
       } catch (error) {
         console.error(error);
       }
@@ -159,7 +150,7 @@ function DailyExpensesCreate() {
     <View style={styles.mainDiv}>
       <View style={styles.secDiv}>
         <View style={styles.editSectionStyle}>
-          {userRole === 'super_admin' || expensesViewAccess === 'true' ? (
+          {userRole === 'super_admin' || dataAccess[0]?.expensesView ? (
             <TouchableOpacity
               onPress={() => setOpenModal(true)}
               style={styles.editButton}>
@@ -168,7 +159,7 @@ function DailyExpensesCreate() {
           ) : null}
         </View>
         <View>
-          {userRole === 'super_admin' || expensesViewAccess === 'true' ? (
+          {userRole === 'super_admin' || dataAccess[0]?.expensesView ? (
             <ScrollView
               keyboardShouldPersistTaps="handled"
               refreshControl={
@@ -187,7 +178,7 @@ function DailyExpensesCreate() {
                   data={header}
                   style={{backgroundColor: '#0D59A9'}}
                   height={40}
-                  flexArr={[1, 1.4, 0.8, 0.8]}
+                  flexArr={[0.6, 1.4, 0.8, 0.8]}
                   textStyle={{
                     textAlign: 'center',
                     fontSize: 11,
@@ -201,7 +192,9 @@ function DailyExpensesCreate() {
                   }}>
                   <Rows
                     data={headerData?.length > 0 ? headerData : noReportContent}
-                    flexArr={[1, 1.4, 0.8, 0.8]}
+                    flexArr={
+                      headerData?.length > 0 ? [0.6, 1.4, 0.8, 0.8] : [1]
+                    }
                     textStyle={{
                       textAlign: 'center',
                       fontSize: 11,

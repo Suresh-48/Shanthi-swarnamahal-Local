@@ -26,9 +26,7 @@ export default function AttendanceList({navigation}) {
   const [searchData, setSearchData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
   const [role, setRole] = useState();
-  const [attendanceViewAccess, setAttendanceViewAccess] = useState('');
-  const [attendanceCreateAccess, setAttendanceCreateAccess] = useState('');
-  const [attendanceEditAccess, setAttendanceEditAccess] = useState('');
+  const [dataAccess, setDataAccess] = useState('');
   const [userRole, setUserRole] = useState('');
 
   const isFocused = useIsFocused();
@@ -81,29 +79,25 @@ export default function AttendanceList({navigation}) {
   useEffect(() => {
     async function fetchData() {
       try {
-        const userRole = await AsyncStorage.getItem('role');
-        const attendanceCreateAccess = await AsyncStorage.getItem(
-          'attendanceCreate',
-        );
-        const attendanceViewAccess = await AsyncStorage.getItem(
-          'attendanceView',
-        );
-        const attendanceEditAccess = await AsyncStorage.getItem(
-          'attendanceEdit',
-        );
+        const value = await AsyncStorage.getItem('dataAccess');
+        if (value !== null) {
+          // The value previously saved in AsyncStorage as a string
+          const dataAccess = JSON.parse(value);
+          // Do something with the retrieved dataAccess object
+          setDataAccess(dataAccess);
+        }
 
+        const userRole = await AsyncStorage.getItem('role');
         setUserRole(userRole);
-        setAttendanceCreateAccess(attendanceCreateAccess);
-        setAttendanceViewAccess(attendanceViewAccess);
-        setAttendanceEditAccess(attendanceEditAccess);
       } catch (error) {
         console.error(error);
       }
     }
-    fetchData();
     if (isFocused) {
       getUserAttendance();
     }
+    fetchData();
+
     return () => {
       setIsLoading(true);
     };
@@ -117,8 +111,7 @@ export default function AttendanceList({navigation}) {
         ) : (
           <View style={styles.mainViewTwo}>
             <View style={styles.editSectionStyle}>
-              {userRole === 'super_admin' ||
-              attendanceCreateAccess === 'true' ? (
+              {userRole === 'super_admin' || dataAccess[0]?.attendanceCreate ? (
                 <TouchableOpacity
                   style={styles.editButton}
                   onPress={() => navigation.navigate('create_attendance')}>
@@ -127,8 +120,8 @@ export default function AttendanceList({navigation}) {
               ) : null}
             </View>
             {userRole === 'super_admin' ||
-            attendanceViewAccess === 'true' ||
-            attendanceEditAccess === 'true' ? (
+            dataAccess[0]?.attendanceView ||
+            dataAccess[0]?.attendanceEdit ? (
               <View style={styles.topSec}>
                 <IconUser name="search" size={18} color={'#0D59A9'} />
                 <TextInput
@@ -142,7 +135,7 @@ export default function AttendanceList({navigation}) {
                 />
               </View>
             ) : null}
-            {userRole === 'super_admin' || attendanceViewAccess === 'true' ? (
+            {userRole === 'super_admin' || dataAccess[0]?.attendanceView ? (
               <View style={styles.containerView}>
                 {attendanceData?.length > 0 ? (
                   <FlatList
@@ -173,7 +166,7 @@ export default function AttendanceList({navigation}) {
                               onPress={() => {
                                 if (
                                   userRole === 'super_admin' ||
-                                  attendanceEditAccess === 'true'
+                                  dataAccess[0]?.attendanceEdit
                                 ) {
                                   navigation.navigate(
                                     'edit_attendance_tab_root',

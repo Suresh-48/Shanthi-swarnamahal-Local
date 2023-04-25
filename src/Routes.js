@@ -245,7 +245,7 @@ function EditEmployeeTabRoot(props) {
         }}>
         {() => <EmployeeAttachment {...props} />}
       </Tab.Screen>
-      {/* {userRole === 'admin' || userRole === 'employee' ? null : (
+      {/* {userRole === 'admin' ? null : (
         <Tab.Screen
           name="user_permission"
           options={{
@@ -499,28 +499,14 @@ function DocumentUpload(props) {
 
 function DrawerRoot(props) {
   // const userRole = props?.route?.params?.role;
-  const permissionData = props?.route?.params?.data;
+
+  const [permissionData, setPermissionData] = useState(
+    props?.route?.params?.data
+      ? props?.route?.params?.data
+      : props?.route?.params?.role,
+  );
 
   const [userRole, setUserRole] = useState();
-
-  const [employeeData, setEmployeeData] = useState([]);
-  const [empMain, setEmpMain] = useState(permissionData?.empMain);
-  const [empReportMain, setEmpReportMain] = useState(
-    permissionData?.empReportMain,
-  );
-  const [usersMain, setUsersMain] = useState(permissionData?.usersMain);
-  const [masterMain, setMasterMain] = useState(permissionData?.masterMain);
-  const [attendanceMain, setAttendanceMain] = useState(
-    permissionData?.attendanceMain,
-  );
-  const [attendanceReportMain, setAttendanceReportMain] = useState(
-    permissionData?.attendanceReportMain,
-  );
-  const [inwardMain, setInwardMain] = useState(permissionData?.inwardMain);
-  const [outwardMain, setOutwardMain] = useState(permissionData?.outwardMain);
-  const [expensesMain, setExpensesMain] = useState(
-    permissionData?.expensesMain,
-  );
 
   useEffect(() => {
     async function fetchData() {
@@ -567,7 +553,7 @@ function DrawerRoot(props) {
         }}
         component={HomeScreen}
       />
-      {userRole === 'super_admin' || empMain ? (
+      {userRole === 'super_admin' || permissionData[0]?.empMain ? (
         <Drawer.Screen
           name="employee_list"
           options={{
@@ -576,7 +562,7 @@ function DrawerRoot(props) {
               backgroundColor: '#0D59A9',
             },
             headerTintColor: '#fff',
-            drawerLabel: userRole === 'employee' ? 'Employee' : 'Employees',
+            drawerLabel: 'Employees',
             drawerIcon: ({color}) => (
               <View style={styles.iconWidth}>
                 <IconUser name="user-tie" size={22} color={color} />
@@ -596,7 +582,7 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {userRole === 'super_admin' || empReportMain ? (
+      {userRole === 'super_admin' || permissionData[0]?.empReportMain ? (
         <Drawer.Screen
           name="employee_report"
           options={{
@@ -625,7 +611,7 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {/* {userRole === 'super_admin' || (userRole === 'employee' && empView === true) ? (
+      {/* {userRole === 'super_admin' || permissionData.empView  ? (
         <Drawer.Screen
           name="aachari_list"
           options={{
@@ -654,7 +640,7 @@ function DrawerRoot(props) {
         />
       ) : null} */}
 
-      {/* {userRole === 'super_admin' || (userRole === 'employee' && empView === true) ? (
+      {/* {userRole === 'super_admin' || permissionData.empView === true ? (
         <Drawer.Screen
           name="technician_list"
           options={{
@@ -683,7 +669,7 @@ function DrawerRoot(props) {
         />
       ) : null} */}
 
-      {/* {userRole === 'super_admin' || (userRole === 'employee' && empView === true) ? (
+      {/* {userRole === 'super_admin' || permissionData.empView === true ? (
         <Drawer.Screen
           name="jewel_makings_list"
           options={{
@@ -712,7 +698,7 @@ function DrawerRoot(props) {
         />
       ) : null} */}
 
-      {userRole === 'super_admin' || attendanceMain ? (
+      {userRole === 'super_admin' || permissionData[0]?.attendanceMain ? (
         <Drawer.Screen
           name="attendance"
           options={{
@@ -741,7 +727,7 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {userRole === 'super_admin' || attendanceReportMain ? (
+      {userRole === 'super_admin' || permissionData[0]?.attendanceReportMain ? (
         <Drawer.Screen
           name="attendance_reports"
           options={{
@@ -770,7 +756,7 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {userRole === 'super_admin' || inwardMain ? (
+      {userRole === 'super_admin' || permissionData[0]?.inwardMain ? (
         <Drawer.Screen
           name="product_inward_list"
           options={{
@@ -799,7 +785,7 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {userRole === 'super_admin' || outwardMain ? (
+      {userRole === 'super_admin' || permissionData[0]?.outwardMain ? (
         <Drawer.Screen
           name="product_outward_list"
           options={{
@@ -828,7 +814,7 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {userRole === 'super_admin' || expensesMain ? (
+      {userRole === 'super_admin' || permissionData[0]?.expensesMain ? (
         <Drawer.Screen
           name="expenses"
           options={{
@@ -857,7 +843,7 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {userRole === 'super_admin' || masterMain ? (
+      {userRole === 'super_admin' || permissionData[0]?.masterMain ? (
         <Drawer.Screen
           name="master"
           options={{
@@ -886,7 +872,7 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {userRole === 'super_admin' || usersMain ? (
+      {userRole === 'super_admin' || permissionData[0]?.usersMain ? (
         <Drawer.Screen
           name="users_list"
           options={{

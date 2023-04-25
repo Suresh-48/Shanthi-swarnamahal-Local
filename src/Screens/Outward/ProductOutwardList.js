@@ -24,10 +24,7 @@ export default function ProductOutwardList({navigation}) {
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [userRole, setUserRole] = useState('');
-  const [outwardCreateAccess, setOutwardCreateAccess] = useState('');
-  const [outwardViewAccess, setOutwardViewAccess] = useState('');
-  const [outwardEditAccess, setOutwardEditAccess] = useState('');
-  const [outwardDeleteAccess, setOutwardDeleteAccess] = useState('');
+  const [dataAccess, setDataAccess] = useState('');
 
   const isFocused = useIsFocused();
 
@@ -57,17 +54,16 @@ export default function ProductOutwardList({navigation}) {
   useEffect(() => {
     async function fetchData() {
       try {
-        const userRole = await AsyncStorage.getItem('role');
-        const outwardCreateAccess = await AsyncStorage.getItem('outwardCreate');
-        const outwardViewAccess = await AsyncStorage.getItem('outwardView');
-        const outwardEditAccess = await AsyncStorage.getItem('outwardEdit');
-        const outwardDeleteAccess = await AsyncStorage.getItem('outwardDelete');
+        const value = await AsyncStorage.getItem('dataAccess');
+        if (value !== null) {
+          // The value previously saved in AsyncStorage as a string
+          const dataAccess = JSON.parse(value);
+          // Do something with the retrieved dataAccess object
+          setDataAccess(dataAccess);
+        }
 
+        const userRole = await AsyncStorage.getItem('role');
         setUserRole(userRole);
-        setOutwardCreateAccess(outwardCreateAccess);
-        setOutwardViewAccess(outwardViewAccess);
-        setOutwardEditAccess(outwardEditAccess);
-        setOutwardDeleteAccess(outwardDeleteAccess);
       } catch (error) {
         console.error(error);
       }
@@ -82,93 +78,105 @@ export default function ProductOutwardList({navigation}) {
   }, [isFocused]);
   return (
     <View style={styles.mainBody}>
-      {isLoading ? (
-        <ActivityIndicator size={38} color={'#0D59A9'} />
-      ) : (
-        <View style={{flex: 1}}>
-          <View style={styles.topMain}>
-            <View style={styles.topSec}>
-              <IconUser name="search" size={18} color={'#0D59A9'} />
-              <TextInput
-                placeholder="Search Product..."
-                onChangeText={values => {
-                  searchFilterFunction(values);
-                  setSearchValue(values);
-                }}
-                value={searchValue}
-                style={styles.textStyle}
-              />
-            </View>
-          </View>
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={styles.scrollStyle}
-            refreshControl={
-              <RefreshControl
-                refreshing={refreshing}
-                onRefresh={() => {
-                  setRefreshing(true);
-                  getOutwardProductList();
-                }}
-                colors={['#0D59A9']}
-                progressBackgroundColor="#fff"
-              />
-            }>
-            <View style={styles.ContainerExplore}>
-              <KeyboardAvoidingView enabled>
-                {productListData?.length > 0 ? (
-                  <FlatList
-                    data={productListData}
-                    renderItem={({item}) => (
-                      <View style={styles.cardAlign}>
-                        <TouchableOpacity
-                          onPress={() => {
-                            if (
-                              userRole === 'super_admin' ||
-                              outwardEditAccess === 'true'
-                            ) {
-                              navigation.navigate('create_outward_product', {
-                                product: item.value,
-                              });
-                            }
-                          }}
-                          style={{
-                            width: '100%',
-                            height: '100%',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            alignContent: 'center',
-                            borderRadius: 5,
-                          }}>
-                          <Image
-                            source={{uri: item.value.productId.imageUrl}}
-                            style={styles.imageView}
-                          />
+      {userRole === 'super_admin' ||
+      dataAccess[0]?.outwardView  ||
+      dataAccess[0]?.outwardEdit ? (
+        <View style={{flex: 1, justifyContent: 'center'}}>
+          {isLoading ? (
+            <ActivityIndicator size={38} color={'#0D59A9'} />
+          ) : (
+            <View style={{flex: 1}}>
+              <View style={styles.topMain}>
+                <View style={styles.topSec}>
+                  <IconUser name="search" size={18} color={'#0D59A9'} />
+                  <TextInput
+                    placeholder="Search Product..."
+                    onChangeText={values => {
+                      searchFilterFunction(values);
+                      setSearchValue(values);
+                    }}
+                    value={searchValue}
+                    style={styles.textStyle}
+                  />
+                </View>
+              </View>
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={styles.scrollStyle}
+                refreshControl={
+                  <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={() => {
+                      setRefreshing(true);
+                      getOutwardProductList();
+                    }}
+                    colors={['#0D59A9']}
+                    progressBackgroundColor="#fff"
+                  />
+                }>
+                <View style={styles.ContainerExplore}>
+                  <KeyboardAvoidingView enabled>
+                    {productListData?.length > 0 ? (
+                      <FlatList
+                        data={productListData}
+                        renderItem={({item}) => (
+                          <View style={styles.cardAlign}>
+                            <TouchableOpacity
+                              onPress={() => {
+                                if (
+                                  userRole === 'super_admin' ||
+                                  dataAccess[0].outwardEdit
+                                ) {
+                                  navigation.navigate(
+                                    'create_outward_product',
+                                    {
+                                      product: item.value,
+                                    },
+                                  );
+                                }
+                              }}
+                              style={{
+                                width: '100%',
+                                height: '100%',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                alignContent: 'center',
+                                borderRadius: 5,
+                              }}>
+                              <Image
+                                source={{uri: item.value.productId.imageUrl}}
+                                style={styles.imageView}
+                              />
 
-                          <View
-                            style={{
-                              position: 'absolute',
-                              justifyContent: 'center',
-                              alignItems: 'center',
-                            }}>
-                            <Text style={styles.CardText}> {item.key} </Text>
+                              <View
+                                style={{
+                                  position: 'absolute',
+                                  justifyContent: 'center',
+                                  alignItems: 'center',
+                                }}>
+                                <Text style={styles.CardText}>
+                                  {' '}
+                                  {item.key}{' '}
+                                </Text>
+                              </View>
+                            </TouchableOpacity>
                           </View>
-                        </TouchableOpacity>
+                        )}
+                      />
+                    ) : (
+                      <View style={styles.noContentView}>
+                        <Text style={styles.noCOntentText}>
+                          Outward Products Yet To Be Created...!
+                        </Text>
                       </View>
                     )}
-                  />
-                ) : (
-                  <View style={styles.noContentView}>
-                    <Text style={styles.noCOntentText}>
-                      Outward Products Yet To Be Created...!
-                    </Text>
-                  </View>
-                )}
-              </KeyboardAvoidingView>
+                  </KeyboardAvoidingView>
+                </View>
+              </ScrollView>
             </View>
-          </ScrollView>
+          )}
         </View>
-      )}
+      ) : null}
     </View>
   );
 }

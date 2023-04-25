@@ -32,8 +32,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 export default function EmployeeReport() {
   const [data, setData] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
-  const [empReportViewAccess, setEmpReportViewAccess] = useState('');
-  const [empReportEditAccess, setEmpReportEditAccess] = useState('');
   const [exceData, setExceData] = useState();
   const [isLoading, setIsLoading] = useState(false);
   // const [empData, setEmpData] = useState([]);
@@ -50,9 +48,12 @@ export default function EmployeeReport() {
   const [bankAmtIcon, setBankAmtIcon] = useState(false);
   const [cashamt, setCashAmount] = useState(false);
   const [name, setName] = useState(false);
+  const [dataAccess, setDataAccess] = useState('');
   const noReportContent = [['No Reports To Display...!']];
   const header = [
-    'Emp Id',
+    <View style={style.center}>
+      <Text style={style.textColor}>Emp Id</Text>
+    </View>,
     <View style={style.center}>
       <Text style={style.textColor} onPress={() => filterAlphaOrder()}>
         Name
@@ -87,13 +88,13 @@ export default function EmployeeReport() {
 
   let employeeData = table?.map((list, index) => {
     return [
-      list?.Employee_Id,
+      <Text key={index}>{list?.Employee_Id}</Text>,
       list?.Empoyee_Name ? list?.Empoyee_Name : '-',
       list?.Salary_Amount ? list?.Salary_Amount : '-',
       <TouchableOpacity
         style={style.amount}
         onPress={() => {
-          if (userRole === 'super_admin' || empReportEditAccess === 'true') {
+          if (userRole === 'super_admin' || dataAccess[0]?.empReportEdit) {
             setOpen(true);
             setCashAmt(list?.Cash_Amount);
             setReportId(list?.id);
@@ -200,13 +201,16 @@ export default function EmployeeReport() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const userRole = await AsyncStorage.getItem('role');
-        const empReportViewAccess = await AsyncStorage.getItem('empReportView');
-        const empReportEditAccess = await AsyncStorage.getItem('empReportEdit');
+        const value = await AsyncStorage.getItem('dataAccess');
+        if (value !== null) {
+          // The value previously saved in AsyncStorage as a string
+          const dataAccess = JSON.parse(value);
+          // Do something with the retrieved dataAccess object
+          setDataAccess(dataAccess);
+        }
 
+        const userRole = await AsyncStorage.getItem('role');
         setUserRole(userRole);
-        setEmpReportViewAccess(empReportViewAccess);
-        setEmpReportEditAccess(empReportEditAccess);
       } catch (error) {
         console.error(error);
       }
@@ -316,7 +320,7 @@ export default function EmployeeReport() {
 
   return (
     <View style={style.contentMain}>
-      {userRole === 'super_admin' || empReportViewAccess === 'true' ? (
+      {userRole === 'super_admin' || dataAccess[0]?.empReportView ? (
         <View style={{flex: 1, justifyContent: 'center'}}>
           {isLoading ? (
             <ActivityIndicator size={38} color={'#0D59A9'} />

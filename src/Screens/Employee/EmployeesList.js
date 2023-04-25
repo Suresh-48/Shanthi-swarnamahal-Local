@@ -9,10 +9,10 @@ import {
   ActivityIndicator,
   FlatList,
   RefreshControl,
+  Modal,
 } from 'react-native';
 import {Card} from 'react-native-paper';
 import Api from '../../Api';
-import {EMPLOYEE} from '../../Constants/role';
 import {useIsFocused} from '@react-navigation/native';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -26,10 +26,9 @@ export default function EmployeeList({navigation}) {
   const [loadMore, setLoadMore] = useState(false);
   const [limit, setLimit] = useState(10);
   const [userRole, setUserRole] = useState('');
-  const [empCreateAccess, setEmpCreateAccess] = useState('');
-  const [empViewAccess, setEmpViewAccess] = useState('');
-  const [empEditAccess, setEmpEditAccess] = useState('');
-  const [empDeleteAccess, setEmpDeleteAccess] = useState('');
+  const [dataAccess, setDataAccess] = useState('');
+  const [openDeleteModal, setOpenDeleteModal] = useState(false);
+  const [deleteId, setDeleteId] = useState('');
 
   const isFocused = useIsFocused();
 
@@ -85,40 +84,36 @@ export default function EmployeeList({navigation}) {
     }
   };
 
-  const getUserData = async () => {
-    const userId = await AsyncStorage.getItem('userId');
-    Api.get(`api/v1/user/employee/${userId}`).then(res => {
-      const employeeData = res?.data?.userData;
-      setEmployeeData(employeeData);
-      setEmpData(employeeData);
-      setIsLoading(false);
-      setRefreshing(false);
+  const deleteUser = () => {
+    const id = deleteId?.id;
+    Api.delete(`/api/v1/user/${id}`).then(res => {
+      getEmployeeData();
+      alert('Deleted');
     });
   };
 
   useEffect(() => {
     async function fetchData() {
       try {
-        const userRole = await AsyncStorage.getItem('role');
-        const empCreateAccess = await AsyncStorage.getItem('empCreate');
-        const empViewAccess = await AsyncStorage.getItem('empView');
-        const empEditAccess = await AsyncStorage.getItem('empEdit');
-        const empDeleteAccess = await AsyncStorage.getItem('empDelete');
+        const value = await AsyncStorage.getItem('dataAccess');
+        if (value !== null) {
+          // The value previously saved in AsyncStorage as a string
+          const dataAccess = JSON.parse(value);
+          // Do something with the retrieved dataAccess object
+          setDataAccess(dataAccess);
+        }
 
+        const userRole = await AsyncStorage.getItem('role');
         setUserRole(userRole);
-        setEmpCreateAccess(empCreateAccess);
-        setEmpViewAccess(empViewAccess);
-        setEmpEditAccess(empEditAccess);
-        setEmpDeleteAccess(empDeleteAccess);
       } catch (error) {
         console.error(error);
       }
     }
-    if (isFocused) {
-      // userRole === 'employee' ? getUserData() :
-       getEmployeeData();
-    }
     fetchData();
+
+    if (isFocused) {
+      getEmployeeData();
+    }
     return () => {
       setIsLoading(true);
     };
@@ -131,7 +126,7 @@ export default function EmployeeList({navigation}) {
       ) : (
         <View style={styles.bottomStyle}>
           <View style={styles.topMain}>
-            {userRole === 'super_admin' || empCreateAccess === 'true' ? (
+            {userRole === 'super_admin' || dataAccess[0]?.empCreate ? (
               <View style={styles.editSectionStyle}>
                 <TouchableOpacity
                   onPress={() => navigation.navigate('create_employee')}
@@ -141,7 +136,7 @@ export default function EmployeeList({navigation}) {
               </View>
             ) : null}
 
-            {userRole === 'super_admin' || empViewAccess === 'true' ? (
+            {userRole === 'super_admin' || dataAccess[0]?.empView ? (
               <View style={styles.topSec}>
                 <IconUser name="search" size={18} color={'#0D59A9'} />
                 <TextInput
@@ -156,7 +151,7 @@ export default function EmployeeList({navigation}) {
               </View>
             ) : null}
           </View>
-          {userRole === 'super_admin' || empViewAccess === 'true' ? (
+          {userRole === 'super_admin' || dataAccess[0]?.empView ? (
             <View style={styles.containerView}>
               {employeeData?.length > 0 ? (
                 <FlatList
@@ -176,18 +171,22 @@ export default function EmployeeList({navigation}) {
                   renderItem={item => {
                     return (
                       <View style={styles.cardContent}>
-                        <Card style={styles.technicianCard} elevation={10}>
+                        <Card style={styles.technicianCard} elevation={5}>
                           <TouchableOpacity
                             style={styles.technicianCardTouchable}
                             onPress={() => {
                               if (
                                 userRole === 'super_admin' ||
-                                empEditAccess === 'true'
+                                dataAccess[0].empEdit
                               ) {
                                 navigation.navigate('edit_employee_tab_root', {
                                   employeeDetails: item?.item,
                                 });
                               }
+                            }}
+                            onLongPress={() => {
+                              setDeleteId(item?.item);
+                              setOpenDeleteModal(true);
                             }}>
                             <View style={styles.imageStyle}>
                               <Image
@@ -210,18 +209,6 @@ export default function EmployeeList({navigation}) {
                                 numberOfLines={1}>
                                 {item?.item?.phone}
                               </Text>
-                              <Text
-                                style={styles.technicianDetails}
-                                numberOfLines={1}>
-                                {item?.item?.status === true
-                                  ? 'Active'
-                                  : 'Inactive'}
-                              </Text>
-                              <Text
-                                style={styles.technicianDetails}
-                                numberOfLines={1}>
-                                {item?.item?.role}
-                              </Text>
                             </View>
                           </TouchableOpacity>
                         </Card>
@@ -243,6 +230,50 @@ export default function EmployeeList({navigation}) {
           ) : null}
         </View>
       )}
+      <Modal animationType="slide" transparent={true} visible={openDeleteModal}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <Text style={{color: 'black', fontSize: 18, fontWeight: 'bold'}}>
+              Are you sure want to Delete ?
+            </Text>
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: 'gray',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginRight: 10,
+                }}
+                onPress={() => {
+                  setOpenDeleteModal(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#D22B2B',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginLeft: 10,
+                }}
+                onPress={() => {
+                  setOpenDeleteModal(false);
+                  deleteUser();
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Delete</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -275,7 +306,7 @@ const styles = StyleSheet.create({
   },
   technicianCard: {
     width: '90%',
-    height: 130,
+    height: 60,
     borderRadius: 10,
     margin: 5,
     marginLeft: 0,
@@ -359,5 +390,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     justifyContent: 'center',
+  },
+  modalViewAudio: {
+    width: 300,
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
   },
 });

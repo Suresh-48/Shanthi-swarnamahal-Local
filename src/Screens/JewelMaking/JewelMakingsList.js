@@ -106,7 +106,7 @@ export default function JewelMakingsList(props) {
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
         <View style={styles.mainSec}>
-          {role === 'super_admin' || role === 'admin' || role === 'employee' ? (
+          {role === 'super_admin' || role === 'admin' ? (
             <View style={styles.editSectionStyle}>
               {/* <TouchableOpacity
                 onPress={() =>

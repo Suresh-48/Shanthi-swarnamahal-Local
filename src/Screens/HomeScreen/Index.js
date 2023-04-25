@@ -24,32 +24,24 @@ export default function HomeScreen({navigation}) {
   const [employeeData, setEmployeeData] = useState([]);
   const [openLogoutModal, setOpenLogoutModal] = useState(false);
   const [openExpensesModal, setOpenExpensesModal] = useState(false);
-  const [empMain, setEmpMain] = useState('');
-  const [empReportMain, setEmpReportMain] = useState('');
-  const [masterMain, setMasterMain] = useState('');
-  const [usersMain, setUsersMain] = useState('');
-  const [attendanceMain, setAttendanceMain] = useState('');
-  const [attendanceReportMain, setAttendanceReportMain] = useState('');
-  const [inwardMain, setInwardMain] = useState('');
-  const [outwardMain, setOutwardMain] = useState('');
-  const [expensesMain, setExpensesMain] = useState('');
+  const [dataAccess, setDataAccess] = useState('');
 
   const dataList = [
-    userRole === 'super_admin' || empMain === 'true'
+    userRole === 'super_admin' || dataAccess[0]?.empMain
       ? {
           key: '1',
           src: require('../../Images/EmployeesImg.png'),
           name: 'Employees',
         }
       : null,
-    userRole === 'super_admin' || attendanceMain === 'true'
+    userRole === 'super_admin' || dataAccess[0]?.attendanceMain
       ? {
           key: '2',
           src: '',
           name: 'Attendance',
         }
       : null,
-    userRole === 'super_admin' || inwardMain === 'true'
+    userRole === 'super_admin' || dataAccess[0]?.inwardMain
       ? {
           key: '3',
           src: '',
@@ -57,28 +49,28 @@ export default function HomeScreen({navigation}) {
         }
       : null,
 
-    userRole === 'super_admin' || outwardMain === 'true'
+    userRole === 'super_admin' || dataAccess[0]?.outwardMain
       ? {
           key: '4',
           src: '',
           name: 'Outward',
         }
       : null,
-    userRole === 'super_admin' || masterMain === 'true'
+    userRole === 'super_admin' || dataAccess[0]?.masterMain
       ? {
           key: '5',
           src: '',
           name: 'Master',
         }
       : null,
-    userRole === 'super_admin' || expensesMain === 'true'
+    userRole === 'super_admin' || dataAccess[0]?.expensesMain
       ? {
           key: '6',
           src: '',
           name: 'Expenses',
         }
       : null,
-    userRole === 'super_admin' || usersMain === 'true'
+    userRole === 'super_admin' || dataAccess[0]?.usersMain
       ? {
           key: '7',
           src: '',
@@ -175,37 +167,25 @@ export default function HomeScreen({navigation}) {
   };
 
   useEffect(() => {
-    getUserData();
     async function fetchData() {
       try {
-        const userRole = await AsyncStorage.getItem('role');
-        const empMain = await AsyncStorage.getItem('empMain');
-        const empReportMain = await AsyncStorage.getItem('empReportMain');
-        const usersMain = await AsyncStorage.getItem('usersMain');
-        const masterMain = await AsyncStorage.getItem('masterMain');
-        const attendanceMain = await AsyncStorage.getItem('attendanceMain');
-        const attendanceReportMain = await AsyncStorage.getItem(
-          'attendanceReportMain',
-        );
-        const inwardMain = await AsyncStorage.getItem('inwardMain');
-        const outwardMain = await AsyncStorage.getItem('outwardMain');
-        const expensesMain = await AsyncStorage.getItem('expensesMain');
+        const value = await AsyncStorage.getItem('dataAccess');
+        if (value !== null) {
+          // The value previously saved in AsyncStorage as a string
+          const dataAccess = JSON.parse(value);
+          // Do something with the retrieved dataAccess object
+          setDataAccess(dataAccess);
+        }
 
+        const userRole = await AsyncStorage.getItem('role');
         setUserRole(userRole);
-        setEmpMain(empMain);
-        setEmpReportMain(empReportMain);
-        setUsersMain(usersMain);
-        setMasterMain(masterMain);
-        setAttendanceMain(attendanceMain);
-        setAttendanceReportMain(attendanceReportMain);
-        setInwardMain(inwardMain);
-        setOutwardMain(outwardMain);
-        setExpensesMain(expensesMain);
       } catch (error) {
         console.error(error);
       }
     }
     fetchData();
+    getUserData();
+
     // if index==0 this is initial screen 'Home Screen'
     if (index == 0) {
       BackHandler.addEventListener('hardwareBackPress', backAction);
