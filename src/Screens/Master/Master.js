@@ -42,7 +42,6 @@ function Master({navigation}) {
   const [dataAccess, setDataAccess] = useState('');
 
   const getAllMasterData = () => {
-    setIsLoading(true);
     Api.get('/api/v1/master/').then(res => {
       const data = res?.data?.data?.data;
       setData(data);
@@ -144,7 +143,17 @@ function Master({navigation}) {
             ) : null}
           </View>
 
-          <ScrollView keyboardShouldPersistTaps="handled">
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={() => {
+                  setRefreshing(true);
+                  getAllMasterData();
+                }}
+              />
+            }>
             {userRole === 'super_admin' || dataAccess[0]?.masterView ? (
               <KeyboardAvoidingView enabled>
                 <View style={styles.containerView}>
@@ -154,15 +163,6 @@ function Master({navigation}) {
                       keyExtractor={(item, index) => {
                         index.toString();
                       }}
-                      refreshControl={
-                        <RefreshControl
-                          refreshing={refreshing}
-                          onRefresh={() => {
-                            setRefreshing(true);
-                            getAllMasterData();
-                          }}
-                        />
-                      }
                       renderItem={item => {
                         return (
                           <View style={styles.cardContent}>
@@ -192,10 +192,10 @@ function Master({navigation}) {
                                   </View>
                                   <View
                                     style={{flexDirection: 'row', padding: 5}}>
-                                    <Text style={style.leftText}>Role</Text>
+                                    <Text style={style.leftText}>Category</Text>
                                     <Text style={{paddingRight: 13}}>:</Text>
                                     <Text numberOfLines={1}>
-                                      {item?.item?.role}
+                                      {item?.item?.category}
                                     </Text>
                                   </View>
                                   <View

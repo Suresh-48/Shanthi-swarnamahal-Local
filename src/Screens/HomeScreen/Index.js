@@ -15,7 +15,6 @@ import {
 import Box from 'react-native-vector-icons/FontAwesome5';
 import Document from 'react-native-vector-icons/FontAwesome';
 import NoteBook from 'react-native-vector-icons/MaterialCommunityIcons';
-import CancelIcon from 'react-native-vector-icons/Feather';
 import Api from '../../Api';
 import {useNavigationState} from '@react-navigation/native';
 
@@ -23,7 +22,6 @@ export default function HomeScreen({navigation}) {
   const [userRole, setUserRole] = useState('');
   const [employeeData, setEmployeeData] = useState([]);
   const [openLogoutModal, setOpenLogoutModal] = useState(false);
-  const [openExpensesModal, setOpenExpensesModal] = useState(false);
   const [dataAccess, setDataAccess] = useState('');
 
   const dataList = [
@@ -95,7 +93,7 @@ export default function HomeScreen({navigation}) {
               : item.key === '5'
               ? navigation.navigate('master')
               : item.key === '6'
-              ? setOpenExpensesModal(true)
+              ? navigation.navigate('daily_expenses_tabRoot')
               : item.key === '7'
               ? navigation.navigate('users_list')
               : null
@@ -251,49 +249,6 @@ export default function HomeScreen({navigation}) {
           </View>
         </View>
       </Modal>
-
-      <Modal
-        animationType="fade"
-        transparent={true}
-        visible={openExpensesModal}
-        onRequestClose={() => setOpenExpensesModal(false)}>
-        <View style={styles.centeredViewAudio}>
-          <View style={styles.modalViewAudio}>
-            <View style={styles.iconMainStyle}>
-              <CancelIcon
-                name="x-circle"
-                size={30}
-                style={styles.iconStyle}
-                onPress={() => {
-                  setOpenExpensesModal(false);
-                }}
-              />
-            </View>
-            <View style={{width: '100%'}}>
-              <View style={styles.btnDivOne}>
-                <TouchableOpacity
-                  style={styles.btn}
-                  onPress={() => {
-                    navigation.navigate('daily_expenses_tabRoot');
-                    setOpenExpensesModal(false);
-                  }}>
-                  <Text style={styles.txt}>Daily Expenses</Text>
-                </TouchableOpacity>
-              </View>
-              <View style={styles.btnDivOne}>
-                <TouchableOpacity
-                  style={styles.btn}
-                  onPress={() => {
-                    navigation.navigate('amc_expenses_tabRoot');
-                    setOpenExpensesModal(false);
-                  }}>
-                  <Text style={styles.txt}>AMC Expenses</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </View>
-        </View>
-      </Modal>
     </View>
   );
 }
@@ -377,35 +332,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'gray',
     opacity: 0.9,
-  },
-  btn: {
-    backgroundColor: '#0D59A9',
-    width: '100%',
-    height: 80,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  btnDivOne: {
-    width: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 20,
-    paddingBottom: 10,
-  },
-  txt: {
-    color: '#fff',
-    fontWeight: 'bold',
-    fontSize: 20,
-  },
-  iconMainStyle: {
-    alignItems: 'flex-end',
-    justifyContent: 'flex-end',
-    alignSelf: 'flex-end',
-  },
-  iconStyle: {
-    backgroundColor: 'black',
-    borderRadius: 100,
-    color: 'white',
   },
 });

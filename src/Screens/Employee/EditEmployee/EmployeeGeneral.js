@@ -1117,4 +1117,14 @@ const styles = StyleSheet.create({
     backgroundColor: 'gray',
     opacity: 0.9,
   },
+  inputStyleDis: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    flexDirection: 'row',
+    backgroundColor: '#dddddd',
+    color: 'black',
+  },
 });

@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import {TextInput as Input, HelperText} from 'react-native-paper';
 import moment from 'moment';
+import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import * as yup from 'yup';
 import {styles} from '../../CascadingStyleSheet/commonStyles';
@@ -61,7 +62,10 @@ function MasterCreate(props) {
       .min(10, 'Enter valid Phone Number')
       .max(10, 'Enter valid Phone Number'),
     email: yup.string().required('Email is required'),
-    role: yup.string().required('Role is required'),
+    Category: yup
+      .string()
+      .typeError('Category is required')
+      .required('Category is required'),
     alterNativePhoneNum: yup
       .string()
       .matches(phoneRegExp, 'Alternative Number is not valid')
@@ -180,7 +184,7 @@ function MasterCreate(props) {
       jobTitle: values.jobTitle,
       typeOfServices: values.typeOfService,
       image: imageUrl,
-      role: values.role,
+      category: values.category,
       imageType: imageType,
     }).then(res => {
       resetForm({values: ''});
@@ -213,7 +217,7 @@ function MasterCreate(props) {
               seal: data?.seal,
               typeOfService: data?.typeOfServices,
               image: imageUrl ? null : data?.image,
-              role: data?.role,
+              category: data?.category,
             }}
             validationSchema={errorHandlingSchema}
             onSubmit={(values, {resetForm}) => {
@@ -250,23 +254,37 @@ function MasterCreate(props) {
                       style={style.errorText}>
                       {touched.agnecyName && errors.agnecyName}
                     </HelperText>
-                    <Text style={style.labels}>Role</Text>
-                    <View style={styles.sectionStyle}>
-                      <TextInput
-                        style={styles.inputStyle}
-                        placeholder="Role"
-                        name="role"
-                        onChangeText={handleChange('role')}
-                        onBlur={handleBlur('role')}
-                        value={values.role}
+
+                    <Text style={styles.label}>Category</Text>
+                    <View style={style.pickerSelectView}>
+                      <RNPickerSelect
+                        placeholder={{
+                          label: 'Select Category',
+                          value: null,
+                        }}
+                        style={{placeholder: {color: 'gray'}}}
+                        items={[
+                          {
+                            label: 'Complementary Dealer',
+                            value: 'Complementary Dealer',
+                          },
+                          {label: 'Technician', value: 'Technician'},
+                        ]}
+                        onValueChange={(itemValue, itemIndex) => {
+                          setFieldValue('category', itemValue);
+                        }}
+                        name="category"
+                        value={values.category}
+                        useNativeAndroidPickerStyle={true}
                       />
                     </View>
                     <HelperText
                       type="error"
-                      visible={errors.role}
-                      style={style.errorText}>
-                      {touched.role && errors.role}
+                      visible={errors.category}
+                      style={styles.errorText}>
+                      {touched.category && errors.category}
                     </HelperText>
+
                     <Text style={style.labels}>Email</Text>
                     <View style={styles.sectionStyle}>
                       <TextInput
@@ -347,7 +365,7 @@ function MasterCreate(props) {
                     </HelperText>
                     <Text style={styles.label}>Upload Image</Text>
                     <View style={styles.uploadImage}>
-                      {imageUrl === '' ? (
+                      {imageUrl === '' || imageUrl === undefined ? (
                         <TouchableOpacity
                           name="image"
                           onPress={() => {
@@ -649,5 +667,15 @@ const style = StyleSheet.create({
     paddingLeft: 20,
     paddingTop: 0,
     paddingBottom: 5,
+  },
+  pickerSelectView: {
+    width: '90%',
+    borderRadius: 5,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    height: 45,
+    marginTop: 2,
   },
 });

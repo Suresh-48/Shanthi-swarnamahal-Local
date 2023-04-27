@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import {TextInput as Input, HelperText} from 'react-native-paper';
 import moment from 'moment';
+import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import * as yup from 'yup';
 import {styles} from '../../CascadingStyleSheet/commonStyles';
@@ -37,7 +38,7 @@ function MasterCreate({navigation}) {
   const isFocused = useIsFocused();
 
   const errorHandlingSchema = yup.object().shape({
-    agnecyName: yup.string().required('Agnecy Name is required'),
+    agnecyName: yup.string().required('Agency Name is required'),
     typeOfService: yup.string().required('Type of Service is required'),
     phoneNumber: yup
       .string()
@@ -46,7 +47,10 @@ function MasterCreate({navigation}) {
       .max(10, 'Enter valid Phone Number')
       .required('Type of Service is required'),
     email: yup.string().required('Email is required'),
-    role: yup.string().required('Role is required'),
+    category: yup
+      .string()
+      .typeError('Category is required')
+      .required('Category is required'),
     alterNativePhoneNum: yup
       .string()
       .matches(phoneRegExp, 'Alternative Number is not valid')
@@ -166,7 +170,7 @@ function MasterCreate({navigation}) {
       jobTitle: values.jobTitle,
       typeOfServices: values.typeOfService,
       image: imageUrl,
-      role: values.role,
+      category: values.category,
       imageType: imageType,
     }).then(res => {
       resetForm({values: ''});
@@ -201,7 +205,7 @@ function MasterCreate({navigation}) {
               seal: '',
               typeOfService: '',
               image: imageUrl ? null : '',
-              role: '',
+              category: '',
             }}
             validationSchema={errorHandlingSchema}
             onSubmit={(values, {resetForm}) => {
@@ -238,23 +242,37 @@ function MasterCreate({navigation}) {
                       style={style.errorText}>
                       {touched.agnecyName && errors.agnecyName}
                     </HelperText>
-                    <Text style={style.labels}>Role</Text>
-                    <View style={styles.sectionStyle}>
-                      <TextInput
-                        style={styles.inputStyle}
-                        placeholder="Role"
-                        name="role"
-                        onChangeText={handleChange('role')}
-                        onBlur={handleBlur('role')}
-                        value={values.role}
+
+                    <Text style={styles.label}>Category</Text>
+                    <View style={style.pickerSelectView}>
+                      <RNPickerSelect
+                        placeholder={{
+                          label: 'Select Category',
+                          value: null,
+                        }}
+                        style={{placeholder: {color: 'gray'}}}
+                        items={[
+                          {
+                            label: 'Complementary Dealer',
+                            value: 'Complementary Dealer',
+                          },
+                          {label: 'Technician', value: 'Technician'},
+                        ]}
+                        onValueChange={(itemValue, itemIndex) => {
+                          setFieldValue('category', itemValue);
+                        }}
+                        name="category"
+                        value={values.category}
+                        useNativeAndroidPickerStyle={true}
                       />
                     </View>
                     <HelperText
                       type="error"
-                      visible={errors.role}
-                      style={style.errorText}>
-                      {touched.role && errors.role}
+                      visible={errors.category}
+                      style={styles.errorText}>
+                      {touched.category && errors.category}
                     </HelperText>
+
                     <Text style={style.labels}>Email</Text>
                     <View style={styles.sectionStyle}>
                       <TextInput
@@ -275,6 +293,8 @@ function MasterCreate({navigation}) {
                     <Text style={style.labels}>Phone Number</Text>
                     <View style={styles.sectionStyle}>
                       <TextInput
+                        keyboardType="numeric"
+                        maxLength={10}
                         style={styles.inputStyle}
                         placeholder="Phone Number"
                         name="phoneNumber"
@@ -334,8 +354,8 @@ function MasterCreate({navigation}) {
                       {touched.address && errors.address}
                     </HelperText>
                     <Text style={styles.label}>Upload Image</Text>
-                    <View style={styles.uploadImage}>
-                      {imageUrl === '' ? (
+                    <View style={style.uploadImage}>
+                      {imageUrl === '' || imageUrl === undefined ? (
                         <TouchableOpacity
                           name="image"
                           onPress={() => {
@@ -634,5 +654,25 @@ const style = StyleSheet.create({
     paddingLeft: 20,
     paddingTop: 0,
     paddingBottom: 5,
+  },
+  uploadImage: {
+    width: '100%',
+    borderRadius: 15,
+    padding: 20,
+    paddingBottom: 20,
+    paddingTop: 0,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+  },
+  pickerSelectView: {
+    width: '90%',
+    borderRadius: 5,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    height: 45,
+    marginTop: 2,
   },
 });

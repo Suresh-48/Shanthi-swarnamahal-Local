@@ -839,7 +839,7 @@ function DrawerRoot(props) {
               </TouchableOpacity>
             ),
           }}
-          component={Expenses}
+          component={DailyExpensesTabRoot}
         />
       ) : null}
 
