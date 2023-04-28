@@ -106,15 +106,35 @@ export default function EmployeeReport() {
     ];
   });
 
-  const filterAlphaOrder = () => {
+  const filterAlphaOrder = async () => {
     if (name === true) {
       // genrateSalaryData();
-      setTable([...changeData]);
+      await setTable(changeData);
+
+      const data = table?.sort((a, b) => {
+        if (a.Empoyee_Name < b.Empoyee_Name) {
+          return 1;
+        }
+        if (a.Empoyee_Name > b.Empoyee_Name) {
+          return -1;
+        }
+        return 0;
+      });
       setName(false);
+      setTable([...data]);
     } else {
-      const data = table?.sort((a, b) =>
-        a.Empoyee_Name.localeCompare(b.Empoyee_Name),
-      );
+      // const data = await table?.sort((a, b) =>
+      //   a.Empoyee_Name.localeCompare(b.Empoyee_Name),
+      // );
+      const data = table?.sort((a, b) => {
+        if (a.Empoyee_Name < b.Empoyee_Name) {
+          return -1;
+        }
+        if (a.Empoyee_Name > b.Empoyee_Name) {
+          return 1;
+        }
+        return 0;
+      });
       setTable([...data]);
       setName(true);
       setCashAmount(false);
@@ -122,12 +142,19 @@ export default function EmployeeReport() {
     }
   };
 
-  const filteBankAmountOrder = () => {
+  const filteBankAmountOrder = async () => {
     if (bankAmtIcon === true) {
-      setTable([...changeData]);
+      // setTable(changeData);
+      const data = table?.sort((a, b) => {
+        return b.Salary_Amount - a.Salary_Amount;
+      });
+      setTable([...data]);
       setBankAmtIcon(false);
     } else {
-      const data = table?.sort((a, b) => a.Salary_Amount - b.Salary_Amount);
+      // const data = table?.sort((a, b) => a.Salary_Amount - b.Salary_Amount);
+      const data = table?.sort((a, b) => {
+        return a.Salary_Amount - b.Salary_Amount;
+      });
       setTable([...data]);
       setName(false);
       setCashAmount(false);
@@ -135,12 +162,19 @@ export default function EmployeeReport() {
     }
   };
 
-  const cashAmountOrder = () => {
+  const cashAmountOrder = async () => {
     if (cashamt === true) {
-      setTable([...changeData]);
+      const data = await table?.sort((a, b) => {
+        return b.Cash_Amount - a.Cash_Amount;
+      });
+      setTable([...data]);
+      // setTable(changeData);
       setCashAmount(false);
     } else {
-      const data = table?.sort((a, b) => a.Cash_Amount - b.Cash_Amount);
+      // const data = await table?.sort((a, b) => a.Cash_Amount - b.Cash_Amount);
+      const data = await table?.sort((a, b) => {
+        return a.Cash_Amount - b.Cash_Amount;
+      });
       setTable([...data]);
       setName(false);
       setCashAmount(true);
@@ -161,25 +195,20 @@ export default function EmployeeReport() {
       });
 
       const downloads = RNFetchBlob.fs.dirs.DownloadDir;
-      console.log('downloads', downloads);
       const fileName = 'Employee_Report.xlsx';
       const filePath = `${downloads}/${fileName}`;
-      console.log('filePath', filePath);
       let fileIndex = 0;
-      console.log('fileIndex', fileIndex);
       while (true) {
         if (fileIndex > 0) {
           // Add index to filename if file already exists
           fileNameWithIndex = `Employee_Report(${fileIndex}).xlsx`;
           filePathWithIndex = `${downloads}/${fileNameWithIndex}`;
-          console.log('filePathWithIndex', filePathWithIndex);
         } else {
           fileNameWithIndex = fileName;
           filePathWithIndex = filePath;
         }
 
         const exists = await RNFetchBlob.fs.exists(filePathWithIndex);
-        console.log('exists', exists);
         if (!exists) {
           // Write file to unique filename
           try {
@@ -188,15 +217,11 @@ export default function EmployeeReport() {
               excelData,
               'base64',
             );
-            console.log(`File saved as ${fileNameWithIndex}`);
             fileView(filePathWithIndex);
             break;
-          } catch (error) {
-            console.error(error);
-          }
+          } catch (error) {}
         } else {
           fileIndex++;
-          console.log('fileIndex++', fileIndex++);
         }
       }
 
