@@ -83,6 +83,8 @@ export default function Login({navigation}) {
           const phone = ['phone', userData?.user?.phone];
           const role = ['role', userData?.user?.role];
           const password = ['password', userData?.user?.password];
+          const sessionId = ['sessionId', userData?.user?.sessionId];
+          const imageUrl = ['sessionId', userData?.user?.imageUrl];
 
           await AsyncStorage.multiSet([
             userId,
@@ -91,8 +93,9 @@ export default function Login({navigation}) {
             phone,
             role,
             password,
+            sessionId,
+            imageUrl,
           ]);
-
           getStoragePermission(); //Get Permission For Internal and External Storage
           if (userData?.user?.role === 'super_admin') {
             resetForm({values: ''});
@@ -106,7 +109,6 @@ export default function Login({navigation}) {
             Api.get(
               `api/v1/specialUser/permission/get/access/${userData?.user?.id}`,
             ).then(async res => {
-              console.log('res?.data?.getPermissionDetails?.userSpecialPermission', )
               const data =
                 res?.data?.getPermissionDetails?.userSpecialPermission;
 

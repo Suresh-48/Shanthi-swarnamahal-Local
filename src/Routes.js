@@ -501,16 +501,23 @@ function DrawerRoot(props) {
   // const userRole = props?.route?.params?.role;
 
   const [permissionData, setPermissionData] = useState(
-    props?.route?.params?.data
-      ? props?.route?.params?.data
-      : props?.route?.params?.role,
+    props?.route?.params?.data ? props?.route?.params?.data : '',
   );
 
   const [userRole, setUserRole] = useState();
+  const [dataAccess, setDataAccess] = useState('');
 
   useEffect(() => {
     async function fetchData() {
       try {
+        const value = await AsyncStorage.getItem('dataAccess');
+        if (value !== null) {
+          // The value previously saved in AsyncStorage as a string
+          const dataAccess = JSON.parse(value);
+          // Do something with the retrieved dataAccess object
+          setDataAccess(dataAccess);
+        }
+
         const userRole = await AsyncStorage.getItem('role');
         setUserRole(userRole);
       } catch (error) {
@@ -553,7 +560,9 @@ function DrawerRoot(props) {
         }}
         component={HomeScreen}
       />
-      {userRole === 'super_admin' || permissionData[0]?.empMain ? (
+      {userRole === 'super_admin' ||
+      permissionData[0]?.empMain ||
+      dataAccess[0]?.empMain ? (
         <Drawer.Screen
           name="employee_list"
           options={{
@@ -582,7 +591,9 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {userRole === 'super_admin' || permissionData[0]?.empReportMain ? (
+      {userRole === 'super_admin' ||
+      permissionData[0]?.empReportMain ||
+      dataAccess[0]?.empReportMain ? (
         <Drawer.Screen
           name="employee_report"
           options={{
@@ -698,7 +709,9 @@ function DrawerRoot(props) {
         />
       ) : null} */}
 
-      {userRole === 'super_admin' || permissionData[0]?.attendanceMain ? (
+      {userRole === 'super_admin' ||
+      permissionData[0]?.attendanceMain ||
+      dataAccess[0]?.attendanceMain ? (
         <Drawer.Screen
           name="attendance"
           options={{
@@ -727,7 +740,9 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {userRole === 'super_admin' || permissionData[0]?.attendanceReportMain ? (
+      {userRole === 'super_admin' ||
+      permissionData[0]?.attendanceReportMain ||
+      dataAccess[0]?.attendanceReportMain ? (
         <Drawer.Screen
           name="attendance_reports"
           options={{
@@ -756,7 +771,9 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {userRole === 'super_admin' || permissionData[0]?.inwardMain ? (
+      {userRole === 'super_admin' ||
+      permissionData[0]?.inwardMain ||
+      dataAccess[0]?.inwardMain ? (
         <Drawer.Screen
           name="product_inward_list"
           options={{
@@ -785,7 +802,9 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {userRole === 'super_admin' || permissionData[0]?.outwardMain ? (
+      {userRole === 'super_admin' ||
+      permissionData[0]?.outwardMain ||
+      dataAccess[0]?.outwardMain ? (
         <Drawer.Screen
           name="product_outward_list"
           options={{
@@ -814,7 +833,9 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {userRole === 'super_admin' || permissionData[0]?.expensesMain ? (
+      {userRole === 'super_admin' ||
+      permissionData[0]?.expensesMain ||
+      dataAccess[0]?.expensesMain ? (
         <Drawer.Screen
           name="expenses"
           options={{
@@ -843,7 +864,9 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {userRole === 'super_admin' || permissionData[0]?.masterMain ? (
+      {userRole === 'super_admin' ||
+      permissionData[0]?.masterMain ||
+      dataAccess[0]?.masterMain ? (
         <Drawer.Screen
           name="master"
           options={{
@@ -872,7 +895,9 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-      {userRole === 'super_admin' || permissionData[0]?.usersMain ? (
+      {userRole === 'super_admin' ||
+      permissionData[0]?.usersMain ||
+      dataAccess[0]?.usersMain ? (
         <Drawer.Screen
           name="users_list"
           options={{
@@ -904,8 +929,9 @@ function DrawerRoot(props) {
   );
 }
 
-function Routes() {
+function Routes(props) {
   const [role, setRole] = useState();
+  const [sessionId, setSessionId] = useState(props?.data);
 
   const getUserRole = async () => {
     const userRole = await AsyncStorage.getItem('role');
@@ -917,7 +943,8 @@ function Routes() {
   }, []);
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="get_started">
+      <Stack.Navigator
+        initialRouteName={!sessionId ? 'get_started' : 'drawer_root'}>
         <Stack.Screen
           name="get_started"
           options={{
