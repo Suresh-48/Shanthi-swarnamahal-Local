@@ -29,6 +29,7 @@ const CustomDrawer = props => {
   const [imagePreview, setImagePreview] = useState('');
   const [openLogoutModal, setOpenLogoutModal] = useState(false);
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
+  const [userImage, setUserImage] = useState('');
 
   const openGallery = () => {
     let options = {
@@ -39,7 +40,7 @@ const CustomDrawer = props => {
       maxHeight: 1000,
       quality: 0.8,
       includeBase64: true,
-  };
+    };
     launchImageLibrary(options, response => {
       if (response.didCancel) {
         null;
@@ -139,6 +140,16 @@ const CustomDrawer = props => {
   };
 
   useEffect(() => {
+    async function fetchData() {
+      try {
+        const imageUrl = await AsyncStorage.getItem('imageUrl');
+        setUserImage(imageUrl);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
+
     getUserData();
   }, []);
 
@@ -154,7 +165,13 @@ const CustomDrawer = props => {
             />
           ) : (
             <Avatar.Image
-              source={imagePreview ? imagePreview : {uri: imageUrl}}
+              source={
+                imagePreview
+                  ? imagePreview
+                  : imageUrl
+                  ? {uri: imageUrl}
+                  : {uri: userImage}
+              }
               size={126}
               style={styles.avatarImage}
             />

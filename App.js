@@ -2,11 +2,38 @@ import React, {useEffect, useState} from 'react';
 import {StyleSheet, View, Image} from 'react-native';
 import Routes from './src/Routes.js';
 import RemotePushController from './src/Services/RemotePushController.js';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import Api from './src/Api.js';
 
 export default function App(props) {
   const [isVisible, setIsvisible] = useState(true);
+  const [sessionId, setSessionId] = useState(false);
 
   useEffect(() => {
+    async function fetchData() {
+      try {
+        const userId = await AsyncStorage.getItem('userId');
+
+        Api.get(`api/v1/specialUser/permission/get/access/${userId}`).then(
+          async res => {
+            const data = res?.data?.getPermissionDetails?.userSpecialPermission;
+
+            const stringValue = JSON.stringify(data);
+            await AsyncStorage.setItem('dataAccess', stringValue);
+          },
+        );
+        // setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
+
+    AsyncStorage.getItem('sessionId').then(token => {
+      if (token) {
+        setSessionId(true);
+      }
+    });
     setTimeout(function () {
       Hide_Splash_Screen();
     }, 3000);
@@ -27,9 +54,8 @@ export default function App(props) {
   );
   return (
     <View style={{flex: 1, paddingTop: Platform.OS === 'ios' ? 20 : 0}}>
-      
-      {isVisible === true ? Splash_Screen : <Routes />}
-      <RemotePushController/>
+      {isVisible === true ? Splash_Screen : <Routes data={sessionId} />}
+      <RemotePushController />
     </View>
   );
 }
