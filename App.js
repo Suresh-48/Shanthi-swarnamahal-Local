@@ -13,11 +13,9 @@ export default function App(props) {
     async function fetchData() {
       try {
         const userId = await AsyncStorage.getItem('userId');
-        console.log('userId', userId);
 
         Api.get(`api/v1/specialUser/permission/get/access/${userId}`).then(
           async res => {
-            console.log('res', res);
             const data = res?.data?.getPermissionDetails?.userSpecialPermission;
 
             const stringValue = JSON.stringify(data);
