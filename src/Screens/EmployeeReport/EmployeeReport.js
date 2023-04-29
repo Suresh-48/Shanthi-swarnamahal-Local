@@ -49,13 +49,14 @@ export default function EmployeeReport() {
   const [cashamt, setCashAmount] = useState(false);
   const [name, setName] = useState(false);
   const [dataAccess, setDataAccess] = useState('');
+  const [changeData, setChangeData] = useState();
   const noReportContent = [['No Reports To Display...!']];
   const header = [
     <View style={style.center}>
       <Text style={style.textColor}>Emp Id</Text>
     </View>,
-    <View style={style.center}>
-      <Text style={style.textColor} onPress={() => filterAlphaOrder()}>
+    <TouchableOpacity style={style.center} onPress={() => filterAlphaOrder()}>
+      <Text style={style.textColor}>
         Name
         {name ? (
           <ArrowIcon name="arrowdown" size={12} color={'#fff'} />
@@ -63,32 +64,30 @@ export default function EmployeeReport() {
           <ArrowIcon name="arrowup" size={12} color={'#fff'} />
         )}
       </Text>
-    </View>,
-    <View style={style.center}>
-      <Text style={style.textColor} onPress={() => filteBankAmountOrder()}>
-        Bank Amt
-      </Text>
+    </TouchableOpacity>,
+    <TouchableOpacity
+      style={style.center}
+      onPress={() => filteBankAmountOrder()}>
+      <Text style={style.textColor}>Bank Amt</Text>
       {bankAmtIcon ? (
         <ArrowIcon name="arrowdown" size={12} color={'#fff'} />
       ) : (
         <ArrowIcon name="arrowup" size={12} color={'#fff'} />
       )}
-    </View>,
-    <View style={style.center}>
-      <Text style={style.textColor} onPress={() => cashAmountOrder()}>
-        Cash Amt
-      </Text>
+    </TouchableOpacity>,
+    <TouchableOpacity style={style.center} onPress={() => cashAmountOrder()}>
+      <Text style={style.textColor}>Cash Amt</Text>
       {cashamt ? (
         <ArrowIcon name="arrowdown" size={12} color={'#fff'} />
       ) : (
         <ArrowIcon name="arrowup" size={12} color={'#fff'} />
       )}
-    </View>,
+    </TouchableOpacity>,
   ];
 
   let employeeData = table?.map((list, index) => {
     return [
-      <Text key={index}>{list?.Employee_Id}</Text>,
+      list?.Employee_Id,
       list?.Empoyee_Name ? list?.Empoyee_Name : '-',
       list?.Salary_Amount ? list?.Salary_Amount : '-',
       <TouchableOpacity
@@ -107,30 +106,80 @@ export default function EmployeeReport() {
     ];
   });
 
-  const filterAlphaOrder = () => {
-    const data = table?.sort((a, b) =>
-      a.Empoyee_Name.localeCompare(b.Empoyee_Name),
-    );
-    setTable([...data]);
-    setName(true);
-    setCashAmount(false);
-    setBankAmtIcon(false);
+  const filterAlphaOrder = async () => {
+    if (name === true) {
+      // genrateSalaryData();
+      await setTable(changeData);
+
+      const data = table?.sort((a, b) => {
+        if (a.Empoyee_Name < b.Empoyee_Name) {
+          return 1;
+        }
+        if (a.Empoyee_Name > b.Empoyee_Name) {
+          return -1;
+        }
+        return 0;
+      });
+      setName(false);
+      setTable([...data]);
+    } else {
+      // const data = await table?.sort((a, b) =>
+      //   a.Empoyee_Name.localeCompare(b.Empoyee_Name),
+      // );
+      const data = table?.sort((a, b) => {
+        if (a.Empoyee_Name < b.Empoyee_Name) {
+          return -1;
+        }
+        if (a.Empoyee_Name > b.Empoyee_Name) {
+          return 1;
+        }
+        return 0;
+      });
+      setTable([...data]);
+      setName(true);
+      setCashAmount(false);
+      setBankAmtIcon(false);
+    }
   };
 
-  const filteBankAmountOrder = () => {
-    const data = table?.sort((a, b) => a.Salary_Amount - b.Salary_Amount);
-    setTable([...data]);
-    setName(false);
-    setCashAmount(false);
-    setBankAmtIcon(true);
+  const filteBankAmountOrder = async () => {
+    if (bankAmtIcon === true) {
+      // setTable(changeData);
+      const data = table?.sort((a, b) => {
+        return b.Salary_Amount - a.Salary_Amount;
+      });
+      setTable([...data]);
+      setBankAmtIcon(false);
+    } else {
+      // const data = table?.sort((a, b) => a.Salary_Amount - b.Salary_Amount);
+      const data = table?.sort((a, b) => {
+        return a.Salary_Amount - b.Salary_Amount;
+      });
+      setTable([...data]);
+      setName(false);
+      setCashAmount(false);
+      setBankAmtIcon(true);
+    }
   };
 
-  const cashAmountOrder = () => {
-    const data = table?.sort((a, b) => a.Cash_Amount - b.Cash_Amount);
-    setTable([...data]);
-    setName(false);
-    setCashAmount(true);
-    setBankAmtIcon(false);
+  const cashAmountOrder = async () => {
+    if (cashamt === true) {
+      const data = await table?.sort((a, b) => {
+        return b.Cash_Amount - a.Cash_Amount;
+      });
+      setTable([...data]);
+      // setTable(changeData);
+      setCashAmount(false);
+    } else {
+      // const data = await table?.sort((a, b) => a.Cash_Amount - b.Cash_Amount);
+      const data = await table?.sort((a, b) => {
+        return a.Cash_Amount - b.Cash_Amount;
+      });
+      setTable([...data]);
+      setName(false);
+      setCashAmount(true);
+      setBankAmtIcon(false);
+    }
   };
 
   const fileDocs = async () => {
@@ -145,7 +194,47 @@ export default function EmployeeReport() {
         type: 'base64',
       });
 
-      let dirs = RNFetchBlob.fs.dirs;
+      const downloads = RNFetchBlob.fs.dirs.DownloadDir;
+      const fileName = 'Employee_Report.xlsx';
+      const filePath = `${downloads}/${fileName}`;
+      let fileIndex = 0;
+      while (true) {
+        if (fileIndex > 0) {
+          // Add index to filename if file already exists
+          fileNameWithIndex = `Employee_Report(${fileIndex}).xlsx`;
+          filePathWithIndex = `${downloads}/${fileNameWithIndex}`;
+        } else {
+          fileNameWithIndex = fileName;
+          filePathWithIndex = filePath;
+        }
+
+        const exists = await RNFetchBlob.fs.exists(filePathWithIndex);
+        if (!exists) {
+          // Write file to unique filename
+          try {
+            await RNFetchBlob.fs.writeFile(
+              filePathWithIndex,
+              excelData,
+              'base64',
+            );
+            fileView(filePathWithIndex);
+            break;
+          } catch (error) {}
+        } else {
+          fileIndex++;
+        }
+      }
+
+      // const path = RNFetchBlob.fs.dirs.DocumentDir + '/Employees_Report.xlsx';
+      // // Write base64 data to file
+      // RNFetchBlob.fs
+      //   .writeFile(path, excelData, 'base64')
+      //   .then(res => {
+      //     fileView(path);
+      //   })
+      //   .catch(error => console.error(error));
+
+      // let dirs = RNFetchBlob.fs.dirs;
       // RNFetchBlob.config({
       //   // response data will be saved to this path if it has access right.
       //   path: dirs.DocumentDir + '/path-to-file.anything',
@@ -159,15 +248,6 @@ export default function EmployeeReport() {
       //     description: 'File downloaded by download manager.',
       //   },
       // });
-
-      const path = RNFetchBlob.fs.dirs.DocumentDir + '/Employees_Report.xlsx';
-      // Write base64 data to file
-      RNFetchBlob.fs
-        .writeFile(path, excelData, 'base64')
-        .then(res => {
-          fileView(path);
-        })
-        .catch(error => console.error(error));
       // PDF converter
 
       // let options = {
@@ -311,6 +391,7 @@ export default function EmployeeReport() {
       // });
       setExceData(filteredItems);
       setTable(filteredItem);
+      setChangeData(filteredItem);
     });
   };
 
