@@ -138,7 +138,7 @@ export default function InwardProductList({navigation}) {
                                 userRole === 'super_admin' ||
                                 dataAccess[0]?.inwardEdit
                               ) {
-                                navigation.navigate('inward_details', {
+                                navigation.navigate('edit_inward_product', {
                                   product: item.value,
                                 });
                               }

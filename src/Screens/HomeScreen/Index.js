@@ -87,7 +87,7 @@ export default function HomeScreen({navigation}) {
               : item.key === '2'
               ? navigation.navigate('attendance')
               : item.key === '3'
-              ? navigation.navigate('product_inward_list')
+              ? navigation.navigate('inward_tab_root')
               : item.key === '4'
               ? navigation.navigate('product_outward_list')
               : item.key === '5'

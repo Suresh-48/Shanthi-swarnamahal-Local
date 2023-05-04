@@ -17,7 +17,7 @@ import {useIsFocused} from '@react-navigation/native';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 
 export default function InwardProductBillingList(props) {
-  const [productDetail, setProducDetail] = useState(props.route.params.product);
+  // const [productDetail, setProducDetail] = useState(props.route.params.product);
   const [productBillingData, setProductBillingData] = useState([]);
   const [billingData, setBillingData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
@@ -26,24 +26,24 @@ export default function InwardProductBillingList(props) {
 
   const isFocused = useIsFocused();
 
-  useEffect(() => {
-    if (isFocused) {
-      getIndividualProductBilling();
-    }
-    return () => {
-      setIsLoading(true);
-    };
-  }, [isFocused]);
+  // useEffect(() => {
+  //   if (isFocused) {
+  //     getIndividualProductBilling();
+  //   }
+  //   return () => {
+  //     setIsLoading(true);
+  //   };
+  // }, [isFocused]);
 
-  const getIndividualProductBilling = () => {
-    const id = productDetail._id;
-    Api.get(`/api/v1/inward/product/billing/individual/${id}`).then(res => {
-      setProductBillingData(res?.data?.data);
-      setBillingData(res?.data?.data);
-      setIsLoading(false);
-      setRefreshing(false);
-    });
-  };
+  // const getIndividualProductBilling = () => {
+  //   const id = productDetail._id;
+  //   Api.get(`/api/v1/inward/product/billing/individual/${id}`).then(res => {
+  //     setProductBillingData(res?.data?.data);
+  //     setBillingData(res?.data?.data);
+  //     setIsLoading(false);
+  //     setRefreshing(false);
+  //   });
+  // };
 
   const searchFilterFunction = text => {
     const newData = billingData.filter(item => {
@@ -59,18 +59,19 @@ export default function InwardProductBillingList(props) {
     return {key: list?.productId?.productName, value: list};
   });
   return (
-    <View style={styles.mainBody}>
-      {isLoading ? (
-        <ActivityIndicator size={38} color={'#0D59A9'} />
-      ) : (
+    // <View style={styles.mainBody}>
+    //   {isLoading ? (
+    //     <ActivityIndicator size={38} color={'#0D59A9'} />
+    //   ) : (
         <View style={{flex: 1}}>
           <View style={styles.topMain}>
             <View style={styles.editSectionStyle}>
               <TouchableOpacity
                 onPress={() =>
-                  props.navigation.navigate('create_inward_product_billing', {
-                    productDetail: productDetail,
-                  })
+                  props.navigation.navigate('create_inward_product_billing')
+                  // props.navigation.navigate('create_inward_product_billing', {
+                  //   productDetail: productDetail,
+                  // })
                 }
                 style={styles.editButton}>
                 <Text style={styles.createButtonText}>Create</Text>
@@ -89,7 +90,7 @@ export default function InwardProductBillingList(props) {
               />
             </View>
           </View>
-          <ScrollView
+          {/* <ScrollView
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.scrollStyle}
             refreshControl={
@@ -182,10 +183,10 @@ export default function InwardProductBillingList(props) {
                 )}
               </KeyboardAvoidingView>
             </View>
-          </ScrollView>
+          </ScrollView> */}
         </View>
-      )}
-    </View>
+    //   )}
+    // </View>
   );
 }
 
@@ -300,3 +301,4 @@ const styles = StyleSheet.create({
     paddingLeft: 15,
   },
 });
+
