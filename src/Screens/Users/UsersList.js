@@ -149,7 +149,7 @@ function UsersList({navigation}) {
                   renderItem={item => {
                     return (
                       <View style={styles.cardContent}>
-                        <Card style={styles.technicianCard} elevation={10}>
+                        <Card style={styles.technicianCard} elevation={5}>
                           <TouchableOpacity
                             style={styles.technicianCardTouchable}
                             onPress={() => {
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
   mainView: {
     flex: 1,
     justifyContent: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: '#efe9f7',
   },
   bottomStyle: {flex: 1},
   editSectionStyle: {

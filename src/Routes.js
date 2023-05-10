@@ -83,6 +83,7 @@ import UsersEdit from './Screens/Users/UsersEdit';
 import Master from './Screens/Master/Master';
 import MasterCreate from './Screens/Master/MasterCreate';
 import EditMaster from './Screens/Master/EditMaster';
+import CreateInwardProductCategory from './Screens/Inward/CreateInwardProductCategory';
 
 const Drawer = createDrawerNavigator();
 
@@ -496,7 +497,7 @@ function DocumentUpload(props) {
     </Tab.Navigator>
   );
 }
-function inwardTabRoot(props) {
+function InwardTabRoot(props) {
   return (
     <Tab.Navigator
       initialRouteName="product_inward_list"
@@ -521,6 +522,49 @@ function inwardTabRoot(props) {
           title: 'Billings',
         }}>
         {() => <InwardProductBillingList {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
+
+<Stack.Screen
+  name="create_inward_product_billing"
+  options={{
+    title: 'Create Product Billing',
+    headerShown: true,
+    headerStyle: {
+      backgroundColor: '#0D59A9',
+    },
+    headerTintColor: '#fff',
+  }}
+  component={CreateInwardProductBilling}
+/>;
+
+function InwardProductCreateTabRoot(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="inward_product_category"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="inward_product_category"
+        options={{
+          title: 'Create Category',
+        }}>
+        {() => <CreateInwardProductCategory {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="create_inward_product_billing"
+        options={{
+          title: 'Create Billing',
+        }}>
+        {() => <CreateInwardProductBilling {...props} />}
       </Tab.Screen>
     </Tab.Navigator>
   );
@@ -827,7 +871,7 @@ function DrawerRoot(props) {
               </TouchableOpacity>
             ),
           }}
-          component={inwardTabRoot}
+          component={InwardTabRoot}
         />
       ) : null}
 
@@ -1056,18 +1100,6 @@ function Routes(props) {
             headerTintColor: '#fff',
           }}
           component={CreateInwardProduct}
-        />
-        <Stack.Screen
-          name="create_inward_product_billing"
-          options={{
-            title: 'Create Product Billing',
-            headerShown: true,
-            headerStyle: {
-              backgroundColor: '#0D59A9',
-            },
-            headerTintColor: '#fff',
-          }}
-          component={CreateInwardProductBilling}
         />
         <Stack.Screen
           name="edit_product_inward_billing_details"
@@ -1346,6 +1378,18 @@ function Routes(props) {
             headerTintColor: '#fff',
           }}
           component={EditMaster}
+        />
+        <Stack.Screen
+          name="inward_billing_tab_root"
+          options={{
+            title: `Create Inward Billing's`,
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={InwardProductCreateTabRoot}
         />
       </Stack.Navigator>
     </NavigationContainer>

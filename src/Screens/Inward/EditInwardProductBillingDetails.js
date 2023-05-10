@@ -1,524 +1,430 @@
-import React, {useState, useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   View,
   Text,
-  ScrollView,
-  StyleSheet,
   TextInput,
+  StyleSheet,
+  ScrollView,
   TouchableOpacity,
   KeyboardAvoidingView,
-  Image,
-  Modal,
-  PermissionsAndroid,
+  FlatList,
 } from 'react-native';
-import {Formik} from 'formik';
-import * as yup from 'yup';
-import {HelperText} from 'react-native-paper';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import Icon from 'react-native-vector-icons/FontAwesome';
-import {launchImageLibrary, launchCamera} from 'react-native-image-picker';
-import IconCalendar from 'react-native-vector-icons/FontAwesome';
-import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import moment from 'moment';
+import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
 import Api from '../../Api';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import Trash from 'react-native-vector-icons/FontAwesome';
+import {Checkbox} from 'react-native-paper';
+import {Dropdown} from 'react-native-element-dropdown';
+import {useIsFocused} from '@react-navigation/native';
 
-export default function EditInwardProductBillingDetails(props) {
-  const [billingData, setBillingData] = useState(props.route.params.billing);
-  const [billingId, setBillingId] = useState(props.route.params.billing.id);
-  const [productId, setProductId] = useState(
-    props.route.params.billing.productId._id,
+const EditInwardProductBillingDetails = props => {
+  const [billingTableId, setBillingTableId] = useState(
+    props.route.params.billing.id,
   );
-  const [selectedDate, setSelectData] = useState(
-    props.route.params.billing.date,
-  );
-  const [imageUrl, setImageUrl] = useState(props.route.params.billing.imageUrl);
-  const [imageType, setImageType] = useState('');
-  const [imagePreview, setImagePreview] = useState('');
-  const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
-  const [launchModalOpen, setLaunchModalOpen] = useState(false);
+  const [data, setData] = useState([]);
+  const [billStatus, setBillStatus] = useState();
+  const [dealerName, setDealerName] = useState('');
 
-  // validation
+  const [productDetails, setProductDetails] = useState([]);
 
-  const productBillingEditSchema = yup.object().shape({
-    productName: yup
-      .string()
-      .typeError('Product is required')
-      .required('Product is required'),
-    agencyName: yup.string().required('Agent Name is required'),
-    damageProduct: yup
-      .string()
-      .required('Number Of Damage Products is required'),
-    quantity: yup.string().required('Product Quantity is required'),
-    selectedDate: yup.string().required('Product Billing Date is required'),
-    // image: imageUrl ? null : yup.string().required('Image is required'),
+  const isFocused = useIsFocused();
+
+  let valueOfTotalAMount = 0;
+
+  const productCategoryDetails = productDetails?.map(item => ({
+    label: item.name,
+    value: item.name,
+    id: item.id,
+  }));
+
+  data.map(list => {
+    valueOfTotalAMount = valueOfTotalAMount + list?.totalCost;
   });
 
-  //Date
-  const showDatePicker = () => {
-    setDatePickerVisibility(true);
-  };
+  let finalAmount = valueOfTotalAMount.toString();
 
-  const hideDatePicker = () => {
-    setDatePickerVisibility(false);
-  };
+  const headers = ['Product', 'Qty', 'Damage', 'Cost', 'Total', 'Del'];
 
-  const handleDateConfirm = date => {
-    setSelectData(date);
-    hideDatePicker();
-  };
+  const renderItem = ({item}) => (
+    <View style={styles.row}>
+      <View
+        style={{padding: 5, paddingLeft: 0, paddingRight: 0, paddingBottom: 0}}>
+        {/* <TextInput
+          style={styles.input1}
+          onChangeText={text => handleProductName(text, item.id)}
+          value={item.name}
+          placeholder="Product"
+        />*/}
+        <Dropdown
+          style={styles.button1}
+          dropdownPosition="vertical"
+          placeholderStyle={styles.placeholderStyle1}
+          selectedTextStyle={styles.selectedTextStyle1}
+          itemTextStyle={styles.styleText}
+          inputSearchStyle={styles.inputSearchStyle}
+          iconStyle={styles.iconStyle1}
+          data={productCategoryDetails ? productCategoryDetails : null}
+          search
+          maxHeight={300}
+          labelField="label"
+          valueField="value"
+          placeholder="Select Product"
+          searchPlaceholder="Search..."
+          value={item.name}
+          onChange={e => {
+            handleProductName(e.label, item.id);
+          }}
+        />
+      </View>
 
-  const openGallery = () => {
-    let options = {
-      storageOptions: {
-        path: 'images',
-      },
-      maxWidth: 1000,
-      maxHeight: 1000,
-      quality: 1,
-      includeBase64: true,
-    };
-    launchImageLibrary(options, response => {
-      if (response.didCancel) {
-        null;
-      } else {
-        const source = response.assets[0].base64;
-        const imagePreview = {
-          uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
-        };
-        setImagePreview(imagePreview);
-        setImageUrl(source);
-        setImageType(response.assets[0].type);
-      }
-    });
-  };
+      <View
+        style={{padding: 5, paddingLeft: 0, paddingRight: 0, paddingBottom: 0}}>
+        <TextInput
+          style={styles.input}
+          onChangeText={text => handleTotalQty(text, item.id)}
+          value={item.totalQty}
+          placeholder="Qty"
+          keyboardType="numeric"
+        />
+      </View>
+      <View
+        style={{padding: 5, paddingLeft: 0, paddingRight: 0, paddingBottom: 0}}>
+        <TextInput
+          style={styles.input}
+          onChangeText={text => handleDamageQty(text, item.id)}
+          value={item.damageQty}
+          placeholder="Damage"
+          keyboardType="numeric"
+        />
+      </View>
+      <View
+        style={{padding: 5, paddingLeft: 0, paddingRight: 0, paddingBottom: 0}}>
+        <TextInput
+          style={styles.input}
+          onChangeText={text => handleProductCost(text, item.id)}
+          value={item.productCost}
+          placeholder="Cost"
+          keyboardType="numeric"
+        />
+      </View>
+      <View
+        style={{padding: 5, paddingLeft: 0, paddingRight: 0, paddingBottom: 0}}>
+        <TextInput
+          editable={false}
+          style={styles.input}
+          value={
+            item?.totalCost?.toString() === 'NaN'
+              ? '-'
+              : item.totalCost?.toString()
+          }
+          placeholder="Total"
+        />
+      </View>
+      <View
+        style={{
+          height: 40,
+          alignItems: 'center',
+          justifyContent: 'center',
+          width: 29,
+          borderWidth: 1,
+          paddingBottom: 0,
+          borderRadius: 5,
+          borderColor: '#dddddd',
+          marginTop: 5,
+        }}>
+        <TouchableOpacity
+          onPress={() => handleRemoveRow(item.id)}
+          style={{
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}>
+          <Trash name="trash" color={'#D22B2B'} size={20} />
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
 
-  const openCamera = async () => {
-    const grantedcamera = await PermissionsAndroid.request(
-      PermissionsAndroid.PERMISSIONS.CAMERA,
-      {
-        title: 'App Camera Permission',
-        message: 'App needs access to your camera ',
-        buttonNeutral: 'Ask Me Later',
-        buttonNegative: 'Cancel',
-        buttonPositive: 'OK',
-      },
+  const handleProductName = (text, id) => {
+    setData(prevData =>
+      prevData.map(item => (item.id === id ? {...item, name: text} : item)),
     );
-    const grantedstorage = await PermissionsAndroid.request(
-      PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
-      {
-        title: 'App Camera Permission',
-        message: 'App needs access to your camera ',
-        buttonNeutral: 'Ask Me Later',
-        buttonNegative: 'Cancel',
-        buttonPositive: 'OK',
-      },
+  };
+
+  const handleTotalQty = (text, id, index) => {
+    setData(prevData =>
+      prevData.map(item =>
+        item.id === id
+          ? {
+              ...item,
+              totalQty: text,
+              totalCost:
+                (parseInt(text) -
+                  parseInt(item.damageQty ? item.damageQty : 0)) *
+                parseInt(item.productCost),
+              index,
+            }
+          : item,
+      ),
     );
-    if (
-      grantedcamera === PermissionsAndroid.RESULTS.GRANTED &&
-      grantedstorage === PermissionsAndroid.RESULTS.GRANTED
-    ) {
-      let options = {
-        storageOptions: {
-          path: 'images',
-        },
-        maxWidth: 1000,
-        maxHeight: 1000,
-        quality: 0.8,
-        includeBase64: true,
-      };
-      launchCamera(options, response => {
-        if (response.didCancel) {
-          null;
-        } else {
-          const source = response.assets[0].base64;
-          const imagePreview = {
-            uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
-          };
-          setImagePreview(imagePreview);
-          setImageUrl(source);
-          setImageType(response.assets[0].type);
-        }
-      });
+  };
+  const handleDamageQty = (text, id) => {
+    setData(prevData =>
+      prevData.map(item =>
+        item.id === id
+          ? {
+              ...item,
+              damageQty: text ? text : 0,
+              totalCost:
+                (parseInt(item.totalQty) - parseInt(text ? text : 0)) *
+                parseInt(item.productCost),
+            }
+          : item,
+      ),
+    );
+  };
+  const handleProductCost = (text, id) => {
+    setData(prevData =>
+      prevData.map(item =>
+        item.id === id
+          ? {
+              ...item,
+              productCost: text,
+              totalCost:
+                (parseInt(item.totalQty) -
+                  parseInt(item.damageQty ? item.damageQty : 0)) *
+                parseInt(text),
+            }
+          : item,
+      ),
+    );
+  };
+  const handleAddRow = () => {
+    const nextId = data.length + 1;
+    setData(prevData => [
+      ...prevData,
+      {id: nextId, name: '', product: '', totalQty: '', damageQty: ''},
+    ]);
+  };
+  const handleRemoveRow = id => {
+    setData(prevData => prevData.filter(item => item.id !== id));
+  };
+
+  const submitForm = async () => {
+    if (finalAmount === 'NaN') {
+      alert('Please Remove or Delete Empty Rows ');
+    } else if (data.length === 0) {
+      alert('Please Add atleast one product');
     } else {
-      console.log('Camera permission denied');
+      const userId = await AsyncStorage.getItem('userId');
+      Api.put(`/api/v1/inward/product/billing/${billingTableId}`, {
+        totalAmount: finalAmount,
+        updatedBy: userId,
+        productData: data,
+        isPaid: billStatus,
+      }).then(res => {
+        alert('Updated');
+        props.navigation.navigate('inward_product_billing_list');
+      });
     }
   };
 
-  const submit = async values => {
-    const userId = await AsyncStorage.getItem('userId');
-    Api.put(`/api/v1/inward/product/billing/${billingId}`, {
-      productName: productId,
-      agencyName: values.agencyName,
-      parcelService: values.parcelService,
-      damageProduct: values.damageProduct,
-      quantity: values.quantity,
-      date: values.selectedDate,
-      createdBy: userId,
-      image: imageUrl ? imageUrl : '',
-      imageType: imageType ? imageType : null,
-    }).then(res => {
-      alert(res.data.message);
+  const getBillingDetails = () => {
+    Api.get(`/api/v1/inward/product/billing/${billingTableId}`).then(res => {
+      setData(res?.data?.data?.productData);
+      setBillStatus(res?.data?.data?.isPaid);
+      setDealerName(res?.data?.data?.dealerId?.agencyName);
     });
   };
 
+  const getProductCategory = () => {
+    Api.get('/api/v1/inward/product/billing/category/list').then(res => {
+      const data = res?.data?.data?.data;
+      setProductDetails(data);
+    });
+  };
+
+  useEffect(() => {
+    if (isFocused) {
+      getBillingDetails();
+      getProductCategory();
+    }
+  }, [isFocused]);
   return (
-    <View style={styles.mainView}>
-      <ScrollView keyboardShouldPersistTaps="handled">
-        <Formik
-          initialValues={{
-            productName: billingData.productId.productName
-              ? billingData.productId.productName
-              : '',
-            agencyName: billingData.agencyName ? billingData.agencyName : '',
-            parcelService: billingData.parcelService
-              ? billingData.parcelService
-              : '',
-            damageProduct: billingData.damageProduct
-              ? billingData.damageProduct
-              : '',
-            quantity: billingData.quantity ? billingData.quantity : '',
-            selectedDate: billingData.date ? billingData.date : '',
-          }}
-          enableReinitialize={true}
-          validationSchema={productBillingEditSchema}
-          onSubmit={(values, {resetForm}) => {
-            submit(values, {resetForm});
+    <View style={styles.container}>
+      <KeyboardAvoidingView enabled>
+        <View
+          style={{
+            height: '75%',
+            alignItems: 'center',
           }}>
-          {({
-            handleChange,
-            handleBlur,
-            handleSubmit,
-            values,
-            errors,
-            touched,
-            setFieldValue,
-          }) => (
-            <View style={{flex: 1, paddingTop: 10}}>
-              <ScrollView keyboardShouldPersistTaps="handled">
-                <KeyboardAvoidingView enabled>
-                  <Text style={styles.label}>Product Name</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.textInputBoxStyleDis}
-                      placeholder="Product Name"
-                      name="productName"
-                      value={values.productName}
-                      onChangeText={handleChange('productName')}
-                      onBlur={handleBlur('productName')}
-                      editable={false}></TextInput>
-                  </View>
-                  <Text
-                    type="error"
-                    style={styles.errorText}
-                    visible={errors.productName}>
-                    {touched.productName && errors.productName}
-                  </Text>
-
-                  <Text style={styles.label}>Agency Name</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.textInputBoxStyle}
-                      placeholder="Agency Name"
-                      name="agencyName"
-                      value={values.agencyName}
-                      onChangeText={handleChange('agencyName')}
-                      onBlur={handleBlur('agencyName')}></TextInput>
-                  </View>
-                  <Text
-                    type="error"
-                    style={styles.errorText}
-                    visible={errors.agencyName}>
-                    {touched.agencyName && errors.agencyName}
-                  </Text>
-
-                  <Text style={styles.label}>Parcel Service</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.textInputBoxStyle}
-                      placeholder="Parcel Service"
-                      name="parcelService"
-                      value={values.parcelService}
-                      onChangeText={handleChange('parcelService')}
-                      onBlur={handleBlur('parcelService')}></TextInput>
-                  </View>
-                  <Text
-                    type="error"
-                    style={styles.errorText}
-                    visible={errors.parcelService}>
-                    {touched.parcelService && errors.parcelService}
-                  </Text>
-
-                  <Text style={styles.label}>Damage Products</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.textInputBoxStyle}
-                      placeholder="Number of Damage Products"
-                      name="damageProduct"
-                      value={values.damageProduct}
-                      onChangeText={handleChange('damageProduct')}
-                      onBlur={handleBlur('damageProduct')}></TextInput>
-                  </View>
-                  <Text
-                    type="error"
-                    style={styles.errorText}
-                    visible={errors.damageProduct}>
-                    {touched.damageProduct && errors.damageProduct}
-                  </Text>
-
-                  <Text style={styles.label}>Products Quantity</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.textInputBoxStyle}
-                      placeholder="Number of Product Quantity"
-                      name="quantity"
-                      value={values.quantity}
-                      onChangeText={handleChange('quantity')}
-                      onBlur={handleBlur('quantity')}
-                      keyboardType="numeric"></TextInput>
-                  </View>
-                  <Text
-                    type="error"
-                    style={styles.errorText}
-                    visible={errors.quantity}>
-                    {touched.quantity && errors.quantity}
-                  </Text>
-
-                  <Text style={styles.label}>Date</Text>
-                  <View style={styles.SectionStyle}>
-                    <TouchableOpacity
-                      style={styles.inputStyle}
-                      onPress={showDatePicker}>
-                      <IconCalendar name="calendar" size={22} color="#0D59A9" />
-                      <Text
-                        style={
-                          !selectedDate
-                            ? {paddingLeft: 10, color: 'gray', fontSize: 15}
-                            : {
-                                paddingLeft: 10,
-                                color: 'black',
-                                fontSize: 15,
-                              }
-                        }>
-                        {` ${
-                          selectedDate
-                            ? moment(selectedDate).format('DD MMM YYYY')
-                            : 'Select Date'
-                        }`}
-                      </Text>
-                      <DateTimePickerModal
-                        isVisible={isDatePickerVisible}
-                        mode="date"
-                        onConfirm={handleDateConfirm}
-                        onCancel={hideDatePicker}
-                        value={(values.selectedDate = selectedDate)}
-                      />
-                    </TouchableOpacity>
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={!selectedDate ? errors.selectedDate : null}
-                    style={styles.errorText}>
-                    {touched.selectedDate && errors.selectedDate}
-                  </HelperText>
-
-                  <View>
-                    <Text style={styles.label}>Upload Billing Image</Text>
-                    <View style={styles.uploadImage}>
-                      {imageUrl === '' ? (
-                        <TouchableOpacity
-                          name="image"
-                          onPress={() => {
-                            setLaunchModalOpen(true);
-                          }}
-                          style={styles.eventImage}>
-                          <Icon name="cloud-upload" size={40} color="#0D59A9" />
-                          <Text name="image" style={styles.eventImageText}>
-                            Upload Image
-                          </Text>
-                        </TouchableOpacity>
-                      ) : (
-                        <View style={styles.alignWidth}>
-                          <TouchableOpacity>
-                            <Image
-                              source={
-                                imagePreview
-                                  ? imagePreview
-                                  : imageUrl
-                                  ? {uri: imageUrl}
-                                  : require('../../Images/NoImg.png')
-                              }
-                              style={styles.uploadImageStyle}
-                            />
-                          </TouchableOpacity>
-                          <View style={styles.imageView}>
-                            <TouchableOpacity
-                              style={styles.uploadButton}
-                              onPress={() => setLaunchModalOpen(true)}>
-                              <Text style={styles.imageUpload}>
-                                Upload Image
-                              </Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                              style={styles.removeButton}
-                              onPress={() => {
-                                setImageUrl('');
-                                setImageType('');
-                              }}>
-                              <Text style={styles.imageUpload}>
-                                Remove Image
-                              </Text>
-                            </TouchableOpacity>
-                          </View>
-                        </View>
-                      )}
-                    </View>
-                    {imageUrl === '' ? (
-                      <HelperText
-                        type="error"
-                        visible={errors.image}
-                        style={styles.errorText}>
-                        {touched.image && errors.image}
-                      </HelperText>
-                    ) : null}
-                  </View>
-
-                  <View style={styles.createSectionStyle}>
-                    <TouchableOpacity
-                      style={styles.createButton}
-                      onPress={handleSubmit}>
-                      <Text style={styles.createButtonText}>Save Changes</Text>
-                    </TouchableOpacity>
-                  </View>
-                </KeyboardAvoidingView>
-              </ScrollView>
+          <View style={styles.editSectionStyle}>
+            <View style={styles.StyleInput}>
+              <TextInput
+                style={styles.inputStyle}
+                placeholder="Dealer"
+                name="name"
+                value={dealerName}
+                editable={false}
+              />
             </View>
-          )}
-        </Formik>
-      </ScrollView>
-
-      <Modal
-        animationType="slide"
-        transparent={true}
-        visible={launchModalOpen}
-        onRequestClose={() => setLaunchModalOpen(false)}>
-        <View style={styles.centeredViewAudio}>
-          <View style={styles.modalViewAudio}>
-            <View style={{alignItems: 'center'}}>
-              <TouchableOpacity
-                style={{
-                  width: 80,
-                  height: 40,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: 'gray',
-                  borderRadius: 10,
-                  margin: 10,
+            <TouchableOpacity onPress={handleAddRow} style={styles.editButton}>
+              <Text style={styles.createButtonText}>Add</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={{justifyContent: 'center', width: '95%', flex: 1}}>
+            <Table
+              borderStyle={{
+                borderWidth: 1,
+                borderColor: 'black',
+              }}>
+              <Row
+                data={headers}
+                style={{backgroundColor: '#0D59A9'}}
+                height={40}
+                flexArr={[1.5, 1, 1, 1, 1, 0.5]}
+                textStyle={{
+                  textAlign: 'center',
+                  fontSize: 11,
+                  color: '#fff',
+                  fontWeight: 'bold',
                 }}
-                onPress={() => {
-                  openCamera();
-                  setLaunchModalOpen(false);
-                }}>
-                <Text style={{color: '#fff', fontWeight: 'bold'}}>Camera</Text>
-              </TouchableOpacity>
-              <Text style={{fontWeight: 'bold'}}>OR</Text>
-              <TouchableOpacity
-                style={{
-                  width: 80,
-                  height: 40,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: '#0D59A9',
-                  borderRadius: 10,
-                  margin: 10,
-                }}
-                onPress={() => {
-                  openGallery();
-                  setLaunchModalOpen(false);
-                }}>
-                <Text style={{color: '#fff', fontWeight: 'bold'}}>Gallery</Text>
-              </TouchableOpacity>
-            </View>
+              />
+            </Table>
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <FlatList
+                style={{height: '30%'}}
+                data={data}
+                renderItem={renderItem}
+                keyExtractor={item => item.id.toString()}
+              />
+            </ScrollView>
           </View>
         </View>
-      </Modal>
+        <View
+          style={{
+            height: '25%',
+            backgroundColor: '#E5E4E2',
+          }}>
+          <View style={styles.sectionStyle}>
+            <View>
+              <Text style={styles.label}>Total Amount</Text>
+              <TextInput
+                style={styles.textInputBoxStyleDis}
+                placeholder="Enter Amount"
+                name="productName"
+                value={finalAmount === 'NaN' ? '-' : finalAmount}
+                editable={false}
+              />
+            </View>
+            <View style={{marginRight: 30}}>
+              <Text style={styles.label}>Bill Status</Text>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                }}>
+                <Checkbox
+                  status={billStatus ? 'checked' : 'unchecked'}
+                  color={'green'}
+                  onPress={() => {
+                    setBillStatus(!billStatus);
+                  }}
+                />
+                <Text>Paid</Text>
+              </View>
+            </View>
+          </View>
+          <View style={{width: '100%', alignItems: 'center', marginTop: 30}}>
+            <TouchableOpacity style={styles.createButton} onPress={submitForm}>
+              <Text style={styles.createButtonText}>Save Changes</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </KeyboardAvoidingView>
     </View>
   );
-}
+};
+
+export default EditInwardProductBillingDetails;
 
 const styles = StyleSheet.create({
-  mainView: {
+  container: {
     flex: 1,
+    backgroundColor: '#fff',
+  },
+  header: {
+    flexDirection: 'row',
+    marginBottom: 8,
   },
   label: {
-    fontWeight: '500',
-    fontSize: 15,
-    paddingLeft: 20,
-    color: '#0D59A9',
+    fontWeight: 'bold',
+    marginBottom: 5,
+    marginTop: 10,
   },
-  errorText: {
-    fontSize: 12,
-    color: 'red',
-    paddingLeft: 20,
-    paddingTop: 0,
-    paddingBottom: 5,
-  },
-  pickerSelectView: {
-    width: '90%',
-    borderRadius: 5,
-    justifyContent: 'center',
-    alignSelf: 'center',
+  row: {
+    flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
-    height: 45,
-    marginTop: 2,
-  },
-  pickerSelectViewDis: {
-    width: '90%',
-    borderRadius: 5,
-    justifyContent: 'center',
-    alignSelf: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    height: 45,
-    marginTop: 2,
-    backgroundColor: '#dddddd',
-  },
-  SectionStyle: {
+    marginBottom: 8,
     width: '100%',
-    padding: 20,
-    paddingTop: 3,
-    paddingBottom: 0,
-    justifyContent: 'flex-end',
-    alignSelf: 'flex-end',
-    alignItems: 'flex-end',
   },
-  eventImageText: {
-    justifyContent: 'center',
-    alignSelf: 'center',
-    color: 'gray',
+  editSectionStyle: {
+    flexDirection: 'row',
+    width: '100%',
+    borderRadius: 5,
+    margin: 10,
+    justifyContent: 'space-between',
     padding: 10,
   },
-  createButton: {
+  editButton: {
     backgroundColor: '#0D59A9',
-    width: '100%',
+    width: 100,
     height: 40,
     borderRadius: 5,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 20,
+    alignSelf: 'flex-end',
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: '#ccc',
+    height: 40,
+    width: 57,
+    borderRadius: 5,
+    color: 'black',
+    fontSize: 12,
+  },
+  input1: {
+    borderWidth: 1,
+    borderColor: '#ccc',
+    height: 40,
+    width: 85,
+    borderRadius: 5,
+    color: 'black',
+    fontSize: 12,
+  },
+  createButton: {
+    backgroundColor: '#0D59A9',
+    width: '80%',
+    height: 40,
+    borderRadius: 5,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    // marginTop: 10,
   },
   createButtonText: {
     color: 'white',
     fontWeight: 'bold',
     fontSize: 15,
   },
-  textInputBoxStyle: {
-    borderRadius: 5,
-    borderWidth: 1,
+  sectionStyle: {
+    padding: 20,
+    paddingTop: 3,
+    paddingBottom: 0,
     width: '100%',
-    height: 45,
-    padding: 10,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
   textInputBoxStyleDis: {
     borderRadius: 5,
@@ -526,111 +432,43 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 45,
     padding: 10,
-    backgroundColor: '#dddddd',
+    backgroundColor: 'white',
     color: 'black',
+    marginRight: 20,
   },
-  productSection: {
-    marginTop: '10%',
-    width: '100%',
+  StyleInput: {
+    paddingTop: 3,
+    paddingBottom: 0,
+    width: 200,
   },
-  createSectionStyle: {
-    width: '100%',
-    borderRadius: 15,
-    padding: 20,
-  },
-
   inputStyle: {
     borderRadius: 5,
     borderWidth: 1,
-    width: '100%',
-    height: 45,
+    height: 40,
     padding: 10,
     flexDirection: 'row',
-  },
-  uploadImage: {
-    width: '100%',
-    borderRadius: 15,
-    padding: 20,
-    paddingBottom: 0,
-    paddingTop: 5,
-    justifyContent: 'center',
-    alignSelf: 'center',
-    alignItems: 'center',
-  },
-  eventImage: {
-    width: '100%',
-    height: 150,
-    alignSelf: 'center',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: 5,
-    borderColor: 'gray',
-    borderWidth: 1,
-    borderStyle: 'dashed',
-  },
-  uploadImageStyle: {
-    width: '100%',
-    padding: 15,
-    height: 200,
-    borderRadius: 10,
-  },
-  imageView: {
-    flexDirection: 'row',
-    justifyContent: 'space-evenly',
-    padding: 16,
-  },
-  alignWidth: {width: '100%'},
-  imageUpload: {
-    color: 'white',
+    color: 'black',
     fontWeight: 'bold',
-    fontSize: 13,
+    backgroundColor: '#dddddd',
   },
-  uploadButton: {
-    width: 100,
-    backgroundColor: '#0D59A9',
+  button1: {
     height: 40,
-    alignItems: 'center',
-    alignContent: 'center',
-    justifyContent: 'center',
-    borderRadius: 5,
-  },
-  removeButton: {
-    width: 100,
-    backgroundColor: '#D22B2B',
-    height: 40,
-    alignItems: 'center',
-    alignContent: 'center',
-    justifyContent: 'center',
-    borderRadius: 5,
-  },
-  uploadText: {
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 13,
-  },
-  modalViewAudio: {
-    width: 300,
-    // height: 200,
+    width: 85,
     backgroundColor: 'white',
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
-    backgroundColor: '#dfe0e2',
-    padding: 30,
+    borderRadius: 5,
+    paddingLeft: 10,
+    color: 'black',
+    borderWidth: 0.5,
+    borderColor: 'gray',
+    fontSize: 1,
   },
-  centeredViewAudio: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'gray',
-    opacity: 0.9,
+  placeholderStyle1: {
+    fontSize: 12,
+    color: '#A6A6A6',
   },
+  selectedTextStyle1: {
+    fontSize: 11,
+    color: 'black',
+  },
+  styleText: {fontSize: 12},
 });

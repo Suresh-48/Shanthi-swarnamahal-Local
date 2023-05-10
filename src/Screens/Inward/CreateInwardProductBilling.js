@@ -14,12 +14,22 @@ import Api from '../../Api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Trash from 'react-native-vector-icons/FontAwesome';
 import {Dropdown} from 'react-native-element-dropdown';
-const CreateInwardProduct = props => {
+import {useIsFocused} from '@react-navigation/native';
+
+const CreateInwardProductBilling = props => {
   const [data, setData] = useState([]);
   const [dealerDropdown, setDealerDropdown] = useState('');
   const [dealerData, setDealerData] = useState([]);
   const [dealerId, setDealerId] = useState('');
-  console.log('dealerId', dealerId);
+  const [productDetails, setProductDetails] = useState([]);
+
+  const isFocused = useIsFocused();
+
+  const productCategoryDetails = productDetails?.map(item => ({
+    label: item.name,
+    value: item.name,
+    id: item.id,
+  }));
 
   const dealerDetails = dealerData?.map(item => ({
     label: item.agencyName,
@@ -35,18 +45,37 @@ const CreateInwardProduct = props => {
 
   let finalAmount = valueOfTotalAMount.toString();
 
-  const [totalAmount, setTotalAmount] = useState();
   const headers = ['Product', 'Qty', 'Damage', 'Cost', 'Total', 'Del'];
 
   const renderItem = ({item}) => (
     <View style={styles.row}>
       <View
         style={{padding: 5, paddingLeft: 0, paddingRight: 0, paddingBottom: 0}}>
-        <TextInput
+        {/* <TextInput
           style={styles.input1}
           onChangeText={text => handleProductName(text, item.id)}
           value={item.name}
           placeholder="Product"
+        /> */}
+        <Dropdown
+          style={styles.button1}
+          dropdownPosition="vertical"
+          placeholderStyle={styles.placeholderStyle1}
+          selectedTextStyle={styles.selectedTextStyle1}
+          itemTextStyle={styles.styleText}
+          inputSearchStyle={styles.inputSearchStyle}
+          iconStyle={styles.iconStyle1}
+          data={productCategoryDetails ? productCategoryDetails : null}
+          search
+          maxHeight={300}
+          labelField="label"
+          valueField="value"
+          placeholder="Select Product"
+          searchPlaceholder="Search..."
+          value={item.name}
+          onChange={e => {
+            handleProductName(e.label, item.id);
+          }}
         />
       </View>
 
@@ -183,14 +212,25 @@ const CreateInwardProduct = props => {
   };
 
   const submitForm = async () => {
-    // const userId = await AsyncStorage.getItem('userId');
-    // Api.post('api/v1/inward/product/create', {
-    //   totalAmount: totalAmount,
-    //   createdBy: userId,
-    //   productData: data,
-    // }).then(res => {
-    //   props.navigation.navigate('product_inward_list');
-    // });
+    if (dealerId === '') {
+      alert('Please select Dealer before Create');
+    } else if (finalAmount === 'NaN') {
+      alert('Please Remove or Delete Empty Rows ');
+    } else if (data.length === 0) {
+      alert('Please Add atleast one product');
+    } else {
+      const userId = await AsyncStorage.getItem('userId');
+      Api.post('api/v1/inward/product/billing/create', {
+        totalAmount: finalAmount,
+        createdBy: userId,
+        productData: data,
+        dealerId: dealerId,
+        isPaid: false,
+      }).then(res => {
+        alert('Created');
+        props.navigation.navigate('inward_product_billing_list');
+      });
+    }
   };
 
   const getDealer = () => {
@@ -199,9 +239,19 @@ const CreateInwardProduct = props => {
     });
   };
 
+  const getProductCategory = () => {
+    Api.get('/api/v1/inward/product/billing/category/list').then(res => {
+      const data = res?.data?.data?.data;
+      setProductDetails(data);
+    });
+  };
+
   useEffect(() => {
-    getDealer();
-  }, []);
+    if (isFocused) {
+      getDealer();
+      getProductCategory();
+    }
+  }, [isFocused]);
   return (
     <View style={styles.container}>
       <KeyboardAvoidingView enabled>
@@ -219,6 +269,7 @@ const CreateInwardProduct = props => {
               inputSearchStyle={styles.inputSearchStyle}
               iconStyle={styles.iconStyle}
               data={dealerDetails ? dealerDetails : null}
+              containerStyle={styles.tt}
               search
               maxHeight={300}
               labelField="label"
@@ -289,11 +340,15 @@ const CreateInwardProduct = props => {
     </View>
   );
 };
+
+export default CreateInwardProductBilling;
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
   },
+  styleText: {fontSize: 12},
   header: {
     flexDirection: 'row',
     marginBottom: 8,
@@ -397,12 +452,31 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     fontSize: 16,
   },
+  button1: {
+    height: 40,
+    width: 85,
+    backgroundColor: 'white',
+    borderRadius: 5,
+    paddingLeft: 10,
+    color: 'black',
+    borderWidth: 0.5,
+    borderColor: 'gray',
+    fontSize: 1,
+  },
   placeholderStyle: {
     fontSize: 16,
     color: '#A6A6A6',
   },
+  placeholderStyle1: {
+    fontSize: 12,
+    color: '#A6A6A6',
+  },
   selectedTextStyle: {
     fontSize: 16,
+    color: 'black',
+  },
+  selectedTextStyle1: {
+    fontSize: 11,
     color: 'black',
   },
   iconStyle: {
@@ -410,9 +484,12 @@ const styles = StyleSheet.create({
     height: 20,
     marginRight: 20,
   },
+  iconStyle1: {
+    width: 20,
+    height: 20,
+  },
   inputSearchStyle: {
     height: 45,
-    fontSize: 16,
+    fontSize: 12,
   },
 });
-export default CreateInwardProduct;

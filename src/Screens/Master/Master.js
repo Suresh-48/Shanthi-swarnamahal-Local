@@ -166,7 +166,7 @@ function Master({navigation}) {
                       renderItem={item => {
                         return (
                           <View style={styles.cardContent}>
-                            <Card style={style.technicianCard} elevation={10}>
+                            <Card style={style.technicianCard} elevation={5}>
                               <TouchableOpacity
                                 style={styles.technicianCardTouchable}
                                 onPress={() => {
@@ -324,7 +324,7 @@ const style = StyleSheet.create({
   },
   contentMain: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#efe9f7',
     justifyContent: 'center',
   },
   technicianCard: {
@@ -332,6 +332,7 @@ const style = StyleSheet.create({
     height: 'auto',
     borderRadius: 10,
     margin: 8,
+    marginBottom:0,
     // marginLeft: 10,
     // marginRight: 10,
     padding: 14,

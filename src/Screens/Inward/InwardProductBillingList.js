@@ -15,6 +15,7 @@ import {
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
+import moment from 'moment';
 
 export default function InwardProductBillingList(props) {
   // const [productDetail, setProducDetail] = useState(props.route.params.product);
@@ -26,24 +27,23 @@ export default function InwardProductBillingList(props) {
 
   const isFocused = useIsFocused();
 
-  // useEffect(() => {
-  //   if (isFocused) {
-  //     getIndividualProductBilling();
-  //   }
-  //   return () => {
-  //     setIsLoading(true);
-  //   };
-  // }, [isFocused]);
+  useEffect(() => {
+    if (isFocused) {
+      getIndividualProductBilling();
+    }
+    return () => {
+      setIsLoading(true);
+    };
+  }, [isFocused]);
 
-  // const getIndividualProductBilling = () => {
-  //   const id = productDetail._id;
-  //   Api.get(`/api/v1/inward/product/billing/individual/${id}`).then(res => {
-  //     setProductBillingData(res?.data?.data);
-  //     setBillingData(res?.data?.data);
-  //     setIsLoading(false);
-  //     setRefreshing(false);
-  //   });
-  // };
+  const getIndividualProductBilling = () => {
+    Api.get(`/api/v1/inward/product/billing/list`).then(res => {
+      setProductBillingData(res?.data?.data);
+      setBillingData(res?.data?.data);
+      setIsLoading(false);
+      setRefreshing(false);
+    });
+  };
 
   const searchFilterFunction = text => {
     const newData = billingData.filter(item => {
@@ -59,19 +59,16 @@ export default function InwardProductBillingList(props) {
     return {key: list?.productId?.productName, value: list};
   });
   return (
-    // <View style={styles.mainBody}>
-    //   {isLoading ? (
-    //     <ActivityIndicator size={38} color={'#0D59A9'} />
-    //   ) : (
+    <View style={styles.mainBody}>
+      {isLoading ? (
+        <ActivityIndicator size={38} color={'#0D59A9'} />
+      ) : (
         <View style={{flex: 1}}>
           <View style={styles.topMain}>
             <View style={styles.editSectionStyle}>
               <TouchableOpacity
                 onPress={() =>
-                  props.navigation.navigate('create_inward_product_billing')
-                  // props.navigation.navigate('create_inward_product_billing', {
-                  //   productDetail: productDetail,
-                  // })
+                  props.navigation.navigate('inward_billing_tab_root')
                 }
                 style={styles.editButton}>
                 <Text style={styles.createButtonText}>Create</Text>
@@ -90,7 +87,7 @@ export default function InwardProductBillingList(props) {
               />
             </View>
           </View>
-          {/* <ScrollView
+          <ScrollView
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.scrollStyle}
             refreshControl={
@@ -122,51 +119,44 @@ export default function InwardProductBillingList(props) {
                           }
                           style={{
                             width: '100%',
-                            height: '100%',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            alignContent: 'center',
                             borderRadius: 5,
                           }}>
-                          <View style={styles.imageCard}>
-                            <Image
-                              source={
-                                item?.value.imageUrl
-                                  ? {uri: item.value.imageUrl}
-                                  : require('../../Images/NoImg.png')
-                              }
-                              style={styles.imageView}
-                            />
-                          </View>
-
-                          <View
-                            style={{
-                              width: '100%',
-                              justifyContent: 'space-between',
-                              margin: 1,
-                            }}>
-                            <View
-                              style={{
-                                flexDirection: 'row',
-                                paddingLeft: 0,
-                              }}>
-                              <Text style={styles.cardLeftText}>
-                                Product Name
+                          <View style={styles.mainContent}>
+                            <View style={styles.contentBottom}>
+                              <Text style={styles.contentText}>
+                                Dealer Name
                               </Text>
-                              <Text style={styles.colonStyle}>:</Text>
-                              <Text
-                                style={styles.cardRightText}
-                                numberOfLines={1}>
-                                {item.value.productId.productName}
-                              </Text>
+                              <Text style={styles.contentText}>Amount</Text>
+                              <Text style={styles.contentText}>Date</Text>
+                              <Text style={styles.contentText}>Status</Text>
                             </View>
-
-                            <View
-                              style={{flexDirection: 'row', paddingRight: 10}}>
-                              <Text style={styles.cardLeftText}>Quantity</Text>
-                              <Text style={styles.colonStyle}>:</Text>
-                              <Text style={styles.cardRightText}>
-                                {item.value.quantity}
+                            <View style={{padding: 5}}>
+                              <Text style={styles.colonStyle}> :</Text>
+                              <Text style={styles.colonStyle}> :</Text>
+                              <Text style={styles.colonStyle}> :</Text>
+                              <Text style={styles.colonStyle}> :</Text>
+                            </View>
+                            <View style={styles.contentBottom}>
+                              <Text style={styles.contentBottomOne}>
+                                {item?.value?.dealerId?.agencyName}
+                              </Text>
+                              <Text style={styles.contentBottomOne}>
+                                {item?.value?.totalAmount}
+                              </Text>
+                              <Text style={styles.contentBottomOne}>
+                                {moment(item?.value?.createdAt).format(
+                                  'DD MMM YYYY',
+                                )}
+                              </Text>
+                              <Text
+                                style={
+                                  item?.value?.isPaid === false
+                                    ? styles.statusStyle1
+                                    : styles.statusStyle2
+                                }>
+                                {item?.value?.isPaid === false
+                                  ? 'Pending'
+                                  : 'Paid'}
                               </Text>
                             </View>
                           </View>
@@ -183,10 +173,10 @@ export default function InwardProductBillingList(props) {
                 )}
               </KeyboardAvoidingView>
             </View>
-          </ScrollView> */}
+          </ScrollView>
         </View>
-    //   )}
-    // </View>
+      )}
+    </View>
   );
 }
 
@@ -194,10 +184,9 @@ const styles = StyleSheet.create({
   mainBody: {
     flex: 1,
     justifyContent: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: '#efe9f7',
   },
   ContainerExplore: {
-    flex: 1,
     padding: 10,
     paddingTop: 5,
     paddingBottom: 0,
@@ -224,11 +213,11 @@ const styles = StyleSheet.create({
   cardAlign: {
     flex: 1,
     backgroundColor: 'white',
-    elevation: 8,
+    elevation: 3,
     justifyContent: 'center',
     alignItems: 'center',
-    height: 195,
     margin: 10,
+    marginBottom: 0,
     borderRadius: 5,
   },
 
@@ -253,30 +242,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 15,
   },
-  imageCard: {
-    borderRadius: 14,
-    width: '99%',
-    height: '71%',
-    alignSelf: 'center',
-  },
-  imageView: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 5,
-  },
-  cardLeftText: {
-    padding: 2,
-    paddingRight: 0,
-    fontSize: 15,
-    fontWeight: 'bold',
-  },
-  colonStyle: {
-    padding: 2,
-    paddingLeft: 2,
-    fontSize: 15,
-    fontWeight: 'bold',
-  },
-  cardRightText: {padding: 2, paddingLeft: 1, fontSize: 14, width: '65%'},
   topSec: {
     backgroundColor: 'white',
     width: '100%',
@@ -300,5 +265,11 @@ const styles = StyleSheet.create({
     width: '90%',
     paddingLeft: 15,
   },
+  contentBottom: {padding: 5, flexDirection: 'column'},
+  contentBottomOne: {color: 'black', padding: 5},
+  contentText: {color: 'black', fontWeight: 'bold', padding: 5},
+  mainContent: {flexDirection: 'row'},
+  colonStyle: {padding: 5, fontWeight: 'bold', paddingLeft: 0},
+  statusStyle1: {color: 'red', padding: 5, fontWeight: 'bold'},
+  statusStyle2: {color: 'green', padding: 5, fontWeight: 'bold'},
 });
-
