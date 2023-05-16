@@ -7,7 +7,6 @@ import {
   ScrollView,
   TouchableOpacity,
   KeyboardAvoidingView,
-  FlatList,
 } from 'react-native';
 import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
 import Api from '../../Api';
@@ -29,32 +28,34 @@ const EditInwardProductBillingDetails = props => {
 
   const isFocused = useIsFocused();
 
-  let valueOfTotalAMount = 0;
+  let valueOfTotalAmount = 0;
 
   const productCategoryDetails = productDetails?.map(item => ({
     label: item.name,
     value: item.name,
     id: item.id,
+    categoryId: item,
   }));
 
   data.map(list => {
-    valueOfTotalAMount = valueOfTotalAMount + list?.totalCost;
+    valueOfTotalAmount = valueOfTotalAmount + parseInt(list?.totalCost);
   });
 
-  let finalAmount = valueOfTotalAMount.toString();
+  let finalAmount = valueOfTotalAmount.toString();
+
+  const noReportContent = [['No Reports To Display...!']];
 
   const headers = ['Product', 'Qty', 'Damage', 'Cost', 'Total', 'Del'];
 
-  const renderItem = ({item}) => (
-    <View style={styles.row}>
+  let billingData = data?.map((item, index) => {
+    return [
       <View
-        style={{padding: 5, paddingLeft: 0, paddingRight: 0, paddingBottom: 0}}>
-        {/* <TextInput
-          style={styles.input1}
-          onChangeText={text => handleProductName(text, item.id)}
-          value={item.name}
-          placeholder="Product"
-        />*/}
+        style={{
+          padding: 5,
+          paddingLeft: 0,
+          paddingRight: 0,
+          paddingBottom: 0,
+        }}>
         <Dropdown
           style={styles.button1}
           dropdownPosition="vertical"
@@ -72,13 +73,18 @@ const EditInwardProductBillingDetails = props => {
           searchPlaceholder="Search..."
           value={item.name}
           onChange={e => {
-            handleProductName(e.label, item.id);
+            handleProductName(e.label, item.id, e?.categoryId?.id);
           }}
         />
-      </View>
+      </View>,
 
       <View
-        style={{padding: 5, paddingLeft: 0, paddingRight: 0, paddingBottom: 0}}>
+        style={{
+          padding: 5,
+          paddingLeft: 0,
+          paddingRight: 0,
+          paddingBottom: 0,
+        }}>
         <TextInput
           style={styles.input}
           onChangeText={text => handleTotalQty(text, item.id)}
@@ -86,9 +92,14 @@ const EditInwardProductBillingDetails = props => {
           placeholder="Qty"
           keyboardType="numeric"
         />
-      </View>
+      </View>,
       <View
-        style={{padding: 5, paddingLeft: 0, paddingRight: 0, paddingBottom: 0}}>
+        style={{
+          padding: 5,
+          paddingLeft: 0,
+          paddingRight: 0,
+          paddingBottom: 0,
+        }}>
         <TextInput
           style={styles.input}
           onChangeText={text => handleDamageQty(text, item.id)}
@@ -96,9 +107,14 @@ const EditInwardProductBillingDetails = props => {
           placeholder="Damage"
           keyboardType="numeric"
         />
-      </View>
+      </View>,
       <View
-        style={{padding: 5, paddingLeft: 0, paddingRight: 0, paddingBottom: 0}}>
+        style={{
+          padding: 5,
+          paddingLeft: 0,
+          paddingRight: 0,
+          paddingBottom: 0,
+        }}>
         <TextInput
           style={styles.input}
           onChangeText={text => handleProductCost(text, item.id)}
@@ -106,9 +122,14 @@ const EditInwardProductBillingDetails = props => {
           placeholder="Cost"
           keyboardType="numeric"
         />
-      </View>
+      </View>,
       <View
-        style={{padding: 5, paddingLeft: 0, paddingRight: 0, paddingBottom: 0}}>
+        style={{
+          padding: 5,
+          paddingLeft: 0,
+          paddingRight: 0,
+          paddingBottom: 0,
+        }}>
         <TextInput
           editable={false}
           style={styles.input}
@@ -119,13 +140,12 @@ const EditInwardProductBillingDetails = props => {
           }
           placeholder="Total"
         />
-      </View>
+      </View>,
       <View
         style={{
           height: 40,
           alignItems: 'center',
           justifyContent: 'center',
-          width: 29,
           borderWidth: 1,
           paddingBottom: 0,
           borderRadius: 5,
@@ -140,13 +160,15 @@ const EditInwardProductBillingDetails = props => {
           }}>
           <Trash name="trash" color={'#D22B2B'} size={20} />
         </TouchableOpacity>
-      </View>
-    </View>
-  );
+      </View>,
+    ];
+  });
 
-  const handleProductName = (text, id) => {
+  const handleProductName = (text, id, categoryId) => {
     setData(prevData =>
-      prevData.map(item => (item.id === id ? {...item, name: text} : item)),
+      prevData.map(item =>
+        item.id === id ? {...item, name: text, categoryId: categoryId} : item,
+      ),
     );
   };
 
@@ -271,17 +293,13 @@ const EditInwardProductBillingDetails = props => {
               <Text style={styles.createButtonText}>Add</Text>
             </TouchableOpacity>
           </View>
-          <View style={{justifyContent: 'center', width: '95%', flex: 1}}>
-            <Table
-              borderStyle={{
-                borderWidth: 1,
-                borderColor: 'black',
-              }}>
+          <View style={{width: '95%', flex: 1}}>
+            <Table>
               <Row
                 data={headers}
                 style={{backgroundColor: '#0D59A9'}}
                 height={40}
-                flexArr={[1.5, 1, 1, 1, 1, 0.5]}
+                flexArr={[1.8, 0.8, 0.8, 0.9, 0.8, 0.5]}
                 textStyle={{
                   textAlign: 'center',
                   fontSize: 11,
@@ -289,15 +307,30 @@ const EditInwardProductBillingDetails = props => {
                   fontWeight: 'bold',
                 }}
               />
+              <ScrollView showsVerticalScrollIndicator={false}>
+                <TableWrapper
+                  style={{
+                    flexDirection: 'row',
+                  }}>
+                  <Rows
+                    data={
+                      billingData?.length > 0 ? billingData : noReportContent
+                    }
+                    flexArr={
+                      billingData?.length > 0
+                        ? [1.8, 0.8, 0.9, 0.8, 0.8, 0.5]
+                        : [1]
+                    }
+                    textStyle={{
+                      textAlign: 'center',
+                      fontSize: 11,
+                      height: 40,
+                      textAlignVertical: 'center',
+                    }}
+                  />
+                </TableWrapper>
+              </ScrollView>
             </Table>
-            <ScrollView showsVerticalScrollIndicator={false}>
-              <FlatList
-                style={{height: '30%'}}
-                data={data}
-                renderItem={renderItem}
-                keyExtractor={item => item.id.toString()}
-              />
-            </ScrollView>
           </View>
         </View>
         <View
@@ -361,12 +394,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
     marginTop: 10,
   },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-    width: '100%',
-  },
+
   editSectionStyle: {
     flexDirection: 'row',
     width: '100%',
@@ -389,7 +417,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#ccc',
     height: 40,
-    width: 57,
     borderRadius: 5,
     color: 'black',
     fontSize: 12,
@@ -453,10 +480,8 @@ const styles = StyleSheet.create({
   },
   button1: {
     height: 40,
-    width: 85,
-    backgroundColor: 'white',
     borderRadius: 5,
-    paddingLeft: 10,
+    paddingLeft: 5,
     color: 'black',
     borderWidth: 0.5,
     borderColor: 'gray',
@@ -471,4 +496,12 @@ const styles = StyleSheet.create({
     color: 'black',
   },
   styleText: {fontSize: 12},
+  inputSearchStyle: {
+    height: 45,
+    fontSize: 12,
+  },
+  iconStyle1: {
+    width: 20,
+    height: 20,
+  },
 });

@@ -1,55 +1,75 @@
-import React, {useState, useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
-  View,
-  Text,
-  ScrollView,
   StyleSheet,
-  KeyboardAvoidingView,
+  Text,
+  View,
   TouchableOpacity,
-  FlatList,
   Image,
   TextInput,
   ActivityIndicator,
+  FlatList,
   RefreshControl,
+  Modal,
 } from 'react-native';
+import {Card} from 'react-native-paper';
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export default function ProductOutwardList({navigation}) {
-  const [productData, setProductData] = useState([]);
-  const [outwardProductData, setOutwardProductData] = useState([]);
+function ProductOutwardList({navigation}) {
+  const [employeeData, setEmployeeData] = useState([]);
+  const [empData, setEmpData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [loadMore, setLoadMore] = useState(false);
+  const [limit, setLimit] = useState(10);
   const [userRole, setUserRole] = useState('');
   const [dataAccess, setDataAccess] = useState('');
 
   const isFocused = useIsFocused();
 
-  const getOutwardProductList = () => {
-    Api.get('/api/v1/inward/product/list').then(res => {
-      setProductData(res.data.data);
-      setOutwardProductData(res.data.data);
+  const getInwardProductData = () => {
+    Api.get('/api/v1/outward/product/list').then(res => {
+      const employeeData = res?.data?.data;
+      setEmployeeData(employeeData);
       setIsLoading(false);
-      setRefreshing(false);
+      setEmpData(employeeData);
     });
   };
-
   const searchFilterFunction = text => {
-    const newData = outwardProductData.filter(item => {
-      const itemData = `${item.productId?.productName.toUpperCase()}`;
+    const newData = empData.filter(item => {
+      const itemData = `${item?.productCategory?.name.toUpperCase()}`;
       const textData = text.toUpperCase();
 
       return itemData.indexOf(textData) > -1;
     });
-    setProductData(newData);
+    setEmployeeData(newData);
   };
 
-  let productListData = productData?.map(list => {
-    return {key: list?.productId.productName, value: list};
-  });
+  //load more
+  const renderLoader = () => {
+    return (
+      <View style={{alignItems: 'center', marginVertical: 15}}>
+        {employeeData?.length < 10
+          ? null
+          : loadMore === true && (
+              <ActivityIndicator size={38} color={'#0D59A9'} />
+            )}
+      </View>
+    );
+  };
+
+  const getLoader = () => {
+    if (!searchValue) {
+      setLimit(limit + 10);
+      setLoadMore(true);
+      setTimeout(() => {
+        setLoadMore(false);
+      }, 2000);
+    }
+  };
 
   useEffect(() => {
     async function fetchData() {
@@ -69,169 +89,241 @@ export default function ProductOutwardList({navigation}) {
       }
     }
     fetchData();
+
     if (isFocused) {
-      getOutwardProductList();
+      getInwardProductData();
     }
     return () => {
       setIsLoading(true);
     };
   }, [isFocused]);
   return (
-    <View style={styles.mainBody}>
-      {userRole === 'super_admin' ||
-      dataAccess[0]?.outwardView  ||
-      dataAccess[0]?.outwardEdit ? (
-        <View style={{flex: 1, justifyContent: 'center'}}>
-          {isLoading ? (
-            <ActivityIndicator size={38} color={'#0D59A9'} />
-          ) : (
-            <View style={{flex: 1}}>
-              <View style={styles.topMain}>
-                <View style={styles.topSec}>
-                  <IconUser name="search" size={18} color={'#0D59A9'} />
-                  <TextInput
-                    placeholder="Search Product..."
-                    onChangeText={values => {
-                      searchFilterFunction(values);
-                      setSearchValue(values);
-                    }}
-                    value={searchValue}
-                    style={styles.textStyle}
-                  />
-                </View>
+    <View style={styles.mainView}>
+      {isLoading ? (
+        <ActivityIndicator size={38} color={'#0D59A9'} />
+      ) : (
+        <View style={styles.bottomStyle}>
+          <View style={styles.topMain}>
+            {userRole === 'super_admin' || dataAccess[0]?.empCreate ? (
+              <View style={styles.editSectionStyle}>
+                <TouchableOpacity
+                  onPress={() => navigation.navigate('create_outward_product')}
+                  style={styles.editButton}>
+                  <Text style={styles.createButtonText}>Create</Text>
+                </TouchableOpacity>
               </View>
-              <ScrollView
-                keyboardShouldPersistTaps="handled"
-                contentContainerStyle={styles.scrollStyle}
-                refreshControl={
-                  <RefreshControl
-                    refreshing={refreshing}
-                    onRefresh={() => {
-                      setRefreshing(true);
-                      getOutwardProductList();
-                    }}
-                    colors={['#0D59A9']}
-                    progressBackgroundColor="#fff"
-                  />
-                }>
-                <View style={styles.ContainerExplore}>
-                  <KeyboardAvoidingView enabled>
-                    {productListData?.length > 0 ? (
-                      <FlatList
-                        data={productListData}
-                        renderItem={({item}) => (
-                          <View style={styles.cardAlign}>
-                            <TouchableOpacity
-                              onPress={() => {
-                                if (
-                                  userRole === 'super_admin' ||
-                                  dataAccess[0].outwardEdit
-                                ) {
-                                  navigation.navigate(
-                                    'create_outward_product',
-                                    {
-                                      product: item.value,
-                                    },
-                                  );
-                                }
-                              }}
-                              style={{
-                                width: '100%',
-                                height: '100%',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                alignContent: 'center',
-                                borderRadius: 5,
-                              }}>
-                              <Image
-                                source={{uri: item.value.productId.imageUrl}}
-                                style={styles.imageView}
-                              />
+            ) : null}
 
-                              <View
-                                style={{
-                                  position: 'absolute',
-                                  justifyContent: 'center',
-                                  alignItems: 'center',
-                                }}>
-                                <Text style={styles.CardText}>
-                                  {' '}
-                                  {item.key}{' '}
-                                </Text>
-                              </View>
-                            </TouchableOpacity>
-                          </View>
-                        )}
-                      />
-                    ) : (
-                      <View style={styles.noContentView}>
-                        <Text style={styles.noCOntentText}>
-                          Outward Products Yet To Be Created...!
-                        </Text>
+            {userRole === 'super_admin' || dataAccess[0]?.empView ? (
+              <View style={styles.topSec}>
+                <IconUser name="search" size={18} color={'#0D59A9'} />
+                <TextInput
+                  placeholder="Search Employee..."
+                  onChangeText={values => {
+                    searchFilterFunction(values);
+                    setSearchValue(values);
+                  }}
+                  value={searchValue}
+                  style={styles.textStyle}
+                />
+              </View>
+            ) : null}
+          </View>
+          {userRole === 'super_admin' || dataAccess[0]?.empView ? (
+            <View style={styles.containerView}>
+              {employeeData?.length > 0 ? (
+                <FlatList
+                  data={employeeData.slice(0, limit)}
+                  keyExtractor={(item, index) => {
+                    index.toString();
+                  }}
+                  refreshControl={
+                    <RefreshControl
+                      refreshing={refreshing}
+                      onRefresh={() => {
+                        setRefreshing(true);
+                        getInwardProductData();
+                      }}
+                    />
+                  }
+                  renderItem={item => {
+                    return (
+                      <View style={styles.cardContent}>
+                        <Card style={styles.technicianCard} elevation={3}>
+                          <TouchableOpacity
+                            style={styles.technicianCardTouchable}
+                            onPress={() => {
+                              navigation.navigate('outward_product_report', {
+                                state: item?.item,
+                              });
+                            }}>
+                            <View style={styles.cardRight}>
+                              <Text
+                                style={styles.productStyle}
+                                numberOfLines={1}>
+                                Product
+                              </Text>
+                              <Text style={styles.colonStyle} numberOfLines={1}>
+                                :
+                              </Text>
+                              <Text
+                                style={styles.productNameStyle}
+                                numberOfLines={1}>
+                                {item?.item?.productCategory?.name}
+                              </Text>
+                            </View>
+                            <View style={styles.cardRight}>
+                              <Text
+                                style={styles.productStyle}
+                                numberOfLines={1}>
+                                Total Quantity
+                              </Text>
+                              <Text style={styles.colonStyle} numberOfLines={1}>
+                                :
+                              </Text>
+                              <Text
+                                style={styles.productNameStyle}
+                                numberOfLines={1}>
+                                {item?.item?.totalQty}
+                              </Text>
+                            </View>
+                            <View style={styles.cardRight}>
+                              <Text
+                                style={styles.productStyle}
+                                numberOfLines={1}>
+                                Available Quantity
+                              </Text>
+                              <Text style={styles.colonStyle} numberOfLines={1}>
+                                :
+                              </Text>
+                              <Text
+                                style={styles.productNameStyle}
+                                numberOfLines={1}>
+                                {item?.item?.availableQty}
+                              </Text>
+                            </View>
+                          </TouchableOpacity>
+                        </Card>
                       </View>
-                    )}
-                  </KeyboardAvoidingView>
+                    );
+                  }}
+                  ListFooterComponent={renderLoader}
+                  onEndReached={getLoader}
+                  onEndReachedThreshold={1}
+                />
+              ) : (
+                <View style={styles.noContentView}>
+                  <Text style={styles.noCOntentText}>
+                    Employees Yet To Be Created...!
+                  </Text>
                 </View>
-              </ScrollView>
+              )}
             </View>
-          )}
+          ) : null}
         </View>
-      ) : null}
+      )}
     </View>
   );
 }
 
+export default ProductOutwardList;
+
 const styles = StyleSheet.create({
-  mainBody: {
+  mainView: {
     flex: 1,
     justifyContent: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: '#efe9f7',
   },
-  ContainerExplore: {
-    flex: 1,
-    padding: 10,
-    paddingBottom: 0,
+  bottomStyle: {flex: 1},
+  editSectionStyle: {
+    width: '100%',
+    borderRadius: 5,
   },
-  scrollStyle: {
-    justifyContent: 'center',
-    alignContent: 'center',
-  },
-  CardText: {
-    color: 'black',
-    padding: 5,
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  cardAlign: {
-    flex: 1,
+  containerView: {height: '88%', flex: 1, paddingTop: 15},
+  editButton: {
+    backgroundColor: '#0D59A9',
+    width: 150,
+    height: 40,
+    borderRadius: 5,
+    display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    height: 190,
-    margin: 10,
-    borderRadius: 5,
+    alignSelf: 'flex-end',
+  },
+  createButtonText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 15,
+  },
+  technicianCard: {
+    width: '90%',
+    borderRadius: 10,
+    marginLeft: 0,
+    marginRight: 0,
+    marginTop: 5,
+  },
+  cardContent: {
+    width: '100%',
+    alignItems: 'center',
+  },
+  productStyle: {
+    width: '41%',
+  },
+  colonStyle: {width: '9%', fontWeight: 'bold'},
+  productNameStyle: {
+    fontWeight: 'bold',
+    width: '50%',
+  },
+  technicianCardTouchable: {flex: 1, borderRadius: 10},
+  cardRight: {
+    flexDirection: 'row',
+    padding: 20,
+    paddingRight: 10,
+    paddingBottom: 5,
+    paddingTop: 5,
+    width: '100%',
+    overflow: 'hidden',
+    alignItems: 'center',
+  },
+  empName: {
+    flexDirection: 'row',
+    width: '100%',
+    alignSelf: 'flex-start',
+    alignItems: 'flex-start',
+    justifyContent: 'flex-start',
+    paddingLeft: 30,
+  },
+  empText: {
+    fontWeight: 'bold',
+    fontSize: 15,
+    color: 'black',
+  },
+  empNameText: {
+    fontSize: 15,
+    paddingLeft: 9,
+  },
+  textStyle: {
+    width: '90%',
+    paddingLeft: 15,
   },
   topMain: {
     padding: 20,
-    paddingBottom: 0,
+    paddingTop: 15,
+    height: 120,
     alignItems: 'center',
     alignSelf: 'center',
     width: '100%',
   },
-  imageView: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 5,
-    opacity: 0.4,
-  },
   topSec: {
     backgroundColor: 'white',
     width: '100%',
+    height: 45,
     borderRadius: 5,
     elevation: 8,
     flexDirection: 'row',
     alignItems: 'center',
     paddingLeft: 15,
-    height: 45,
+    margin: 15,
   },
   noCOntentText: {fontSize: 16},
   noContentView: {
@@ -241,8 +333,29 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     justifyContent: 'center',
   },
-  textStyle: {
-    width: '90%',
-    paddingLeft: 15,
+  modalViewAudio: {
+    width: 300,
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
   },
 });

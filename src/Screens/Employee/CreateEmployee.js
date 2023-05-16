@@ -228,7 +228,6 @@ export default function CreateEmployee(props) {
 
   const submit = async (values, {resetForm}) => {
     setOpenCreateModal(true);
-    console.log('values', values);
     if (values.phoneNumber === values.alterNativeNumber) {
       setOpenCreateModal(false);
       setAlertModalOpen(true);
@@ -259,7 +258,6 @@ export default function CreateEmployee(props) {
       }).then(res => {
         setOpenCreateModal(false);
         const data = res?.data;
-        console.log('res', res);
         if (res?.data?.status == 'Created') {
           resetForm({values: ''});
           alert(

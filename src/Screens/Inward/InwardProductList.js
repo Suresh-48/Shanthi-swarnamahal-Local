@@ -152,7 +152,7 @@ export default function InwardProductList({navigation}) {
                               borderRadius: 5,
                             }}>
                             <Image
-                              source={{uri: item.value.imageUrl}}
+                              source={{uri: item?.value?.imageUrl}}
                               style={styles.imageView}
                             />
 

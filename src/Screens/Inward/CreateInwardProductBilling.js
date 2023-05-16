@@ -7,7 +7,6 @@ import {
   ScrollView,
   TouchableOpacity,
   KeyboardAvoidingView,
-  FlatList,
 } from 'react-native';
 import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
 import Api from '../../Api';
@@ -25,10 +24,13 @@ const CreateInwardProductBilling = props => {
 
   const isFocused = useIsFocused();
 
+  const noReportContent = [['No Reports To Display...!']];
+
   const productCategoryDetails = productDetails?.map(item => ({
     label: item.name,
     value: item.name,
     id: item.id,
+    categoryId: item,
   }));
 
   const dealerDetails = dealerData?.map(item => ({
@@ -47,16 +49,10 @@ const CreateInwardProductBilling = props => {
 
   const headers = ['Product', 'Qty', 'Damage', 'Cost', 'Total', 'Del'];
 
-  const renderItem = ({item}) => (
-    <View style={styles.row}>
+  let billingData = data?.map((item, index) => {
+    return [
       <View
         style={{padding: 5, paddingLeft: 0, paddingRight: 0, paddingBottom: 0}}>
-        {/* <TextInput
-          style={styles.input1}
-          onChangeText={text => handleProductName(text, item.id)}
-          value={item.name}
-          placeholder="Product"
-        /> */}
         <Dropdown
           style={styles.button1}
           dropdownPosition="vertical"
@@ -74,10 +70,10 @@ const CreateInwardProductBilling = props => {
           searchPlaceholder="Search..."
           value={item.name}
           onChange={e => {
-            handleProductName(e.label, item.id);
+            handleProductName(e.label, item.id, e?.categoryId?.id);
           }}
         />
-      </View>
+      </View>,
 
       <View
         style={{padding: 5, paddingLeft: 0, paddingRight: 0, paddingBottom: 0}}>
@@ -88,7 +84,7 @@ const CreateInwardProductBilling = props => {
           placeholder="Qty"
           keyboardType="numeric"
         />
-      </View>
+      </View>,
       <View
         style={{padding: 5, paddingLeft: 0, paddingRight: 0, paddingBottom: 0}}>
         <TextInput
@@ -98,7 +94,7 @@ const CreateInwardProductBilling = props => {
           placeholder="Damage"
           keyboardType="numeric"
         />
-      </View>
+      </View>,
       <View
         style={{padding: 5, paddingLeft: 0, paddingRight: 0, paddingBottom: 0}}>
         <TextInput
@@ -108,7 +104,7 @@ const CreateInwardProductBilling = props => {
           placeholder="Cost"
           keyboardType="numeric"
         />
-      </View>
+      </View>,
       <View
         style={{padding: 5, paddingLeft: 0, paddingRight: 0, paddingBottom: 0}}>
         <TextInput
@@ -121,19 +117,8 @@ const CreateInwardProductBilling = props => {
           }
           placeholder="Total"
         />
-      </View>
-      <View
-        style={{
-          height: 40,
-          alignItems: 'center',
-          justifyContent: 'center',
-          width: 29,
-          borderWidth: 1,
-          paddingBottom: 0,
-          borderRadius: 5,
-          borderColor: '#dddddd',
-          marginTop: 5,
-        }}>
+      </View>,
+      <View style={styles.deleteRow}>
         <TouchableOpacity
           onPress={() => handleRemoveRow(item.id)}
           style={{
@@ -142,13 +127,15 @@ const CreateInwardProductBilling = props => {
           }}>
           <Trash name="trash" color={'#D22B2B'} size={20} />
         </TouchableOpacity>
-      </View>
-    </View>
-  );
+      </View>,
+    ];
+  });
 
-  const handleProductName = (text, id) => {
+  const handleProductName = (text, id, categoryId) => {
     setData(prevData =>
-      prevData.map(item => (item.id === id ? {...item, name: text} : item)),
+      prevData.map(item =>
+        item.id === id ? {...item, name: text, categoryId: categoryId} : item,
+      ),
     );
   };
 
@@ -286,17 +273,13 @@ const CreateInwardProductBilling = props => {
               <Text style={styles.createButtonText}>Add</Text>
             </TouchableOpacity>
           </View>
-          <View style={{justifyContent: 'center', width: '95%', flex: 1}}>
-            <Table
-              borderStyle={{
-                borderWidth: 1,
-                borderColor: 'black',
-              }}>
+          <View style={{width: '95%', flex: 1}}>
+            <Table>
               <Row
                 data={headers}
                 style={{backgroundColor: '#0D59A9'}}
                 height={40}
-                flexArr={[1.5, 1, 1, 1, 1, 0.5]}
+                flexArr={[1.8, 0.8, 0.8, 0.9, 0.8, 0.5]}
                 textStyle={{
                   textAlign: 'center',
                   fontSize: 11,
@@ -304,15 +287,30 @@ const CreateInwardProductBilling = props => {
                   fontWeight: 'bold',
                 }}
               />
+              <ScrollView showsVerticalScrollIndicator={false}>
+                <TableWrapper
+                  style={{
+                    flexDirection: 'row',
+                  }}>
+                  <Rows
+                    data={
+                      billingData?.length > 0 ? billingData : noReportContent
+                    }
+                    flexArr={
+                      billingData?.length > 0
+                        ? [1.8, 0.8, 0.9, 0.8, 0.8, 0.5]
+                        : [1]
+                    }
+                    textStyle={{
+                      textAlign: 'center',
+                      fontSize: 11,
+                      height: 40,
+                      textAlignVertical: 'center',
+                    }}
+                  />
+                </TableWrapper>
+              </ScrollView>
             </Table>
-            <ScrollView showsVerticalScrollIndicator={false}>
-              <FlatList
-                style={{height: '30%'}}
-                data={data}
-                renderItem={renderItem}
-                keyExtractor={item => item.id.toString()}
-              />
-            </ScrollView>
           </View>
         </View>
         <View
@@ -357,12 +355,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginLeft: 5,
   },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-    width: '100%',
-  },
   editSectionStyle: {
     flexDirection: 'row',
     width: '100%',
@@ -385,7 +377,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#ccc',
     height: 40,
-    width: 57,
     borderRadius: 5,
     color: 'black',
     fontSize: 12,
@@ -394,7 +385,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#ccc',
     height: 40,
-    width: 85,
+    // width: 85,
     borderRadius: 5,
     color: 'black',
     fontSize: 12,
@@ -454,10 +445,8 @@ const styles = StyleSheet.create({
   },
   button1: {
     height: 40,
-    width: 85,
-    backgroundColor: 'white',
     borderRadius: 5,
-    paddingLeft: 10,
+    paddingLeft: 5,
     color: 'black',
     borderWidth: 0.5,
     borderColor: 'gray',
@@ -491,5 +480,15 @@ const styles = StyleSheet.create({
   inputSearchStyle: {
     height: 45,
     fontSize: 12,
+  },
+  deleteRow: {
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    paddingBottom: 0,
+    borderRadius: 5,
+    borderColor: '#dddddd',
+    marginTop: 5,
   },
 });

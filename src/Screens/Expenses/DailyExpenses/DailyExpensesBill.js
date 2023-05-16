@@ -68,10 +68,10 @@ function DailyExpensesBill() {
       .typeError('Header Name is required')
       .required('Header Name is required'),
     name: yup.string().required('Name is required'),
-    id: yup.string().required('Id is required'),
-    headerDate: yup.string().required('Date is required'),
+    // id: yup.string().required('Id is required'),
+    // headerDate: yup.string().required('Date is required'),
     amount: yup.string().required('Amount is required'),
-    headerDueDate: yup.string().required('Due Date is required'),
+    // headerDueDate: yup.string().required('Due Date is required'),
     // remarks: yup.string().required('Remarks is required'),
   });
 
@@ -84,22 +84,21 @@ function DailyExpensesBill() {
   };
 
   const postBilldata = (values, {resetForm}) => {
-    console.log('values', values);
-    // Api.post('/api/v1/daily/expenses/bill', {
-    //   headerId: values.headerName,
-    //   name: values.name,
-    //   billId: values.id,
-    //   date: moment(values.headerDate).format('DD MMM YYYY'),
-    //   amount: values.amount,
-    //   dueDate: moment(values.headerDueDate).format('DD MMM YYYY'),
-    //   remarks: values.remarks,
-    //   filterDate: filterDate,
-    // }).then(res => {
-    //   alert('Created Successfully');
-    //   resetForm({values: ''});
-    //   setHeaderDate('');
-    //   setDueHeaderDate('');
-    // });
+    Api.post('/api/v1/daily/expenses/bill', {
+      headerId: values.headerName,
+      name: values.name,
+      // billId: values.id,
+      date: moment(values.headerDate).format('DD MMM YYYY'),
+      amount: values.amount,
+      // dueDate: moment(values.headerDueDate).format('DD MMM YYYY'),
+      remarks: values.remarks,
+      // filterDate: filterDate,
+    }).then(res => {
+      alert('Created Successfully');
+      resetForm({values: ''});
+      // setHeaderDate('');
+      setDueHeaderDate('');
+    });
   };
 
   useEffect(() => {
@@ -145,10 +144,10 @@ function DailyExpensesBill() {
                   initialValues={{
                     headerName: '',
                     name: '',
-                    id: '',
+                    // id: '',
                     headerDate: '',
                     amount: '',
-                    headerDueDate: '',
+                    // headerDueDate: '',
                     remarks: '',
                   }}
                   validationSchema={validation}
@@ -170,6 +169,48 @@ function DailyExpensesBill() {
                         keyboardShouldPersistTaps="handled"
                         showsVerticalScrollIndicator={false}>
                         <KeyboardAvoidingView enabled>
+                          <Text style={styles.label}>Date</Text>
+                          <View style={styles.SectionStyle}>
+                            <TouchableOpacity
+                              style={styles.dateInputStyle}
+                              onPress={showDatePicker}>
+                              <Icon name="calendar" size={22} color="#0D59A9" />
+                              <Text
+                                style={
+                                  !headerDate
+                                    ? {
+                                        paddingLeft: 10,
+                                        color: 'gray',
+                                        fontSize: 15,
+                                      }
+                                    : {
+                                        paddingLeft: 10,
+                                        color: 'black',
+                                        fontSize: 15,
+                                      }
+                                }>
+                                {` ${
+                                  headerDate
+                                    ? moment(headerDate).format('DD MMM YYYY')
+                                    : 'Select Date'
+                                }`}
+                              </Text>
+                              <DateTimePickerModal
+                                isVisible={isDatePickerVisible}
+                                mode="date"
+                                onConfirm={handleDateConfirm}
+                                onCancel={hideDatePicker}
+                                value={(values.headerDate = headerDate)}
+                              />
+                            </TouchableOpacity>
+                          </View>
+                          <HelperText
+                            type="error"
+                            visible={!headerDate ? errors.headerDate : null}
+                            style={styles.errorText}>
+                            {touched.headerDate && errors.headerDate}
+                          </HelperText>
+
                           <Text style={styles.label}>Header Name</Text>
                           <View style={styles.pickerSelectView}>
                             <RNPickerSelect
@@ -216,7 +257,53 @@ function DailyExpensesBill() {
                             {touched.name && errors.name}
                           </HelperText>
 
-                          <Text style={styles.label}>Id</Text>
+                          <Text style={styles.label}>Amount</Text>
+                          <View style={styles.SectionStyle}>
+                            <TextInput
+                              style={styles.inputStyle}
+                              placeholder="Enter Amount"
+                              name="amount"
+                              onChangeText={handleChange('amount')}
+                              onBlur={handleBlur('amount')}
+                              value={values.amount}
+                              keyboardType="numeric"
+                            />
+                          </View>
+                          <HelperText
+                            type="error"
+                            visible={errors.amount}
+                            style={styles.errorText}>
+                            {touched.amount && errors.amount}
+                          </HelperText>
+
+                          <Text style={styles.label}>Remarks</Text>
+                          <View style={styles.SectionStyle}>
+                            <Input
+                              name="remarks"
+                              onChangeText={handleChange('remarks')}
+                              onBlur={handleBlur('remarks')}
+                              value={values.remarks}
+                              mode="outlined"
+                              multiline
+                              numberOfLines={5}
+                              underlineColor="transparent"
+                              style={styles.addressTextInput}
+                              placeholder="Remarks"
+                              placeholderTextColor="gray"
+                              theme={{
+                                roundness: 5,
+                                colors: 'black',
+                              }}
+                            />
+                          </View>
+                          <HelperText
+                            type="error"
+                            visible={errors.remarks}
+                            style={styles.errorText}>
+                            {touched.remarks && errors.remarks}
+                          </HelperText>
+
+                          {/* <Text style={styles.label}>Id</Text>
                           <View style={styles.SectionStyle}>
                             <TextInput
                               style={styles.inputStyle}
@@ -232,66 +319,6 @@ function DailyExpensesBill() {
                             visible={errors.id}
                             style={styles.errorText}>
                             {touched.id && errors.id}
-                          </HelperText>
-
-                          <Text style={styles.label}>Date</Text>
-                          <View style={styles.SectionStyle}>
-                            <TouchableOpacity
-                              style={styles.dateInputStyle}
-                              onPress={showDatePicker}>
-                              <Icon name="calendar" size={22} color="#0D59A9" />
-                              <Text
-                                style={
-                                  !headerDate
-                                    ? {
-                                        paddingLeft: 10,
-                                        color: 'gray',
-                                        fontSize: 15,
-                                      }
-                                    : {
-                                        paddingLeft: 10,
-                                        color: 'black',
-                                        fontSize: 15,
-                                      }
-                                }>
-                                {` ${
-                                  headerDate
-                                    ? moment(headerDate).format('DD MMM YYYY')
-                                    : 'Select Date'
-                                }`}
-                              </Text>
-                              <DateTimePickerModal
-                                isVisible={isDatePickerVisible}
-                                mode="date"
-                                onConfirm={handleDateConfirm}
-                                onCancel={hideDatePicker}
-                                value={(values.headerDate = headerDate)}
-                              />
-                            </TouchableOpacity>
-                          </View>
-                          <HelperText
-                            type="error"
-                            visible={!headerDate ? errors.headerDate : null}
-                            style={styles.errorText}>
-                            {touched.headerDate && errors.headerDate}
-                          </HelperText>
-
-                          <Text style={styles.label}>Amount</Text>
-                          <View style={styles.SectionStyle}>
-                            <TextInput
-                              style={styles.inputStyle}
-                              placeholder="Enter Amount"
-                              name="amount"
-                              onChangeText={handleChange('amount')}
-                              onBlur={handleBlur('amount')}
-                              value={values.amount}
-                            />
-                          </View>
-                          <HelperText
-                            type="error"
-                            visible={errors.amount}
-                            style={styles.errorText}>
-                            {touched.amount && errors.amount}
                           </HelperText>
 
                           <Text style={styles.label}>Due Date</Text>
@@ -339,33 +366,7 @@ function DailyExpensesBill() {
                             }
                             style={styles.errorText}>
                             {touched.headerDueDate && errors.headerDueDate}
-                          </HelperText>
-                          <Text style={styles.label}>Remarks</Text>
-                          <View style={styles.SectionStyle}>
-                            <Input
-                              name="remarks"
-                              onChangeText={handleChange('remarks')}
-                              onBlur={handleBlur('remarks')}
-                              value={values.remarks}
-                              mode="outlined"
-                              multiline
-                              numberOfLines={5}
-                              underlineColor="transparent"
-                              style={styles.addressTextInput}
-                              placeholder="Remarks"
-                              placeholderTextColor="gray"
-                              theme={{
-                                roundness: 5,
-                                colors: 'black',
-                              }}
-                            />
-                          </View>
-                          <HelperText
-                            type="error"
-                            visible={errors.remarks}
-                            style={styles.errorText}>
-                            {touched.remarks && errors.remarks}
-                          </HelperText>
+                          </HelperText> */}
 
                           <View style={styles.createSectionStyle}>
                             <TouchableOpacity

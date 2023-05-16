@@ -39,7 +39,7 @@ function DailyExpensesList(props) {
 
   const isFocused = useIsFocused();
 
-  const header = ['Header', 'Name', 'Date', 'Amount', 'Edit', 'Delete'];
+  const header = ['Header', 'Amount', 'Actions'];
 
   const noReportContent = [['No Reports To Display...!']];
 
@@ -116,43 +116,62 @@ function DailyExpensesList(props) {
 
   let headerData = data?.map((list, index) => {
     return [
-      list?.headerId?.dailyExpensesHeaderName,
-      list?.name,
-      moment(list?.date).format('DD MMM YYYY'),
-      list?.amount,
-      <View>
-        {userRole === 'super_admin' || dataAccess[0]?.expensesEdit ? (
-          <TouchableOpacity
-            onPress={() => {
-              props.navigation.navigate('daily_expenses_edit', {
-                list,
-              });
-            }}
-            style={{alignItems: 'center', justifyContent: 'center'}}>
-            <Edit name="edit" color={'#0D59A9'} size={14} />
-          </TouchableOpacity>
-        ) : (
-          <View style={{alignItems: 'center', justifyContent: 'center'}}>
-            <Text>-</Text>
-          </View>
-        )}
+      list?.dailyExpensesHeaderName,
+      // list?.name,
+      // moment(list?.date).format('DD MMM YYYY'),
+      list?.totalAmount,
+      <View
+        style={{
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}>
+        <Text
+          onPress={() =>
+            props.navigation.navigate('specific_expenses_screen', {
+              state: list?.id,
+            })
+          }
+          style={{
+            textDecorationLine: 'underline',
+            color: 'blue',
+            fontSize: 13,
+          }}>
+          View
+        </Text>
       </View>,
-      <View>
-        {userRole === 'super_admin' || dataAccess[0]?.expensesDelete ? (
-          <TouchableOpacity
-            onPress={() => {
-              setOpenDeleteModal(true);
-              setGetDetails(list);
-            }}
-            style={{alignItems: 'center', justifyContent: 'center'}}>
-            <Trash name="trash" color={'#D22B2B'} size={15} />
-          </TouchableOpacity>
-        ) : (
-          <View style={{alignItems: 'center', justifyContent: 'center'}}>
-            <Text>-</Text>
-          </View>
-        )}
-      </View>,
+      // <View>
+      //   {userRole === 'super_admin' || dataAccess[0]?.expensesEdit ? (
+      //     <TouchableOpacity
+      //       onPress={() => {
+      //         props.navigation.navigate('daily_expenses_edit', {
+      //           list,
+      //         });
+      //       }}
+      //       style={{alignItems: 'center', justifyContent: 'center'}}>
+      //       <Edit name="edit" color={'#0D59A9'} size={14} />
+      //     </TouchableOpacity>
+      //   ) : (
+      //     <View style={{alignItems: 'center', justifyContent: 'center'}}>
+      //       <Text>-</Text>
+      //     </View>
+      //   )}
+      // </View>,
+      // <View>
+      //   {userRole === 'super_admin' || dataAccess[0]?.expensesDelete ? (
+      //     <TouchableOpacity
+      //       onPress={() => {
+      //         setOpenDeleteModal(true);
+      //         setGetDetails(list);
+      //       }}
+      //       style={{alignItems: 'center', justifyContent: 'center'}}>
+      //       <Trash name="trash" color={'#D22B2B'} size={15} />
+      //     </TouchableOpacity>
+      //   ) : (
+      //     <View style={{alignItems: 'center', justifyContent: 'center'}}>
+      //       <Text>-</Text>
+      //     </View>
+      //   )}
+      // </View>,
     ];
   });
 
@@ -192,7 +211,7 @@ function DailyExpensesList(props) {
             </View>
           ) : (
             <View style={styles.secDiv}>
-              <View style={{padding: 20}}>
+              <View style={{padding: 20, paddingBottom: 0}}>
                 <View style={styles.topSec}>
                   <IconUser name="search" size={18} color={'#0D59A9'} />
                   <TextInput
@@ -327,33 +346,39 @@ function DailyExpensesList(props) {
               </View>
 
               <View style={styles.containerView}>
-                <ScrollView
-                  keyboardShouldPersistTaps="handled"
-                  refreshControl={
-                    <RefreshControl
-                      refreshing={refreshing}
-                      onRefresh={() => {
-                        setRefreshing(true);
-                        getDailyExpenseBilldetails();
-                      }}
-                      colors={['#0D59A9']}
-                      progressBackgroundColor="#fff"
-                    />
-                  }>
-                  <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
-                    <Row
-                      data={header}
-                      style={{backgroundColor: '#0D59A9'}}
-                      height={40}
-                      flexArr={[1, 1.5, 0.7, 1, 0.5, 0.6]}
-                      textStyle={{
-                        textAlign: 'center',
-                        fontSize: 11,
-                        color: '#fff',
-                        fontWeight: 'bold',
-                      }}
-                    />
+                <Table
+                  borderStyle={{
+                    borderWidth: 1,
+                    borderColor: 'black',
+                  }}>
+                  <Row
+                    data={header}
+                    style={{backgroundColor: '#0D59A9'}}
+                    height={40}
+                    flexArr={[1, 1.5, 0.7, 1, 0.5, 0.6]}
+                    textStyle={{
+                      textAlign: 'center',
+                      fontSize: 11,
+                      color: '#fff',
+                      fontWeight: 'bold',
+                    }}
+                  />
+                  <ScrollView
+                    keyboardShouldPersistTaps="handled"
+                    refreshControl={
+                      <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={() => {
+                          setRefreshing(true);
+                          getDailyExpenseBilldetails();
+                        }}
+                        colors={['#0D59A9']}
+                        progressBackgroundColor="#fff"
+                      />
+                    }
+                    showsVerticalScrollIndicator={false}>
                     <TableWrapper
+                      borderStyle={{borderWidth: 1}}
                       style={{
                         flexDirection: 'row',
                       }}>
@@ -369,14 +394,13 @@ function DailyExpensesList(props) {
                         textStyle={{
                           textAlign: 'center',
                           fontSize: 11,
-                          height: 40,
+                          height: 25,
                           textAlignVertical: 'center',
                         }}
-                        style={{height: 30}}
                       />
                     </TableWrapper>
-                  </Table>
-                </ScrollView>
+                  </ScrollView>
+                </Table>
               </View>
             </View>
           )}
@@ -442,7 +466,7 @@ export default DailyExpensesList;
 
 const styles = StyleSheet.create({
   mainDiv: {flex: 1, backgroundColor: '#fff'},
-  secDiv: {paddingBottom: 0, flex: 1},
+  secDiv: {flex: 1},
   topSec: {
     backgroundColor: 'white',
     width: '100%',
@@ -467,7 +491,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   applyText: {color: 'white', fontSize: 15, fontWeight: 'bold'},
-  containerView: {flex: 1, padding: 20, paddingTop: 0},
+  containerView: {
+    padding: 20,
+    paddingTop: 0,
+    height: '60%',
+    paddingBottom: 0,
+  },
   modalViewAudio: {
     width: 300,
     // height: 200,

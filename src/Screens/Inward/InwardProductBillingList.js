@@ -2,9 +2,7 @@ import React, {useState, useEffect} from 'react';
 import {
   View,
   Text,
-  ScrollView,
   StyleSheet,
-  KeyboardAvoidingView,
   TouchableOpacity,
   FlatList,
   Image,
@@ -16,6 +14,7 @@ import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 import moment from 'moment';
+import {Card} from 'react-native-paper';
 
 export default function InwardProductBillingList(props) {
   // const [productDetail, setProducDetail] = useState(props.route.params.product);
@@ -47,7 +46,7 @@ export default function InwardProductBillingList(props) {
 
   const searchFilterFunction = text => {
     const newData = billingData.filter(item => {
-      const itemData = `${item.productId?.productName.toUpperCase()}`;
+      const itemData = `${item?.dealerId?.agencyName.toUpperCase()} ${item?.totalAmount.toUpperCase()}`;
       const textData = text.toUpperCase();
 
       return itemData.indexOf(textData) > -1;
@@ -87,27 +86,28 @@ export default function InwardProductBillingList(props) {
               />
             </View>
           </View>
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={styles.scrollStyle}
-            refreshControl={
-              <RefreshControl
-                refreshing={refreshing}
-                onRefresh={() => {
-                  setRefreshing(true);
-                  getIndividualProductBilling();
+          <View style={styles.ContainerExplore}>
+            {productBilling?.length > 0 ? (
+              <FlatList
+                data={productBilling}
+                keyExtractor={(item, index) => {
+                  index.toString();
                 }}
-                colors={['#0D59A9']}
-                progressBackgroundColor="#fff"
-              />
-            }>
-            <View style={styles.ContainerExplore}>
-              <KeyboardAvoidingView enabled>
-                {productBilling?.length > 0 ? (
-                  <FlatList
-                    data={productBilling}
-                    renderItem={({item}) => (
-                      <View style={styles.cardAlign}>
+                refreshControl={
+                  <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={() => {
+                      setRefreshing(true);
+                      getIndividualProductBilling();
+                    }}
+                    colors={['#0D59A9']}
+                    progressBackgroundColor="#fff"
+                  />
+                }
+                renderItem={({item}) => {
+                  return (
+                    <View style={styles.cardAlign}>
+                      <Card style={styles.technicianCard} elevation={3}>
                         <TouchableOpacity
                           onPress={() =>
                             props.navigation.navigate(
@@ -117,10 +117,7 @@ export default function InwardProductBillingList(props) {
                               },
                             )
                           }
-                          style={{
-                            width: '100%',
-                            borderRadius: 5,
-                          }}>
+                          style={styles.technicianCardTouchable}>
                           <View style={styles.mainContent}>
                             <View style={styles.contentBottom}>
                               <Text style={styles.contentText}>
@@ -161,19 +158,19 @@ export default function InwardProductBillingList(props) {
                             </View>
                           </View>
                         </TouchableOpacity>
-                      </View>
-                    )}
-                  />
-                ) : (
-                  <View style={styles.noContentView}>
-                    <Text style={styles.noCOntentText}>
-                      Billings Yet To Be Created...!
-                    </Text>
-                  </View>
-                )}
-              </KeyboardAvoidingView>
-            </View>
-          </ScrollView>
+                      </Card>
+                    </View>
+                  );
+                }}
+              />
+            ) : (
+              <View style={styles.noContentView}>
+                <Text style={styles.noCOntentText}>
+                  Billings Yet To Be Created...!
+                </Text>
+              </View>
+            )}
+          </View>
         </View>
       )}
     </View>
@@ -186,15 +183,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#efe9f7',
   },
-  ContainerExplore: {
-    padding: 10,
-    paddingTop: 5,
-    paddingBottom: 0,
-  },
-  scrollStyle: {
-    justifyContent: 'center',
-    alignContent: 'center',
-  },
+  ContainerExplore: {height: '88%', flex: 1, paddingTop: 15},
   topMain: {
     padding: 20,
     paddingTop: 15,
@@ -211,22 +200,13 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   cardAlign: {
-    flex: 1,
-    backgroundColor: 'white',
-    elevation: 3,
-    justifyContent: 'center',
+    width: '100%',
     alignItems: 'center',
-    margin: 10,
-    marginBottom: 0,
-    borderRadius: 5,
   },
 
   editSectionStyle: {
     width: '100%',
-    borderRadius: 10,
-    justifyContent: 'center',
-    alignSelf: 'flex-end',
-    alignItems: 'flex-end',
+    borderRadius: 5,
   },
   editButton: {
     backgroundColor: '#0D59A9',
@@ -236,6 +216,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
+    alignSelf: 'flex-end',
   },
   createButtonText: {
     color: 'white',
@@ -272,4 +253,13 @@ const styles = StyleSheet.create({
   colonStyle: {padding: 5, fontWeight: 'bold', paddingLeft: 0},
   statusStyle1: {color: 'red', padding: 5, fontWeight: 'bold'},
   statusStyle2: {color: 'green', padding: 5, fontWeight: 'bold'},
+  technicianCard: {
+    width: '90%',
+    borderRadius: 10,
+    margin: 5,
+    marginLeft: 0,
+    marginRight: 0,
+    marginTop: 2,
+  },
+  technicianCardTouchable: {flex: 1, borderRadius: 10},
 });

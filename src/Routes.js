@@ -84,6 +84,7 @@ import Master from './Screens/Master/Master';
 import MasterCreate from './Screens/Master/MasterCreate';
 import EditMaster from './Screens/Master/EditMaster';
 import CreateInwardProductCategory from './Screens/Inward/CreateInwardProductCategory';
+import SpecificExpensesList from './Screens/Expenses/DailyExpenses/SpecificExpensesList';
 
 const Drawer = createDrawerNavigator();
 
@@ -1390,6 +1391,18 @@ function Routes(props) {
             headerTintColor: '#fff',
           }}
           component={InwardProductCreateTabRoot}
+        />
+        <Stack.Screen
+          name="specific_expenses_screen"
+          options={{
+            title: 'Expenses',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={SpecificExpensesList}
         />
       </Stack.Navigator>
     </NavigationContainer>

@@ -151,35 +151,37 @@ function CreateInwardProductCategory() {
             </TouchableOpacity>
           ) : null}
         </View>
-        <View>
+        <View style={{height: '83%'}}>
           {userRole === 'super_admin' || dataAccess[0]?.expensesView ? (
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              refreshControl={
-                <RefreshControl
-                  refreshing={refreshing}
-                  onRefresh={() => {
-                    setRefreshing(true);
-                    getProductName();
-                  }}
-                  colors={['#0D59A9']}
-                  progressBackgroundColor="#fff"
-                />
-              }>
-              <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
-                <Row
-                  data={header}
-                  style={{backgroundColor: '#0D59A9'}}
-                  height={40}
-                  flexArr={[0.6, 1.4, 0.8, 0.8]}
-                  textStyle={{
-                    textAlign: 'center',
-                    fontSize: 11,
-                    color: '#fff',
-                    fontWeight: 'bold',
-                  }}
-                />
+            <Table
+              borderStyle={{borderWidth: 1, borderColor: 'black'}}>
+              <Row
+                data={header}
+                style={{backgroundColor: '#0D59A9'}}
+                height={40}
+                flexArr={[0.6, 1.4, 0.8, 0.8]}
+                textStyle={{
+                  textAlign: 'center',
+                  fontSize: 11,
+                  color: '#fff',
+                  fontWeight: 'bold',
+                }}
+              />
+              <ScrollView
+                refreshControl={
+                  <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={() => {
+                      setRefreshing(true);
+                      getProductName();
+                    }}
+                    colors={['#0D59A9']}
+                    progressBackgroundColor="#fff"
+                  />
+                }
+                showsVerticalScrollIndicator={false}>
                 <TableWrapper
+                  borderStyle={{borderWidth: 1}}
                   style={{
                     flexDirection: 'row',
                   }}>
@@ -191,14 +193,13 @@ function CreateInwardProductCategory() {
                     textStyle={{
                       textAlign: 'center',
                       fontSize: 11,
-                      height: 40,
+                      height: 25,
                       textAlignVertical: 'center',
                     }}
-                    style={{height: 30}}
                   />
                 </TableWrapper>
-              </Table>
-            </ScrollView>
+              </ScrollView>
+            </Table>
           ) : null}
         </View>
       </View>
@@ -320,7 +321,7 @@ const styles = StyleSheet.create({
   secDiv: {padding: 20, flex: 1, paddingBottom: 0},
   editSectionStyle: {
     width: '100%',
-    marginBottom: 20,
+    height: '10%',
   },
   editButton: {
     backgroundColor: '#0D59A9',

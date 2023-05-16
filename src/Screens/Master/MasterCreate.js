@@ -154,7 +154,6 @@ function MasterCreate({navigation}) {
 
   const submit = async (values, {resetForm}) => {
     setIsLoading(true);
-    console.log('values', values);
     await Api.post('/api/v1/master/', {
       agencyName: values.agnecyName,
       email: values.email,

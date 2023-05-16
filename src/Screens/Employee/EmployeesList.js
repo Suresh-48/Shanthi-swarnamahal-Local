@@ -102,7 +102,6 @@ export default function EmployeeList({navigation}) {
           // Do something with the retrieved dataAccess object
           setDataAccess(dataAccess);
         }
-
         const userRole = await AsyncStorage.getItem('role');
         setUserRole(userRole);
       } catch (error) {
