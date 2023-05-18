@@ -2,9 +2,7 @@ import React, {useState, useEffect} from 'react';
 import {
   View,
   Text,
-  ScrollView,
   StyleSheet,
-  KeyboardAvoidingView,
   TouchableOpacity,
   FlatList,
   Image,
@@ -15,9 +13,11 @@ import {
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
+import moment from 'moment';
+import {Card} from 'react-native-paper';
 
 export default function InwardProductBillingList(props) {
-  const [productDetail, setProducDetail] = useState(props.route.params.product);
+  // const [productDetail, setProducDetail] = useState(props.route.params.product);
   const [productBillingData, setProductBillingData] = useState([]);
   const [billingData, setBillingData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
@@ -36,8 +36,7 @@ export default function InwardProductBillingList(props) {
   }, [isFocused]);
 
   const getIndividualProductBilling = () => {
-    const id = productDetail._id;
-    Api.get(`/api/v1/inward/product/billing/individual/${id}`).then(res => {
+    Api.get(`/api/v1/inward/product/billing/list`).then(res => {
       setProductBillingData(res?.data?.data);
       setBillingData(res?.data?.data);
       setIsLoading(false);
@@ -47,7 +46,7 @@ export default function InwardProductBillingList(props) {
 
   const searchFilterFunction = text => {
     const newData = billingData.filter(item => {
-      const itemData = `${item.productId?.productName.toUpperCase()}`;
+      const itemData = `${item?.dealerId?.agencyName.toUpperCase()} ${item?.totalAmount.toUpperCase()}`;
       const textData = text.toUpperCase();
 
       return itemData.indexOf(textData) > -1;
@@ -68,9 +67,7 @@ export default function InwardProductBillingList(props) {
             <View style={styles.editSectionStyle}>
               <TouchableOpacity
                 onPress={() =>
-                  props.navigation.navigate('create_inward_product_billing', {
-                    productDetail: productDetail,
-                  })
+                  props.navigation.navigate('inward_billing_tab_root')
                 }
                 style={styles.editButton}>
                 <Text style={styles.createButtonText}>Create</Text>
@@ -89,27 +86,28 @@ export default function InwardProductBillingList(props) {
               />
             </View>
           </View>
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={styles.scrollStyle}
-            refreshControl={
-              <RefreshControl
-                refreshing={refreshing}
-                onRefresh={() => {
-                  setRefreshing(true);
-                  getIndividualProductBilling();
+          <View style={styles.ContainerExplore}>
+            {productBilling?.length > 0 ? (
+              <FlatList
+                data={productBilling}
+                keyExtractor={(item, index) => {
+                  index.toString();
                 }}
-                colors={['#0D59A9']}
-                progressBackgroundColor="#fff"
-              />
-            }>
-            <View style={styles.ContainerExplore}>
-              <KeyboardAvoidingView enabled>
-                {productBilling?.length > 0 ? (
-                  <FlatList
-                    data={productBilling}
-                    renderItem={({item}) => (
-                      <View style={styles.cardAlign}>
+                refreshControl={
+                  <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={() => {
+                      setRefreshing(true);
+                      getIndividualProductBilling();
+                    }}
+                    colors={['#0D59A9']}
+                    progressBackgroundColor="#fff"
+                  />
+                }
+                renderItem={({item}) => {
+                  return (
+                    <View style={styles.cardAlign}>
+                      <Card style={styles.technicianCard} elevation={3}>
                         <TouchableOpacity
                           onPress={() =>
                             props.navigation.navigate(
@@ -119,70 +117,60 @@ export default function InwardProductBillingList(props) {
                               },
                             )
                           }
-                          style={{
-                            width: '100%',
-                            height: '100%',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            alignContent: 'center',
-                            borderRadius: 5,
-                          }}>
-                          <View style={styles.imageCard}>
-                            <Image
-                              source={
-                                item?.value.imageUrl
-                                  ? {uri: item.value.imageUrl}
-                                  : require('../../Images/NoImg.png')
-                              }
-                              style={styles.imageView}
-                            />
-                          </View>
-
-                          <View
-                            style={{
-                              width: '100%',
-                              justifyContent: 'space-between',
-                              margin: 1,
-                            }}>
-                            <View
-                              style={{
-                                flexDirection: 'row',
-                                paddingLeft: 0,
-                              }}>
-                              <Text style={styles.cardLeftText}>
-                                Product Name
+                          style={styles.technicianCardTouchable}>
+                          <View style={styles.mainContent}>
+                            <View style={styles.contentBottom}>
+                              <Text style={styles.contentText}>
+                                Dealer Name
                               </Text>
-                              <Text style={styles.colonStyle}>:</Text>
-                              <Text
-                                style={styles.cardRightText}
-                                numberOfLines={1}>
-                                {item.value.productId.productName}
-                              </Text>
+                              <Text style={styles.contentText}>Amount</Text>
+                              <Text style={styles.contentText}>Date</Text>
+                              <Text style={styles.contentText}>Status</Text>
                             </View>
-
-                            <View
-                              style={{flexDirection: 'row', paddingRight: 10}}>
-                              <Text style={styles.cardLeftText}>Quantity</Text>
-                              <Text style={styles.colonStyle}>:</Text>
-                              <Text style={styles.cardRightText}>
-                                {item.value.quantity}
+                            <View style={{padding: 5}}>
+                              <Text style={styles.colonStyle}> :</Text>
+                              <Text style={styles.colonStyle}> :</Text>
+                              <Text style={styles.colonStyle}> :</Text>
+                              <Text style={styles.colonStyle}> :</Text>
+                            </View>
+                            <View style={styles.contentBottom}>
+                              <Text style={styles.contentBottomOne}>
+                                {item?.value?.dealerId?.agencyName}
+                              </Text>
+                              <Text style={styles.contentBottomOne}>
+                                {item?.value?.totalAmount}
+                              </Text>
+                              <Text style={styles.contentBottomOne}>
+                                {moment(item?.value?.createdAt).format(
+                                  'DD MMM YYYY',
+                                )}
+                              </Text>
+                              <Text
+                                style={
+                                  item?.value?.isPaid === false
+                                    ? styles.statusStyle1
+                                    : styles.statusStyle2
+                                }>
+                                {item?.value?.isPaid === false
+                                  ? 'Pending'
+                                  : 'Paid'}
                               </Text>
                             </View>
                           </View>
                         </TouchableOpacity>
-                      </View>
-                    )}
-                  />
-                ) : (
-                  <View style={styles.noContentView}>
-                    <Text style={styles.noCOntentText}>
-                      Billings Yet To Be Created...!
-                    </Text>
-                  </View>
-                )}
-              </KeyboardAvoidingView>
-            </View>
-          </ScrollView>
+                      </Card>
+                    </View>
+                  );
+                }}
+              />
+            ) : (
+              <View style={styles.noContentView}>
+                <Text style={styles.noCOntentText}>
+                  Billings Yet To Be Created...!
+                </Text>
+              </View>
+            )}
+          </View>
         </View>
       )}
     </View>
@@ -193,18 +181,9 @@ const styles = StyleSheet.create({
   mainBody: {
     flex: 1,
     justifyContent: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: '#efe9f7',
   },
-  ContainerExplore: {
-    flex: 1,
-    padding: 10,
-    paddingTop: 5,
-    paddingBottom: 0,
-  },
-  scrollStyle: {
-    justifyContent: 'center',
-    alignContent: 'center',
-  },
+  ContainerExplore: {height: '88%', flex: 1, paddingTop: 15},
   topMain: {
     padding: 20,
     paddingTop: 15,
@@ -221,22 +200,13 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   cardAlign: {
-    flex: 1,
-    backgroundColor: 'white',
-    elevation: 8,
-    justifyContent: 'center',
+    width: '100%',
     alignItems: 'center',
-    height: 195,
-    margin: 10,
-    borderRadius: 5,
   },
 
   editSectionStyle: {
     width: '100%',
-    borderRadius: 10,
-    justifyContent: 'center',
-    alignSelf: 'flex-end',
-    alignItems: 'flex-end',
+    borderRadius: 5,
   },
   editButton: {
     backgroundColor: '#0D59A9',
@@ -246,36 +216,13 @@ const styles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
+    alignSelf: 'flex-end',
   },
   createButtonText: {
     color: 'white',
     fontWeight: 'bold',
     fontSize: 15,
   },
-  imageCard: {
-    borderRadius: 14,
-    width: '99%',
-    height: '71%',
-    alignSelf: 'center',
-  },
-  imageView: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 5,
-  },
-  cardLeftText: {
-    padding: 2,
-    paddingRight: 0,
-    fontSize: 15,
-    fontWeight: 'bold',
-  },
-  colonStyle: {
-    padding: 2,
-    paddingLeft: 2,
-    fontSize: 15,
-    fontWeight: 'bold',
-  },
-  cardRightText: {padding: 2, paddingLeft: 1, fontSize: 14, width: '65%'},
   topSec: {
     backgroundColor: 'white',
     width: '100%',
@@ -299,4 +246,20 @@ const styles = StyleSheet.create({
     width: '90%',
     paddingLeft: 15,
   },
+  contentBottom: {padding: 5, flexDirection: 'column'},
+  contentBottomOne: {color: 'black', padding: 5},
+  contentText: {color: 'black', fontWeight: 'bold', padding: 5},
+  mainContent: {flexDirection: 'row'},
+  colonStyle: {padding: 5, fontWeight: 'bold', paddingLeft: 0},
+  statusStyle1: {color: 'red', padding: 5, fontWeight: 'bold'},
+  statusStyle2: {color: 'green', padding: 5, fontWeight: 'bold'},
+  technicianCard: {
+    width: '90%',
+    borderRadius: 10,
+    margin: 5,
+    marginLeft: 0,
+    marginRight: 0,
+    marginTop: 2,
+  },
+  technicianCardTouchable: {flex: 1, borderRadius: 10},
 });

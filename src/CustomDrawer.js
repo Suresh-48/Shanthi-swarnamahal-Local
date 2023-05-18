@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {
+  BackHandler,
   Image,
   ImageBackground,
   Modal,
@@ -135,8 +136,9 @@ const CustomDrawer = props => {
       password: password,
       fcmToken: '',
     }).then(res => {});
-    props.navigation.navigate('login');
+    // props.navigation.navigate('login');
     await AsyncStorage.clear();
+    BackHandler.exitApp();
   };
 
   useEffect(() => {

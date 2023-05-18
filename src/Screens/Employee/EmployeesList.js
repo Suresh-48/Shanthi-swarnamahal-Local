@@ -102,7 +102,6 @@ export default function EmployeeList({navigation}) {
           // Do something with the retrieved dataAccess object
           setDataAccess(dataAccess);
         }
-
         const userRole = await AsyncStorage.getItem('role');
         setUserRole(userRole);
       } catch (error) {
@@ -171,7 +170,7 @@ export default function EmployeeList({navigation}) {
                   renderItem={item => {
                     return (
                       <View style={styles.cardContent}>
-                        <Card style={styles.technicianCard} elevation={5}>
+                        <Card style={styles.technicianCard} elevation={3}>
                           <TouchableOpacity
                             style={styles.technicianCardTouchable}
                             onPress={() => {
@@ -281,7 +280,7 @@ const styles = StyleSheet.create({
   mainView: {
     flex: 1,
     justifyContent: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: '#efe9f7',
   },
   bottomStyle: {flex: 1},
   editSectionStyle: {

@@ -87,7 +87,7 @@ export default function HomeScreen({navigation}) {
               : item.key === '2'
               ? navigation.navigate('attendance')
               : item.key === '3'
-              ? navigation.navigate('product_inward_list')
+              ? navigation.navigate('inward_tab_root')
               : item.key === '4'
               ? navigation.navigate('product_outward_list')
               : item.key === '5'
@@ -194,7 +194,7 @@ export default function HomeScreen({navigation}) {
 
   return (
     <View style={styles.mainView}>
-      <View style={{marginTop: 10, padding: 10, paddingTop: 0}}>
+      <View style={{marginTop: 0, padding: 10, paddingTop: 0}}>
         <FlatList
           data={formData(dataList, numColumns)}
           renderItem={renderItem}
@@ -256,7 +256,7 @@ export default function HomeScreen({navigation}) {
 const styles = StyleSheet.create({
   mainView: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#efe9f7',
   },
   imageStyleOne: {
     width: 125,
@@ -282,9 +282,10 @@ const styles = StyleSheet.create({
   renderCard: {
     flex: 1,
     margin: 15,
-    marginTop: 0,
+    marginTop: 10,
+    marginBottom: 0,
     height: 150,
-    elevation: 7,
+    elevation: 3,
     borderRadius: 10,
     backgroundColor: '#d7edf9',
   },
