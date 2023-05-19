@@ -33,7 +33,7 @@ export default function EmployeeReport() {
   const [data, setData] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
   const [exceData, setExceData] = useState();
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   // const [empData, setEmpData] = useState([]);
   const [open, setOpen] = useState(false);
   const isFocused = useIsFocused();
@@ -308,7 +308,6 @@ export default function EmployeeReport() {
   }, [fromDate && toDate]);
 
   const updateCashAmount = (values, {resetForm}) => {
-    setIsLoading(true);
     Api.patch(`/api/v1/employee/report/update/${reportId}`, {
       cashAmount: values.cashAmount,
     }).then(res => {
@@ -349,7 +348,6 @@ export default function EmployeeReport() {
   };
 
   const genrateSalaryData = () => {
-    setIsLoading(true);
     Api.post('/api/v1/employee/report/create', {
       fromDate: fromDate,
       toDate: toDate,

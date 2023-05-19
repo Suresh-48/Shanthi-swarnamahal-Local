@@ -51,9 +51,7 @@ export default function EmployeeList({navigation}) {
   const searchFilterFunction = text => {
     const newData = empData.filter(item => {
       const itemData = `${item.name.toUpperCase()}
-       ${item.phone.toUpperCase()}
-        ${item.department.toUpperCase()} 
-        ${item.jobTitle.toUpperCase()}`;
+       ${item.phone.toUpperCase()}`;
       const textData = text.toUpperCase();
 
       return itemData.indexOf(textData) > -1;

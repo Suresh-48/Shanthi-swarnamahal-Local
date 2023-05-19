@@ -17,7 +17,9 @@ import moment from 'moment';
 import {useIsFocused} from '@react-navigation/native';
 
 function SpecificExpensesList(props) {
-  const [expensesId, setExpensesId] = useState(props.route.params?.state);
+  const [expensesDetails, setExpensesDetails] = useState(
+    props.route.params?.state,
+  );
   const [data, setData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -53,13 +55,13 @@ function SpecificExpensesList(props) {
   });
 
   const getExpensesData = () => {
-    Api.get(`/api/v1/daily/expenses/header/product/list/${expensesId}`).then(
-      res => {
-        const data = res?.data?.productData;
-        setData(data);
-        setIsLoading(false);
-      },
-    );
+    Api.get(
+      `/api/v1/daily/expenses/header/product/list/${expensesDetails?.id}`,
+    ).then(res => {
+      const data = res?.data?.productData;
+      setData(data);
+      setIsLoading(false);
+    });
   };
 
   const deleteParticularExpenses = id => {
@@ -90,7 +92,7 @@ function SpecificExpensesList(props) {
             }}>
             <Text>Header Name :</Text>
             <Text style={{paddingLeft: 10, fontWeight: 'bold'}}>
-              {data[0]?.headerId?.dailyExpensesHeaderName}
+              {expensesDetails?.dailyExpensesHeaderName}
             </Text>
           </View>
           <View style={{height: '93%'}}>

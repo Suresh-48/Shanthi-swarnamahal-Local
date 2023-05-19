@@ -36,6 +36,7 @@ function ProductOutwardList({navigation}) {
       setEmployeeData(employeeData);
       setIsLoading(false);
       setEmpData(employeeData);
+      setRefreshing(false);
     });
   };
   const searchFilterFunction = text => {
@@ -118,7 +119,7 @@ function ProductOutwardList({navigation}) {
               <View style={styles.topSec}>
                 <IconUser name="search" size={18} color={'#0D59A9'} />
                 <TextInput
-                  placeholder="Search Employee..."
+                  placeholder="Search Product..."
                   onChangeText={values => {
                     searchFilterFunction(values);
                     setSearchValue(values);

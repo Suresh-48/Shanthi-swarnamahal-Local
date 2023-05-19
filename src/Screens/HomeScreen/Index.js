@@ -93,7 +93,7 @@ export default function HomeScreen({navigation}) {
               : item.key === '5'
               ? navigation.navigate('master')
               : item.key === '6'
-              ? navigation.navigate('daily_expenses_tabRoot')
+              ? navigation.navigate('expenses')
               : item.key === '7'
               ? navigation.navigate('users_list')
               : null

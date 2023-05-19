@@ -136,9 +136,8 @@ const CustomDrawer = props => {
       password: password,
       fcmToken: '',
     }).then(res => {});
-    // props.navigation.navigate('login');
     await AsyncStorage.clear();
-    BackHandler.exitApp();
+    props.navigation.navigate('login');
   };
 
   useEffect(() => {

@@ -32,6 +32,7 @@ export default function EmployeeGeneral(props) {
   const [employeeDetails, setEmployeeDetails] = useState(
     props?.route?.params?.employeeDetails,
   );
+
   const [employeeId, setEmployeeId] = useState(
     props?.route?.params?.employeeDetails.id,
   );
@@ -277,8 +278,8 @@ export default function EmployeeGeneral(props) {
           image: imageUrl ? null : '',
           aadhar: employeeDetails.aadharCard,
           panCard: employeeDetails.panCard,
-          salary: employeeDetails.salary,
-          amount: employeeDetails.amount,
+          salary: employeeDetails.salaryAmount,
+          amount: employeeDetails.cashAmount,
           bikeDetails: employeeDetails.bikeDetails,
           remarks: employeeDetails.remarks,
           status: employeeDetails.status,

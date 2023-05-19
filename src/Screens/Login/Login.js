@@ -75,13 +75,17 @@ export default function Login({navigation}) {
       .then(async response => {
         setOpenModal(false);
         const userData = response?.data;
+        const employeeRole = 'employee';
 
         if (userData.status == 'Created') {
           const userId = ['userId', userData?.user?.id];
           const name = ['name', userData?.user?.name];
           const email = ['email', userData?.user?.email];
           const phone = ['phone', userData?.user?.phone];
-          const role = ['role', userData?.user?.role];
+          const role = [
+            'role',
+            userData?.user?.role ? userData?.user?.role : employeeRole,
+          ];
           const password = ['password', userData?.user?.password];
           const sessionId = ['sessionId', userData?.user?.sessionId];
           const imageUrl = ['sessionId', userData?.user?.imageUrl];
@@ -142,7 +146,7 @@ export default function Login({navigation}) {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.scrollStyle}>
         <Formik
-          // validateOnChange={false}
+          validateOnChange={false}
           validateOnBlur={false}
           initialValues={{
             phone: '',
