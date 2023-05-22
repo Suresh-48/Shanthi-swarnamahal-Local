@@ -34,7 +34,6 @@ export default function EmployeeReport() {
   const [refreshing, setRefreshing] = useState(false);
   const [exceData, setExceData] = useState();
   const [isLoading, setIsLoading] = useState(true);
-  // const [empData, setEmpData] = useState([]);
   const [open, setOpen] = useState(false);
   const isFocused = useIsFocused();
   const [cashAmt, setCashAmt] = useState();
@@ -50,11 +49,20 @@ export default function EmployeeReport() {
   const [name, setName] = useState(false);
   const [dataAccess, setDataAccess] = useState('');
   const [changeData, setChangeData] = useState();
+  const [amt, setAmt] = useState(false);
   const noReportContent = [['No Reports To Display...!']];
+
   const header = [
-    <View style={style.center}>
-      <Text style={style.textColor}>Emp Id</Text>
-    </View>,
+    <TouchableOpacity style={style.center} onPress={() => EmplyeeIdFilter()}>
+      <Text style={style.textColor}>
+        Emp Id
+        {amt ? (
+          <ArrowIcon name="arrowdown" size={12} color={'#fff'} />
+        ) : (
+          <ArrowIcon name="arrowup" size={12} color={'#fff'} />
+        )}
+      </Text>
+    </TouchableOpacity>,
     <TouchableOpacity style={style.center} onPress={() => filterAlphaOrder()}>
       <Text style={style.textColor}>
         Name
@@ -67,21 +75,13 @@ export default function EmployeeReport() {
     </TouchableOpacity>,
     <TouchableOpacity
       style={style.center}
-      onPress={() => filteBankAmountOrder()}>
+    >
       <Text style={style.textColor}>Bank Amt</Text>
-      {bankAmtIcon ? (
-        <ArrowIcon name="arrowdown" size={12} color={'#fff'} />
-      ) : (
-        <ArrowIcon name="arrowup" size={12} color={'#fff'} />
-      )}
     </TouchableOpacity>,
-    <TouchableOpacity style={style.center} onPress={() => cashAmountOrder()}>
+    <TouchableOpacity
+      style={style.center}
+    >
       <Text style={style.textColor}>Cash Amt</Text>
-      {cashamt ? (
-        <ArrowIcon name="arrowdown" size={12} color={'#fff'} />
-      ) : (
-        <ArrowIcon name="arrowup" size={12} color={'#fff'} />
-      )}
     </TouchableOpacity>,
   ];
 
@@ -106,6 +106,23 @@ export default function EmployeeReport() {
     ];
   });
 
+  const EmplyeeIdFilter = () => {
+    if (amt === true) {
+      const data = table?.sort((a, b) => {
+        return b.Employee_Id - a.Employee_Id;
+      });
+      setTable([...data]);
+      setAmt(false);
+    } else {
+      const data = table?.sort((a, b) => {
+        return a.Employee_Id - b.Employee_Id;
+      });
+      setTable([...data]);
+      setAmt(true);
+      setName(false);
+    }
+  };
+
   const filterAlphaOrder = async () => {
     if (name === true) {
       // genrateSalaryData();
@@ -123,9 +140,6 @@ export default function EmployeeReport() {
       setName(false);
       setTable([...data]);
     } else {
-      // const data = await table?.sort((a, b) =>
-      //   a.Empoyee_Name.localeCompare(b.Empoyee_Name),
-      // );
       const data = table?.sort((a, b) => {
         if (a.Empoyee_Name < b.Empoyee_Name) {
           return -1;
@@ -137,47 +151,7 @@ export default function EmployeeReport() {
       });
       setTable([...data]);
       setName(true);
-      setCashAmount(false);
-      setBankAmtIcon(false);
-    }
-  };
-
-  const filteBankAmountOrder = async () => {
-    if (bankAmtIcon === true) {
-      // setTable(changeData);
-      const data = table?.sort((a, b) => {
-        return b.Salary_Amount - a.Salary_Amount;
-      });
-      setTable([...data]);
-      setBankAmtIcon(false);
-    } else {
-      // const data = table?.sort((a, b) => a.Salary_Amount - b.Salary_Amount);
-      const data = table?.sort((a, b) => {
-        return a.Salary_Amount - b.Salary_Amount;
-      });
-      setTable([...data]);
-      setName(false);
-      setCashAmount(false);
-      setBankAmtIcon(true);
-    }
-  };
-
-  const cashAmountOrder = async () => {
-    if (cashamt === true) {
-      const data = await table?.sort((a, b) => {
-        return b.Cash_Amount - a.Cash_Amount;
-      });
-      setTable([...data]);
-      // setTable(changeData);
-      setCashAmount(false);
-    } else {
-      // const data = await table?.sort((a, b) => a.Cash_Amount - b.Cash_Amount);
-      const data = await table?.sort((a, b) => {
-        return a.Cash_Amount - b.Cash_Amount;
-      });
-      setTable([...data]);
-      setName(false);
-      setCashAmount(true);
+      setAmt(false);
       setBankAmtIcon(false);
     }
   };
@@ -224,45 +198,6 @@ export default function EmployeeReport() {
           fileIndex++;
         }
       }
-
-      // const path = RNFetchBlob.fs.dirs.DocumentDir + '/Employees_Report.xlsx';
-      // // Write base64 data to file
-      // RNFetchBlob.fs
-      //   .writeFile(path, excelData, 'base64')
-      //   .then(res => {
-      //     fileView(path);
-      //   })
-      //   .catch(error => console.error(error));
-
-      // let dirs = RNFetchBlob.fs.dirs;
-      // RNFetchBlob.config({
-      //   // response data will be saved to this path if it has access right.
-      //   path: dirs.DocumentDir + '/path-to-file.anything',
-      //   addAndroidDownloads: {
-      //     useDownloadManager: true, // <-- this is the only thing required
-      //     // Optional, override notification setting (default to true)
-      //     // notification: true,
-      //     // Optional, but recommended since android DownloadManager will fail when
-      //     // the url does not contains a file extension, by default the mime type will be text/plain
-      //     mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      //     description: 'File downloaded by download manager.',
-      //   },
-      // });
-      // PDF converter
-
-      // let options = {
-      //   html: tableData,
-      //   fileName: 'Employees List',
-      //   base64: true,
-      //   fileType: 'xml',
-      // };
-
-      // try {
-      //   const results = await RNHTMLtoPDF.convert(options);
-      //   fileView(results.filePath);
-      // } catch (err) {
-      //   console.error(err);
-      // }
     } catch (err) {
       console.error(err);
     }
@@ -375,18 +310,8 @@ export default function EmployeeReport() {
         id: id,
       }));
       setData(data);
-      // setEmpData(data);
       setRefreshing(false);
       setIsLoading(false);
-      // let newArray = filteredItems.map(item => {
-      //   return {
-      //     Name: item.name,
-      //     Empoyee_Id: item.empId,
-      //     Bank_Id: item.bankId?.accountNumber,
-      //     Bank_Amount: item.amount,
-      //     Cash_Amount: item.amount,
-      //   };
-      // });
       setExceData(filteredItems);
       setTable(filteredItem);
       setChangeData(filteredItem);
