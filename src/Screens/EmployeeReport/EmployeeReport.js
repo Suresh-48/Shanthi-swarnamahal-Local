@@ -40,7 +40,7 @@ export default function EmployeeReport() {
   const [fromDatePicker, setFromDatePicker] = useState(false);
   const [fromDate, setFromDate] = useState();
   const [overallToDatePicker, setOverallToDatePicker] = useState(false);
-  const [toDate, setToDate] = useState(new Date());
+  const [toDate, setToDate] = useState();
   const [reportId, setReportId] = useState();
   const [table, setTable] = useState([]);
   const [userRole, setUserRole] = useState('');
@@ -234,7 +234,12 @@ export default function EmployeeReport() {
     if (isFocused) {
       var date = new Date();
       const firstDate = new Date(date.getFullYear(), date.getMonth(), 1);
+    
+      const year = firstDate.getFullYear();
+      const month = firstDate.getMonth();
+      const lastDayOfMonth = new Date(year, month + 1, 0);
       setFromDate(firstDate);
+      setToDate(lastDayOfMonth);
     }
   }, [isFocused]);
 
@@ -243,6 +248,7 @@ export default function EmployeeReport() {
   }, [fromDate && toDate]);
 
   const updateCashAmount = (values, {resetForm}) => {
+    setIsLoading(true);
     Api.patch(`/api/v1/employee/report/update/${reportId}`, {
       cashAmount: values.cashAmount,
     }).then(res => {
@@ -283,23 +289,18 @@ export default function EmployeeReport() {
   };
 
   const genrateSalaryData = () => {
+    setIsLoading(true);
     Api.post('/api/v1/employee/report/create', {
       fromDate: fromDate,
       toDate: toDate,
     }).then(res => {
       const data = res?.data?.createData;
-      // const filteredItems = data?.map(({name, empId, bankId, amount}) => ({
       const filteredItems = data?.map(
         ({cashAmount, employeeId, bankId, fromDate, toDate}) => ({
           Empoyee_Name: employeeId?.name,
           Employee_Id: employeeId?.empId,
-          // Bank_Account_Name: bankId?.accountName,
-          // Bank_Account_Number: bankId?.accountNumber,
           Salary_Amount: employeeId?.salaryAmount,
           Cash_Amount: cashAmount,
-          // To_Date: toDate,
-          // IFSC_Code: bankId?.ifscCode,
-          // From_Date: fromDate,
         }),
       );
       const filteredItem = data?.map(({cashAmount, employeeId, id}) => ({
