@@ -260,9 +260,7 @@ export default function CreateEmployee(props) {
         const data = res?.data;
         if (res?.data?.status == 'Created') {
           resetForm({values: ''});
-          alert(
-           'Created'
-          );
+          alert('Created');
           props.navigation.navigate('employee_list');
         } else {
           alert(res?.data?.message);
@@ -582,6 +580,7 @@ export default function CreateEmployee(props) {
                       style={styles.inputStyle}
                       placeholder="Aadhar Card Number"
                       maxLength={12}
+                      keyboardType="numeric"
                     />
                   </View>
                   <HelperText

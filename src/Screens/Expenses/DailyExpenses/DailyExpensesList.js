@@ -23,17 +23,13 @@ import {useIsFocused} from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 function DailyExpensesList(props) {
-  const [selectedOverallFromDate, setSelectedOverallFromDate] = useState('');
-  const [overallFromDatePicker, setOverallFromDatePicker] = useState(false);
-  const [selectedOverallToDate, setSelectedOverallToDate] = useState('');
-  const [overallToDatePicker, setOverallToDatePicker] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [data, setData] = useState([]);
   const [filterData, setFilterData] = useState([]);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [getDetails, setGetDetails] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [userRole, setUserRole] = useState('');
   const [dataAccess, setDataAccess] = useState('');
 
@@ -43,36 +39,7 @@ function DailyExpensesList(props) {
 
   const noReportContent = [['No Reports To Display...!']];
 
-  // From Date
-  const showOverallFromDate = () => {
-    setOverallFromDatePicker(true);
-  };
-
-  const hideOverallFromDate = () => {
-    setOverallFromDatePicker(false);
-  };
-
-  const handleOverallFromDateConfirm = date => {
-    setSelectedOverallFromDate(date);
-    hideOverallFromDate();
-  };
-
-  // To Date
-  const showOverallToDate = () => {
-    setOverallToDatePicker(true);
-  };
-
-  const hideOverallToDate = () => {
-    setOverallToDatePicker(false);
-  };
-
-  const handleOverallToDateConfirm = date => {
-    setSelectedOverallToDate(date);
-    hideOverallToDate();
-  };
-
   const getDailyExpenseBilldetails = () => {
-    setIsLoading(true);
     Api.get('/api/v1/daily/expenses/bill').then(res => {
       const data = res?.data?.getDetails;
       setData(data);
@@ -84,9 +51,7 @@ function DailyExpensesList(props) {
 
   const searchFilterFunction = text => {
     const newData = filterData.filter(item => {
-      const itemData = `${item.headerId.dailyExpensesHeaderName.toUpperCase()}
-       ${item.billId.toUpperCase()}
-       `;
+      const itemData = `${item?.dailyExpensesHeaderName.toUpperCase()}`;
       const textData = text.toUpperCase();
 
       return itemData.indexOf(textData) > -1;
@@ -128,7 +93,7 @@ function DailyExpensesList(props) {
         <Text
           onPress={() =>
             props.navigation.navigate('specific_expenses_screen', {
-              state: list?.id,
+              state: list,
             })
           }
           style={{
@@ -211,7 +176,7 @@ function DailyExpensesList(props) {
             </View>
           ) : (
             <View style={styles.secDiv}>
-              <View style={{padding: 20, paddingBottom: 0}}>
+              <View style={{padding: 20, paddingBottom: 20}}>
                 <View style={styles.topSec}>
                   <IconUser name="search" size={18} color={'#0D59A9'} />
                   <TextInput
@@ -223,125 +188,6 @@ function DailyExpensesList(props) {
                     }}
                     value={searchValue}
                   />
-                </View>
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    width: '100%',
-                    justifyContent: 'space-between',
-                    paddingBottom: 10,
-                    paddingTop: 20,
-                  }}>
-                  <View style={{width: '48%'}}>
-                    <TouchableOpacity
-                      style={styles.overallInputStyle}
-                      onPress={showOverallFromDate}>
-                      <IconCalendar name="calendar" size={18} color="#0D59A9" />
-                      <Text
-                        style={
-                          selectedOverallFromDate
-                            ? {paddingLeft: 10, color: 'black', fontSize: 15}
-                            : {paddingLeft: 10, color: 'gray', fontSize: 13}
-                        }>
-                        {` ${
-                          selectedOverallFromDate
-                            ? moment(selectedOverallFromDate).format(
-                                'DD MMM YYYY',
-                              )
-                            : 'Select From Date'
-                        }`}
-                      </Text>
-                      <DateTimePickerModal
-                        isVisible={overallFromDatePicker}
-                        mode="date"
-                        onConfirm={handleOverallFromDateConfirm}
-                        onCancel={hideOverallFromDate}
-                        value={selectedOverallFromDate}
-                      />
-                    </TouchableOpacity>
-                  </View>
-                  <View style={{width: '48%'}}>
-                    <TouchableOpacity
-                      style={styles.overallInputStyle}
-                      onPress={showOverallToDate}>
-                      <IconCalendar name="calendar" size={18} color="#0D59A9" />
-                      <Text
-                        style={
-                          selectedOverallToDate
-                            ? {paddingLeft: 10, color: 'black', fontSize: 15}
-                            : {paddingLeft: 10, color: 'gray', fontSize: 13}
-                        }>
-                        {` ${
-                          selectedOverallToDate
-                            ? moment(selectedOverallToDate).format(
-                                'DD MMM YYYY',
-                              )
-                            : 'Select To Date'
-                        }`}
-                      </Text>
-                      <DateTimePickerModal
-                        isVisible={overallToDatePicker}
-                        mode="date"
-                        onConfirm={handleOverallToDateConfirm}
-                        onCancel={hideOverallToDate}
-                        value={selectedOverallToDate}
-                      />
-                    </TouchableOpacity>
-                  </View>
-                </View>
-                <View
-                  style={{
-                    alignItems: 'center',
-                    paddingBottom: 10,
-                    paddingTop: 10,
-                    flexDirection: 'row',
-                    justifyContent: 'flex-end',
-                  }}>
-                  <TouchableOpacity
-                    onPress={() => {
-                      getDailyExpenseBilldetails();
-                      setSelectedOverallFromDate('');
-                      setSelectedOverallToDate('');
-                      setSearchValue('');
-                    }}
-                    style={{
-                      height: 40,
-                      width: 120,
-                      backgroundColor: '#0D59A9',
-                      borderRadius: 5,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      marginRight: 20,
-                      flexDirection: 'row',
-                    }}>
-                    <Text style={styles.applyText}>Refresh</Text>
-                    <Trash
-                      style={{marginLeft: 10}}
-                      name="refresh"
-                      color={'#fff'}
-                      size={16}
-                    />
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => getOverallFilterdate()}
-                    style={{
-                      height: 40,
-                      width: 120,
-                      backgroundColor:
-                        selectedOverallFromDate && selectedOverallToDate
-                          ? '#0D59A9'
-                          : 'gray',
-                      borderRadius: 5,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                    disabled={
-                      selectedOverallFromDate && selectedOverallToDate
-                        ? false
-                        : true
-                    }>
-                    <Text style={styles.applyText}>Search</Text>
-                  </TouchableOpacity>
                 </View>
               </View>
 
@@ -481,16 +327,6 @@ const styles = StyleSheet.create({
     width: '90%',
     paddingLeft: 15,
   },
-  overallInputStyle: {
-    borderRadius: 5,
-    borderWidth: 1,
-    width: '100%',
-    height: 45,
-    padding: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  applyText: {color: 'white', fontSize: 15, fontWeight: 'bold'},
   containerView: {
     padding: 20,
     paddingTop: 0,

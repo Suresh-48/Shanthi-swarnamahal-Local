@@ -40,22 +40,17 @@ function MasterCreate({navigation}) {
   const errorHandlingSchema = yup.object().shape({
     agnecyName: yup.string().required('Agency Name is required'),
     typeOfService: yup.string().required('Type of Service is required'),
-    phoneNumber: yup
+    phoneNumber: yup.string().required('Phone Number is required'),
+    email: yup
       .string()
-      .matches(phoneRegExp, 'Phone Number is not valid')
-      .min(10, 'Enter valid Phone Number')
-      .max(10, 'Enter valid Phone Number')
-      .required('Type of Service is required'),
-    email: yup.string().required('Email is required'),
+      .email('Enter Valid Email')
+      .required('Email is required'),
     category: yup
       .string()
       .typeError('Category is required')
       .required('Category is required'),
     alterNativePhoneNum: yup
       .string()
-      .matches(phoneRegExp, 'Alternative Number is not valid')
-      .min(10, 'Enter Valid Alternative Number')
-      .max(10, 'Enter Valid Alternative Number')
       .nullable('Enter Valid Alternative Phone Number'),
     address: yup.string(),
     remarks: yup.string(),
@@ -152,9 +147,9 @@ function MasterCreate({navigation}) {
     }
   };
 
-  const submit = async (values, {resetForm}) => {
+  const submit = (values, {resetForm}) => {
     setIsLoading(true);
-    await Api.post('/api/v1/master/', {
+    Api.post('/api/v1/master/', {
       agencyName: values.agnecyName,
       email: values.email,
       alterNativePhoneNum: values.alterNativePhoneNum,
@@ -401,7 +396,7 @@ function MasterCreate({navigation}) {
                         {touched.image && errors.image}
                       </HelperText>
                     ) : null}
-                    <Text style={style.labels}>Aadhar Card</Text>
+                    <Text style={style.labels}>Aadhar Number</Text>
                     <View style={styles.SectionStyle}>
                       <TextInput
                         name="aadhar"
@@ -410,7 +405,7 @@ function MasterCreate({navigation}) {
                         value={values.aadhar}
                         underlineColor="transparent"
                         style={styles.inputStyle}
-                        placeholder="Aadhar Card Number"
+                        placeholder="Aadhar Number"
                         maxLength={12}
                       />
                     </View>
@@ -420,7 +415,7 @@ function MasterCreate({navigation}) {
                       style={style.errorText}>
                       {touched.aadhar && errors.aadhar}
                     </HelperText>
-                    <Text style={style.labels}>Pan Card</Text>
+                    <Text style={style.labels}>Pan Number</Text>
                     <View style={styles.SectionStyle}>
                       <TextInput
                         name="panCard"
@@ -428,7 +423,7 @@ function MasterCreate({navigation}) {
                         onBlur={handleBlur('panCard')}
                         value={values.panCard}
                         style={styles.inputStyle}
-                        placeholder="Pan Card"
+                        placeholder="Pan Number"
                         maxLength={10}
                       />
                     </View>
@@ -438,7 +433,7 @@ function MasterCreate({navigation}) {
                       style={style.errorText}>
                       {touched.panCard && errors.panCard}
                     </HelperText>
-                    <Text style={style.labels}>Tan Card</Text>
+                    <Text style={style.labels}>Tan Number</Text>
                     <View style={styles.SectionStyle}>
                       <TextInput
                         name="tanCard"
@@ -446,7 +441,7 @@ function MasterCreate({navigation}) {
                         onBlur={handleBlur('tanCard')}
                         value={values.tanCard}
                         style={styles.inputStyle}
-                        placeholder="Pan Card"
+                        placeholder="Tan Number"
                         maxLength={10}
                       />
                     </View>
@@ -658,7 +653,6 @@ const style = StyleSheet.create({
     width: '100%',
     borderRadius: 15,
     padding: 20,
-    paddingBottom: 20,
     paddingTop: 0,
     justifyContent: 'center',
     alignSelf: 'center',

@@ -141,26 +141,26 @@ const EditInwardProductBillingDetails = props => {
           placeholder="Total"
         />
       </View>,
-      <View
-        style={{
-          height: 40,
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderWidth: 1,
-          paddingBottom: 0,
-          borderRadius: 5,
-          borderColor: '#dddddd',
-          marginTop: 5,
-        }}>
-        <TouchableOpacity
-          onPress={() => handleRemoveRow(item.id)}
-          style={{
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}>
-          <Trash name="trash" color={'#D22B2B'} size={20} />
-        </TouchableOpacity>
-      </View>,
+      // <View
+      //   style={{
+      //     height: 40,
+      //     alignItems: 'center',
+      //     justifyContent: 'center',
+      //     borderWidth: 1,
+      //     paddingBottom: 0,
+      //     borderRadius: 5,
+      //     borderColor: '#dddddd',
+      //     marginTop: 5,
+      //   }}>
+      //   <TouchableOpacity
+      //     onPress={() => handleRemoveRow(item.id)}
+      //     style={{
+      //       alignItems: 'center',
+      //       justifyContent: 'center',
+      //     }}>
+      //     <Trash name="trash" color={'#D22B2B'} size={20} />
+      //   </TouchableOpacity>
+      // </View>,
     ];
   });
 
@@ -299,7 +299,7 @@ const EditInwardProductBillingDetails = props => {
                 data={headers}
                 style={{backgroundColor: '#0D59A9'}}
                 height={40}
-                flexArr={[1.8, 0.8, 0.8, 0.9, 0.8, 0.5]}
+                flexArr={[1.8, 0.8, 0.8, 0.9, 0.8]}
                 textStyle={{
                   textAlign: 'center',
                   fontSize: 11,
@@ -317,9 +317,7 @@ const EditInwardProductBillingDetails = props => {
                       billingData?.length > 0 ? billingData : noReportContent
                     }
                     flexArr={
-                      billingData?.length > 0
-                        ? [1.8, 0.8, 0.9, 0.8, 0.8, 0.5]
-                        : [1]
+                      billingData?.length > 0 ? [1.8, 0.8, 0.9, 0.8, 0.8] : [1]
                     }
                     textStyle={{
                       textAlign: 'center',

@@ -56,28 +56,18 @@ function MasterCreate(props) {
   const errorHandlingSchema = yup.object().shape({
     agnecyName: yup.string().required('Agnecy Name is required'),
     typeOfService: yup.string().required('Type of Service is required'),
-    phoneNumber: yup
-      .string()
-      .matches(phoneRegExp, 'Phone Number is not valid')
-      .min(10, 'Enter valid Phone Number')
-      .max(10, 'Enter valid Phone Number'),
+    phoneNumber: yup.string().required('Phone Number is required'),
     email: yup.string().required('Email is required'),
-    Category: yup
+    category: yup
       .string()
       .typeError('Category is required')
       .required('Category is required'),
     alterNativePhoneNum: yup
       .string()
-      .matches(phoneRegExp, 'Alternative Number is not valid')
-      .min(10, 'Enter Valid Alternative Number')
-      .max(10, 'Enter Valid Alternative Number')
       .nullable('Enter Valid Alternative Phone Number'),
     address: yup.string(),
     remarks: yup.string(),
-    aadharNum: yup
-      .string()
-      .matches(phoneRegExp, 'Enter Valid Aadhar Number')
-      .nullable(),
+    aadharNum: yup.string().nullable(),
 
     panCard: yup
       .string()
@@ -167,9 +157,9 @@ function MasterCreate(props) {
     }
   };
 
-  const submit = async (values, {resetForm}) => {
+  const submit = (values, {resetForm}) => {
     setIsLoading(true);
-    await Api.patch(`/api/v1/master/${masterId}`, {
+    Api.patch(`/api/v1/master/${masterId}`, {
       agencyName: values.agnecyName,
       email: values.email,
       alterNativePhoneNum: values.alterNativePhoneNum,

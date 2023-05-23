@@ -43,7 +43,7 @@ function Master({navigation}) {
 
   const getAllMasterData = () => {
     Api.get('/api/v1/master/').then(res => {
-      const data = res?.data?.data?.data;
+      const data = res?.data?.data;
       setData(data);
       setSearchData(data);
       setIsLoading(false);
@@ -179,53 +179,48 @@ function Master({navigation}) {
                                     });
                                   }
                                 }}>
-                                <View style={{flexDirection: 'column'}}>
-                                  <View
-                                    style={{flexDirection: 'row', padding: 5}}>
-                                    <Text style={style.leftText}>
-                                      Agency Name
-                                    </Text>
-                                    <Text style={{paddingRight: 13}}>:</Text>
-                                    <Text numberOfLines={1}>
-                                      {item?.item?.agencyName}
-                                    </Text>
-                                  </View>
-                                  <View
-                                    style={{flexDirection: 'row', padding: 5}}>
-                                    <Text style={style.leftText}>Category</Text>
-                                    <Text style={{paddingRight: 13}}>:</Text>
-                                    <Text numberOfLines={1}>
-                                      {item?.item?.category}
-                                    </Text>
-                                  </View>
-                                  <View
-                                    style={{flexDirection: 'row', padding: 5}}>
-                                    <Text style={style.leftText}>
-                                      Phone Number
-                                    </Text>
-                                    <Text style={{paddingRight: 13}}>:</Text>
-                                    <Text numberOfLines={1}>
-                                      {item?.item?.phoneNum}
-                                    </Text>
-                                  </View>
-                                  <View
-                                    style={{flexDirection: 'row', padding: 5}}>
-                                    <Text style={style.leftText}>Email</Text>
-                                    <Text style={{paddingRight: 13}}>:</Text>
-                                    <Text numberOfLines={1}>
-                                      {item?.item?.email}
-                                    </Text>
-                                  </View>
-                                  <View
-                                    style={{flexDirection: 'row', padding: 5}}>
-                                    <Text style={style.leftText}>
-                                      Type Of Services
-                                    </Text>
-                                    <Text style={{paddingRight: 13}}>:</Text>
-                                    <Text numberOfLines={1}>
-                                      {item?.item?.typeOfServices}
-                                    </Text>
-                                  </View>
+                                <View>
+                                  <Text style={style.cardLeftText}>
+                                    Agency Name
+                                  </Text>
+                                  <Text style={style.cardLeftText}>
+                                    Category
+                                  </Text>
+
+                                  <Text style={style.cardLeftText}>
+                                    Phone Number
+                                  </Text>
+                                  <Text style={style.cardLeftText}>
+                                    Type Of Services
+                                  </Text>
+                                </View>
+                                <View>
+                                  <Text style={style.colonStyle}> :</Text>
+                                  <Text style={style.colonStyle}> :</Text>
+                                  <Text style={style.colonStyle}> :</Text>
+                                  <Text style={style.colonStyle}> :</Text>
+                                </View>
+                                <View style={{width: '50%'}}>
+                                  <Text
+                                    style={style.cardRightText}
+                                    numberOfLines={1}>
+                                    {item?.item?.agencyName}
+                                  </Text>
+                                  <Text
+                                    style={style.cardRightText}
+                                    numberOfLines={1}>
+                                    {item?.item?.category}
+                                  </Text>
+                                  <Text
+                                    style={style.cardRightText}
+                                    numberOfLines={1}>
+                                    {item?.item?.phoneNum}
+                                  </Text>
+                                  <Text
+                                    style={style.cardRightText}
+                                    numberOfLines={1}>
+                                    {item?.item?.typeOfServices}
+                                  </Text>
                                 </View>
                               </TouchableOpacity>
                             </Card>
@@ -332,10 +327,9 @@ const style = StyleSheet.create({
     height: 'auto',
     borderRadius: 10,
     margin: 8,
-    marginBottom:0,
-    // marginLeft: 10,
-    // marginRight: 10,
-    padding: 14,
+    marginBottom: 0,
+    padding: 5,
+    paddingTop: 0,
   },
   SectionStyle: {
     width: '100%',
@@ -354,16 +348,18 @@ const style = StyleSheet.create({
   },
   cardLeftText: {
     padding: 7,
-    paddingLeft: 15,
+    paddingLeft: 10,
+    paddingBottom: 2,
     fontSize: 14,
     fontWeight: 'bold',
-    paddingTop: 0,
   },
-  colonStyle: {padding: 7, fontSize: 15, fontWeight: 'bold', paddingTop: 0},
-  cardRightText: {padding: 7.8, paddingLeft: 10, fontSize: 14, paddingTop: 0},
-  leftText: {
-    fontWeight: 'bold',
-    width: '46%',
+  colonStyle: {padding: 7, fontSize: 15, fontWeight: 'bold', paddingBottom: 0},
+  cardRightText: {
+    padding: 7,
+    paddingLeft: 10,
+    fontSize: 14,
+    paddingBottom: 2,
+    paddingRight: 0,
   },
   textStyle: {
     width: '90%',

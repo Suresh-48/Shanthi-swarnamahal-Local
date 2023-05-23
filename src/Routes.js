@@ -396,7 +396,7 @@ function DailyExpensesTabRoot(props) {
 function AMCExpensesTabRoot(props) {
   return (
     <Tab.Navigator
-      initialRouteName="create"
+      initialRouteName="expenses_header_create"
       screenOptions={{
         tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
         tabBarStyle: {backgroundColor: '#0D59A9'},
@@ -406,7 +406,7 @@ function AMCExpensesTabRoot(props) {
         },
       }}>
       <Tab.Screen
-        name="create"
+        name="expenses_header_create"
         options={{
           title: 'Create',
         }}>
@@ -696,6 +696,68 @@ function DrawerRoot(props) {
         />
       ) : null}
 
+      {userRole === 'super_admin' ||
+      permissionData[0]?.usersMain ||
+      dataAccess[0]?.usersMain ? (
+        <Drawer.Screen
+          name="users_list"
+          options={{
+            title: 'Users',
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+            drawerLabel: 'Users',
+            drawerIcon: ({color}) => (
+              <View style={styles.iconWidth}>
+                <IconUsers name="users" size={20} color={color} />
+              </View>
+            ),
+            headerRight: color => (
+              <TouchableOpacity
+                style={{marginRight: 20}}
+                onPress={() => {
+                  props.navigation.navigate('home_screen');
+                }}>
+                <IconSettings name="home" size={23} color={'#fff'} />
+              </TouchableOpacity>
+            ),
+          }}
+          component={UsersList}
+        />
+      ) : null}
+
+      {userRole === 'super_admin' ||
+      permissionData[0]?.masterMain ||
+      dataAccess[0]?.masterMain ? (
+        <Drawer.Screen
+          name="master"
+          options={{
+            title: 'Master',
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+            drawerLabel: 'Master',
+            drawerIcon: ({color}) => (
+              <View style={styles.iconWidth}>
+                <MasterIcon name="mastodon" size={25} color={color} />
+              </View>
+            ),
+            headerRight: color => (
+              <TouchableOpacity
+                style={{marginRight: 20}}
+                onPress={() => {
+                  props.navigation.navigate('home_screen');
+                }}>
+                <IconSettings name="home" size={23} color={'#fff'} />
+              </TouchableOpacity>
+            ),
+          }}
+          component={Master}
+        />
+      ) : null}
+
       {/* {userRole === 'super_admin' || permissionData.empView  ? (
         <Drawer.Screen
           name="aachari_list"
@@ -935,68 +997,6 @@ function DrawerRoot(props) {
             ),
           }}
           component={DailyExpensesTabRoot}
-        />
-      ) : null}
-
-      {userRole === 'super_admin' ||
-      permissionData[0]?.masterMain ||
-      dataAccess[0]?.masterMain ? (
-        <Drawer.Screen
-          name="master"
-          options={{
-            title: 'Master',
-            headerStyle: {
-              backgroundColor: '#0D59A9',
-            },
-            headerTintColor: '#fff',
-            drawerLabel: 'Master',
-            drawerIcon: ({color}) => (
-              <View style={styles.iconWidth}>
-                <MasterIcon name="mastodon" size={25} color={color} />
-              </View>
-            ),
-            headerRight: color => (
-              <TouchableOpacity
-                style={{marginRight: 20}}
-                onPress={() => {
-                  props.navigation.navigate('home_screen');
-                }}>
-                <IconSettings name="home" size={23} color={'#fff'} />
-              </TouchableOpacity>
-            ),
-          }}
-          component={Master}
-        />
-      ) : null}
-
-      {userRole === 'super_admin' ||
-      permissionData[0]?.usersMain ||
-      dataAccess[0]?.usersMain ? (
-        <Drawer.Screen
-          name="users_list"
-          options={{
-            title: 'Users',
-            headerStyle: {
-              backgroundColor: '#0D59A9',
-            },
-            headerTintColor: '#fff',
-            drawerLabel: 'Users',
-            drawerIcon: ({color}) => (
-              <View style={styles.iconWidth}>
-                <IconUsers name="users" size={20} color={color} />
-              </View>
-            ),
-            headerRight: color => (
-              <TouchableOpacity
-                style={{marginRight: 20}}
-                onPress={() => {
-                  props.navigation.navigate('home_screen');
-                }}>
-                <IconSettings name="home" size={23} color={'#fff'} />
-              </TouchableOpacity>
-            ),
-          }}
-          component={UsersList}
         />
       ) : null}
     </Drawer.Navigator>
@@ -1359,7 +1359,7 @@ function Routes(props) {
         <Stack.Screen
           name="master_create"
           options={{
-            title: 'MasterCreate',
+            title: 'Create Master',
             headerShown: true,
             headerStyle: {
               backgroundColor: '#0D59A9',
@@ -1371,7 +1371,7 @@ function Routes(props) {
         <Stack.Screen
           name="edit_master"
           options={{
-            title: 'EditMaster',
+            title: 'Edit Master',
             headerShown: true,
             headerStyle: {
               backgroundColor: '#0D59A9',
