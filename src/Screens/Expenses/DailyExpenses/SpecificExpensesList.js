@@ -66,6 +66,8 @@ function SpecificExpensesList(props) {
 
   const deleteParticularExpenses = id => {
     Api.delete(`/api/v1/daily/expenses/bill/${id}`).then(res => {
+      setDeleteModal(false);
+      getExpensesData();
       alert('Deleted');
     });
   };

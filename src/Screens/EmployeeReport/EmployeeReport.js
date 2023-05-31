@@ -400,7 +400,7 @@ export default function EmployeeReport() {
                       onCancel={hideToDate}
                       value={toDate}
                       maximumDate={new Date()}
-                      minimumDate={fromDate}
+                      // minimumDate={fromDate}
                     />
                   </TouchableOpacity>
                 </View>

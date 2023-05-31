@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
   },
   technicianCard: {
     width: '90%',
-    height: 60,
+    height: 70,
     borderRadius: 10,
     margin: 5,
     marginLeft: 0,

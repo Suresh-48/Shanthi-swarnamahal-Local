@@ -45,7 +45,7 @@ const EditInwardProductBillingDetails = props => {
 
   const noReportContent = [['No Reports To Display...!']];
 
-  const headers = ['Product', 'Qty', 'Damage', 'Cost', 'Total', 'Del'];
+  const headers = ['Product', 'Qty', 'Damage', 'Cost', 'Total'];
 
   let billingData = data?.map((item, index) => {
     return [
@@ -299,7 +299,7 @@ const EditInwardProductBillingDetails = props => {
                 data={headers}
                 style={{backgroundColor: '#0D59A9'}}
                 height={40}
-                flexArr={[1.8, 0.8, 0.8, 0.9, 0.8]}
+                flexArr={[1.8, 0.8, 0.9, 0.8, 0.8]}
                 textStyle={{
                   textAlign: 'center',
                   fontSize: 11,

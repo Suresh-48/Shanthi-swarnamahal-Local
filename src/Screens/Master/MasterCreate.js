@@ -243,6 +243,7 @@ function MasterCreate({navigation}) {
                         placeholder={{
                           label: 'Select Category',
                           value: null,
+                          color:'#dddddd'
                         }}
                         style={{placeholder: {color: 'gray'}}}
                         items={[

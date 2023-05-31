@@ -18,6 +18,7 @@ import {useIsFocused} from '@react-navigation/native';
 import Api from '../../Api';
 import CancelIcon from 'react-native-vector-icons/Feather';
 import Triangle from 'react-native-vector-icons/Octicons';
+import {Dropdown} from 'react-native-element-dropdown';
 import {Formik} from 'formik';
 import * as yup from 'yup';
 import {HelperText, Checkbox} from 'react-native-paper';
@@ -74,6 +75,12 @@ function UsersCreate({navigation}) {
   const [inwardMain, setInwardMain] = useState(false);
   const [outwardMain, setOutwardMain] = useState(false);
   const [expensesMain, setExpensesMain] = useState(false);
+
+  const userDetails = data?.map(item => ({
+    label: item?.name,
+    value: item?.name,
+    item: item,
+  }));
 
   const isFocused = useIsFocused();
 
@@ -270,17 +277,27 @@ function UsersCreate({navigation}) {
             <View>
               <View style={styles.userView}>
                 <Text style={styles.label}>Users</Text>
-                <TouchableOpacity
-                  style={styles.userViewSec}
-                  onPress={() => setOpenModal(true)}>
-                  <Text
-                    style={{
-                      color: 'black',
-                    }}>
-                    {user ? user.name : 'Select User'}
-                  </Text>
-                  <Triangle name="triangle-down" size={25} color="gray" />
-                </TouchableOpacity>
+                <Dropdown
+                  style={styles.button1}
+                  dropdownPosition="vertical"
+                  placeholderStyle={styles.placeholderStyle1}
+                  selectedTextStyle={styles.selectedTextStyle1}
+                  itemTextStyle={styles.styleText}
+                  inputSearchStyle={styles.inputSearchStyle}
+                  iconStyle={styles.iconStyle1}
+                  data={userDetails ? userDetails : null}
+                  search
+                  maxHeight={300}
+                  labelField="label"
+                  valueField="value"
+                  placeholder="Select Product"
+                  searchPlaceholder="Search..."
+                  value={user?.name}
+                  onChange={e => {
+                    setUser(e?.item);
+                    setErrUser(e?.item ? false : true);
+                  }}
+                />
               </View>
               <Text style={{color: 'red', paddingLeft: 20}}>
                 {errUser ? 'Select User' : ''}
@@ -1074,16 +1091,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: 20,
   },
-  userViewSec: {
-    width: '90%',
-    height: 45,
-    borderRadius: 5,
-    borderWidth: 1,
-    padding: 10,
-    paddingRight: 25,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
   centeredView: {
     flex: 1,
     alignItems: 'center',
@@ -1181,5 +1188,32 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingRight: 10,
     paddingBottom: 10,
+  },
+  placeholderStyle1: {
+    fontSize: 14,
+    color: '#A6A6A6',
+  },
+  selectedTextStyle1: {
+    fontSize: 16,
+    color: 'black',
+  },
+  iconStyle1: {
+    width: 20,
+    height: 20,
+  },
+  button1: {
+    height: 45,
+    borderRadius: 5,
+    paddingLeft: 10,
+    color: 'black',
+    borderWidth: 1,
+    borderColor: 'gray',
+    fontSize: 1,
+    width: '90%',
+  },
+  styleText: {fontSize: 16},
+  inputSearchStyle: {
+    height: 45,
+    fontSize: 16,
   },
 });

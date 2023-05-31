@@ -89,7 +89,7 @@ export default function CreateEmployee(props) {
     address: yup.string().required('Address is required'),
     aadhar: yup
       .string()
-      .matches(phoneRegExp, 'Enter Valid Aadhar Number')
+      .min(12, 'Aadhar must be at least 12 characters')
       .required('Aadhar Number is required'),
     panCard: yup
       .string()
@@ -664,6 +664,7 @@ export default function CreateEmployee(props) {
                       underlineColor="transparent"
                       style={styles.inputStyle}
                       placeholder="Enter Bike Details"
+                      maxLength={10}
                     />
                   </View>
                   <HelperText

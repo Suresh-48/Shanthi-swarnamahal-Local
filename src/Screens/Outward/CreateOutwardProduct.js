@@ -200,6 +200,7 @@ function CreateOutwardProduct({navigation}) {
         if (res?.status === 208) {
           alert(res?.data?.message);
         } else {
+          alert('Created');
           navigation.navigate('product_outward_list');
         }
       });
