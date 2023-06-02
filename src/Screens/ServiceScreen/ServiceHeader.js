@@ -1,0 +1,445 @@
+import React, {useEffect, useState} from 'react';
+import {
+  Text,
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  Modal,
+  TextInput,
+  ScrollView,
+  RefreshControl,
+  ActivityIndicator,
+} from 'react-native';
+import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import Api from '../../Api';
+import {useIsFocused} from '@react-navigation/native';
+
+function ServiceHeader() {
+  const [refreshing, setRefreshing] = useState(false);
+  const [headerNameDetails, setHeaderNameDetails] = useState('');
+  const [data, setData] = useState([]);
+  const [headerName, setHeaderName] = useState('');
+  const [openModal, setOpenModal] = useState(false);
+  const [userRole, setUserRole] = useState('');
+  const [dataAccess, setDataAccess] = useState('');
+  const [updateModal, setUpdateModal] = useState(false);
+  const [deleteModal, setDeleteModal] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const header = ['S.No', 'Name', 'Edit', 'Delete'];
+
+  const noReportContent = [['No Reports To Display...!']];
+
+  const postHeaderName = () => {
+    Api.post('/api/v1/services/create', {
+      servicesHeaderName: headerName,
+    })
+      .then(res => {
+        setOpenModal(false);
+        getHeaderName();
+        setHeaderName('');
+        alert('Created Successfully');
+      })
+      .catch(error => {
+        setHeaderName('');
+        setOpenModal(false);
+        if (error.response && error.response.status >= 400) {
+          let errorMessage;
+          const errorRequest = error.response.request;
+          if (errorRequest && errorRequest.response) {
+            errorMessage = JSON.parse(errorRequest.response).message;
+          }
+          alert('Already Exist!!');
+        }
+      });
+  };
+
+  const patchHeaderName = () => {
+    Api.put(`/api/v1/services/update/${headerNameDetails?.id}`, {
+      servicesHeaderName: headerName,
+    }).then(res => {
+      setUpdateModal(false);
+      getHeaderName();
+      setHeaderName('');
+      setHeaderNameDetails('');
+      alert('Updated Successfully');
+    });
+  };
+
+  const getHeaderName = () => {
+    Api.get('/api/v1/services/data').then(res => {
+      const data = res?.data?.data;
+      setData(data);
+      setRefreshing(false);
+      setIsLoading(false);
+    });
+  };
+
+  const deleteHeaderName = id => {
+    Api.delete(`/api/v1/services/delete/${id}`).then(res => {
+      setDeleteModal(false);
+      getHeaderName();
+      setHeaderName('');
+      setHeaderNameDetails('');
+      alert('Deleted Successfully');
+    });
+  };
+
+  let headerData = data?.map((list, index) => {
+    return [
+      index + 1,
+      list?.servicesHeaderName,
+      <View>
+        {/* {userRole === 'super_admin' || dataAccess[0]?.expensesEdit ? ( */}
+        <TouchableOpacity
+          onPress={() => {
+            setUpdateModal(true);
+            setHeaderNameDetails(list);
+          }}
+          style={{alignItems: 'center', justifyContent: 'center'}}>
+          <Text style={{fontSize: 12, color: 'blue', fontWeight: 'bold'}}>
+            Edit
+          </Text>
+        </TouchableOpacity>
+        {/* ) : (
+          <View style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Text>-</Text>
+          </View>
+        )} */}
+      </View>,
+      <View>
+        {/* {userRole === 'super_admin' || dataAccess[0]?.expensesDelete ? ( */}
+        <TouchableOpacity
+          onPress={() => {
+            setDeleteModal(true);
+            setHeaderNameDetails(list);
+          }}
+          style={{alignItems: 'center', justifyContent: 'center'}}>
+          <Text style={{fontSize: 12, color: '#D22B2B', fontWeight: 'bold'}}>
+            Delete
+          </Text>
+        </TouchableOpacity>
+        {/* ) : (
+          <View style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Text>-</Text>
+          </View>
+        )} */}
+      </View>,
+    ];
+  });
+
+  const isFocused = useIsFocused();
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const value = await AsyncStorage.getItem('dataAccess');
+        if (value !== null) {
+          const dataAccess = JSON.parse(value);
+          setDataAccess(dataAccess);
+        }
+
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
+    if (isFocused) {
+      getHeaderName();
+    }
+    return () => {
+      setIsLoading(true);
+    };
+  }, [isFocused]);
+
+  return (
+    <View style={styles.mainDiv}>
+      {isLoading ? (
+        <ActivityIndicator size={38} color={'#0D59A9'} />
+      ) : (
+        <View style={styles.secDiv}>
+          <View style={styles.editSectionStyle}>
+            {/* {userRole === 'super_admin' || dataAccess[0]?.expensesView ? ( */}
+            <TouchableOpacity
+              onPress={() => setOpenModal(true)}
+              style={styles.editButton}>
+              <Text style={styles.createButtonText}>Create</Text>
+            </TouchableOpacity>
+            {/* ) : null} */}
+          </View>
+          <View style={{height: '82%'}}>
+            {/* {userRole === 'super_admin' || dataAccess[0]?.expensesView ? ( */}
+            <Table
+              borderStyle={{
+                borderWidth: 1,
+                borderColor: 'black',
+              }}>
+              <Row
+                data={header}
+                style={{backgroundColor: '#0D59A9'}}
+                height={40}
+                flexArr={[0.6, 1.4, 0.8, 0.8]}
+                textStyle={{
+                  textAlign: 'center',
+                  fontSize: 11,
+                  color: '#fff',
+                  fontWeight: 'bold',
+                }}
+              />
+              <ScrollView
+                refreshControl={
+                  <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={() => {
+                      setRefreshing(true);
+                      getHeaderName();
+                    }}
+                    colors={['#0D59A9']}
+                    progressBackgroundColor="#fff"
+                  />
+                }
+                showsVerticalScrollIndicator={false}>
+                <TableWrapper
+                  borderStyle={{borderWidth: 1}}
+                  style={{
+                    flexDirection: 'row',
+                  }}>
+                  <Rows
+                    data={headerData?.length > 0 ? headerData : noReportContent}
+                    flexArr={
+                      headerData?.length > 0 ? [0.6, 1.4, 0.8, 0.8] : [1]
+                    }
+                    textStyle={{
+                      textAlign: 'center',
+                      fontSize: 11,
+                      height: 25,
+                      textAlignVertical: 'center',
+                    }}
+                  />
+                </TableWrapper>
+              </ScrollView>
+            </Table>
+            {/* ) : null} */}
+          </View>
+        </View>
+      )}
+
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={openModal ? openModal : updateModal}
+        onRequestClose={() => {
+          openModal ? setOpenModal(false) : setUpdateModal(false);
+          setHeaderName('');
+        }}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <Text style={styles.txtLabel}>Header Name</Text>
+            <TextInput
+              style={styles.inputStyleDis}
+              placeholder="Enter Header Name"
+              name="createHeader"
+              value={
+                headerName ? headerName : headerNameDetails?.servicesHeaderName
+              }
+              onChangeText={e => setHeaderName(e)}
+            />
+            <View style={styles.modView}>
+              <TouchableOpacity
+                style={styles.modBtn1}
+                onPress={() => {
+                  if (openModal) {
+                    setOpenModal(false);
+                    setHeaderName('');
+                  } else {
+                    setUpdateModal(false);
+                    setHeaderName('');
+                    setHeaderNameDetails('');
+                  }
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.modBtn2}
+                onPress={() => {
+                  if (openModal) {
+                    postHeaderName();
+                  } else {
+                    patchHeaderName();
+                  }
+                }}
+                disabled={
+                  openModal
+                    ? headerName === ''
+                      ? true
+                      : false
+                    : updateModal
+                    ? headerName === ''
+                      ? true
+                      : false
+                    : false
+                }>
+                <Text style={styles.modTxt}>
+                  {openModal ? 'Create' : 'Update'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={deleteModal}
+        onRequestClose={() => setDeleteModal(false)}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <Text style={{fontSize: 16, padding: 10}}>
+              Are you sure want to Delete?
+            </Text>
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                style={{
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: 100,
+                  height: 40,
+                  borderRadius: 5,
+                  backgroundColor: 'gray',
+                  margin: 5,
+                }}
+                onPress={() => {
+                  setDeleteModal(false);
+                  setHeaderNameDetails('');
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: 100,
+                  height: 40,
+                  borderRadius: 5,
+                  backgroundColor: '#D22B2B',
+                  margin: 5,
+                }}
+                onPress={() => deleteHeaderName(headerNameDetails?.id)}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Ok</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    </View>
+  );
+}
+
+export default ServiceHeader;
+
+const styles = StyleSheet.create({
+  mainDiv: {
+    flex: 1,
+    backgroundColor: '#fff',
+    justifyContent: 'center',
+  },
+  secDiv: {
+    padding: 20,
+    flex: 1,
+    paddingBottom: 0,
+  },
+  editSectionStyle: {
+    width: '100%',
+    height: '10%',
+  },
+  editButton: {
+    backgroundColor: '#0D59A9',
+    width: 150,
+    height: 40,
+    borderRadius: 5,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'flex-end',
+  },
+  createButtonText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 15,
+  },
+  modalViewAudio: {
+    width: 300,
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
+  },
+  txtLabel: {
+    width: '100%',
+    fontWeight: '500',
+    fontSize: 15,
+    paddingBottom: 5,
+    color: '#0D59A9',
+  },
+  inputStyleDis: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    flexDirection: 'row',
+    backgroundColor: '#dddddd',
+    color: 'black',
+  },
+  modView: {
+    width: '100%',
+    height: 40,
+    marginTop: 20,
+    alignItems: 'flex-end',
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+  },
+  modBtn1: {
+    width: 100,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    borderRadius: 5,
+    marginRight: 10,
+  },
+  modBtn2: {
+    width: 100,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#0D59A9',
+    borderRadius: 5,
+  },
+  modTxt: {
+    color: '#fff',
+    fontWeight: 'bold',
+  },
+});

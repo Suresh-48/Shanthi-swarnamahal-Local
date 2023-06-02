@@ -82,8 +82,6 @@ function DailyExpensesList(props) {
   let headerData = data?.map((list, index) => {
     return [
       list?.dailyExpensesHeaderName,
-      // list?.name,
-      // moment(list?.date).format('DD MMM YYYY'),
       list?.totalAmount,
       <View
         style={{
@@ -104,39 +102,7 @@ function DailyExpensesList(props) {
           View
         </Text>
       </View>,
-      // <View>
-      //   {userRole === 'super_admin' || dataAccess[0]?.expensesEdit ? (
-      //     <TouchableOpacity
-      //       onPress={() => {
-      //         props.navigation.navigate('daily_expenses_edit', {
-      //           list,
-      //         });
-      //       }}
-      //       style={{alignItems: 'center', justifyContent: 'center'}}>
-      //       <Edit name="edit" color={'#0D59A9'} size={14} />
-      //     </TouchableOpacity>
-      //   ) : (
-      //     <View style={{alignItems: 'center', justifyContent: 'center'}}>
-      //       <Text>-</Text>
-      //     </View>
-      //   )}
-      // </View>,
-      // <View>
-      //   {userRole === 'super_admin' || dataAccess[0]?.expensesDelete ? (
-      //     <TouchableOpacity
-      //       onPress={() => {
-      //         setOpenDeleteModal(true);
-      //         setGetDetails(list);
-      //       }}
-      //       style={{alignItems: 'center', justifyContent: 'center'}}>
-      //       <Trash name="trash" color={'#D22B2B'} size={15} />
-      //     </TouchableOpacity>
-      //   ) : (
-      //     <View style={{alignItems: 'center', justifyContent: 'center'}}>
-      //       <Text>-</Text>
-      //     </View>
-      //   )}
-      // </View>,
+  
     ];
   });
 
@@ -180,7 +146,7 @@ function DailyExpensesList(props) {
                 <View style={styles.topSec}>
                   <IconUser name="search" size={18} color={'#0D59A9'} />
                   <TextInput
-                    placeholder="Search By Name Or ID"
+                    placeholder="Search By Header Name"
                     style={styles.textStyle}
                     onChangeText={values => {
                       searchFilterFunction(values);

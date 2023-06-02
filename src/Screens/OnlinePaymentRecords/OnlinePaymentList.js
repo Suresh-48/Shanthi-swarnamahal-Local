@@ -39,7 +39,7 @@ function OnlinePaymentList({navigation}) {
   const [datePickerVisible, setDatePickerVisisble] = useState(false);
   const [toDate, setToDate] = useState('');
   const [data, setData] = useState([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [filterChange, setFilterChange] = useState(false);
   const [openModal, setOpenModal] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);

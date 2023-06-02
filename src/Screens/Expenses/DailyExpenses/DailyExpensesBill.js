@@ -27,7 +27,7 @@ function DailyExpensesBill() {
   const [isDueDatePickerVisible, setDueDatePickerVisibility] = useState(false);
   const [headerDueDate, setDueHeaderDate] = useState('');
   const [filterDate, setFilterDate] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [userRole, setUserRole] = useState('');
   const [dataAccess, setDataAccess] = useState('');
 
@@ -87,7 +87,6 @@ function DailyExpensesBill() {
     Api.post('/api/v1/daily/expenses/bill', {
       headerId: values.headerName,
       name: values.name,
-      // billId: values.id,
       date: moment(values.headerDate).format('DD MMM YYYY'),
       amount: values.amount,
       // dueDate: moment(values.headerDueDate).format('DD MMM YYYY'),

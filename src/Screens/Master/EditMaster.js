@@ -34,7 +34,7 @@ function MasterCreate(props) {
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const isFocused = useIsFocused();
   const [data, setData] = useState([]);
   const masterId = props?.route?.params?.MasterId?.id;

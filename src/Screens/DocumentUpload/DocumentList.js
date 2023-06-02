@@ -30,7 +30,7 @@ function DocumentList(props) {
   const [filterData, setFilterData] = useState([]);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [getDetails, setGetDetails] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   const isFocused = useIsFocused();
 

@@ -126,8 +126,10 @@ export default function CreateEmployee(props) {
   const showDatePicker = () => {
     setDatePickerVisibility(true);
   };
-  const showRelieveDatePicker = () => {
-    setRelievingDatePickerVisibility(true);
+
+  const handleDateConfirm = date => {
+    setJoiningDate(date);
+    hideDatePicker();
   };
 
   const hideDatePicker = () => {
@@ -139,9 +141,8 @@ export default function CreateEmployee(props) {
     setRelievingDatePickerVisibility(false);
   };
 
-  const handleDateConfirm = date => {
-    setJoiningDate(date);
-    hideDatePicker();
+  const showRelieveDatePicker = () => {
+    setRelievingDatePickerVisibility(true);
   };
 
   const ReliveDateConfirm = date => {
