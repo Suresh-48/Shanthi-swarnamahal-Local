@@ -27,8 +27,8 @@ const CreateInwardProductBilling = props => {
   const noReportContent = [['No Reports To Display...!']];
 
   const productCategoryDetails = productDetails?.map(item => ({
-    label: item.name,
-    value: item.name,
+    label: item.productName,
+    value: item.productName,
     id: item.id,
     categoryId: item,
   }));
@@ -227,8 +227,8 @@ const CreateInwardProductBilling = props => {
   };
 
   const getProductCategory = () => {
-    Api.get('/api/v1/inward/product/billing/category/list').then(res => {
-      const data = res?.data?.data?.data;
+    Api.get('/api/v1/inward/product/category/list').then(res => {
+      const data = res?.data?.data;
       setProductDetails(data);
     });
   };

@@ -249,6 +249,7 @@ function OutwardProductReport(props) {
     return [
       list?.counter,
       list?.totalQty,
+      list?.givenBy,
       moment(list?.date).format('DD MMM YYYY'),
     ];
   });

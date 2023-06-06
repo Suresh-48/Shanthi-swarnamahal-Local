@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, {useState} from 'react';
 import {
   View,
   Text,
@@ -16,11 +16,11 @@ import * as yup from 'yup';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import {HelperText} from 'react-native-paper';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from '../../Api';
 
 export default function EditInwardProduct(props) {
-  const [productId, setProductId] = useState(props.route.params.product._id);
+  console.log('props?.route?.params', props?.route?.params)
+  const [productId, setProductId] = useState(props.route.params.product.id);
   const [productName, setProductName] = useState(props.route.params.product);
 
   const [imageUrl, setImageUrl] = useState(props.route.params.product.imageUrl);
@@ -111,11 +111,9 @@ export default function EditInwardProduct(props) {
   };
 
   const submit = async values => {
-    const userId = await AsyncStorage.getItem('userId');
     Api.put(`/api/v1/inward/product/${productId}`, {
       productName: values.productName,
       productCategory: values.productCategory,
-      createdBy: userId,
       image: imageUrl,
       imageType: imageType,
     }).then(res => {

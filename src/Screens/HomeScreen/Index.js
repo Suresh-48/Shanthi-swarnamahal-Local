@@ -75,6 +75,13 @@ export default function HomeScreen({navigation}) {
           name: 'Users',
         }
       : null,
+    userRole === 'super_admin' || dataAccess[0]?.servicesMain
+      ? {
+          key: '8',
+          src: '',
+          name: 'Services',
+        }
+      : null,
   ];
 
   const renderItem = ({item, index}) => {
@@ -96,6 +103,8 @@ export default function HomeScreen({navigation}) {
               ? navigation.navigate('expenses')
               : item.key === '7'
               ? navigation.navigate('users_list')
+              : item.key === '8'
+              ? navigation.navigate('service_screen')
               : null
           }
           style={
@@ -113,6 +122,8 @@ export default function HomeScreen({navigation}) {
             <NoteBook name="notebook-edit" size={45} />
           ) : item.key === '7' ? (
             <Document name="users" size={45} />
+          ) : item.key === '8' ? (
+            <NoteBook name="human-male-board-poll" size={45} />
           ) : (
             <Image
               style={
@@ -195,13 +206,15 @@ export default function HomeScreen({navigation}) {
   return (
     <View style={styles.mainView}>
       <View style={{marginTop: 0, padding: 10, paddingTop: 0}}>
-        <FlatList
-          data={formData(dataList, numColumns)}
-          renderItem={renderItem}
-          keyExtractor={(item, index) => index.toString()}
-          numColumns={numColumns}
-          showsVerticalScrollIndicator={false}
-        />
+        <View style={{height: '100%'}}>
+          <FlatList
+            data={formData(dataList, numColumns)}
+            renderItem={renderItem}
+            keyExtractor={(item, index) => index.toString()}
+            numColumns={numColumns}
+            showsVerticalScrollIndicator={false}
+          />
+        </View>
       </View>
       <Modal animationType="fade" transparent={true} visible={openLogoutModal}>
         <View style={styles.centeredViewAudio}>
@@ -283,9 +296,9 @@ const styles = StyleSheet.create({
     flex: 1,
     margin: 15,
     marginTop: 10,
-    marginBottom: 0,
+    marginBottom: 1,
     height: 150,
-    elevation: 3,
+    elevation: 2,
     borderRadius: 10,
     backgroundColor: '#d7edf9',
   },

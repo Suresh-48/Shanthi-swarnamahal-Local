@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, {useState} from 'react';
 import {
   View,
   Text,
@@ -17,15 +17,12 @@ import * as yup from 'yup';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import {HelperText} from 'react-native-paper';
 import Icon from 'react-native-vector-icons/FontAwesome';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from '../../Api';
 
 export default function CreateInwardProduct({navigation}) {
   const [imageUrl, setImageUrl] = useState('');
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
-  const [userId, setUserId] = useState('');
-  const [userName, setUserName] = useState('');
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
   const [openCreateModal, setOpenCreateModal] = useState(false);
 
@@ -111,24 +108,11 @@ export default function CreateInwardProduct({navigation}) {
     }
   };
 
-  const getUserData = async () => {
-    const userId = await AsyncStorage.getItem('userId');
-    const name = await AsyncStorage.getItem('name');
-
-    setUserId(userId);
-    setUserName(name);
-  };
-
-  useEffect(() => {
-    getUserData();
-  }, []);
-
   const submit = async (values, {resetForm}) => {
     setOpenCreateModal(true);
     Api.post('api/v1/inward/product/create', {
       productName: values.productName,
       productCategory: values.productCategory,
-      createdBy: userId,
       image: imageUrl,
       imageType: imageType,
     }).then(res => {
@@ -137,7 +121,7 @@ export default function CreateInwardProduct({navigation}) {
       if (res?.data?.status == 'Created') {
         resetForm({values: ''});
         setImageUrl('');
-        // navigation.navigate('product_inward_list');
+        navigation.navigate('product_inward_list');
         alert(res.data.message);
       } else {
         alert(res.data.message);
@@ -259,20 +243,6 @@ export default function CreateInwardProduct({navigation}) {
                         {touched.image && errors.image}
                       </HelperText>
                     ) : null}
-                  </View>
-
-                  <View style={styles.productSection}>
-                    <Text style={styles.label}>Uploaded By</Text>
-                    <View style={styles.SectionStyle}>
-                      <TextInput
-                        editable={false}
-                        style={styles.textInputBoxStyleNew}
-                        name="userName"
-                        value={userName}
-                        onChangeText={handleChange('userName')}
-                        onBlur={handleBlur('userName')}
-                      />
-                    </View>
                   </View>
 
                   <View style={styles.createSectionStyle}>
@@ -399,17 +369,6 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 45,
     padding: 10,
-  },
-  textInputBoxStyleNew: {
-    color: 'black',
-    borderRadius: 5,
-    borderWidth: 1,
-    width: '100%',
-    height: 45,
-    padding: 10,
-    fontWeight: '500',
-    backgroundColor: '#dddddd',
-    fontSize: 16,
   },
   uploadImage: {
     width: '100%',

@@ -8,6 +8,7 @@ import {
   TextInput,
   ScrollView,
   RefreshControl,
+  ActivityIndicator,
 } from 'react-native';
 import Api from '../../../Api';
 import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
@@ -23,6 +24,7 @@ function DailyExpensesCreate() {
   const [deleteModal, setDeleteModal] = useState(false);
   const [userRole, setUserRole] = useState('');
   const [dataAccess, setDataAccess] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
 
   const header = ['S.No', 'Name', 'Edit', 'Delete'];
 
@@ -69,6 +71,7 @@ function DailyExpensesCreate() {
       const data = res?.data?.data;
       setData(data);
       setRefreshing(false);
+      setIsLoading(false);
     });
   };
 
@@ -144,75 +147,84 @@ function DailyExpensesCreate() {
     }
     fetchData();
     getHeaderName();
+    return () => {
+      setIsLoading(true);
+    };
   }, []);
 
   return (
     <View style={styles.mainDiv}>
-      <View style={styles.secDiv}>
-        <View style={styles.editSectionStyle}>
-          {userRole === 'super_admin' || dataAccess[0]?.expensesView ? (
-            <TouchableOpacity
-              onPress={() => setOpenModal(true)}
-              style={styles.editButton}>
-              <Text style={styles.createButtonText}>Create</Text>
-            </TouchableOpacity>
-          ) : null}
+      {isLoading ? (
+        <ActivityIndicator size={38} color={'#0D59A9'} />
+      ) : (
+        <View style={styles.secDiv}>
+          <View style={styles.editSectionStyle}>
+            {userRole === 'super_admin' || dataAccess[0]?.expensesView ? (
+              <TouchableOpacity
+                onPress={() => setOpenModal(true)}
+                style={styles.editButton}>
+                <Text style={styles.createButtonText}>Create</Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
+          <View style={{height: '82%'}}>
+            {userRole === 'super_admin' || dataAccess[0]?.expensesView ? (
+              <Table
+                borderStyle={{
+                  borderWidth: 1,
+                  borderColor: 'black',
+                }}>
+                <Row
+                  data={header}
+                  style={{backgroundColor: '#0D59A9'}}
+                  height={40}
+                  flexArr={[0.6, 1.4, 0.8, 0.8]}
+                  textStyle={{
+                    textAlign: 'center',
+                    fontSize: 11,
+                    color: '#fff',
+                    fontWeight: 'bold',
+                  }}
+                />
+                <ScrollView
+                  refreshControl={
+                    <RefreshControl
+                      refreshing={refreshing}
+                      onRefresh={() => {
+                        setRefreshing(true);
+                        getHeaderName();
+                      }}
+                      colors={['#0D59A9']}
+                      progressBackgroundColor="#fff"
+                    />
+                  }
+                  showsVerticalScrollIndicator={false}>
+                  <TableWrapper
+                    borderStyle={{borderWidth: 1}}
+                    style={{
+                      flexDirection: 'row',
+                    }}>
+                    <Rows
+                      data={
+                        headerData?.length > 0 ? headerData : noReportContent
+                      }
+                      flexArr={
+                        headerData?.length > 0 ? [0.6, 1.4, 0.8, 0.8] : [1]
+                      }
+                      textStyle={{
+                        textAlign: 'center',
+                        fontSize: 11,
+                        height: 25,
+                        textAlignVertical: 'center',
+                      }}
+                    />
+                  </TableWrapper>
+                </ScrollView>
+              </Table>
+            ) : null}
+          </View>
         </View>
-        <View style={{height: '82%'}}>
-          {userRole === 'super_admin' || dataAccess[0]?.expensesView ? (
-            <Table
-              borderStyle={{
-                borderWidth: 1,
-                borderColor: 'black',
-              }}>
-              <Row
-                data={header}
-                style={{backgroundColor: '#0D59A9'}}
-                height={40}
-                flexArr={[0.6, 1.4, 0.8, 0.8]}
-                textStyle={{
-                  textAlign: 'center',
-                  fontSize: 11,
-                  color: '#fff',
-                  fontWeight: 'bold',
-                }}
-              />
-              <ScrollView
-                refreshControl={
-                  <RefreshControl
-                    refreshing={refreshing}
-                    onRefresh={() => {
-                      setRefreshing(true);
-                      getHeaderName();
-                    }}
-                    colors={['#0D59A9']}
-                    progressBackgroundColor="#fff"
-                  />
-                }
-                showsVerticalScrollIndicator={false}>
-                <TableWrapper
-                  borderStyle={{borderWidth: 1}}
-                  style={{
-                    flexDirection: 'row',
-                  }}>
-                  <Rows
-                    data={headerData?.length > 0 ? headerData : noReportContent}
-                    flexArr={
-                      headerData?.length > 0 ? [0.6, 1.4, 0.8, 0.8] : [1]
-                    }
-                    textStyle={{
-                      textAlign: 'center',
-                      fontSize: 11,
-                      height: 25,
-                      textAlignVertical: 'center',
-                    }}
-                  />
-                </TableWrapper>
-              </ScrollView>
-            </Table>
-          ) : null}
-        </View>
-      </View>
+      )}
 
       <Modal
         animationType="slide"
@@ -331,11 +343,11 @@ function DailyExpensesCreate() {
 export default DailyExpensesCreate;
 
 const styles = StyleSheet.create({
-  mainDiv: {flex: 1, backgroundColor: '#fff'},
+  mainDiv: {flex: 1, backgroundColor: '#fff', justifyContent: 'center'},
   secDiv: {padding: 20, flex: 1, paddingBottom: 0},
   editSectionStyle: {
     width: '100%',
-    height:"10%"
+    height: '10%',
   },
   editButton: {
     backgroundColor: '#0D59A9',

@@ -22,7 +22,7 @@ function CreateOutwardProduct({navigation}) {
 
   const noReportContent = [['No Reports To Display...!']];
 
-  const headers = ['Product', 'Quantity', 'Counter', 'Remove'];
+  const headers = ['Product', 'Quantity', 'Counter', 'Given By', 'Remove'];
 
   const productCategoryDetails = productDetails?.map(item => ({
     label: item?.productCategory?.name,
@@ -96,7 +96,20 @@ function CreateOutwardProduct({navigation}) {
           onChangeText={text => handleCounter(text, item.id)}
           value={item.counter}
           placeholder="Counter"
-          keyboardType="numeric"
+        />
+      </View>,
+      <View
+        style={{
+          padding: 5,
+          paddingLeft: 0,
+          paddingRight: 0,
+          paddingBottom: 0,
+        }}>
+        <TextInput
+          style={styles.input}
+          onChangeText={text => handleGivenBy(text, item.id)}
+          value={item.givenBy}
+          placeholder="Given By"
         />
       </View>,
       <View style={styles.deleteRow}>
@@ -154,6 +167,20 @@ function CreateOutwardProduct({navigation}) {
     );
   };
 
+  const handleGivenBy = (text, id, index) => {
+    setData(prevData =>
+      prevData.map(item =>
+        item.id === id
+          ? {
+              ...item,
+              givenBy: text,
+              index,
+            }
+          : item,
+      ),
+    );
+  };
+
   const postDate = moment(Date.now()).format('DD MMM YYYY');
 
   const handleAddRow = () => {
@@ -169,6 +196,7 @@ function CreateOutwardProduct({navigation}) {
         productCategoryId: '',
         date: postDate,
         userId: userId,
+        givenBy: '',
       },
     ]);
   };

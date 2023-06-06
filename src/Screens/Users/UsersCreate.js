@@ -75,6 +75,11 @@ function UsersCreate({navigation}) {
   const [inwardMain, setInwardMain] = useState(false);
   const [outwardMain, setOutwardMain] = useState(false);
   const [expensesMain, setExpensesMain] = useState(false);
+  const [servicesMain, setServicesMain] = useState(false);
+  const [servicesView, setServicesView] = useState(false);
+  const [servicesCreate, setServicesCreate] = useState(false);
+  const [servicesEdit, setServicesEdit] = useState(false);
+  const [servicesDelete, setServicesDelete] = useState(false);
 
   const userDetails = data?.map(item => ({
     label: item?.name,
@@ -163,6 +168,11 @@ function UsersCreate({navigation}) {
       inwardMain: inwardMain,
       outwardMain: outwardMain,
       expensesMain: expensesMain,
+      servicesMain: servicesMain,
+      servicesView: servicesView,
+      servicesCreate: servicesCreate,
+      servicesEdit: servicesEdit,
+      servicesDelete: servicesDelete,
     }).then(res => {
       if (res?.status === 200) {
         alert('Created Successfully');
@@ -996,6 +1006,80 @@ function UsersCreate({navigation}) {
                         color={'#0D59A9'}
                         onPress={() => {
                           setExpensesDelete(!expensesDelete);
+                        }}
+                      />
+                    </View>
+                  </View>
+                </View>
+
+                <View style={styles.checkBoxAlign}>
+                  <View
+                    style={{
+                      paddingBottom: 10,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}>
+                    <Text style={{fontWeight: 'bold', paddingBottom: 5}}>
+                      Services
+                    </Text>
+                    <Checkbox
+                      status={servicesMain ? 'checked' : 'unchecked'}
+                      color={'green'}
+                      onPress={() => {
+                        setServicesMain(!servicesMain);
+                        setServicesView(false);
+                        setServicesCreate(false);
+                        setServicesEdit(false);
+                        setServicesDelete(false);
+                      }}
+                    />
+                  </View>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-evenly',
+                    }}>
+                    <View>
+                      <Text>View</Text>
+                      <Checkbox
+                        disabled={servicesMain ? false : true}
+                        status={servicesView ? 'checked' : 'unchecked'}
+                        color={'#0D59A9'}
+                        onPress={() => {
+                          setServicesView(!servicesView);
+                        }}
+                      />
+                    </View>
+                    <View>
+                      <Text>Create</Text>
+                      <Checkbox
+                        disabled={servicesMain ? false : true}
+                        status={servicesCreate ? 'checked' : 'unchecked'}
+                        color={'#0D59A9'}
+                        onPress={() => {
+                          setServicesCreate(!servicesCreate);
+                        }}
+                      />
+                    </View>
+                    <View>
+                      <Text>Edit</Text>
+                      <Checkbox
+                        disabled={servicesMain ? false : true}
+                        status={servicesEdit ? 'checked' : 'unchecked'}
+                        color={'#0D59A9'}
+                        onPress={() => {
+                          setServicesEdit(!servicesEdit);
+                        }}
+                      />
+                    </View>
+                    <View>
+                      <Text>Delete</Text>
+                      <Checkbox
+                        disabled={servicesMain ? false : true}
+                        status={servicesDelete ? 'checked' : 'unchecked'}
+                        color={'#0D59A9'}
+                        onPress={() => {
+                          setServicesDelete(!servicesDelete);
                         }}
                       />
                     </View>

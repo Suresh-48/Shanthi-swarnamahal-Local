@@ -30,6 +30,7 @@ export default function InwardProductList({navigation}) {
 
   const getInwardProductList = () => {
     Api.get('/api/v1/inward/product/list').then(res => {
+      console.log('res?.data?.data', res?.data?.data);
       setProductData(res.data.data);
       setInwardProductData(res.data.data);
       setIsLoading(false);
@@ -127,11 +128,12 @@ export default function InwardProductList({navigation}) {
               }>
               <View style={styles.ContainerExplore}>
                 <KeyboardAvoidingView enabled>
-                  {productListData?.length > 0 ? (
+                  {productData?.length > 0 ? (
                     <FlatList
-                      data={productListData}
+                      data={productData}
                       renderItem={({item}) => (
                         <View style={styles.cardAlign}>
+                          {console.log('item', item)}
                           <TouchableOpacity
                             onPress={() => {
                               if (
@@ -139,7 +141,7 @@ export default function InwardProductList({navigation}) {
                                 dataAccess[0]?.inwardEdit
                               ) {
                                 navigation.navigate('edit_inward_product', {
-                                  product: item.value,
+                                  product: item,
                                 });
                               }
                             }}
@@ -152,7 +154,7 @@ export default function InwardProductList({navigation}) {
                               borderRadius: 5,
                             }}>
                             <Image
-                              source={{uri: item?.value?.imageUrl}}
+                              source={{uri: item?.imageUrl}}
                               style={styles.imageView}
                             />
 
@@ -162,7 +164,9 @@ export default function InwardProductList({navigation}) {
                                 justifyContent: 'center',
                                 alignItems: 'center',
                               }}>
-                              <Text style={styles.CardText}> {item.key} </Text>
+                              <Text style={styles.CardText}>
+                                {item?.productName}
+                              </Text>
                             </View>
                           </TouchableOpacity>
                         </View>
@@ -222,6 +226,8 @@ const styles = StyleSheet.create({
     height: 190,
     margin: 10,
     borderRadius: 5,
+    elevation:3,
+    backgroundColor:"#fff"
   },
 
   editSectionStyle: {

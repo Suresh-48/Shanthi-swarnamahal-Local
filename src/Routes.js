@@ -1056,7 +1056,11 @@ function DrawerRoot(props) {
             drawerLabel: 'Services',
             drawerIcon: ({color}) => (
               <View style={styles.iconWidth}>
-                <NoteBook name="notebook-edit" size={25} color={color} />
+                <NoteBook
+                  name="human-male-board-poll"
+                  size={25}
+                  color={color}
+                />
               </View>
             ),
             headerRight: color => (
