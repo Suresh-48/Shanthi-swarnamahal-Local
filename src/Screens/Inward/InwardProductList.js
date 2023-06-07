@@ -30,7 +30,6 @@ export default function InwardProductList({navigation}) {
 
   const getInwardProductList = () => {
     Api.get('/api/v1/inward/product/list').then(res => {
-      console.log('res?.data?.data', res?.data?.data);
       setProductData(res.data.data);
       setInwardProductData(res.data.data);
       setIsLoading(false);
@@ -40,7 +39,7 @@ export default function InwardProductList({navigation}) {
 
   const searchFilterFunction = text => {
     const newData = inwardProductData.filter(item => {
-      const itemData = `${item.productId?.productName.toUpperCase()}`;
+      const itemData = `${item?.productName.toUpperCase()}`;
       const textData = text.toUpperCase();
 
       return itemData.indexOf(textData) > -1;

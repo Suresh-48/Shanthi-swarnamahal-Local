@@ -113,7 +113,7 @@ export default function EditInwardProduct(props) {
   const submit = async values => {
     Api.put(`/api/v1/inward/product/${productId}`, {
       productName: values.productName,
-      productCategory: values.productCategory,
+      categoryName: values.categoryName,
       image: imageUrl,
       imageType: imageType,
     }).then(res => {
@@ -127,7 +127,7 @@ export default function EditInwardProduct(props) {
         <Formik
           initialValues={{
             productName: productName?.productName,
-            productCategory: productName?.productCategory,
+            categoryName: productName?.categoryName,
             image: imageUrl ? imageUrl : '',
           }}
           validationSchema={productInwardEditSchema}
@@ -170,18 +170,18 @@ export default function EditInwardProduct(props) {
                       <View style={styles.SectionStyle}>
                         <TextInput
                           style={styles.textInputBoxStyle}
-                          placeholder="Product Category"
-                          name="productCategory"
-                          value={values.productCategory}
-                          onChangeText={handleChange('productCategory')}
-                          onBlur={handleBlur('productCategory')}
+                          placeholder="Category Name"
+                          name="categoryName"
+                          value={values.categoryName}
+                          onChangeText={handleChange('categoryName')}
+                          onBlur={handleBlur('categoryName')}
                         />
                       </View>
                       <Text
                         type="error"
                         style={styles.errorText}
-                        visible={errors.productCategory}>
-                        {touched.productCategory && errors.productCategory}
+                        visible={errors.categoryName}>
+                        {touched.categoryName && errors.categoryName}
                       </Text>
                     </View>
 

@@ -67,7 +67,7 @@ export default function InwardProductBillingList(props) {
             <View style={styles.editSectionStyle}>
               <TouchableOpacity
                 onPress={() =>
-                  props.navigation.navigate('inward_billing_tab_root')
+                  props.navigation.navigate('create_inward_product_billing')
                 }
                 style={styles.editButton}>
                 <Text style={styles.createButtonText}>Create</Text>

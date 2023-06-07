@@ -112,7 +112,7 @@ export default function CreateInwardProduct({navigation}) {
     setOpenCreateModal(true);
     Api.post('api/v1/inward/product/create', {
       productName: values.productName,
-      productCategory: values.productCategory,
+      categoryName: values.categoryName,
       image: imageUrl,
       imageType: imageType,
     }).then(res => {
@@ -134,7 +134,7 @@ export default function CreateInwardProduct({navigation}) {
       <Formik
         initialValues={{
           productName: '',
-          productCategory: '',
+          categoryName: '',
           image: imageUrl ? null : '',
         }}
         validationSchema={productInwardSchema}
@@ -178,18 +178,18 @@ export default function CreateInwardProduct({navigation}) {
                     <View style={styles.SectionStyle}>
                       <TextInput
                         style={styles.textInputBoxStyle}
-                        placeholder="Product Category"
-                        name="productCategory"
-                        value={values.productCategory}
-                        onChangeText={handleChange('productCategory')}
-                        onBlur={handleBlur('productCategory')}
+                        placeholder="Category Name"
+                        name="categoryName"
+                        value={values.categoryName}
+                        onChangeText={handleChange('categoryName')}
+                        onBlur={handleBlur('categoryName')}
                       />
                     </View>
                     <Text
                       type="error"
                       style={styles.errorText}
-                      visible={errors.productCategory}>
-                      {touched.productCategory && errors.productCategory}
+                      visible={errors.categoryName}>
+                      {touched.categoryName && errors.categoryName}
                     </Text>
                   </View>
 

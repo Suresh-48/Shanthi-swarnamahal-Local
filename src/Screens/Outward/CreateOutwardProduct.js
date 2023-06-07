@@ -25,11 +25,10 @@ function CreateOutwardProduct({navigation}) {
   const headers = ['Product', 'Quantity', 'Counter', 'Given By', 'Remove'];
 
   const productCategoryDetails = productDetails?.map(item => ({
-    label: item?.productCategory?.name,
-    value: item?.productCategory?.name,
-    id: item?.id,
+    label: item.productName,
+    value: item.productName,
+    id: item.id,
     productId: item?.id,
-    productCategoryId: item?.productCategory?._id,
   }));
 
   const isFocused = useIsFocused();
@@ -60,12 +59,7 @@ function CreateOutwardProduct({navigation}) {
           searchPlaceholder="Search..."
           value={item.name}
           onChange={e => {
-            handleProductName(
-              e.label,
-              item.id,
-              e?.productId,
-              e?.productCategoryId,
-            );
+            handleProductName(e?.label, item?.id, e?.productId);
           }}
         />
       </View>,
@@ -125,7 +119,7 @@ function CreateOutwardProduct({navigation}) {
     ];
   });
 
-  const handleProductName = (text, id, productId, productCategoryId) => {
+  const handleProductName = (text, id, productId) => {
     setData(prevData =>
       prevData.map(item =>
         item.id === id
@@ -133,7 +127,6 @@ function CreateOutwardProduct({navigation}) {
               ...item,
               name: text,
               productId: productId,
-              productCategoryId: productCategoryId,
             }
           : item,
       ),
@@ -193,7 +186,6 @@ function CreateOutwardProduct({navigation}) {
         totalQty: '',
         counter: '',
         productId: '',
-        productCategoryId: '',
         date: postDate,
         userId: userId,
         givenBy: '',
@@ -206,7 +198,7 @@ function CreateOutwardProduct({navigation}) {
   };
 
   const getProductDetails = () => {
-    Api.get('/api/v1/outward/product/list').then(res => {
+    Api.get('/api/v1/inward/product/category/list').then(res => {
       const productData = res?.data?.data;
       setProductDetails(productData);
     });
@@ -222,6 +214,7 @@ function CreateOutwardProduct({navigation}) {
     ) {
       alert('All fields are required');
     } else {
+      console.log('data', data);
       Api.post('/api/v1/outward/product/create', {
         productData: data,
       }).then(res => {

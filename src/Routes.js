@@ -570,19 +570,6 @@ function InwardTabRoot(props) {
   );
 }
 
-<Stack.Screen
-  name="create_inward_product_billing"
-  options={{
-    title: 'Create Product Billing',
-    headerShown: true,
-    headerStyle: {
-      backgroundColor: '#0D59A9',
-    },
-    headerTintColor: '#fff',
-  }}
-  component={CreateInwardProductBilling}
-/>;
-
 function InwardProductCreateTabRoot(props) {
   return (
     <Tab.Navigator
@@ -1141,7 +1128,6 @@ function Routes(props) {
           }}
           component={CreateTechnician}
         />
-
         <Stack.Screen
           name="technician_list"
           options={{
@@ -1154,7 +1140,6 @@ function Routes(props) {
           }}
           component={TechniciansList}
         />
-
         <Stack.Screen
           name="create_employee"
           options={{
@@ -1252,7 +1237,6 @@ function Routes(props) {
           }}
           component={CreateAttendance}
         />
-
         {/* <Stack.Screen
           name="jewel_making"
           options={{
@@ -1504,6 +1488,18 @@ function Routes(props) {
             headerTintColor: '#fff',
           }}
           component={EditServiceBill}
+        />
+        <Stack.Screen
+          name="create_inward_product_billing"
+          options={{
+            title: 'Create Product Billing',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={CreateInwardProductBilling}
         />
       </Stack.Navigator>
     </NavigationContainer>

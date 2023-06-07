@@ -41,7 +41,7 @@ function ProductOutwardList({navigation}) {
   };
   const searchFilterFunction = text => {
     const newData = empData.filter(item => {
-      const itemData = `${item?.productCategory?.name.toUpperCase()}`;
+      const itemData = `${item?.productName.toUpperCase()}`;
       const textData = text.toUpperCase();
 
       return itemData.indexOf(textData) > -1;
@@ -151,6 +151,7 @@ function ProductOutwardList({navigation}) {
                     return (
                       <View style={styles.cardContent}>
                         <Card style={styles.technicianCard} elevation={3}>
+                          {console.log('item', item)}
                           <TouchableOpacity
                             style={styles.technicianCardTouchable}
                             onPress={() => {
@@ -170,7 +171,7 @@ function ProductOutwardList({navigation}) {
                               <Text
                                 style={styles.productNameStyle}
                                 numberOfLines={1}>
-                                {item?.item?.productCategory?.name}
+                                {item?.item?.productName}
                               </Text>
                             </View>
                             <View style={styles.cardRight}>
