@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
   mainBody: {
     flex: 1,
     justifyContent: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: '#efe9f7',
   },
   ContainerExplore: {
     flex: 1,
@@ -225,8 +225,8 @@ const styles = StyleSheet.create({
     height: 190,
     margin: 10,
     borderRadius: 5,
-    elevation:3,
-    backgroundColor:"#fff"
+    elevation: 3,
+    backgroundColor: '#fff',
   },
 
   editSectionStyle: {

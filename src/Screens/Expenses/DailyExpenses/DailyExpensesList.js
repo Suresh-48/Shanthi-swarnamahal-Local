@@ -206,7 +206,7 @@ function DailyExpensesList(props) {
                         textStyle={{
                           textAlign: 'center',
                           fontSize: 11,
-                          height: 25,
+                          height: 30,
                           textAlignVertical: 'center',
                         }}
                       />
