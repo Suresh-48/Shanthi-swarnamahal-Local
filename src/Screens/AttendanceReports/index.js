@@ -167,7 +167,7 @@ export default function AttendanceReports() {
         endDate: endDate,
       },
     }).then(res => {
-      const data = res.data.attendanceReport; 
+      const data = res.data.attendanceReport;
 
       setData(data);
       setFilterData(data);
@@ -315,6 +315,7 @@ export default function AttendanceReports() {
                   onConfirm={handleOverallToDateConfirm}
                   onCancel={hideOverallToDate}
                   value={selectedOverallToDate}
+                  maximumDate={Date.now()}
                 />
               </TouchableOpacity>
             </View>

@@ -99,7 +99,6 @@ function UsersList({navigation}) {
   }, [isFocused]);
   return (
     <View style={styles.mainView}>
-      <Text></Text>
       {isLoading ? (
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (

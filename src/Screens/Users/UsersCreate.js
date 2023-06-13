@@ -300,7 +300,7 @@ function UsersCreate({navigation}) {
                   maxHeight={300}
                   labelField="label"
                   valueField="value"
-                  placeholder="Select Product"
+                  placeholder="Select User"
                   searchPlaceholder="Search..."
                   value={user?.name}
                   onChange={e => {
@@ -1284,6 +1284,7 @@ const styles = StyleSheet.create({
   iconStyle1: {
     width: 20,
     height: 20,
+    marginRight: 15,
   },
   button1: {
     height: 45,

@@ -243,7 +243,7 @@ function MasterCreate({navigation}) {
                         placeholder={{
                           label: 'Select Category',
                           value: null,
-                          color:'#dddddd'
+                          color: '#dddddd',
                         }}
                         style={{placeholder: {color: 'gray'}}}
                         items={[
@@ -307,6 +307,8 @@ function MasterCreate({navigation}) {
                     <Text style={style.labels}>Alternative Phone Number</Text>
                     <View style={styles.sectionStyle}>
                       <TextInput
+                        keyboardType="number-pad"
+                        maxLength={10}
                         style={styles.inputStyle}
                         placeholder="Alter Native Phone Number"
                         name="alterNativePhoneNum"
