@@ -133,7 +133,7 @@ function ServiceList(props) {
 
   return (
     <View style={styles.mainDiv}>
-      {userRole === 'super_admin' || dataAccess[0]?.expensesView ? (
+      {userRole === 'super_admin' || dataAccess[0]?.servicesView ? (
         <View style={{flex: 1}}>
           {isLoading ? (
             <View style={{flex: 1, justifyContent: 'center'}}>

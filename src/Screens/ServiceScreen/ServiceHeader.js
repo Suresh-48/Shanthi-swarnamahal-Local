@@ -91,40 +91,40 @@ function ServiceHeader() {
       index + 1,
       list?.servicesHeaderName,
       <View>
-        {/* {userRole === 'super_admin' || dataAccess[0]?.expensesEdit ? ( */}
-        <TouchableOpacity
-          onPress={() => {
-            setUpdateModal(true);
-            setHeaderNameDetails(list);
-          }}
-          style={{alignItems: 'center', justifyContent: 'center'}}>
-          <Text style={{fontSize: 12, color: 'blue', fontWeight: 'bold'}}>
-            Edit
-          </Text>
-        </TouchableOpacity>
-        {/* ) : (
+        {userRole === 'super_admin' || dataAccess[0]?.servicesEdit ? (
+          <TouchableOpacity
+            onPress={() => {
+              setUpdateModal(true);
+              setHeaderNameDetails(list);
+            }}
+            style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Text style={{fontSize: 12, color: 'blue', fontWeight: 'bold'}}>
+              Edit
+            </Text>
+          </TouchableOpacity>
+        ) : (
           <View style={{alignItems: 'center', justifyContent: 'center'}}>
             <Text>-</Text>
           </View>
-        )} */}
+        )}
       </View>,
       <View>
-        {/* {userRole === 'super_admin' || dataAccess[0]?.expensesDelete ? ( */}
-        <TouchableOpacity
-          onPress={() => {
-            setDeleteModal(true);
-            setHeaderNameDetails(list);
-          }}
-          style={{alignItems: 'center', justifyContent: 'center'}}>
-          <Text style={{fontSize: 12, color: '#D22B2B', fontWeight: 'bold'}}>
-            Delete
-          </Text>
-        </TouchableOpacity>
-        {/* ) : (
+        {userRole === 'super_admin' || dataAccess[0]?.servicesDelete ? (
+          <TouchableOpacity
+            onPress={() => {
+              setDeleteModal(true);
+              setHeaderNameDetails(list);
+            }}
+            style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Text style={{fontSize: 12, color: '#D22B2B', fontWeight: 'bold'}}>
+              Delete
+            </Text>
+          </TouchableOpacity>
+        ) : (
           <View style={{alignItems: 'center', justifyContent: 'center'}}>
             <Text>-</Text>
           </View>
-        )} */}
+        )}
       </View>,
     ];
   });
@@ -162,67 +162,69 @@ function ServiceHeader() {
       ) : (
         <View style={styles.secDiv}>
           <View style={styles.editSectionStyle}>
-            {/* {userRole === 'super_admin' || dataAccess[0]?.expensesView ? ( */}
-            <TouchableOpacity
-              onPress={() => setOpenModal(true)}
-              style={styles.editButton}>
-              <Text style={styles.createButtonText}>Create</Text>
-            </TouchableOpacity>
-            {/* ) : null} */}
+            {userRole === 'super_admin' || dataAccess[0]?.servicesCreate ? (
+              <TouchableOpacity
+                onPress={() => setOpenModal(true)}
+                style={styles.editButton}>
+                <Text style={styles.createButtonText}>Create</Text>
+              </TouchableOpacity>
+            ) : null}
           </View>
           <View style={{height: '82%'}}>
-            {/* {userRole === 'super_admin' || dataAccess[0]?.expensesView ? ( */}
-            <Table
-              borderStyle={{
-                borderWidth: 1,
-                borderColor: 'black',
-              }}>
-              <Row
-                data={header}
-                style={{backgroundColor: '#0D59A9'}}
-                height={40}
-                flexArr={[0.6, 1.4, 0.8, 0.8]}
-                textStyle={{
-                  textAlign: 'center',
-                  fontSize: 11,
-                  color: '#fff',
-                  fontWeight: 'bold',
-                }}
-              />
-              <ScrollView
-                refreshControl={
-                  <RefreshControl
-                    refreshing={refreshing}
-                    onRefresh={() => {
-                      setRefreshing(true);
-                      getHeaderName();
-                    }}
-                    colors={['#0D59A9']}
-                    progressBackgroundColor="#fff"
-                  />
-                }
-                showsVerticalScrollIndicator={false}>
-                <TableWrapper
-                  borderStyle={{borderWidth: 1}}
-                  style={{
-                    flexDirection: 'row',
-                  }}>
-                  <Rows
-                    data={headerData?.length > 0 ? headerData : noReportContent}
-                    flexArr={
-                      headerData?.length > 0 ? [0.6, 1.4, 0.8, 0.8] : [1]
-                    }
-                    textStyle={{
-                      textAlign: 'center',
-                      fontSize: 11,
-                      height: 30,
-                      textAlignVertical: 'center',
-                    }}
-                  />
-                </TableWrapper>
-              </ScrollView>
-            </Table>
-            {/* ) : null} */}
+            {userRole === 'super_admin' || dataAccess[0]?.servicesView ? (
+              <Table
+                borderStyle={{
+                  borderWidth: 1,
+                  borderColor: 'black',
+                }}>
+                <Row
+                  data={header}
+                  style={{backgroundColor: '#0D59A9'}}
+                  height={40}
+                  flexArr={[0.6, 1.4, 0.8, 0.8]}
+                  textStyle={{
+                    textAlign: 'center',
+                    fontSize: 11,
+                    color: '#fff',
+                    fontWeight: 'bold',
+                  }}
+                />
+                <ScrollView
+                  refreshControl={
+                    <RefreshControl
+                      refreshing={refreshing}
+                      onRefresh={() => {
+                        setRefreshing(true);
+                        getHeaderName();
+                      }}
+                      colors={['#0D59A9']}
+                      progressBackgroundColor="#fff"
+                    />
+                  }
+                  showsVerticalScrollIndicator={false}>
+                  <TableWrapper
+                    borderStyle={{borderWidth: 1}}
+                    style={{
+                      flexDirection: 'row',
+                    }}>
+                    <Rows
+                      data={
+                        headerData?.length > 0 ? headerData : noReportContent
+                      }
+                      flexArr={
+                        headerData?.length > 0 ? [0.6, 1.4, 0.8, 0.8] : [1]
+                      }
+                      textStyle={{
+                        textAlign: 'center',
+                        fontSize: 11,
+                        height: 30,
+                        textAlignVertical: 'center',
+                      }}
+                    />
+                  </TableWrapper>
+                </ScrollView>
+              </Table>
+            ) : null}
           </View>
         </View>
       )}

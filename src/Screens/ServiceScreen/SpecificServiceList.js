@@ -25,6 +25,8 @@ function SpecificServiceList(props) {
   const [refreshing, setRefreshing] = useState(false);
   const [getDetails, setGetDetails] = useState('');
   const [deleteModal, setDeleteModal] = useState(false);
+  const [userRole, setUserRole] = useState('');
+  const [dataAccess, setDataAccess] = useState('');
   const isFocused = useIsFocused();
 
   const header = [
@@ -46,21 +48,37 @@ function SpecificServiceList(props) {
       moment(list?.toDate).format('DD MMM YYYY'),
       list?.amount,
       list?.size ? list?.size : '-',
-      <TouchableOpacity
-        onPress={() => {
-          props.navigation.navigate('edit_service_bill', list);
-        }}
-        style={{alignItems: 'center', justifyContent: 'center'}}>
-        <Edit name="edit" color={'#0D59A9'} size={14} />
-      </TouchableOpacity>,
-      <TouchableOpacity
-        onPress={() => {
-          setDeleteModal(true);
-          setGetDetails(list);
-        }}
-        style={{alignItems: 'center', justifyContent: 'center'}}>
-        <Trash name="trash" color={'#D22B2B'} size={15} />
-      </TouchableOpacity>,
+      <View>
+        {userRole === 'super_admin' || dataAccess[0]?.servicesEdit ? (
+          <TouchableOpacity
+            onPress={() => {
+              props.navigation.navigate('edit_service_bill', list);
+            }}
+            style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Edit name="edit" color={'#0D59A9'} size={14} />
+          </TouchableOpacity>
+        ) : (
+          <View style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Text>-</Text>
+          </View>
+        )}
+      </View>,
+      <View>
+        {userRole === 'super_admin' || dataAccess[0]?.servicesDelete ? (
+          <TouchableOpacity
+            onPress={() => {
+              setDeleteModal(true);
+              setGetDetails(list);
+            }}
+            style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Trash name="trash" color={'#D22B2B'} size={15} />
+          </TouchableOpacity>
+        ) : (
+          <View style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Text>-</Text>
+          </View>
+        )}
+      </View>,
     ];
   });
 
@@ -83,6 +101,21 @@ function SpecificServiceList(props) {
   };
 
   useEffect(() => {
+    async function fetchData() {
+      try {
+        const value = await AsyncStorage.getItem('dataAccess');
+        if (value !== null) {
+          const dataAccess = JSON.parse(value);
+          setDataAccess(dataAccess);
+        }
+
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
     if (isFocused) {
       getExpensesData();
     }

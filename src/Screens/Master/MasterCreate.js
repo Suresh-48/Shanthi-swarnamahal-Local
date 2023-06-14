@@ -14,13 +14,11 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import {TextInput as Input, HelperText} from 'react-native-paper';
-import moment from 'moment';
-import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
+import {Dropdown} from 'react-native-element-dropdown';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import * as yup from 'yup';
 import {styles} from '../../CascadingStyleSheet/commonStyles';
 import Api from '../../Api';
-import {useIsFocused} from '@react-navigation/native';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 
 const phoneRegExp =
@@ -35,7 +33,9 @@ function MasterCreate({navigation}) {
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const isFocused = useIsFocused();
+  const [openModel, setOpenModel] = useState(false);
+  const [categoryName, setCategoryName] = useState('');
+  const [data, setData] = useState([]);
 
   const errorHandlingSchema = yup.object().shape({
     agnecyName: yup.string().required('Agency Name is required'),
@@ -177,6 +177,30 @@ function MasterCreate({navigation}) {
     });
   };
 
+  const createMasterCategory = () => {
+    Api.post('/api/v1/master/category/create', {
+      categoryName: categoryName,
+    }).then(res => {
+      alert(res?.data?.message);
+      getMasterCategories();
+      setOpenModel(false);
+    });
+  };
+
+  const getMasterCategories = () => {
+    Api.get('/api/v1/master/category/getAll').then(res => {
+      const data = res?.data?.data?.data;
+      setData(data);
+    });
+  };
+
+  useEffect(() => {
+    getMasterCategories();
+  }, []);
+  const categoryData = data?.map(item => ({
+    label: item.categoryName,
+    value: item.categoryName,
+  }));
   return (
     <View style={style.contentMain}>
       {isLoading ? (
@@ -239,26 +263,30 @@ function MasterCreate({navigation}) {
 
                     <Text style={styles.label}>Category</Text>
                     <View style={style.pickerSelectView}>
-                      <RNPickerSelect
-                        placeholder={{
-                          label: 'Select Category',
-                          value: null,
-                          color: '#dddddd',
-                        }}
-                        style={{placeholder: {color: 'gray'}}}
-                        items={[
-                          {
-                            label: 'Complementary Dealer',
-                            value: 'Complementary Dealer',
-                          },
-                          {label: 'Technician', value: 'Technician'},
-                        ]}
-                        onValueChange={(itemValue, itemIndex) => {
-                          setFieldValue('category', itemValue);
-                        }}
-                        name="category"
+                      <Dropdown
+                        style={style.button1}
+                        dropdownPosition="vertical"
+                        placeholderStyle={style.placeholderStyle1}
+                        selectedTextStyle={style.selectedTextStyle1}
+                        itemTextStyle={style.styleText}
+                        inputSearchStyle={style.inputSearchStyle}
+                        containerStyle={style.containerStyle}
+                        iconStyle={style.iconStyle1}
+                        data={categoryData ? categoryData : null}
+                        search
+                        maxHeight={300}
+                        labelField="label"
+                        valueField="value"
+                        placeholder="Select Category"
+                        searchPlaceholder="Search..."
                         value={values.category}
-                        useNativeAndroidPickerStyle={true}
+                        onChange={e => {
+                          if (e.value === 'Create New Category') {
+                            setOpenModel(true);
+                          } else {
+                            setFieldValue('category', e.value);
+                          }
+                        }}
                       />
                     </View>
                     <HelperText
@@ -611,6 +639,43 @@ function MasterCreate({navigation}) {
               </View>
             </View>
           </Modal>
+
+          <Modal
+            animationType="slide"
+            transparent={true}
+            visible={openModel}
+            onRequestClose={() => {
+              setOpenModel(false);
+            }}>
+            <View style={style.centeredViewAudio}>
+              <View style={style.modalViewAudio}>
+                <Text style={style.txtLabel}>Category</Text>
+                <TextInput
+                  style={style.inputStyleDis}
+                  placeholder="Enter Category Name"
+                  name="createHeader"
+                  value={categoryName}
+                  onChangeText={e => setCategoryName(e)}
+                />
+                <View style={style.modView}>
+                  <TouchableOpacity
+                    style={style.modBtn1}
+                    onPress={() => {
+                      setOpenModel(false);
+                    }}>
+                    <Text style={{color: '#fff', fontWeight: 'bold'}}>
+                      Cancel
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={style.modBtn2}
+                    onPress={() => createMasterCategory()}>
+                    <Text style={style.modTxt}>Create</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+          </Modal>
         </View>
       )}
     </View>
@@ -670,5 +735,107 @@ const style = StyleSheet.create({
     borderWidth: 1,
     height: 45,
     marginTop: 2,
+  },
+  txtLabel: {
+    width: '100%',
+    fontWeight: '500',
+    fontSize: 15,
+    paddingBottom: 5,
+    color: '#0D59A9',
+  },
+  inputStyleDis: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    flexDirection: 'row',
+    backgroundColor: '#dddddd',
+    color: 'black',
+  },
+  modView: {
+    width: '100%',
+    height: 40,
+    marginTop: 20,
+    alignItems: 'flex-end',
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+  },
+  modBtn1: {
+    width: 100,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    borderRadius: 5,
+    marginRight: 10,
+  },
+  modBtn2: {
+    width: 100,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#0D59A9',
+    borderRadius: 5,
+  },
+  modTxt: {
+    color: '#fff',
+    fontWeight: 'bold',
+  },
+  button1: {
+    borderRadius: 5,
+    paddingLeft: 10,
+    color: 'black',
+    width: '100%',
+    height: '100%',
+  },
+  placeholderStyle1: {
+    fontSize: 14,
+    color: '#A6A6A6',
+  },
+  selectedTextStyle1: {
+    fontSize: 14,
+    color: 'black',
+  },
+  iconStyle1: {
+    width: 20,
+    height: 20,
+    marginRight: 15,
+  },
+  styleText: {fontSize: 15},
+  modalViewAudio: {
+    width: 300,
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
+  },
+  inputSearchStyle: {
+    height: 45,
+    fontSize: 14,
+    backgroundColor: '#fff',
+  },
+  containerStyle: {
+    borderWidth: 0.5,
+    borderColor: 'black',
+    borderRadius: 5,
   },
 });

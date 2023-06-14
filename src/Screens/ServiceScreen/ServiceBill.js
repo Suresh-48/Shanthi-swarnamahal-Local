@@ -26,7 +26,7 @@ function ServiceBill() {
   const [fromDate, setFromDate] = useState('');
   const [toDatePickerVisibility, setToDatePickerVisibility] = useState(false);
   const [toDate, setToDate] = useState('');
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [userRole, setUserRole] = useState('');
   const [dataAccess, setDataAccess] = useState('');
   const [data, setData] = useState([]);
@@ -120,283 +120,287 @@ function ServiceBill() {
       getHeaderName();
     }
     return () => {
-      setIsLoading(true);
+      setIsLoading(false);
+      setFromDate('');
+      setToDate('');
     };
   }, [isFocused]);
 
   return (
     <View style={styles.mainDiv}>
-      {/* {userRole === 'super_admin' || dataAccess[0]?.expensesCreate ? ( */}
-      <View style={{flex: 1}}>
-        {isLoading ? (
-          <View style={{flex: 1, justifyContent: 'center'}}>
-            <ActivityIndicator size={38} color={'#0D59A9'} />
-          </View>
-        ) : (
-          <View style={styles.secDiv}>
-            <View>
-              <Formik
-                // validateOnChange={false}
-                validateOnBlur={false}
-                initialValues={{
-                  fromDate: fromDate,
-                  toDate: toDate,
-                  headerName: '',
-                  name: '',
-                  size: '',
-                  amount: '',
-                  remarks: '',
-                }}
-                validationSchema={validation}
-                onSubmit={(values, {resetForm}) =>
-                  postBilldata(values, {resetForm})
-                }>
-                {({
-                  handleChange,
-                  handleBlur,
-                  handleSubmit,
-                  values,
-                  errors,
-                  isValid,
-                  setFieldValue,
-                  touched,
-                }) => (
-                  <View style={{height: '100%'}}>
-                    <View
-                      style={{height: '85%', padding: 20, paddingBottom: 0}}>
-                      <ScrollView
-                        keyboardShouldPersistTaps="handled"
-                        showsVerticalScrollIndicator={false}>
-                        <KeyboardAvoidingView enabled>
-                          <View>
-                            <View
-                              style={{
-                                flexDirection: 'row',
-                                justifyContent: 'space-between',
-                              }}>
-                              <View style={{width: '47%'}}>
-                                <TouchableOpacity
-                                  style={styles.dateInputStyle}
-                                  onPress={showFromDatePicker}>
-                                  <Icon
-                                    name="calendar"
-                                    size={18}
-                                    color="#0D59A9"
-                                  />
-                                  <Text
-                                    style={
-                                      !fromDate
-                                        ? {
-                                            paddingLeft: 10,
-                                            color: 'gray',
-                                            fontSize: 12,
-                                          }
-                                        : {
-                                            paddingLeft: 10,
-                                            color: 'black',
-                                            fontSize: 15,
-                                          }
-                                    }>
-                                    {` ${
-                                      fromDate
-                                        ? moment(fromDate).format('DD MMM YYYY')
-                                        : 'Select From date'
-                                    }`}
-                                  </Text>
-                                  <DateTimePickerModal
-                                    isVisible={fromDatePickerVisibility}
-                                    mode="date"
-                                    onConfirm={FromDateConfirm}
-                                    onCancel={hideFromDatePicker}
-                                    value={(values.fromDate = fromDate)}
-                                  />
-                                </TouchableOpacity>
-                                <HelperText
-                                  type="error"
-                                  visible={errors.fromDate}
-                                  style={styles.errorText}>
-                                  {!fromDate
-                                    ? touched.fromDate && errors.fromDate
-                                    : null}
-                                </HelperText>
-                              </View>
-                              <View style={{width: '47%'}}>
-                                <TouchableOpacity
-                                  style={styles.dateInputStyle}
-                                  onPress={showToDatePicker}>
-                                  <Icon
-                                    name="calendar"
-                                    size={18}
-                                    color="#0D59A9"
-                                  />
-                                  <Text
-                                    style={
-                                      !toDate
-                                        ? {
-                                            paddingLeft: 10,
-                                            color: 'gray',
-                                            fontSize: 12,
-                                          }
-                                        : {
-                                            paddingLeft: 10,
-                                            color: 'black',
-                                            fontSize: 15,
-                                          }
-                                    }>
-                                    {` ${
-                                      toDate
-                                        ? moment(toDate).format('DD MMM YYYY')
-                                        : 'Select To date'
-                                    }`}
-                                  </Text>
-                                  <DateTimePickerModal
-                                    isVisible={toDatePickerVisibility}
-                                    mode="date"
-                                    onConfirm={ToDateConfirm}
-                                    onCancel={hideToDatePicker}
-                                    value={(values.toDate = toDate)}
-                                  />
-                                </TouchableOpacity>
-                                <HelperText
-                                  type="error"
-                                  visible={errors.toDate}
-                                  style={styles.errorText}>
-                                  {!toDate
-                                    ? touched.toDate && errors.toDate
-                                    : null}
-                                </HelperText>
-                              </View>
-                            </View>
-
-                            <Text style={styles.label}>Header Name</Text>
-                            <View style={styles.pickerSelectView}>
-                              <RNPickerSelect
-                                placeholder={{
-                                  label: 'Select Header Name',
-                                  value: null,
-                                  color: 'gray',
-                                }}
-                                style={{placeholder: {color: 'gray'}}}
-                                items={data?.map(list => ({
-                                  label: list?.servicesHeaderName,
-                                  value: list?.id,
-                                }))}
-                                onValueChange={(itemValue, itemIndex) => {
-                                  setFieldValue('headerName', itemValue);
-                                }}
-                                name="headerName"
-                                value={values.headerName}
-                                useNativeAndroidPickerStyle={true}
-                              />
-                            </View>
-                            <HelperText
-                              type="error"
-                              visible={errors.headerName}
-                              style={styles.errorText}>
-                              {touched.headerName && errors.headerName}
-                            </HelperText>
-
-                            <Text style={styles.label}>Name</Text>
-                            <View style={styles.SectionStyle}>
-                              <TextInput
-                                style={styles.inputStyle}
-                                placeholder="Enter Name"
-                                name="name"
-                                onChangeText={handleChange('name')}
-                                onBlur={handleBlur('name')}
-                                value={values.name}
-                              />
-                            </View>
-                            <HelperText
-                              type="error"
-                              visible={errors.name}
-                              style={styles.errorText}>
-                              {touched.name && errors.name}
-                            </HelperText>
-
-                            <Text style={styles.label}>Amount</Text>
-                            <View style={styles.SectionStyle}>
-                              <TextInput
-                                style={styles.inputStyle}
-                                placeholder="Enter Amount"
-                                name="amount"
-                                onChangeText={handleChange('amount')}
-                                onBlur={handleBlur('amount')}
-                                value={values.amount}
-                                keyboardType="numeric"
-                              />
-                            </View>
-                            <HelperText
-                              type="error"
-                              visible={errors.amount}
-                              style={styles.errorText}>
-                              {touched.amount && errors.amount}
-                            </HelperText>
-
-                            <Text style={styles.label}>Size</Text>
-                            <View style={styles.SectionStyle}>
-                              <TextInput
-                                style={styles.inputStyle}
-                                placeholder="Enter Size"
-                                name="size"
-                                onChangeText={handleChange('size')}
-                                onBlur={handleBlur('size')}
-                                value={values.size}
-                                keyboardType="numeric"
-                              />
-                            </View>
-                            <HelperText
-                              type="error"
-                              visible={errors.size}
-                              style={styles.errorText}>
-                              {touched.size && errors.size}
-                            </HelperText>
-
-                            <Text style={styles.label}>Remarks</Text>
-                            <View style={styles.SectionStyle}>
-                              <Input
-                                name="remarks"
-                                onChangeText={handleChange('remarks')}
-                                onBlur={handleBlur('remarks')}
-                                value={values.remarks}
-                                mode="outlined"
-                                multiline
-                                numberOfLines={5}
-                                underlineColor="transparent"
-                                style={styles.addressTextInput}
-                                placeholder="Remarks"
-                                placeholderTextColor="gray"
-                                theme={{
-                                  roundness: 5,
-                                  colors: 'black',
-                                }}
-                              />
-                            </View>
-                            <HelperText
-                              type="error"
-                              visible={errors.remarks}
-                              style={styles.errorText}>
-                              {touched.remarks && errors.remarks}
-                            </HelperText>
-                          </View>
-                        </KeyboardAvoidingView>
-                      </ScrollView>
-                    </View>
-                    <View style={styles.createSectionStyle}>
-                      <TouchableOpacity
-                        style={styles.createButton}
-                        onPress={handleSubmit}>
-                        <Text style={styles.createButtonText}>Create</Text>
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-                )}
-              </Formik>
+      {userRole === 'super_admin' || dataAccess[0]?.servicesCreate ? (
+        <View style={{flex: 1}}>
+          {isLoading ? (
+            <View style={{flex: 1, justifyContent: 'center'}}>
+              <ActivityIndicator size={38} color={'#0D59A9'} />
             </View>
-          </View>
-        )}
-      </View>
-      {/* ) : null} */}
+          ) : (
+            <View style={styles.secDiv}>
+              <View>
+                <Formik
+                  // validateOnChange={false}
+                  validateOnBlur={false}
+                  initialValues={{
+                    fromDate: fromDate,
+                    toDate: toDate,
+                    headerName: '',
+                    name: '',
+                    size: '',
+                    amount: '',
+                    remarks: '',
+                  }}
+                  validationSchema={validation}
+                  onSubmit={(values, {resetForm}) =>
+                    postBilldata(values, {resetForm})
+                  }>
+                  {({
+                    handleChange,
+                    handleBlur,
+                    handleSubmit,
+                    values,
+                    errors,
+                    isValid,
+                    setFieldValue,
+                    touched,
+                  }) => (
+                    <View style={{height: '100%'}}>
+                      <View
+                        style={{height: '85%', padding: 20, paddingBottom: 0}}>
+                        <ScrollView
+                          keyboardShouldPersistTaps="handled"
+                          showsVerticalScrollIndicator={false}>
+                          <KeyboardAvoidingView enabled>
+                            <View>
+                              <View
+                                style={{
+                                  flexDirection: 'row',
+                                  justifyContent: 'space-between',
+                                }}>
+                                <View style={{width: '47%'}}>
+                                  <TouchableOpacity
+                                    style={styles.dateInputStyle}
+                                    onPress={showFromDatePicker}>
+                                    <Icon
+                                      name="calendar"
+                                      size={18}
+                                      color="#0D59A9"
+                                    />
+                                    <Text
+                                      style={
+                                        !fromDate
+                                          ? {
+                                              paddingLeft: 10,
+                                              color: 'gray',
+                                              fontSize: 12,
+                                            }
+                                          : {
+                                              paddingLeft: 10,
+                                              color: 'black',
+                                              fontSize: 15,
+                                            }
+                                      }>
+                                      {` ${
+                                        fromDate
+                                          ? moment(fromDate).format(
+                                              'DD MMM YYYY',
+                                            )
+                                          : 'Select From date'
+                                      }`}
+                                    </Text>
+                                    <DateTimePickerModal
+                                      isVisible={fromDatePickerVisibility}
+                                      mode="date"
+                                      onConfirm={FromDateConfirm}
+                                      onCancel={hideFromDatePicker}
+                                      value={(values.fromDate = fromDate)}
+                                    />
+                                  </TouchableOpacity>
+                                  <HelperText
+                                    type="error"
+                                    visible={errors.fromDate}
+                                    style={styles.errorText}>
+                                    {!fromDate
+                                      ? touched.fromDate && errors.fromDate
+                                      : null}
+                                  </HelperText>
+                                </View>
+                                <View style={{width: '47%'}}>
+                                  <TouchableOpacity
+                                    style={styles.dateInputStyle}
+                                    onPress={showToDatePicker}>
+                                    <Icon
+                                      name="calendar"
+                                      size={18}
+                                      color="#0D59A9"
+                                    />
+                                    <Text
+                                      style={
+                                        !toDate
+                                          ? {
+                                              paddingLeft: 10,
+                                              color: 'gray',
+                                              fontSize: 12,
+                                            }
+                                          : {
+                                              paddingLeft: 10,
+                                              color: 'black',
+                                              fontSize: 15,
+                                            }
+                                      }>
+                                      {` ${
+                                        toDate
+                                          ? moment(toDate).format('DD MMM YYYY')
+                                          : 'Select To date'
+                                      }`}
+                                    </Text>
+                                    <DateTimePickerModal
+                                      isVisible={toDatePickerVisibility}
+                                      mode="date"
+                                      onConfirm={ToDateConfirm}
+                                      onCancel={hideToDatePicker}
+                                      value={(values.toDate = toDate)}
+                                    />
+                                  </TouchableOpacity>
+                                  <HelperText
+                                    type="error"
+                                    visible={errors.toDate}
+                                    style={styles.errorText}>
+                                    {!toDate
+                                      ? touched.toDate && errors.toDate
+                                      : null}
+                                  </HelperText>
+                                </View>
+                              </View>
+
+                              <Text style={styles.label}>Header Name</Text>
+                              <View style={styles.pickerSelectView}>
+                                <RNPickerSelect
+                                  placeholder={{
+                                    label: 'Select Header Name',
+                                    value: null,
+                                    color: 'gray',
+                                  }}
+                                  style={{placeholder: {color: 'gray'}}}
+                                  items={data?.map(list => ({
+                                    label: list?.servicesHeaderName,
+                                    value: list?.id,
+                                  }))}
+                                  onValueChange={(itemValue, itemIndex) => {
+                                    setFieldValue('headerName', itemValue);
+                                  }}
+                                  name="headerName"
+                                  value={values.headerName}
+                                  useNativeAndroidPickerStyle={true}
+                                />
+                              </View>
+                              <HelperText
+                                type="error"
+                                visible={errors.headerName}
+                                style={styles.errorText}>
+                                {touched.headerName && errors.headerName}
+                              </HelperText>
+
+                              <Text style={styles.label}>Name</Text>
+                              <View style={styles.SectionStyle}>
+                                <TextInput
+                                  style={styles.inputStyle}
+                                  placeholder="Enter Name"
+                                  name="name"
+                                  onChangeText={handleChange('name')}
+                                  onBlur={handleBlur('name')}
+                                  value={values.name}
+                                />
+                              </View>
+                              <HelperText
+                                type="error"
+                                visible={errors.name}
+                                style={styles.errorText}>
+                                {touched.name && errors.name}
+                              </HelperText>
+
+                              <Text style={styles.label}>Amount</Text>
+                              <View style={styles.SectionStyle}>
+                                <TextInput
+                                  style={styles.inputStyle}
+                                  placeholder="Enter Amount"
+                                  name="amount"
+                                  onChangeText={handleChange('amount')}
+                                  onBlur={handleBlur('amount')}
+                                  value={values.amount}
+                                  keyboardType="numeric"
+                                />
+                              </View>
+                              <HelperText
+                                type="error"
+                                visible={errors.amount}
+                                style={styles.errorText}>
+                                {touched.amount && errors.amount}
+                              </HelperText>
+
+                              <Text style={styles.label}>Size</Text>
+                              <View style={styles.SectionStyle}>
+                                <TextInput
+                                  style={styles.inputStyle}
+                                  placeholder="Enter Size"
+                                  name="size"
+                                  onChangeText={handleChange('size')}
+                                  onBlur={handleBlur('size')}
+                                  value={values.size}
+                                  keyboardType="numeric"
+                                />
+                              </View>
+                              <HelperText
+                                type="error"
+                                visible={errors.size}
+                                style={styles.errorText}>
+                                {touched.size && errors.size}
+                              </HelperText>
+
+                              <Text style={styles.label}>Remarks</Text>
+                              <View style={styles.SectionStyle}>
+                                <Input
+                                  name="remarks"
+                                  onChangeText={handleChange('remarks')}
+                                  onBlur={handleBlur('remarks')}
+                                  value={values.remarks}
+                                  mode="outlined"
+                                  multiline
+                                  numberOfLines={5}
+                                  underlineColor="transparent"
+                                  style={styles.addressTextInput}
+                                  placeholder="Remarks"
+                                  placeholderTextColor="gray"
+                                  theme={{
+                                    roundness: 5,
+                                    colors: 'black',
+                                  }}
+                                />
+                              </View>
+                              <HelperText
+                                type="error"
+                                visible={errors.remarks}
+                                style={styles.errorText}>
+                                {touched.remarks && errors.remarks}
+                              </HelperText>
+                            </View>
+                          </KeyboardAvoidingView>
+                        </ScrollView>
+                      </View>
+                      <View style={styles.createSectionStyle}>
+                        <TouchableOpacity
+                          style={styles.createButton}
+                          onPress={handleSubmit}>
+                          <Text style={styles.createButtonText}>Create</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  )}
+                </Formik>
+              </View>
+            </View>
+          )}
+        </View>
+      ) : null}
     </View>
   );
 }
