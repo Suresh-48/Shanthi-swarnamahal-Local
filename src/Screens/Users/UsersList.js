@@ -152,9 +152,14 @@ function UsersList({navigation}) {
                           <TouchableOpacity
                             style={styles.technicianCardTouchable}
                             onPress={() => {
-                              navigation.navigate('users_edit_screen', {
-                                usersDetails: item?.item,
-                              });
+                              if (
+                                userRole === 'super_admin' ||
+                                dataAccess[0]?.usersEdit
+                              ) {
+                                navigation.navigate('users_edit_screen', {
+                                  usersDetails: item?.item,
+                                });
+                              }
                             }}>
                             <View style={styles.imageStyle}>
                               <Image
