@@ -39,7 +39,7 @@ export default function InwardProductList({navigation}) {
 
   const searchFilterFunction = text => {
     const newData = inwardProductData.filter(item => {
-      const itemData = `${item.productId?.productName.toUpperCase()}`;
+      const itemData = `${item?.productName.toUpperCase()}`;
       const textData = text.toUpperCase();
 
       return itemData.indexOf(textData) > -1;
@@ -84,7 +84,7 @@ export default function InwardProductList({navigation}) {
         <View style={{flex: 1}}>
           <View style={styles.topMain}>
             <View style={styles.editSectionStyle}>
-              {userRole === 'super_admin' || dataAccess[0]?.inwardView ? (
+              {userRole === 'super_admin' || dataAccess[0]?.inwardCreate ? (
                 <TouchableOpacity
                   onPress={() => navigation.navigate('create_product_inward')}
                   style={styles.editButton}>
@@ -127,9 +127,9 @@ export default function InwardProductList({navigation}) {
               }>
               <View style={styles.ContainerExplore}>
                 <KeyboardAvoidingView enabled>
-                  {productListData?.length > 0 ? (
+                  {productData?.length > 0 ? (
                     <FlatList
-                      data={productListData}
+                      data={productData}
                       renderItem={({item}) => (
                         <View style={styles.cardAlign}>
                           <TouchableOpacity
@@ -139,7 +139,7 @@ export default function InwardProductList({navigation}) {
                                 dataAccess[0]?.inwardEdit
                               ) {
                                 navigation.navigate('edit_inward_product', {
-                                  product: item.value,
+                                  product: item,
                                 });
                               }
                             }}
@@ -152,7 +152,7 @@ export default function InwardProductList({navigation}) {
                               borderRadius: 5,
                             }}>
                             <Image
-                              source={{uri: item?.value?.imageUrl}}
+                              source={{uri: item?.imageUrl}}
                               style={styles.imageView}
                             />
 
@@ -162,7 +162,9 @@ export default function InwardProductList({navigation}) {
                                 justifyContent: 'center',
                                 alignItems: 'center',
                               }}>
-                              <Text style={styles.CardText}> {item.key} </Text>
+                              <Text style={styles.CardText}>
+                                {item?.productName}
+                              </Text>
                             </View>
                           </TouchableOpacity>
                         </View>
@@ -189,7 +191,7 @@ const styles = StyleSheet.create({
   mainBody: {
     flex: 1,
     justifyContent: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: '#efe9f7',
   },
   ContainerExplore: {
     flex: 1,
@@ -222,6 +224,8 @@ const styles = StyleSheet.create({
     height: 190,
     margin: 10,
     borderRadius: 5,
+    elevation: 3,
+    backgroundColor: '#fff',
   },
 
   editSectionStyle: {

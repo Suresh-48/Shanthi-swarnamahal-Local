@@ -27,8 +27,8 @@ const CreateInwardProductBilling = props => {
   const noReportContent = [['No Reports To Display...!']];
 
   const productCategoryDetails = productDetails?.map(item => ({
-    label: item.name,
-    value: item.name,
+    label: item.productName,
+    value: item.productName,
     id: item.id,
     categoryId: item,
   }));
@@ -42,7 +42,8 @@ const CreateInwardProductBilling = props => {
   let valueOfTotalAMount = 0;
 
   data.map(list => {
-    valueOfTotalAMount = valueOfTotalAMount + list?.totalCost;
+    valueOfTotalAMount =
+      valueOfTotalAMount + list?.totalCost ? list?.totalCost : 0;
   });
 
   let finalAmount = valueOfTotalAMount.toString();
@@ -177,7 +178,7 @@ const CreateInwardProductBilling = props => {
         item.id === id
           ? {
               ...item,
-              productCost: text,
+              productCost: text ? text : 0,
               totalCost:
                 (parseInt(item.totalQty) -
                   parseInt(item.damageQty ? item.damageQty : 0)) *
@@ -201,14 +202,12 @@ const CreateInwardProductBilling = props => {
   const submitForm = async () => {
     if (dealerId === '') {
       alert('Please select Dealer before Create');
-    } else if (finalAmount === 'NaN') {
-      alert('Please Remove or Delete Empty Rows ');
-    } else if (data.length === 0) {
-      alert('Please Add atleast one product');
+    } else if (data.some(item => item.name === '' || item.totalQty === '')) {
+      alert('Please Create a product and quantity');
     } else {
       const userId = await AsyncStorage.getItem('userId');
       Api.post('api/v1/inward/product/billing/create', {
-        totalAmount: finalAmount,
+        totalAmount: finalAmount ? finalAmount : 0,
         createdBy: userId,
         productData: data,
         dealerId: dealerId,
@@ -227,8 +226,8 @@ const CreateInwardProductBilling = props => {
   };
 
   const getProductCategory = () => {
-    Api.get('/api/v1/inward/product/billing/category/list').then(res => {
-      const data = res?.data?.data?.data;
+    Api.get('/api/v1/inward/product/category/list').then(res => {
+      const data = res?.data?.data;
       setProductDetails(data);
     });
   };

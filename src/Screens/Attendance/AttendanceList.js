@@ -125,7 +125,7 @@ export default function AttendanceList({navigation}) {
               <View style={styles.topSec}>
                 <IconUser name="search" size={18} color={'#0D59A9'} />
                 <TextInput
-                  placeholder="Search Product..."
+                  placeholder="Search..."
                   onChangeText={values => {
                     searchFilterFunction(values);
                     setSearchValue(values);

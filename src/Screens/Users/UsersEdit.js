@@ -167,6 +167,22 @@ function UsersEdit(props) {
   const [expensesMain, setExpensesMain] = useState(
     isUsersDetails.userSpecialPermission[0].expensesMain,
   );
+  const [servicesMain, setServicesMain] = useState(
+    isUsersDetails.userSpecialPermission[0].servicesMain,
+  );
+
+  const [servicesView, setServicesView] = useState(
+    isUsersDetails.userSpecialPermission[0].servicesView,
+  );
+  const [servicesCreate, setServicesCreate] = useState(
+    isUsersDetails.userSpecialPermission[0].servicesCreate,
+  );
+  const [servicesEdit, setServicesEdit] = useState(
+    isUsersDetails.userSpecialPermission[0].servicesEdit,
+  );
+  const [servicesDelete, setServicesDelete] = useState(
+    isUsersDetails.userSpecialPermission[0].servicesDelete,
+  );
 
   const isFocused = useIsFocused();
 
@@ -248,6 +264,11 @@ function UsersEdit(props) {
       inwardMain: inwardMain,
       outwardMain: outwardMain,
       expensesMain: expensesMain,
+      servicesMain: servicesMain,
+      servicesView: servicesView,
+      servicesCreate: servicesCreate,
+      servicesEdit: servicesEdit,
+      servicesDelete: servicesDelete,
     }).then(res => {
       alert('Updated');
     });
@@ -436,6 +457,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>View</Text>
                       <Checkbox
+                        disabled={empMain ? false : true}
                         status={empView ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -446,6 +468,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>Create</Text>
                       <Checkbox
+                        disabled={empMain ? false : true}
                         status={empCreate ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -456,6 +479,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>Edit</Text>
                       <Checkbox
+                        disabled={empMain ? false : true}
                         status={empEdit ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -466,6 +490,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>Delete</Text>
                       <Checkbox
+                        disabled={empMain ? false : true}
                         status={empDelete ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -506,6 +531,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>View</Text>
                       <Checkbox
+                        disabled={empReportMain ? false : true}
                         status={empReportView ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -516,6 +542,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>Create</Text>
                       <Checkbox
+                        disabled={empReportMain ? false : true}
                         status={empReportCreate ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -526,6 +553,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>Edit</Text>
                       <Checkbox
+                        disabled={empReportMain ? false : true}
                         status={empReportEdit ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -536,6 +564,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>Delete</Text>
                       <Checkbox
+                        disabled={empReportMain ? false : true}
                         status={empReportDelete ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -576,6 +605,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>View</Text>
                       <Checkbox
+                        disabled={usersMain ? false : true}
                         status={usersView ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -586,6 +616,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>Create</Text>
                       <Checkbox
+                        disabled={usersMain ? false : true}
                         status={usersCreate ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -596,6 +627,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>Edit</Text>
                       <Checkbox
+                        disabled={usersMain ? false : true}
                         status={usersEdit ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -606,6 +638,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>Delete</Text>
                       <Checkbox
+                        disabled={usersMain ? false : true}
                         status={usersDelete ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -646,6 +679,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>View</Text>
                       <Checkbox
+                        disabled={masterMain ? false : true}
                         status={masterView ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -656,6 +690,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>Create</Text>
                       <Checkbox
+                        disabled={masterMain ? false : true}
                         status={masterCreate ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -666,6 +701,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>Edit</Text>
                       <Checkbox
+                        disabled={masterMain ? false : true}
                         status={masterEdit ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -676,6 +712,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>Delete</Text>
                       <Checkbox
+                        disabled={masterMain ? false : true}
                         status={masterDelete ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -714,6 +751,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>View</Text>
                       <Checkbox
+                        disabled={attendanceMain ? false : true}
                         status={attendanceView ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -724,6 +762,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>Create</Text>
                       <Checkbox
+                        disabled={attendanceMain ? false : true}
                         status={attendanceCreate ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -734,6 +773,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>Edit</Text>
                       <Checkbox
+                        disabled={attendanceMain ? false : true}
                         status={attendanceEdit ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -744,6 +784,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>Delete</Text>
                       <Checkbox
+                        disabled={attendanceMain ? false : true}
                         status={attendanceDelete ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -784,6 +825,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>View</Text>
                       <Checkbox
+                        disabled={attendanceReportMain ? false : true}
                         status={attendanceReportView ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -794,6 +836,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>Create</Text>
                       <Checkbox
+                        disabled={attendanceReportMain ? false : true}
                         status={
                           attendanceReportCreate ? 'checked' : 'unchecked'
                         }
@@ -806,6 +849,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>Edit</Text>
                       <Checkbox
+                        disabled={attendanceReportMain ? false : true}
                         status={attendanceReportEdit ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -816,6 +860,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>Delete</Text>
                       <Checkbox
+                        disabled={attendanceReportMain ? false : true}
                         status={
                           attendanceReportDelete ? 'checked' : 'unchecked'
                         }
@@ -858,6 +903,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>View</Text>
                       <Checkbox
+                        disabled={inwardMain ? false : true}
                         status={inwardView ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -868,6 +914,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>Create</Text>
                       <Checkbox
+                        disabled={inwardMain ? false : true}
                         status={inwardCreate ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -878,6 +925,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>Edit</Text>
                       <Checkbox
+                        disabled={inwardMain ? false : true}
                         status={inwardEdit ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -888,6 +936,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>Delete</Text>
                       <Checkbox
+                        disabled={inwardMain ? false : true}
                         status={inwardDelete ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -928,6 +977,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>View</Text>
                       <Checkbox
+                        disabled={outwardMain ? false : true}
                         status={outwardView ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -938,6 +988,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>Create</Text>
                       <Checkbox
+                        disabled={outwardMain ? false : true}
                         status={outwardCreate ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -948,6 +999,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>Edit</Text>
                       <Checkbox
+                        disabled={outwardMain ? false : true}
                         status={outwardEdit ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -958,6 +1010,7 @@ function UsersEdit(props) {
                     <View>
                       <Text>Delete</Text>
                       <Checkbox
+                        disabled={outwardMain ? false : true}
                         status={outwardDelete ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
@@ -1036,6 +1089,80 @@ function UsersEdit(props) {
                         color={'#0D59A9'}
                         onPress={() => {
                           setExpensesDelete(!expensesDelete);
+                        }}
+                      />
+                    </View>
+                  </View>
+                </View>
+
+                <View style={styles.checkBoxAlign}>
+                  <View
+                    style={{
+                      paddingBottom: 10,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}>
+                    <Text style={{fontWeight: 'bold', paddingBottom: 5}}>
+                      Services
+                    </Text>
+                    <Checkbox
+                      status={servicesMain ? 'checked' : 'unchecked'}
+                      color={'green'}
+                      onPress={() => {
+                        setServicesMain(!servicesMain);
+                        setServicesView(false);
+                        setServicesCreate(false);
+                        setServicesEdit(false);
+                        setServicesDelete(false);
+                      }}
+                    />
+                  </View>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-evenly',
+                    }}>
+                    <View>
+                      <Text>View</Text>
+                      <Checkbox
+                        disabled={servicesMain ? false : true}
+                        status={servicesView ? 'checked' : 'unchecked'}
+                        color={'#0D59A9'}
+                        onPress={() => {
+                          setServicesView(!servicesView);
+                        }}
+                      />
+                    </View>
+                    <View>
+                      <Text>Create</Text>
+                      <Checkbox
+                        disabled={servicesMain ? false : true}
+                        status={servicesCreate ? 'checked' : 'unchecked'}
+                        color={'#0D59A9'}
+                        onPress={() => {
+                          setServicesCreate(!servicesCreate);
+                        }}
+                      />
+                    </View>
+                    <View>
+                      <Text>Edit</Text>
+                      <Checkbox
+                        disabled={servicesMain ? false : true}
+                        status={servicesEdit ? 'checked' : 'unchecked'}
+                        color={'#0D59A9'}
+                        onPress={() => {
+                          setServicesEdit(!servicesEdit);
+                        }}
+                      />
+                    </View>
+                    <View>
+                      <Text>Delete</Text>
+                      <Checkbox
+                        disabled={servicesMain ? false : true}
+                        status={servicesDelete ? 'checked' : 'unchecked'}
+                        color={'#0D59A9'}
+                        onPress={() => {
+                          setServicesDelete(!servicesDelete);
                         }}
                       />
                     </View>

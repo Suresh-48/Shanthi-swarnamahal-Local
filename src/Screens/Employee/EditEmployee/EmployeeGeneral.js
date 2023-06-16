@@ -87,7 +87,7 @@ export default function EmployeeGeneral(props) {
       : null,
     aadhar: yup
       .string()
-      .matches(phoneRegExp, 'Enter Valid Aadhar Number')
+      .min(12, 'Aadhar must be at least 12 characters')
       .required('Aadhar Number is required'),
     panCard: yup
       .string()
@@ -632,11 +632,9 @@ export default function EmployeeGeneral(props) {
                         onChangeText={handleChange('bikeDetails')}
                         onBlur={handleBlur('bikeDetails')}
                         value={values.bikeDetails}
-                        mode="outlined"
-                        numberOfLines={5}
-                        underlineColor="transparent"
                         style={styles.inputStyle}
                         placeholder="Enter Bike Details"
+                        maxLength={10}
                       />
                     </View>
                     <HelperText

@@ -15,6 +15,7 @@ import {useIsFocused} from '@react-navigation/native';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 import moment from 'moment';
 import {Card} from 'react-native-paper';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function InwardProductBillingList(props) {
   // const [productDetail, setProducDetail] = useState(props.route.params.product);
@@ -23,10 +24,30 @@ export default function InwardProductBillingList(props) {
   const [searchValue, setSearchValue] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [dataAccess, setDataAccess] = useState('');
+  const [userRole, setUserRole] = useState('');
 
   const isFocused = useIsFocused();
 
   useEffect(() => {
+    async function fetchData() {
+      try {
+        const value = await AsyncStorage.getItem('dataAccess');
+        if (value !== null) {
+          // The value previously saved in AsyncStorage as a string
+          const dataAccess = JSON.parse(value);
+          // Do something with the retrieved dataAccess object
+          setDataAccess(dataAccess);
+        }
+
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
+
     if (isFocused) {
       getIndividualProductBilling();
     }
@@ -65,112 +86,126 @@ export default function InwardProductBillingList(props) {
         <View style={{flex: 1}}>
           <View style={styles.topMain}>
             <View style={styles.editSectionStyle}>
-              <TouchableOpacity
-                onPress={() =>
-                  props.navigation.navigate('inward_billing_tab_root')
-                }
-                style={styles.editButton}>
-                <Text style={styles.createButtonText}>Create</Text>
-              </TouchableOpacity>
+              {userRole === 'super_admin' || dataAccess[0]?.inwardCreate ? (
+                <TouchableOpacity
+                  onPress={() =>
+                    props.navigation.navigate('create_inward_product_billing')
+                  }
+                  style={styles.editButton}>
+                  <Text style={styles.createButtonText}>Create</Text>
+                </TouchableOpacity>
+              ) : null}
             </View>
-            <View style={styles.topSec}>
-              <IconUser name="search" size={18} color={'#0D59A9'} />
-              <TextInput
-                placeholder="Search Dealer Or Amount..."
-                onChangeText={values => {
-                  searchFilterFunction(values);
-                  setSearchValue(values);
-                }}
-                value={searchValue}
-                style={styles.textStyle}
-              />
-            </View>
-          </View>
-          <View style={styles.ContainerExplore}>
-            {productBilling?.length > 0 ? (
-              <FlatList
-                data={productBilling}
-                keyExtractor={(item, index) => {
-                  index.toString();
-                }}
-                refreshControl={
-                  <RefreshControl
-                    refreshing={refreshing}
-                    onRefresh={() => {
-                      setRefreshing(true);
-                      getIndividualProductBilling();
-                    }}
-                    colors={['#0D59A9']}
-                    progressBackgroundColor="#fff"
-                  />
-                }
-                renderItem={({item}) => {
-                  return (
-                    <View style={styles.cardAlign}>
-                      <Card style={styles.technicianCard} elevation={3}>
-                        <TouchableOpacity
-                          onPress={() =>
-                            props.navigation.navigate(
-                              'edit_product_inward_billing_details',
-                              {
-                                billing: item.value,
-                              },
-                            )
-                          }
-                          style={styles.technicianCardTouchable}>
-                          <View style={styles.mainContent}>
-                            <View style={styles.contentBottom}>
-                              <Text style={styles.contentText}>
-                                Dealer Name
-                              </Text>
-                              <Text style={styles.contentText}>Amount</Text>
-                              <Text style={styles.contentText}>Date</Text>
-                              <Text style={styles.contentText}>Status</Text>
-                            </View>
-                            <View style={{padding: 5}}>
-                              <Text style={styles.colonStyle}> :</Text>
-                              <Text style={styles.colonStyle}> :</Text>
-                              <Text style={styles.colonStyle}> :</Text>
-                              <Text style={styles.colonStyle}> :</Text>
-                            </View>
-                            <View style={styles.contentBottom}>
-                              <Text style={styles.contentBottomOne}>
-                                {item?.value?.dealerId?.agencyName}
-                              </Text>
-                              <Text style={styles.contentBottomOne}>
-                                {item?.value?.totalAmount}
-                              </Text>
-                              <Text style={styles.contentBottomOne}>
-                                {moment(item?.value?.createdAt).format(
-                                  'DD MMM YYYY',
-                                )}
-                              </Text>
-                              <Text
-                                style={
-                                  item?.value?.isPaid === false
-                                    ? styles.statusStyle1
-                                    : styles.statusStyle2
-                                }>
-                                {item?.value?.isPaid === false
-                                  ? 'Pending'
-                                  : 'Paid'}
-                              </Text>
-                            </View>
-                          </View>
-                        </TouchableOpacity>
-                      </Card>
-                    </View>
-                  );
-                }}
-              />
-            ) : (
-              <View style={styles.noContentView}>
-                <Text style={styles.noCOntentText}>
-                  Billings Yet To Be Created...!
-                </Text>
+            {userRole === 'super_admin' ||
+            dataAccess[0]?.inwardView ||
+            dataAccess[0]?.inwardEdit ||
+            dataAccess[0]?.inwardDelete ? (
+              <View style={styles.topSec}>
+                <IconUser name="search" size={18} color={'#0D59A9'} />
+                <TextInput
+                  placeholder="Search Dealer Or Amount..."
+                  onChangeText={values => {
+                    searchFilterFunction(values);
+                    setSearchValue(values);
+                  }}
+                  value={searchValue}
+                  style={styles.textStyle}
+                />
               </View>
-            )}
+            ) : null}
           </View>
+          {userRole === 'super_admin' || dataAccess[0]?.inwardView ? (
+            <View style={styles.ContainerExplore}>
+              {productBilling?.length > 0 ? (
+                <FlatList
+                  data={productBilling}
+                  keyExtractor={(item, index) => {
+                    index.toString();
+                  }}
+                  refreshControl={
+                    <RefreshControl
+                      refreshing={refreshing}
+                      onRefresh={() => {
+                        setRefreshing(true);
+                        getIndividualProductBilling();
+                      }}
+                      colors={['#0D59A9']}
+                      progressBackgroundColor="#fff"
+                    />
+                  }
+                  renderItem={({item}) => {
+                    return (
+                      <View style={styles.cardAlign}>
+                        <Card style={styles.technicianCard} elevation={3}>
+                          <TouchableOpacity
+                            onPress={() => {
+                              if (
+                                userRole === 'super_admin' ||
+                                dataAccess[0]?.inwardEdit
+                              ) {
+                                props.navigation.navigate(
+                                  'edit_product_inward_billing_details',
+                                  {
+                                    billing: item.value,
+                                  },
+                                );
+                              }
+                            }}
+                            style={styles.technicianCardTouchable}>
+                            <View style={styles.mainContent}>
+                              <View style={styles.contentBottom}>
+                                <Text style={styles.contentText}>
+                                  Dealer Name
+                                </Text>
+                                <Text style={styles.contentText}>Amount</Text>
+                                <Text style={styles.contentText}>Date</Text>
+                                <Text style={styles.contentText}>Status</Text>
+                              </View>
+                              <View style={{padding: 5}}>
+                                <Text style={styles.colonStyle}> :</Text>
+                                <Text style={styles.colonStyle}> :</Text>
+                                <Text style={styles.colonStyle}> :</Text>
+                                <Text style={styles.colonStyle}> :</Text>
+                              </View>
+                              <View style={styles.contentBottom}>
+                                <Text style={styles.contentBottomOne}>
+                                  {item?.value?.dealerId?.agencyName}
+                                </Text>
+                                <Text style={styles.contentBottomOne}>
+                                  {item?.value?.totalAmount}
+                                </Text>
+                                <Text style={styles.contentBottomOne}>
+                                  {moment(item?.value?.createdAt).format(
+                                    'DD MMM YYYY',
+                                  )}
+                                </Text>
+                                <Text
+                                  style={
+                                    item?.value?.isPaid === false
+                                      ? styles.statusStyle1
+                                      : styles.statusStyle2
+                                  }>
+                                  {item?.value?.isPaid === false
+                                    ? 'Pending'
+                                    : 'Paid'}
+                                </Text>
+                              </View>
+                            </View>
+                          </TouchableOpacity>
+                        </Card>
+                      </View>
+                    );
+                  }}
+                />
+              ) : (
+                <View style={styles.noContentView}>
+                  <Text style={styles.noCOntentText}>
+                    Billings Yet To Be Created...!
+                  </Text>
+                </View>
+              )}
+            </View>
+          ) : null}
         </View>
       )}
     </View>

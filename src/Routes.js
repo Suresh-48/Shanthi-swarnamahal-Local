@@ -85,12 +85,54 @@ import MasterCreate from './Screens/Master/MasterCreate';
 import EditMaster from './Screens/Master/EditMaster';
 import CreateInwardProductCategory from './Screens/Inward/CreateInwardProductCategory';
 import SpecificExpensesList from './Screens/Expenses/DailyExpenses/SpecificExpensesList';
+import ServiceHeader from './Screens/ServiceScreen/ServiceHeader';
+import ServiceBill from './Screens/ServiceScreen/ServiceBill';
+import ServiceList from './Screens/ServiceScreen/ServiceList';
+import SpecificServiceList from './Screens/ServiceScreen/SpecificServiceList';
+import EditServiceBill from './Screens/ServiceScreen/EditServiceBill';
 
 const Drawer = createDrawerNavigator();
 
 const Stack = createNativeStackNavigator();
 
 const Tab = createMaterialTopTabNavigator();
+
+function ServiceScreenTabRoot(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="status_open"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 12, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="service_headerName"
+        options={{
+          title: 'Header',
+        }}>
+        {() => <ServiceHeader {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="service_bill"
+        options={{
+          title: 'Bill',
+        }}>
+        {() => <ServiceBill {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="service_list"
+        options={{
+          title: 'List',
+        }}>
+        {() => <ServiceList {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
 
 function JewelStatusTabRoot(props) {
   return (
@@ -527,19 +569,6 @@ function InwardTabRoot(props) {
     </Tab.Navigator>
   );
 }
-
-<Stack.Screen
-  name="create_inward_product_billing"
-  options={{
-    title: 'Create Product Billing',
-    headerShown: true,
-    headerStyle: {
-      backgroundColor: '#0D59A9',
-    },
-    headerTintColor: '#fff',
-  }}
-  component={CreateInwardProductBilling}
-/>;
 
 function InwardProductCreateTabRoot(props) {
   return (
@@ -999,6 +1028,41 @@ function DrawerRoot(props) {
           component={DailyExpensesTabRoot}
         />
       ) : null}
+
+      {userRole === 'super_admin' ||
+      permissionData[0]?.expensesMain ||
+      dataAccess[0]?.expensesMain ? (
+        <Drawer.Screen
+          name="service_screen"
+          options={{
+            title: 'Services',
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+            drawerLabel: 'Services',
+            drawerIcon: ({color}) => (
+              <View style={styles.iconWidth}>
+                <NoteBook
+                  name="human-male-board-poll"
+                  size={25}
+                  color={color}
+                />
+              </View>
+            ),
+            headerRight: color => (
+              <TouchableOpacity
+                style={{marginRight: 20}}
+                onPress={() => {
+                  props.navigation.navigate('home_screen');
+                }}>
+                <IconSettings name="home" size={23} color={'#fff'} />
+              </TouchableOpacity>
+            ),
+          }}
+          component={ServiceScreenTabRoot}
+        />
+      ) : null}
     </Drawer.Navigator>
   );
 }
@@ -1064,7 +1128,6 @@ function Routes(props) {
           }}
           component={CreateTechnician}
         />
-
         <Stack.Screen
           name="technician_list"
           options={{
@@ -1077,7 +1140,6 @@ function Routes(props) {
           }}
           component={TechniciansList}
         />
-
         <Stack.Screen
           name="create_employee"
           options={{
@@ -1175,7 +1237,6 @@ function Routes(props) {
           }}
           component={CreateAttendance}
         />
-
         {/* <Stack.Screen
           name="jewel_making"
           options={{
@@ -1403,6 +1464,42 @@ function Routes(props) {
             headerTintColor: '#fff',
           }}
           component={SpecificExpensesList}
+        />
+        <Stack.Screen
+          name="specific_services_bill_screen"
+          options={{
+            title: 'Services',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={SpecificServiceList}
+        />
+        <Stack.Screen
+          name="edit_service_bill"
+          options={{
+            title: 'Edit Service',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={EditServiceBill}
+        />
+        <Stack.Screen
+          name="create_inward_product_billing"
+          options={{
+            title: 'Create Product Billing',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={CreateInwardProductBilling}
         />
       </Stack.Navigator>
     </NavigationContainer>

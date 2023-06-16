@@ -18,13 +18,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from '../../Api.js';
 import EyeIcon from 'react-native-vector-icons/FontAwesome5';
 import messaging from '@react-native-firebase/messaging';
-import AudioRecorderPlayer, {
-  AVEncoderAudioQualityIOSType,
-  AVEncodingOption,
-  AudioEncoderAndroidType,
-  AudioSet,
-  AudioSourceAndroidType,
-} from 'react-native-audio-recorder-player';
+// import AudioRecorderPlayer, {
+//   AVEncoderAudioQualityIOSType,
+//   AVEncodingOption,
+//   AudioEncoderAndroidType,
+//   AudioSet,
+//   AudioSourceAndroidType,
+// } from 'react-native-audio-recorder-player';
 
 export default function Login({navigation}) {
   const [passwordShown, setPasswordShown] = useState(false);
@@ -54,23 +54,23 @@ export default function Login({navigation}) {
     setPasswordShown(!passwordShown);
   };
 
-  const audioRecorderPlayer = useRef(new AudioRecorderPlayer()).current;
+  // const audioRecorderPlayer = useRef(new AudioRecorderPlayer()).current;
 
-  const getStoragePermission = async () => {
-    await audioRecorderPlayer.startRecorder();
-    await audioRecorderPlayer.stopRecorder();
-    audioRecorderPlayer.removeRecordBackListener();
-  };
+  // const getStoragePermission = async () => {
+  //   await audioRecorderPlayer.startRecorder();
+  //   await audioRecorderPlayer.stopRecorder();
+  //   audioRecorderPlayer.removeRecordBackListener();
+  // };
 
   const loginSubmit = async (values, {resetForm}) => {
     setOpenModal(true);
-    await messaging().getToken();
-    await messaging().deleteToken();
-    const fcmToken = await messaging().getToken();
+    // await messaging().getToken();
+    // await messaging().deleteToken();
+    // const fcmToken = await messaging().getToken();
     Api.post('api/v1/user/login', {
       phone: values.phone,
       password: values.password,
-      fcmToken: fcmToken,
+      // fcmToken: fcmToken,
     })
       .then(async response => {
         setOpenModal(false);
@@ -100,7 +100,7 @@ export default function Login({navigation}) {
             sessionId,
             imageUrl,
           ]);
-          getStoragePermission(); //Get Permission For Internal and External Storage
+          // getStoragePermission(); //Get Permission For Internal and External Storage
           if (userData?.user?.role === 'super_admin') {
             resetForm({values: ''});
             navigation.navigate('drawer_root', {

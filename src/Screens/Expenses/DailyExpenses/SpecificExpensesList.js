@@ -15,6 +15,7 @@ import Trash from 'react-native-vector-icons/FontAwesome';
 import Edit from 'react-native-vector-icons/FontAwesome5';
 import moment from 'moment';
 import {useIsFocused} from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 function SpecificExpensesList(props) {
   const [expensesDetails, setExpensesDetails] = useState(
@@ -25,6 +26,9 @@ function SpecificExpensesList(props) {
   const [refreshing, setRefreshing] = useState(false);
   const [getDetails, setGetDetails] = useState('');
   const [deleteModal, setDeleteModal] = useState(false);
+  const [dataAccess, setDataAccess] = useState('');
+  const [userRole, setUserRole] = useState('');
+
   const isFocused = useIsFocused();
 
   const header = ['Name', 'Date', 'Amount', 'Edit', 'Delete'];
@@ -36,21 +40,37 @@ function SpecificExpensesList(props) {
       list?.name,
       moment(list?.date).format('DD MMM YYYY'),
       list?.amount,
-      <TouchableOpacity
-        onPress={() => {
-          props.navigation.navigate('daily_expenses_edit', list);
-        }}
-        style={{alignItems: 'center', justifyContent: 'center'}}>
-        <Edit name="edit" color={'#0D59A9'} size={14} />
-      </TouchableOpacity>,
-      <TouchableOpacity
-        onPress={() => {
-          setDeleteModal(true);
-          setGetDetails(list);
-        }}
-        style={{alignItems: 'center', justifyContent: 'center'}}>
-        <Trash name="trash" color={'#D22B2B'} size={15} />
-      </TouchableOpacity>,
+      <View>
+        {userRole === 'super_admin' || dataAccess[0]?.expensesEdit ? (
+          <TouchableOpacity
+            onPress={() => {
+              props.navigation.navigate('daily_expenses_edit', list);
+            }}
+            style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Edit name="edit" color={'#0D59A9'} size={14} />
+          </TouchableOpacity>
+        ) : (
+          <View style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Text>-</Text>
+          </View>
+        )}
+      </View>,
+      <View>
+        {userRole === 'super_admin' || dataAccess[0]?.expensesDelete ? (
+          <TouchableOpacity
+            onPress={() => {
+              setDeleteModal(true);
+              setGetDetails(list);
+            }}
+            style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Trash name="trash" color={'#D22B2B'} size={15} />
+          </TouchableOpacity>
+        ) : (
+          <View style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Text>-</Text>
+          </View>
+        )}
+      </View>,
     ];
   });
 
@@ -66,11 +86,30 @@ function SpecificExpensesList(props) {
 
   const deleteParticularExpenses = id => {
     Api.delete(`/api/v1/daily/expenses/bill/${id}`).then(res => {
+      setDeleteModal(false);
+      getExpensesData();
       alert('Deleted');
     });
   };
 
   useEffect(() => {
+    async function fetchData() {
+      try {
+        const value = await AsyncStorage.getItem('dataAccess');
+        if (value !== null) {
+          // The value previously saved in AsyncStorage as a string
+          const dataAccess = JSON.parse(value);
+          // Do something with the retrieved dataAccess object
+          setDataAccess(dataAccess);
+        }
+
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
     if (isFocused) {
       getExpensesData();
     }

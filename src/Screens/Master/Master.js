@@ -312,9 +312,7 @@ const style = StyleSheet.create({
     marginTop: 20,
   },
   mainSec: {
-    // padding: 20,
-    paddingBottom: 0,
-    paddingTop: 15,
+    paddingTop: 5,
     flex: 1,
   },
   contentMain: {

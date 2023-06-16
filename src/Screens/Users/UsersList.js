@@ -99,7 +99,6 @@ function UsersList({navigation}) {
   }, [isFocused]);
   return (
     <View style={styles.mainView}>
-      <Text></Text>
       {isLoading ? (
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
@@ -153,9 +152,14 @@ function UsersList({navigation}) {
                           <TouchableOpacity
                             style={styles.technicianCardTouchable}
                             onPress={() => {
-                              navigation.navigate('users_edit_screen', {
-                                usersDetails: item?.item,
-                              });
+                              if (
+                                userRole === 'super_admin' ||
+                                dataAccess[0]?.usersEdit
+                              ) {
+                                navigation.navigate('users_edit_screen', {
+                                  usersDetails: item?.item,
+                                });
+                              }
                             }}>
                             <View style={styles.imageStyle}>
                               <Image

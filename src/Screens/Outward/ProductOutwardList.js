@@ -41,7 +41,7 @@ function ProductOutwardList({navigation}) {
   };
   const searchFilterFunction = text => {
     const newData = empData.filter(item => {
-      const itemData = `${item?.productCategory?.name.toUpperCase()}`;
+      const itemData = `${item?.productName.toUpperCase()}`;
       const textData = text.toUpperCase();
 
       return itemData.indexOf(textData) > -1;
@@ -105,7 +105,7 @@ function ProductOutwardList({navigation}) {
       ) : (
         <View style={styles.bottomStyle}>
           <View style={styles.topMain}>
-            {userRole === 'super_admin' || dataAccess[0]?.empCreate ? (
+            {userRole === 'super_admin' || dataAccess[0]?.outwardCreate ? (
               <View style={styles.editSectionStyle}>
                 <TouchableOpacity
                   onPress={() => navigation.navigate('create_outward_product')}
@@ -115,7 +115,9 @@ function ProductOutwardList({navigation}) {
               </View>
             ) : null}
 
-            {userRole === 'super_admin' || dataAccess[0]?.empView ? (
+            {userRole === 'super_admin' ||
+            dataAccess[0]?.outwardView ||
+            dataAccess[0]?.outwardEdit ? (
               <View style={styles.topSec}>
                 <IconUser name="search" size={18} color={'#0D59A9'} />
                 <TextInput
@@ -130,7 +132,7 @@ function ProductOutwardList({navigation}) {
               </View>
             ) : null}
           </View>
-          {userRole === 'super_admin' || dataAccess[0]?.empView ? (
+          {userRole === 'super_admin' || dataAccess[0]?.outwardView ? (
             <View style={styles.containerView}>
               {employeeData?.length > 0 ? (
                 <FlatList
@@ -154,9 +156,14 @@ function ProductOutwardList({navigation}) {
                           <TouchableOpacity
                             style={styles.technicianCardTouchable}
                             onPress={() => {
-                              navigation.navigate('outward_product_report', {
-                                state: item?.item,
-                              });
+                              if (
+                                userRole === 'super_admin' ||
+                                dataAccess[0]?.outwardEdit
+                              ) {
+                                navigation.navigate('outward_product_report', {
+                                  state: item?.item,
+                                });
+                              }
                             }}>
                             <View style={styles.cardRight}>
                               <Text
@@ -170,7 +177,7 @@ function ProductOutwardList({navigation}) {
                               <Text
                                 style={styles.productNameStyle}
                                 numberOfLines={1}>
-                                {item?.item?.productCategory?.name}
+                                {item?.item?.productName}
                               </Text>
                             </View>
                             <View style={styles.cardRight}>
@@ -215,7 +222,7 @@ function ProductOutwardList({navigation}) {
               ) : (
                 <View style={styles.noContentView}>
                   <Text style={styles.noCOntentText}>
-                    Employees Yet To Be Created...!
+                    Products Yet To Be Created...!
                   </Text>
                 </View>
               )}

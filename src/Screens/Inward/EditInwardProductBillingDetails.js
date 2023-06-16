@@ -31,8 +31,8 @@ const EditInwardProductBillingDetails = props => {
   let valueOfTotalAmount = 0;
 
   const productCategoryDetails = productDetails?.map(item => ({
-    label: item.name,
-    value: item.name,
+    label: item.productName,
+    value: item.productName,
     id: item.id,
     categoryId: item,
   }));
@@ -45,7 +45,7 @@ const EditInwardProductBillingDetails = props => {
 
   const noReportContent = [['No Reports To Display...!']];
 
-  const headers = ['Product', 'Qty', 'Damage', 'Cost', 'Total', 'Del'];
+  const headers = ['Product', 'Qty', 'Damage', 'Cost', 'Total'];
 
   let billingData = data?.map((item, index) => {
     return [
@@ -259,8 +259,8 @@ const EditInwardProductBillingDetails = props => {
   };
 
   const getProductCategory = () => {
-    Api.get('/api/v1/inward/product/billing/category/list').then(res => {
-      const data = res?.data?.data?.data;
+    Api.get('/api/v1/inward/product/category/list').then(res => {
+      const data = res?.data?.data;
       setProductDetails(data);
     });
   };
@@ -299,7 +299,7 @@ const EditInwardProductBillingDetails = props => {
                 data={headers}
                 style={{backgroundColor: '#0D59A9'}}
                 height={40}
-                flexArr={[1.8, 0.8, 0.8, 0.9, 0.8]}
+                flexArr={[1.8, 0.8, 0.9, 0.8, 0.8]}
                 textStyle={{
                   textAlign: 'center',
                   fontSize: 11,
