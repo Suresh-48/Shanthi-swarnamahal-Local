@@ -84,7 +84,7 @@ export default function InwardProductList({navigation}) {
         <View style={{flex: 1}}>
           <View style={styles.topMain}>
             <View style={styles.editSectionStyle}>
-              {userRole === 'super_admin' || dataAccess[0]?.inwardView ? (
+              {userRole === 'super_admin' || dataAccess[0]?.inwardCreate ? (
                 <TouchableOpacity
                   onPress={() => navigation.navigate('create_product_inward')}
                   style={styles.editButton}>
@@ -132,7 +132,6 @@ export default function InwardProductList({navigation}) {
                       data={productData}
                       renderItem={({item}) => (
                         <View style={styles.cardAlign}>
-                          {console.log('item', item)}
                           <TouchableOpacity
                             onPress={() => {
                               if (

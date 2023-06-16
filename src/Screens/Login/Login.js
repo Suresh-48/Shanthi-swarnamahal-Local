@@ -64,13 +64,13 @@ export default function Login({navigation}) {
 
   const loginSubmit = async (values, {resetForm}) => {
     setOpenModal(true);
-    await messaging().getToken();
-    await messaging().deleteToken();
-    const fcmToken = await messaging().getToken();
+    // await messaging().getToken();
+    // await messaging().deleteToken();
+    // const fcmToken = await messaging().getToken();
     Api.post('api/v1/user/login', {
       phone: values.phone,
       password: values.password,
-      fcmToken: fcmToken,
+      // fcmToken: fcmToken,
     })
       .then(async response => {
         setOpenModal(false);

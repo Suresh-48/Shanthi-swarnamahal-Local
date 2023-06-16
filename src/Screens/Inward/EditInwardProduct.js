@@ -19,7 +19,6 @@ import {HelperText} from 'react-native-paper';
 import Api from '../../Api';
 
 export default function EditInwardProduct(props) {
-  console.log('props?.route?.params', props?.route?.params)
   const [productId, setProductId] = useState(props.route.params.product.id);
   const [productName, setProductName] = useState(props.route.params.product);
 

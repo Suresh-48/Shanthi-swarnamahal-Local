@@ -15,6 +15,7 @@ import Edit from 'react-native-vector-icons/FontAwesome5';
 import moment from 'moment';
 import {useIsFocused} from '@react-navigation/native';
 import Api from '../../Api';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 function SpecificServiceList(props) {
   const [servicesDetails, setServicesDetails] = useState(
@@ -146,10 +147,10 @@ function SpecificServiceList(props) {
                 data={header}
                 style={{backgroundColor: '#0D59A9'}}
                 height={40}
-                flexArr={[1, 1, 1, 1, 0.8, 0.6, 0.6]}
+                flexArr={[1, 1, 1, 0.8, 0.8, 0.6, 0.6]}
                 textStyle={{
                   textAlign: 'center',
-                  fontSize: 11,
+                  fontSize: 10,
                   color: '#fff',
                   fontWeight: 'bold',
                 }}
@@ -175,7 +176,7 @@ function SpecificServiceList(props) {
                   <Rows
                     data={headerData?.length > 0 ? headerData : noReportContent}
                     flexArr={
-                      headerData?.length > 0 ? [1, 1, 1, 1, 0.8, 0.6, 0.6] : [1]
+                      headerData?.length > 0 ? [1, 1, 1, 0.8, 0.8, 0.6, 0.6] : [1]
                     }
                     textStyle={{
                       textAlign: 'center',

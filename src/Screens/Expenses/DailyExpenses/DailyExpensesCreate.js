@@ -158,15 +158,15 @@ function DailyExpensesCreate() {
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
         <View style={styles.secDiv}>
-          <View style={styles.editSectionStyle}>
-            {userRole === 'super_admin' || dataAccess[0]?.expensesView ? (
+          {userRole === 'super_admin' || dataAccess[0]?.expensesCreate ? (
+            <View style={styles.editSectionStyle}>
               <TouchableOpacity
                 onPress={() => setOpenModal(true)}
                 style={styles.editButton}>
                 <Text style={styles.createButtonText}>Create</Text>
               </TouchableOpacity>
-            ) : null}
-          </View>
+            </View>
+          ) : null}
           <View style={{height: '82%'}}>
             {userRole === 'super_admin' || dataAccess[0]?.expensesView ? (
               <Table
