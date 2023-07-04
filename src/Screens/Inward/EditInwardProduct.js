@@ -19,17 +19,29 @@ import {HelperText} from 'react-native-paper';
 import Api from '../../Api';
 
 export default function EditInwardProduct(props) {
-  const [productId, setProductId] = useState(props.route.params.product.id);
-  const [productName, setProductName] = useState(props.route.params.product);
+  const [productId, setProductId] = useState(props?.route?.params?.product.id);
+  const [productName, setProductName] = useState(props?.route?.params?.product);
 
-  const [imageUrl, setImageUrl] = useState(props.route.params.product.imageUrl);
+  const [imageUrl, setImageUrl] = useState(
+    props?.route?.params?.product?.imageUrl,
+  );
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
+  const [data, setData] = useState([]);
+  const [openModal, setOpenModal] = useState(false);
+  const [imgData, setImgData] = useState('');
 
   const productInwardEditSchema = yup.object().shape({
     productName: yup.string().required('Product Name is required'),
-    image: imageUrl ? null : yup.string().required('Image is required'),
+    image: imageUrl
+      ? null
+      : imageUrl === ''
+      ? yup
+          .string()
+          .typeError('Image is required')
+          .required('Image is required')
+      : null,
   });
 
   const openGallery = () => {
@@ -50,9 +62,19 @@ export default function EditInwardProduct(props) {
         const imagePreview = {
           uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
         };
-        setImagePreview(imagePreview);
-        setImageUrl(source);
-        setImageType(response.assets[0].type);
+        const nextId = data.length + 1;
+        setData(prevData => [
+          ...prevData,
+          {
+            id: nextId,
+            imagePreview: imagePreview,
+            source: source,
+            imageType: response.assets[0].type,
+          },
+        ]);
+        // setImagePreview(imagePreview);
+        // setImageUrl(source);
+        // setImageType(response.assets[0].type);
       }
     });
   };
@@ -99,9 +121,20 @@ export default function EditInwardProduct(props) {
           const imagePreview = {
             uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
           };
-          setImagePreview(imagePreview);
-          setImageUrl(source);
-          setImageType(response.assets[0].type);
+          const nextId = data.length + 1;
+          setData(prevData => [
+            ...prevData,
+            {
+              id: nextId,
+              imagePreview: imagePreview,
+              source: source,
+              imageType: response.assets[0].type,
+            },
+          ]);
+
+          // setImagePreview(imagePreview);
+          // setImageUrl(source);
+          // setImageType(response.assets[0].type);
         }
       });
     } else {
@@ -127,7 +160,7 @@ export default function EditInwardProduct(props) {
           initialValues={{
             productName: productName?.productName,
             categoryName: productName?.categoryName,
-            image: imageUrl ? imageUrl : '',
+            image: imageUrl ? null : '',
           }}
           validationSchema={productInwardEditSchema}
           onSubmit={(values, {resetForm}) => {
@@ -187,7 +220,7 @@ export default function EditInwardProduct(props) {
                     <View>
                       <Text style={styles.label}>Upload Product Image</Text>
                       <View style={styles.uploadImage}>
-                        {imageUrl === '' ? (
+                        {data?.length === 0 ? (
                           <TouchableOpacity
                             name="image"
                             onPress={() => {

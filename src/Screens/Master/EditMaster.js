@@ -301,6 +301,8 @@ function MasterCreate(props) {
                         onChangeText={handleChange('phoneNumber')}
                         onBlur={handleBlur('phoneNumber')}
                         value={values.phoneNumber}
+                        maxLength={10}
+                        keyboardType="numeric"
                       />
                     </View>
                     <HelperText
@@ -318,6 +320,8 @@ function MasterCreate(props) {
                         onChangeText={handleChange('alterNativePhoneNum')}
                         onBlur={handleBlur('alterNativePhoneNum')}
                         value={values.alterNativePhoneNum}
+                        maxLength={10}
+                        keyboardType="numeric"
                       />
                     </View>
                     <HelperText
