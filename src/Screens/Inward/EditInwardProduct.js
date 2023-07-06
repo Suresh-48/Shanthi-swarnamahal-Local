@@ -31,17 +31,17 @@ export default function EditInwardProduct(props) {
   const [imgData, setImgData] = useState('');
   const [deleteId, setDeleteId] = useState('');
   const [deleteModal, setDeleteModal] = useState(false);
+  console.log('data?.length', data?.length);
 
   const productInwardEditSchema = yup.object().shape({
     productName: yup.string().required('Product Name is required'),
-    image: imageUrl
-      ? null
-      : data.length > 0
-      ? yup
-          .string()
-          .typeError('Image is required')
-          .required('Image is required')
-      : null,
+    image:
+      data?.length === 0
+        ? yup
+            .string()
+            .typeError('Image is required')
+            .required('Image is required')
+        : null,
   });
 
   const openGallery = () => {
