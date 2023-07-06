@@ -90,6 +90,7 @@ import ServiceBill from './Screens/ServiceScreen/ServiceBill';
 import ServiceList from './Screens/ServiceScreen/ServiceList';
 import SpecificServiceList from './Screens/ServiceScreen/SpecificServiceList';
 import EditServiceBill from './Screens/ServiceScreen/EditServiceBill';
+import PaymentReport from './Screens/Inward/PaymentReport';
 
 const Drawer = createDrawerNavigator();
 
@@ -1500,6 +1501,18 @@ function Routes(props) {
             headerTintColor: '#fff',
           }}
           component={CreateInwardProductBilling}
+        />
+        <Stack.Screen
+          name="payment_report"
+          options={{
+            title: 'Payment Reports',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={PaymentReport}
         />
       </Stack.Navigator>
     </NavigationContainer>

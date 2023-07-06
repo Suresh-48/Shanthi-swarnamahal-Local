@@ -29,10 +29,6 @@ export default function CreateInwardProduct({navigation}) {
   const [openModal, setOpenModal] = useState(false);
   const [imgData, setImgData] = useState('');
 
-  console.log('data', data);
-
-  console.log('data.length', data.length);
-
   const productInwardSchema = yup.object().shape({
     productName: yup.string().required('Product Name is required'),
     image: data?.length > 0 ? null : yup.string().required('Image is required'),
@@ -67,9 +63,9 @@ export default function CreateInwardProduct({navigation}) {
             imageType: response.assets[0].type,
           },
         ]);
-        // setImagePreview(imagePreview);
-        // setImageUrl(source);
-        // setImageType(response.assets[0].type);
+        setImagePreview(imagePreview);
+        setImageUrl(source);
+        setImageType(response.assets[0].type);
       }
     });
   };
@@ -128,9 +124,9 @@ export default function CreateInwardProduct({navigation}) {
             },
           ]);
 
-          // setImagePreview(imagePreview);
-          // setImageUrl(source);
-          // setImageType(response.assets[0].type);
+          setImagePreview(imagePreview);
+          setImageUrl(source);
+          setImageType(response.assets[0].type);
         }
       });
     } else {
@@ -151,7 +147,7 @@ export default function CreateInwardProduct({navigation}) {
         resetForm({values: ''});
         setImageUrl('');
         navigation.navigate('product_inward_list');
-        alert(res.data.message);
+        alert('Product Created');
       } else {
         alert(res.data.message);
       }
@@ -239,7 +235,7 @@ export default function CreateInwardProduct({navigation}) {
                           style={styles.eventImage}>
                           <Icon name="cloud-upload" size={40} color="#0D59A9" />
                           <Text name="image" style={styles.eventImageText}>
-                            Upload Image
+                            Add Image
                           </Text>
                         </TouchableOpacity>
                       ) : (
@@ -269,22 +265,6 @@ export default function CreateInwardProduct({navigation}) {
                           </ScrollView>
                         </View>
                       )}
-                      {/* <View style={styles.imageView}>
-                            <TouchableOpacity
-                              style={styles.uploadButton}
-                              onPress={() => setLaunchModalOpen(true)}>
-                              <Text style={styles.imageUpload}>
-                                Upload Image
-                              </Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                              style={styles.removeButton}
-                              onPress={() => setImageUrl('')}>
-                              <Text style={styles.imageUpload}>
-                                Remove Image
-                              </Text>
-                            </TouchableOpacity>
-                          </View> */}
                     </View>
                     {imageUrl === '' ? (
                       <HelperText
@@ -300,9 +280,7 @@ export default function CreateInwardProduct({navigation}) {
                         onPress={() => {
                           setLaunchModalOpen(true);
                         }}>
-                        <Text style={styles.createButtonText}>
-                          Upload Image
-                        </Text>
+                        <Text style={styles.createButtonText}>Add Image</Text>
                       </TouchableOpacity>
                     </View>
                   </View>

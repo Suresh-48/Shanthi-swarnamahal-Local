@@ -214,7 +214,6 @@ function CreateOutwardProduct({navigation}) {
     ) {
       alert('All fields are required');
     } else {
-      console.log('data', data);
       Api.post('/api/v1/outward/product/create', {
         productData: data,
       }).then(res => {
