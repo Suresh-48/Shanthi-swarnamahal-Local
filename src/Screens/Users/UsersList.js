@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
   },
   technicianCard: {
     width: '90%',
-    height: 100,
+    height: 80,
     borderRadius: 10,
     margin: 5,
     marginLeft: 0,
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   technicianDetails: {
-    paddingTop: 5,
+    paddingTop: 0,
     paddingBottom: 5,
     width: '100%',
     fontSize: 15,
