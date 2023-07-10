@@ -32,8 +32,8 @@ function SpecificServiceList(props) {
 
   const header = [
     'Name',
-    'From Date',
-    'To Date',
+    'F Date',
+    'T Date',
     'Amount',
     'Size',
     'Edit',
@@ -147,7 +147,7 @@ function SpecificServiceList(props) {
                 data={header}
                 style={{backgroundColor: '#0D59A9'}}
                 height={40}
-                flexArr={[1, 1, 1, 0.8, 0.8, 0.6, 0.6]}
+                flexArr={[1.5, 0.8, 0.8, 0.8, 0.8, 0.6, 0.6]}
                 textStyle={{
                   textAlign: 'center',
                   fontSize: 10,
@@ -176,12 +176,14 @@ function SpecificServiceList(props) {
                   <Rows
                     data={headerData?.length > 0 ? headerData : noReportContent}
                     flexArr={
-                      headerData?.length > 0 ? [1, 1, 1, 0.8, 0.8, 0.6, 0.6] : [1]
+                      headerData?.length > 0
+                        ? [1.5, 0.8, 0.8, 0.8, 0.8, 0.6, 0.6]
+                        : [1]
                     }
                     textStyle={{
                       textAlign: 'center',
                       fontSize: 11,
-                      height: 30,
+                      height: 35,
                       textAlignVertical: 'center',
                     }}
                   />

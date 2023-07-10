@@ -152,7 +152,7 @@ export default function InwardProductList({navigation}) {
                               borderRadius: 5,
                             }}>
                             <Image
-                              source={{uri: item?.imageUrl}}
+                              source={{uri: item?.imageUrl[0]}}
                               style={styles.imageView}
                             />
 
@@ -206,6 +206,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     width: '100%',
+    marginBottom: 10,
   },
   scrollStyle: {
     justifyContent: 'center',
@@ -221,8 +222,9 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    height: 190,
+    height: 80,
     margin: 10,
+    marginTop: 0,
     borderRadius: 5,
     elevation: 3,
     backgroundColor: '#fff',

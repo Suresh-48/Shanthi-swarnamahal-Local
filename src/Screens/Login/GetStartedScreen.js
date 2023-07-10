@@ -10,6 +10,7 @@ import {
   Image,
   Animated,
 } from 'react-native';
+import SSMimg from '../../Images/ssmSplashImage.png';
 
 export default function GetStartedScreen({navigation}) {
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -37,10 +38,7 @@ export default function GetStartedScreen({navigation}) {
           <KeyboardAvoidingView enabled>
             <Animated.View style={{opacity: fadeAnim}}>
               <View style={styles.imageView}>
-                <Image
-                  source={require('../../Images/ssmImg.png')}
-                  style={styles.imageStyle}
-                />
+                <Image source={SSMimg} style={styles.imageStyle} />
 
                 <View style={{alignItems: 'center'}}>
                   <Text style={styles.welcomeNotes}>Welcome </Text>
@@ -68,7 +66,7 @@ export default function GetStartedScreen({navigation}) {
 const styles = StyleSheet.create({
   mainBody: {
     flex: 1,
-    backgroundColor:"white"
+    backgroundColor: 'white',
   },
   welcomeNotes: {
     fontFamily: 'Roboto-Medium',

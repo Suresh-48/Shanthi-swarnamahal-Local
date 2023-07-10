@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -19,17 +19,29 @@ import {HelperText} from 'react-native-paper';
 import Api from '../../Api';
 
 export default function EditInwardProduct(props) {
-  const [productId, setProductId] = useState(props.route.params.product.id);
-  const [productName, setProductName] = useState(props.route.params.product);
+  const [productId, setProductId] = useState(props?.route?.params?.product.id);
+  const [productName, setProductName] = useState(props?.route?.params?.product);
 
-  const [imageUrl, setImageUrl] = useState(props.route.params.product.imageUrl);
+  const [imageUrl, setImageUrl] = useState('');
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
+  const [data, setData] = useState([]);
+  const [openModal, setOpenModal] = useState(false);
+  const [imgData, setImgData] = useState('');
+  const [deleteId, setDeleteId] = useState('');
+  const [deleteModal, setDeleteModal] = useState(false);
+  console.log('data?.length', data?.length);
 
   const productInwardEditSchema = yup.object().shape({
     productName: yup.string().required('Product Name is required'),
-    image: imageUrl ? null : yup.string().required('Image is required'),
+    image:
+      data?.length === 0
+        ? yup
+            .string()
+            .typeError('Image is required')
+            .required('Image is required')
+        : null,
   });
 
   const openGallery = () => {
@@ -50,6 +62,16 @@ export default function EditInwardProduct(props) {
         const imagePreview = {
           uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
         };
+        const nextId = data.length + 1;
+        setData(prevData => [
+          ...prevData,
+          {
+            id: nextId,
+            imagePreview: imagePreview,
+            source: source,
+            imageType: response.assets[0].type,
+          },
+        ]);
         setImagePreview(imagePreview);
         setImageUrl(source);
         setImageType(response.assets[0].type);
@@ -99,6 +121,17 @@ export default function EditInwardProduct(props) {
           const imagePreview = {
             uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
           };
+          const nextId = data.length + 1;
+          setData(prevData => [
+            ...prevData,
+            {
+              id: nextId,
+              imagePreview: imagePreview,
+              source: source,
+              imageType: response.assets[0].type,
+            },
+          ]);
+
           setImagePreview(imagePreview);
           setImageUrl(source);
           setImageType(response.assets[0].type);
@@ -109,16 +142,45 @@ export default function EditInwardProduct(props) {
     }
   };
 
+  const getProductDetails = () => {
+    Api.get(`/api/v1/inward/product/${productId}`).then(res => {
+      setProductName(res?.data?.data);
+      setData(res?.data?.data?.imageUrl);
+    });
+  };
+
   const submit = async values => {
     Api.put(`/api/v1/inward/product/${productId}`, {
       productName: values.productName,
       categoryName: values.categoryName,
-      image: imageUrl,
-      imageType: imageType,
+      images: data,
     }).then(res => {
       alert(res.data.message);
     });
   };
+
+  const handleRemoveRow = () => {
+    if (data.length > 1) {
+      Api.patch(`/api/v1/inward/product/remove/image/${productId}`, {
+        images: data,
+      }).then(res => {
+        setData(prevData => prevData.filter(item => item.id !== deleteId));
+        setDeleteModal(false);
+      });
+    } else {
+      setDeleteModal(false);
+      alert('Product should have atleast a Image');
+    }
+  };
+
+  const confirmDelete = () => {
+    setOpenModal(false);
+    setDeleteModal(true);
+  };
+
+  useEffect(() => {
+    getProductDetails();
+  }, []);
 
   return (
     <View style={styles.mainView}>
@@ -127,7 +189,7 @@ export default function EditInwardProduct(props) {
           initialValues={{
             productName: productName?.productName,
             categoryName: productName?.categoryName,
-            image: imageUrl ? imageUrl : '',
+            image: imageUrl ? null : '',
           }}
           validationSchema={productInwardEditSchema}
           onSubmit={(values, {resetForm}) => {
@@ -187,7 +249,7 @@ export default function EditInwardProduct(props) {
                     <View>
                       <Text style={styles.label}>Upload Product Image</Text>
                       <View style={styles.uploadImage}>
-                        {imageUrl === '' ? (
+                        {data?.length === 0 ? (
                           <TouchableOpacity
                             name="image"
                             onPress={() => {
@@ -200,20 +262,47 @@ export default function EditInwardProduct(props) {
                               color="#0D59A9"
                             />
                             <Text name="image" style={styles.eventImageText}>
-                              Upload Image
+                              Add Image
                             </Text>
                           </TouchableOpacity>
                         ) : (
                           <View style={styles.alignWidth}>
-                            <TouchableOpacity>
+                            <ScrollView showsVerticalScrollIndicator={false}>
+                              <View
+                                style={{
+                                  flexDirection: 'row',
+                                  flexWrap: 'wrap',
+                                  height: '100%',
+                                  justifyContent: 'center',
+                                }}>
+                                {data?.map(item => (
+                                  <TouchableOpacity
+                                    style={styles.touch}
+                                    onPress={() => {
+                                      setImgData(item);
+                                      setOpenModal(true);
+                                    }}>
+                                    <Image
+                                      source={
+                                        item?.imagePreview
+                                          ? item?.imagePreview
+                                          : {uri: item}
+                                      }
+                                      style={styles.uploadImageStyle}
+                                    />
+                                  </TouchableOpacity>
+                                ))}
+                              </View>
+                            </ScrollView>
+                            {/* <TouchableOpacity>
                               <Image
                                 source={
                                   imagePreview ? imagePreview : {uri: imageUrl}
                                 }
                                 style={styles.uploadImageStyle}
                               />
-                            </TouchableOpacity>
-                            <View style={styles.imageView}>
+                            </TouchableOpacity> */}
+                            {/* <View style={styles.imageView}>
                               <TouchableOpacity
                                 style={styles.uploadButton}
                                 onPress={() => setLaunchModalOpen(true)}>
@@ -230,7 +319,7 @@ export default function EditInwardProduct(props) {
                                   Remove Image
                                 </Text>
                               </TouchableOpacity>
-                            </View>
+                            </View> */}
                           </View>
                         )}
                       </View>
@@ -242,6 +331,15 @@ export default function EditInwardProduct(props) {
                           {touched.image && errors.image}
                         </HelperText>
                       ) : null}
+                      <View style={styles.ImgUpload}>
+                        <TouchableOpacity
+                          style={styles.ImgUploadButton}
+                          onPress={() => {
+                            setLaunchModalOpen(true);
+                          }}>
+                          <Text style={styles.createButtonText}>Add Image</Text>
+                        </TouchableOpacity>
+                      </View>
                     </View>
 
                     <View style={styles.createSectionStyle}>
@@ -301,6 +399,86 @@ export default function EditInwardProduct(props) {
                   setLaunchModalOpen(false);
                 }}>
                 <Text style={{color: '#fff', fontWeight: 'bold'}}>Gallery</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={openModal}
+        onRequestClose={() => setOpenModal(false)}>
+        <View style={styles.imgCenteredView}>
+          <View style={styles.imgModalView}>
+            <Image
+              source={
+                imgData?.imagePreview ? imgData?.imagePreview : {uri: imgData}
+              }
+              style={styles.empDoc}
+            />
+          </View>
+          <View
+            style={{
+              marginTop: 50,
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+            }}>
+            <TouchableOpacity
+              style={styles.cancelButton}
+              onPress={() => setOpenModal(false)}>
+              <Text style={styles.imageUpload}>Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.removeButton}
+              onPress={() => {
+                confirmDelete();
+                setDeleteId(imgData?.id);
+              }}>
+              <Text style={styles.imageUpload}>Delete Image</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={deleteModal}
+        onRequestClose={() => setDeleteModal(false)}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <Text style={{fontSize: 16, padding: 10}}>
+              Are you sure want to Delete?
+            </Text>
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                style={{
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: 100,
+                  height: 40,
+                  borderRadius: 5,
+                  backgroundColor: 'gray',
+                  margin: 5,
+                }}
+                onPress={() => {
+                  setDeleteModal(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: 100,
+                  height: 40,
+                  borderRadius: 5,
+                  backgroundColor: '#D22B2B',
+                  margin: 5,
+                }}
+                onPress={() => handleRemoveRow()}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Ok</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -422,19 +600,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 5,
   },
-
   uploadImageStyle: {
     width: '100%',
     padding: 15,
-    height: 200,
-    borderRadius: 10,
+    height: '100%',
+    borderRadius: 5,
   },
   imageView: {
     flexDirection: 'row',
     justifyContent: 'space-evenly',
     padding: 16,
   },
-  alignWidth: {width: '100%'},
+  touch: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'white',
+    borderRadius: 5,
+    width: '27%',
+    height: 80,
+    elevation: 9,
+    margin: '2%',
+  },
+  alignWidth: {width: '100%', height: 190, borderWidth: 1, borderRadius: 5},
   imageUpload: {
     color: 'white',
     fontWeight: 'bold',
@@ -464,5 +651,59 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'gray',
     opacity: 0.9,
+  },
+  ImgUpload: {
+    width: '100%',
+    padding: 20,
+    paddingTop: 0,
+    alignItems: 'flex-end',
+  },
+  ImgUploadButton: {
+    backgroundColor: '#0D59A9',
+    width: '50%',
+    height: 40,
+    borderRadius: 5,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 20,
+  },
+  imgModalView: {
+    width: 300,
+    height: 300,
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.2,
+    shadowRadius: 1,
+    elevation: 5,
+  },
+  imgCenteredView: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.98,
+  },
+  empDoc: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 10,
+    resizeMode: 'stretch',
+  },
+  cancelButton: {
+    width: 120,
+    backgroundColor: '#0D59A9',
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 5,
+    marginRight: 10,
   },
 });

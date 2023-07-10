@@ -6,11 +6,10 @@ import moment from 'moment';
 
 function OutwardProductReport(props) {
   const [productId, setProductId] = useState(props?.route?.params?.state?.id);
-  const noReportContent = [['No Reports To Display...!']];
-
   const [productData, setProductData] = useState([]);
-  console.log('productData', productData);
+
   const header = ['Counter', 'Quantity', 'Given By', 'Date'];
+  const noReportContent = [['No Reports To Display...!']];
 
   const productDataDetails = productData.map((list, index) => {
     return [

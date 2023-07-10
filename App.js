@@ -4,6 +4,7 @@ import Routes from './src/Routes.js';
 import RemotePushController from './src/Services/RemotePushController.js';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from './src/Api.js';
+import ssmImg from './src/Images/ssmSplashImage.png';
 
 export default function App(props) {
   const [isVisible, setIsvisible] = useState(true);
@@ -45,10 +46,7 @@ export default function App(props) {
   let Splash_Screen = (
     <View style={styles.SplashScreen_RootView}>
       <View style={styles.SplashScreen_ChildView}>
-        <Image
-          source={require('./src/Images/ssmSplashImage.png')}
-          style={styles.imageStyle}
-        />
+        <Image source={ssmImg} style={styles.imageStyle} />
       </View>
     </View>
   );
