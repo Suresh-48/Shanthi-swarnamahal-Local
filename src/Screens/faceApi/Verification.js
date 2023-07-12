@@ -85,7 +85,12 @@ function Verification() {
         imageType: imageType,
         name: username,
       }).then(response => {
-        console.log('response.....');
+        const status = response.status;
+        if(status === 200){
+          alert(response.data.message)
+        }else{
+          alert(response.data.message)
+        }
       });
     }
   };
@@ -107,11 +112,17 @@ function Verification() {
        </View>
         )}
 
-        <TouchableHighlight style={[styles.buttonContainer, styles.captureButton]} onPress={captureImageButtonHandler}>
+        <TouchableHighlight 
+        style={styles.captureButton} 
+        
+        onPress={captureImageButtonHandler}>
           <Text style={styles.buttonText}>Capture Image</Text>
         </TouchableHighlight>
 
-        <TouchableHighlight style={[styles.buttonContainer, styles.verifyButton]} onPress={verification}>
+        <TouchableHighlight 
+        style={imageUrl ? styles.verifyButton : styles.verifyButtonDisable}
+        disabled={imageUrl ? false : true}
+        onPress={verification}>
           <Text style={styles.buttonText}>Verify</Text>
         </TouchableHighlight>
       </ScrollView>
@@ -122,9 +133,7 @@ function Verification() {
 const styles = StyleSheet.create({
   MainContainer: {
     flex: 1,
-    backgroundColor: 'white',
-    alignItems: 'center',
-    justifyContent: 'center',
+    paddingTop: 20,
   },
   buttonContainer: {
     height: 45,
@@ -138,34 +147,59 @@ const styles = StyleSheet.create({
     marginLeft: 5,
   },
   captureButton: {
-    backgroundColor: "#337ab7",
-    width: 350,
+    backgroundColor: '#337ab7',
+    height: 45,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 20,
+    marginLeft: 20,
+    width: '90%',
+    borderRadius: 10,
+    marginTop: 20,
+  },
+  verifyButton:{
+    backgroundColor: '#337ab7',
+    height: 45,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 20,
+    marginLeft: 20,
+    width: '90%',
+    borderRadius: 10,
+    marginTop: 20,
+  },
+  verifyButtonDisable:{
+    backgroundColor: 'gray',
+    height: 45,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 20,
+    width: '90%',
+    borderRadius: 10,
+    marginLeft: 20,
   },
   buttonText: {
     color: 'white',
     fontWeight: 'bold',
   },
-  verifyButton: {
-    backgroundColor: "#C0C0C0",
-    width: 350,
-    marginTop: 5,
-  },
   imageholder: {
     borderColor: 'grey',
-    backgroundColor: '#eee',
-    width: '50%',
-    height: 150,
-    marginTop: 10,
-    marginLeft: 90,
+    width: '100%',
+    height: 250,
     flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   previewImage: {
     width: "100%",
     height: "100%",
   },
   uploadImageStyle: {
-    width: 200,
-    height: 180,
+    width: 280,
+    height: '100%',
     borderRadius: 10,
     marginTop: 5,
   },

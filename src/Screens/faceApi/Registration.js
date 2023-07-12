@@ -1,24 +1,47 @@
-import React, {useState} from 'react';
+import React, {useState, useEffect} from 'react';
 import {
   StyleSheet,
   View,
   Text,
-  TextInput,
   Image,
   ScrollView,
   TouchableOpacity,
   TouchableHighlight,
   PermissionsAndroid,
+  Alert,
 } from 'react-native';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
+import {Dropdown} from 'react-native-element-dropdown';
 import Api from '../../Api';
+import {useIsFocused} from '@react-navigation/native';
 
 const Registration = () => {
   const [username, setUsername] = useState('');
-  const [base64String, setBase64String] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
+  const [errUser, setErrUser] = useState(false);
+  const [user, setUser] = useState('');
+  const [data, setData] = useState([]);
+  const isFocused = useIsFocused();
+
+  const userDetails = data?.map(item => ({
+    label: item?.name,
+    value: item?.name,
+    item: item,
+  }));
+  const getUserEmployee = values => {
+    Api.get(`api/v1/user/employee/list`).then(res => {
+      const employeeData = res?.data?.userData;
+      setData(employeeData);
+    });
+  };
+  useEffect(() => {
+    if (isFocused) {
+      getUserEmployee();
+    }
+  }, [isFocused]);
+
   const captureImageButtonHandler = async () => {
     const grantedcamera = await PermissionsAndroid.request(
       PermissionsAndroid.PERMISSIONS.CAMERA,
@@ -73,78 +96,90 @@ const Registration = () => {
 
   const submitButtonHandler = () => {
     if (username === '' || username === undefined || username === null) {
-      alert('Please Enter the Username');
+      alert('Please Select Employee');
     } else if (imageUrl === '' || imageUrl === undefined || imageUrl === null) {
       alert('Please Capture the Image');
     } else {
-      const apiName = '<api-name>';
-      const path = '<your path>';
-      const init = {
-        headers: {
-          Accept: 'application/json',
-          'X-Amz-Target': 'RekognitionService.IndexFaces',
-          'Content-Type': 'application/x-amz-json-1.1',
-        },
-        body: JSON.stringify({
-          Image: base64String,
-          name: username,
-        }),
-      };
-
       Api.post('api/v1/attendance/create/face', {
         image: imageUrl,
         imageType: imageType,
         name: username,
+        empData: user,
       }).then(response => {
-        console.log('response.....');
+      if(response.status === 200){
+        alert(response.data.message);
+      }else{
+        alert(response.data.message);
+      }
       });
-
-      //   API.post(apiName, path, init).then(response => {
-      //     alert(response);
-      //   });
     }
   };
 
   return (
     <View style={styles.MainContainer}>
-      <ScrollView>
-        <Text
-          style={{
-            fontSize: 20,
-            color: '#000',
-            textAlign: 'center',
-            marginBottom: 15,
-            marginTop: 10,
-          }}>
-          Register Face
-        </Text>
-
-        <TextInput
-          placeholder="Enter Username"
-          onChangeText={UserName => setUsername(UserName)}
-          underlineColorAndroid="transparent"
-          style={styles.TextInputStyleClass}
-        />
-
-        {imageUrl !== '' && (
-          <View style={styles.imageholder}>
-            <TouchableOpacity>
-              <Image source={imagePreview} style={styles.uploadImageStyle} />
-            </TouchableOpacity>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}>
+        <View>
+          <Text
+            style={{
+              fontSize: 20,
+              color: '#000',
+              textAlign: 'center',
+              marginBottom: 25,
+            }}>
+            Employee Register Face
+          </Text>
+          <View style={styles.userView}>
+            <Text style={styles.label}>Select Users</Text>
+            <Dropdown
+              style={styles.button1}
+              dropdownPosition="vertical"
+              placeholderStyle={styles.placeholderStyle1}
+              selectedTextStyle={styles.selectedTextStyle1}
+              itemTextStyle={styles.styleText}
+              inputSearchStyle={styles.inputSearchStyle}
+              iconStyle={styles.iconStyle1}
+              data={userDetails ? userDetails : null}
+              search
+              maxHeight={300}
+              labelField="label"
+              valueField="value"
+              placeholder="Select User"
+              searchPlaceholder="Search..."
+              value={user?.name}
+              onChange={e => {
+                setUser(e?.item);
+                setUsername(e.item.name);
+                setErrUser(e?.item ? false : true);
+              }}
+            />
           </View>
-        )}
+          <Text style={{color: 'red', paddingLeft: 20}}>
+            {errUser ? 'Select User' : ''}
+          </Text>
 
-        <TouchableHighlight
-          style={[styles.buttonContainer, styles.captureButton]}
-          onPress={captureImageButtonHandler}>
-          <Text style={styles.buttonText}>Capture Image</Text>
-        </TouchableHighlight>
+          {imageUrl !== '' && (
+            <View style={styles.imageholder}>
+              <TouchableOpacity>
+                <Image source={imagePreview} style={styles.uploadImageStyle} />
+              </TouchableOpacity>
+            </View>
+          )}
 
-        <TouchableHighlight
-          style={[styles.buttonContainer, styles.submitButton]}
-          onPress={submitButtonHandler}>
-          <Text style={styles.buttonText}>Submit</Text>
-        </TouchableHighlight>
+          <TouchableHighlight
+            style={styles.captureButton}
+            onPress={captureImageButtonHandler}>
+            <Text style={styles.buttonText}>Capture Image</Text>
+          </TouchableHighlight>
+
+          <TouchableHighlight
+            style={user && imageUrl ? styles.submitButton : styles.diableSubmitButton}
+            disabled={user && imageUrl ? false : true}
+            onPress={submitButtonHandler}>
+            <Text style={styles.buttonText}>Submit</Text>
+          </TouchableHighlight>
+        </View>
       </ScrollView>
     </View>
   );
@@ -164,49 +199,102 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingTop: 20,
   },
-  buttonContainer: {
+  captureButton: {
+    backgroundColor: '#337ab7',
     height: 45,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 20,
-    width: '80%',
-    borderRadius: 30,
+    width: '90%',
+    borderRadius: 10,
+    marginLeft: 20,
     marginTop: 20,
-    marginLeft: 5,
-  },
-  captureButton: {
-    backgroundColor: '#337ab7',
-    width: 350,
+  
   },
   buttonText: {
     color: 'white',
     fontWeight: 'bold',
   },
   submitButton: {
-    backgroundColor: '#C0C0C0',
-    width: 350,
-    marginTop: 5,
+    backgroundColor: '#337ab7',
+    height: 45,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 20,
+    width: '90%',
+    borderRadius: 10,
+    marginLeft: 20,
+  },
+  diableSubmitButton: {
+    backgroundColor: 'gray',
+    height: 45,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 20,
+    width: '90%',
+    borderRadius: 10,
+    marginLeft: 20,
   },
   uploadImageStyle: {
-    width: 200,
-    height: 180,
+    width: 280,
+    height: '100%',
     borderRadius: 10,
     marginTop: 5,
   },
   imageholder: {
     borderColor: 'grey',
-    backgroundColor: '#eee',
-    width: '50%',
-    height: 150,
-    marginTop: 10,
-    marginLeft: 90,
+    width: '100%',
+    height: 250,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
   },
   previewImage: {
     width: '100%',
     height: '100%',
+  },
+  userView: {
+    width: '100%',
+    alignItems: 'center',
+    paddingTop: 20,
+  },
+  label: {
+    fontWeight: '500',
+    fontSize: 15,
+    paddingLeft: 20,
+    color: '#0D59A9',
+    width: '100%',
+  },
+  button1: {
+    height: 45,
+    borderRadius: 5,
+    paddingLeft: 10,
+    color: 'black',
+    borderWidth: 1,
+    borderColor: 'gray',
+    fontSize: 1,
+    width: '90%',
+  },
+  placeholderStyle1: {
+    fontSize: 14,
+    color: '#A6A6A6',
+  },
+  selectedTextStyle1: {
+    fontSize: 16,
+    color: 'black',
+  },
+  styleText: {fontSize: 16},
+  inputSearchStyle: {
+    height: 45,
+    fontSize: 16,
+  },
+  iconStyle1: {
+    width: 20,
+    height: 20,
+    marginRight: 15,
   },
 });
 
