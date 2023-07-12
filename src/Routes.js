@@ -90,6 +90,7 @@ import ServiceBill from './Screens/ServiceScreen/ServiceBill';
 import ServiceList from './Screens/ServiceScreen/ServiceList';
 import SpecificServiceList from './Screens/ServiceScreen/SpecificServiceList';
 import EditServiceBill from './Screens/ServiceScreen/EditServiceBill';
+import FaceApp from "./Screens/faceApi";
 
 const Drawer = createDrawerNavigator();
 
@@ -1500,6 +1501,13 @@ function Routes(props) {
             headerTintColor: '#fff',
           }}
           component={CreateInwardProductBilling}
+        />
+         <Stack.Screen
+          name="face_app"
+          options={{
+            headerShown: false,
+          }}
+          component={FaceApp}
         />
       </Stack.Navigator>
     </NavigationContainer>
