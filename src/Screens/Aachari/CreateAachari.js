@@ -250,7 +250,9 @@ export default function CreateAachari(props) {
           touched,
         }) => (
           <View style={{flex: 1}}>
-            <ScrollView keyboardShouldPersistTaps="handled">
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}>
               <View style={styles.topStyle}>
                 <KeyboardAvoidingView enabled>
                   <Text style={styles.label}>Name</Text>

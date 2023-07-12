@@ -82,6 +82,7 @@ export default function ForgotPassword({navigation}) {
           touched,
         }) => (
           <ScrollView
+            showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.scrollStyle}>
             <View>

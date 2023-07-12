@@ -94,7 +94,7 @@ export default function EditTechnician(props) {
         // address: values.address,
         remarks: values.remarks,
       }).then(res => {
-        alert("Technician Updated Successfully...!!!");
+        alert('Technician Updated Successfully...!!!');
       });
     }
   };
@@ -128,7 +128,9 @@ export default function EditTechnician(props) {
           touched,
         }) => (
           <View style={styles.topView}>
-            <ScrollView keyboardShouldPersistTaps="handled">
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}>
               <View>
                 <KeyboardAvoidingView enabled>
                   <Text style={styles.label}>Agency Name</Text>
@@ -173,7 +175,11 @@ export default function EditTechnician(props) {
                       style={styles.inputStyle}
                       placeholder="Phone Number"
                       name="phone"
-                      onChangeText={handleChange('phone')}
+                      onChangeText={text => {
+                        // Remove commas and dots from the input
+                        const cleanedText = text.replace(/[,\.]/g, '');
+                        handleChange('phone')(cleanedText);
+                      }}
                       onBlur={handleBlur('phone')}
                       value={values.phone}
                       keyboardType="numeric"
@@ -193,7 +199,11 @@ export default function EditTechnician(props) {
                       style={styles.inputStyle}
                       placeholder=" Alternative Phone Number"
                       name="alternativeNumber"
-                      onChangeText={handleChange('alternativeNumber')}
+                      onChangeText={text => {
+                        // Remove commas and dots from the input
+                        const cleanedText = text.replace(/[,\.]/g, '');
+                        handleChange('alternativeNumber')(cleanedText);
+                      }}
                       onBlur={handleBlur('alternativeNumber')}
                       value={values.alternativeNumber}
                       keyboardType="numeric"
@@ -255,6 +265,7 @@ export default function EditTechnician(props) {
                         onConfirm={handleDateConfirm}
                         onCancel={hideDatePicker}
                         value={values.nextDueDate}
+                        maximumDate={Date.now()}
                       />
                     </TouchableOpacity>
                   </View>
@@ -383,7 +394,7 @@ export default function EditTechnician(props) {
 }
 
 const styles = StyleSheet.create({
-  mainView: {flex: 1,backgroundColor:"#fff"},
+  mainView: {flex: 1, backgroundColor: '#fff'},
   label: {
     fontWeight: '500',
     fontSize: 15,

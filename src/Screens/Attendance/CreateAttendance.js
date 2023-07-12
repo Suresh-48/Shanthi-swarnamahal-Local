@@ -318,7 +318,9 @@ export default function CreateAttendance({navigation}) {
 
   return (
     <View style={styles.mainView}>
-      <ScrollView keyboardShouldPersistTaps="handled">
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}>
         <Formik
           initialValues={{
             user: '',

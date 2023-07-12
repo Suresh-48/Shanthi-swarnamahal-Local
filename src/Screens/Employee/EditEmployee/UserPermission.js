@@ -71,7 +71,7 @@ function UserPermission(props) {
 
   return (
     <View style={styles.mainView}>
-      <ScrollView>
+      <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.mainViewSec}>
           <View style={styles.selectView}>
             <TouchableOpacity

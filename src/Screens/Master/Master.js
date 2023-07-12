@@ -30,20 +30,27 @@ function Master({navigation}) {
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [data, setData] = useState([]);
   const isFocused = useIsFocused();
   const [refreshing, setRefreshing] = useState(false);
   const [loadMore, setLoadMore] = useState(false);
-  const [limit, setLimit] = useState(10);
+  const [limit, setLimit] = useState(2);
   const [searchValue, setSearchValue] = useState('');
   const [searchData, setSearchData] = useState([]);
   const [userRole, setUserRole] = useState('');
   const [dataAccess, setDataAccess] = useState('');
+  const [masterLength, setMasterLength] = useState('');
 
   const getAllMasterData = () => {
-    Api.get('/api/v1/master/').then(res => {
+    Api.get('/api/v1/master/', {
+      params: {
+        limit: limit,
+      },
+    }).then(res => {
       const data = res?.data?.data;
+      const getLength = res?.data?.masterLength;
+      setMasterLength(getLength);
       setData(data);
       setSearchData(data);
       setIsLoading(false);
@@ -54,11 +61,31 @@ function Master({navigation}) {
 
   const getLoader = () => {
     if (!searchValue) {
-      setLimit(limit + 10);
-      setLoadMore(true);
-      setTimeout(() => {
+      if (masterLength === data?.length) {
         setLoadMore(false);
-      }, 2000);
+      } else {
+        setLimit(prevLimit => prevLimit + 10);
+        setLoadMore(true);
+        Api.get('/api/v1/master/', {
+          params: {
+            limit: limit,
+          },
+        })
+          .then(res => {
+            const data = res?.data?.data;
+            const getLength = res?.data?.data?.masterLength;
+            setMasterLength(getLength);
+            setData(data);
+            setSearchData(data);
+            setIsLoading(false);
+            setRefreshing(false);
+            setLoadMore(false);
+          })
+          .catch(error => {
+            console.error(error);
+            setLoadMore(false);
+          });
+      }
     }
   };
 
@@ -103,13 +130,13 @@ function Master({navigation}) {
       }
     }
     fetchData();
-    if (isFocused) {
-      getAllMasterData();
-    }
+    // if (isFocused) {
+    getAllMasterData();
+    // }
     return () => {
       setIsLoading(true);
     };
-  }, [isFocused]);
+  }, []);
 
   return (
     <View style={style.contentMain}>
@@ -144,6 +171,7 @@ function Master({navigation}) {
           </View>
 
           <ScrollView
+            showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             refreshControl={
               <RefreshControl
@@ -229,7 +257,7 @@ function Master({navigation}) {
                       }}
                       ListFooterComponent={renderLoader}
                       onEndReached={getLoader}
-                      onEndReachedThreshold={0.5}
+                      onEndReachedThreshold={1}
                     />
                   ) : (
                     <View style={styles.noContentView}>

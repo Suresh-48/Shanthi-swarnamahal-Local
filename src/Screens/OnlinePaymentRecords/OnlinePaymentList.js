@@ -127,7 +127,9 @@ function OnlinePaymentList({navigation}) {
             touched,
           }) => (
             <View style={styles.topView}>
-              <ScrollView keyboardShouldPersistTaps="handled">
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}>
                 <View>
                   <KeyboardAvoidingView enabled>
                     <View

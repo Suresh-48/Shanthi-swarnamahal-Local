@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
   containerView: {
     padding: 20,
     paddingTop: 0,
-    height: '60%',
+    height: '79%',
     paddingBottom: 0,
   },
   modalViewAudio: {

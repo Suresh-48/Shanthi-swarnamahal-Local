@@ -172,6 +172,7 @@ export default function EditAttendance(props) {
                         isVisible={isDatePickerVisible}
                         mode="date"
                         minimumDate={role === 'admin' ? Date.now() : null}
+                        maximumDate={new Date()}
                         onConfirm={handleDateConfirm}
                         onCancel={hideDatePicker}
                         value={values.selectedDate}

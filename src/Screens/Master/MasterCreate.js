@@ -241,7 +241,9 @@ function MasterCreate({navigation}) {
               touched,
             }) => (
               <View style={styles.topView}>
-                <ScrollView keyboardShouldPersistTaps="handled">
+                <ScrollView
+                  keyboardShouldPersistTaps="handled"
+                  showsVerticalScrollIndicator={false}>
                   <KeyboardAvoidingView enabled>
                     <Text style={style.labels}>Agency Name</Text>
                     <View style={styles.sectionStyle}>
@@ -321,7 +323,11 @@ function MasterCreate({navigation}) {
                         style={styles.inputStyle}
                         placeholder="Phone Number"
                         name="phoneNumber"
-                        onChangeText={handleChange('phoneNumber')}
+                        onChangeText={text => {
+                          // Remove commas and dots from the input
+                          const cleanedText = text.replace(/[,\.]/g, '');
+                          handleChange('phoneNumber')(cleanedText);
+                        }}
                         onBlur={handleBlur('phoneNumber')}
                         value={values.phoneNumber}
                       />
@@ -335,12 +341,16 @@ function MasterCreate({navigation}) {
                     <Text style={style.labels}>Alternative Phone Number</Text>
                     <View style={styles.sectionStyle}>
                       <TextInput
-                        keyboardType="number-pad"
+                        keyboardType="numeric"
                         maxLength={10}
                         style={styles.inputStyle}
                         placeholder="Alter Native Phone Number"
                         name="alterNativePhoneNum"
-                        onChangeText={handleChange('alterNativePhoneNum')}
+                        onChangeText={text => {
+                          // Remove commas and dots from the input
+                          const cleanedText = text.replace(/[,\.]/g, '');
+                          handleChange('alterNativePhoneNum')(cleanedText);
+                        }}
                         onBlur={handleBlur('alterNativePhoneNum')}
                         value={values.alterNativePhoneNum}
                       />
@@ -431,13 +441,18 @@ function MasterCreate({navigation}) {
                     <View style={styles.SectionStyle}>
                       <TextInput
                         name="aadhar"
-                        onChangeText={handleChange('aadhar')}
+                        onChangeText={text => {
+                          // Remove commas and dots from the input
+                          const cleanedText = text.replace(/[,\.]/g, '');
+                          handleChange('aadhar')(cleanedText);
+                        }}
                         onBlur={handleBlur('aadhar')}
                         value={values.aadhar}
                         underlineColor="transparent"
                         style={styles.inputStyle}
                         placeholder="Aadhar Number"
                         maxLength={12}
+                        keyboardType="numeric"
                       />
                     </View>
                     <HelperText

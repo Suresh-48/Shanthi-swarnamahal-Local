@@ -174,7 +174,9 @@ export default function InwardProductBillingList(props) {
                                   {item?.value?.dealerId?.agencyName}
                                 </Text>
                                 <Text style={styles.contentBottomOne}>
-                                  {item?.value?.totalAmount}
+                                  {item?.value?.totalAmount === 'NaN'
+                                    ? 0
+                                    : item?.value?.totalAmount}
                                 </Text>
                                 <Text style={styles.contentBottomOne}>
                                   {moment(item?.value?.createdAt).format(
@@ -183,12 +185,15 @@ export default function InwardProductBillingList(props) {
                                 </Text>
                                 <Text
                                   style={
-                                    item?.value?.balanceAmount > 0
+                                    item?.value?.balanceAmount > 0 ||
+                                    item?.value?.balanceAmount === 'NaN'
                                       ? styles.statusStyle1
                                       : styles.statusStyle2
                                   }>
                                   {item?.value?.balanceAmount > 0
                                     ? 'Partly Paid'
+                                    : item?.value?.balanceAmount === 'NaN'
+                                    ? 'Amount yet to be Paid'
                                     : 'Fully Paid'}
                                 </Text>
                               </View>

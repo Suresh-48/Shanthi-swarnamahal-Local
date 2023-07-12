@@ -29,6 +29,7 @@ export default function EmployeeList({navigation}) {
   const [dataAccess, setDataAccess] = useState('');
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [deleteId, setDeleteId] = useState('');
+  const [userDataLength, setUserDataLength] = useState('');
 
   const isFocused = useIsFocused();
 
@@ -37,9 +38,12 @@ export default function EmployeeList({navigation}) {
     Api.get(`api/v1/user/employee/list`, {
       params: {
         role: userRole,
+        limit: limit,
       },
     }).then(res => {
       const employeeData = res?.data?.userData;
+      const userDataLength = res?.data?.userLength;
+      setUserDataLength(userDataLength);
       setEmployeeData(employeeData);
       setEmpData(employeeData);
       setIsLoading(false);
@@ -74,11 +78,30 @@ export default function EmployeeList({navigation}) {
 
   const getLoader = () => {
     if (!searchValue) {
-      setLimit(limit + 10);
-      setLoadMore(true);
-      setTimeout(() => {
+      if (userDataLength === employeeData.length) {
         setLoadMore(false);
-      }, 2000);
+      } else {
+        setLimit(prevLimit => prevLimit + 10);
+        setLoadMore(true);
+        Api.get(`api/v1/user/employee/list`, {
+          params: {
+            role: userRole,
+            limit: limit,
+          },
+        })
+          .then(res => {
+            const employeeData = res?.data?.userData;
+            setEmployeeData(employeeData);
+            setEmpData(employeeData);
+            setIsLoading(false);
+            setRefreshing(false);
+            setLoadMore(false);
+          })
+          .catch(error => {
+            console.error(error);
+            setLoadMore(false);
+          });
+      }
     }
   };
 
@@ -108,9 +131,9 @@ export default function EmployeeList({navigation}) {
     }
     fetchData();
 
-    if (isFocused) {
-      getEmployeeData();
-    }
+    // if (isFocused) {
+    getEmployeeData();
+    // }
     return () => {
       setIsLoading(true);
     };

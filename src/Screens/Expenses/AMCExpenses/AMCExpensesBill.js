@@ -298,7 +298,7 @@ function AMCExpensesBill() {
                             onConfirm={handleDueDateConfirm}
                             onCancel={hideDueDatePicker}
                             value={(values.headerDueDate = headerDueDate)}
-                            // maximumDate={new Date()}
+                            maximumDate={new Date()}
                           />
                         </TouchableOpacity>
                       </View>

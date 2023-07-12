@@ -117,7 +117,9 @@ function EditOnlinePayment(props) {
             touched,
           }) => (
             <View style={styles.topView}>
-              <ScrollView keyboardShouldPersistTaps="handled">
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}>
                 <View>
                   <KeyboardAvoidingView enabled>
                     <Text style={styles.label}>Date</Text>

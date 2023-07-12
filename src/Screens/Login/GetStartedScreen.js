@@ -32,6 +32,7 @@ export default function GetStartedScreen({navigation}) {
   return (
     <View style={styles.mainBody}>
       <ScrollView
+        showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.scrollStyle}>
         <View style={styles.getMain}>

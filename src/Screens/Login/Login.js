@@ -143,6 +143,7 @@ export default function Login({navigation}) {
   return (
     <View style={styles.mainBody}>
       <ScrollView
+        showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.scrollStyle}>
         <Formik
@@ -181,7 +182,11 @@ export default function Login({navigation}) {
                     placeholder="Phone Number"
                     keyboardType="numeric"
                     maxLength={10}
-                    onChangeText={handleChange('phone')}
+                    onChangeText={text => {
+                      // Remove commas and dots from the input
+                      const cleanedText = text.replace(/[,\.]/g, '');
+                      handleChange('phone')(cleanedText);
+                    }}
                     onBlur={handleBlur('phone')}
                   />
                 </View>

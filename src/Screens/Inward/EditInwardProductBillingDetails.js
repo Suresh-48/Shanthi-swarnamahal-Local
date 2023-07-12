@@ -111,7 +111,11 @@ const EditInwardProductBillingDetails = props => {
         }}>
         <TextInput
           style={styles.input}
-          onChangeText={text => handleTotalQty(text, item.id)}
+          onChangeText={text => {
+            // Remove commas and dots from the input
+            const cleanedText = text.replace(/[,\.]/g, '');
+            handleTotalQty(cleanedText, item.id);
+          }}
           value={item.totalQty}
           placeholder="Qty"
           keyboardType="numeric"
@@ -126,7 +130,11 @@ const EditInwardProductBillingDetails = props => {
         }}>
         <TextInput
           style={styles.input}
-          onChangeText={text => handleDamageQty(text, item.id)}
+          onChangeText={text => {
+            // Remove commas and dots from the input
+            const cleanedText = text.replace(/[,\.]/g, '');
+            handleDamageQty(cleanedText, item.id);
+          }}
           value={item.damageQty}
           placeholder="Damage"
           keyboardType="numeric"
@@ -141,7 +149,11 @@ const EditInwardProductBillingDetails = props => {
         }}>
         <TextInput
           style={styles.input}
-          onChangeText={text => handleProductCost(text, item.id)}
+          onChangeText={text => {
+            // Remove commas and dots from the input
+            const cleanedText = text.replace(/[,\.]/g, '');
+            handleProductCost(cleanedText, item.id);
+          }}
           value={item.productCost}
           placeholder="Cost"
           keyboardType="numeric"
@@ -257,33 +269,36 @@ const EditInwardProductBillingDetails = props => {
 
   const submitForm = async () => {
     if (finalAmount === 'NaN') {
-      alert('Please Remove or Delete Empty Rows ');
+      alert('Empty Rows are not Creatable in Billing ');
     } else if (data.length === 0) {
       alert('Please Add atleast one product');
-    } else if (rtgsPayment || cashPayment) {
-        if (
-          newlyAddedAmount
-            ? parseInt(billAmt) > newlyAddedAmount
-            : parseInt(billAmt) > parseInt(amountStatus?.balanceAmount)
-        ) {
-          alert('Bill Amount Not Exceed Of Balance Amount');
-        } else {
-          const userId = await AsyncStorage.getItem('userId');
-          Api.put(`/api/v1/inward/product/billing/${billingTableId}`, {
-            totalAmount: finalAmount,
-            updatedBy: userId,
-            productData: data,
-            billAmount: billAmt,
-            paymentType: cashPayment === true ? 'cash' : 'rtgs',
-            billDate: selectedDate
-              ? selectedDate
-              : moment(Date.now()).format('DD MMM YYYY'),
-            paidAmount: amountStatus?.billAmount,
-          }).then(res => {
-            alert('Updated');
-            props.navigation.navigate('inward_product_billing_list');
-          });
-        }
+    } else if (billAmt === '' || (billAmt && (rtgsPayment || cashPayment))) {
+      if (
+        newlyAddedAmount
+          ? parseInt(billAmt) > newlyAddedAmount
+          : amountStatus?.balanceAmount === 'NaN'
+          ? parseInt(billAmt) > finalAmount
+          : parseInt(billAmt) > parseInt(amountStatus?.balanceAmount)
+      ) {
+        alert('Bill Amount Not Exceed Of Balance Amount');
+      } else {
+        const userId = await AsyncStorage.getItem('userId');
+        Api.put(`/api/v1/inward/product/billing/${billingTableId}`, {
+          totalAmount: finalAmount,
+          updatedBy: userId,
+          productData: data,
+          billAmount: billAmt,
+          paymentType: cashPayment === true ? 'cash' : 'rtgs',
+          billDate: selectedDate
+            ? selectedDate
+            : moment(Date.now()).format('DD MMM YYYY'),
+          paidAmount:
+            amountStatus?.billAmount === 'NaN' ? 0 : amountStatus?.billAmount,
+        }).then(res => {
+          alert('Updated');
+          props.navigation.navigate('inward_product_billing_list');
+        });
+      }
     } else {
       alert('Please select Payment type RTGS or Cash');
     }
@@ -334,7 +349,7 @@ const EditInwardProductBillingDetails = props => {
             </TouchableOpacity>
           </View>
           <View style={{width: '95%', flex: 1}}>
-            <Table>
+            <Table style={{height: '100%'}}>
               <Row
                 data={headers}
                 style={{backgroundColor: '#0D59A9'}}
@@ -395,7 +410,10 @@ const EditInwardProductBillingDetails = props => {
             <View style={{flexDirection: 'row'}}>
               <Text style={{color: 'green'}}>Paid Amount </Text>
               <Text style={{fontWeight: 'bold'}}>
-                : {amountStatus?.billAmount}
+                :{' '}
+                {amountStatus?.billAmount === 'NaN'
+                  ? 0
+                  : amountStatus?.billAmount}
               </Text>
             </View>
             <View style={{flexDirection: 'row'}}>
@@ -404,6 +422,8 @@ const EditInwardProductBillingDetails = props => {
                 :{' '}
                 {newlyAddedAmount
                   ? newlyAddedAmount
+                  : amountStatus?.balanceAmount === 'NaN'
+                  ? finalAmount
                   : amountStatus?.balanceAmount}
               </Text>
             </View>
@@ -414,13 +434,21 @@ const EditInwardProductBillingDetails = props => {
               justifyContent: 'space-around',
               paddingTop: 10,
             }}>
-            <View>
+            <View style={{width: '45%'}}>
               <Text style={styles.label}> Bill Amount</Text>
               <TextInput
                 style={styles.textInputBoxStyleDis}
                 placeholder="Enter Amount"
                 name="amount"
-                onChangeText={e => setBillAmt(e)}
+                onChangeText={text => {
+                  // Remove commas and dots from the input
+                  const cleanedText = text.replace(/[,\.]/g, '');
+                  setBillAmt(cleanedText);
+                  if (text === '') {
+                    setrtgsPayment(false);
+                    setCashPayment(false);
+                  }
+                }}
                 value={billAmt}
                 keyboardType="numeric"
                 Save
@@ -451,6 +479,7 @@ const EditInwardProductBillingDetails = props => {
                     mode="date"
                     onConfirm={handleDateConfirm}
                     onCancel={hideDatePicker}
+                    maximumDate={Date.now()}
                   />
                 </TouchableOpacity>
               </View>
