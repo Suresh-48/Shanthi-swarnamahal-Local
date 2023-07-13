@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   TouchableHighlight,
   PermissionsAndroid,
-  Alert,
+  Modal,
 } from 'react-native';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import {Dropdown} from 'react-native-element-dropdown';
@@ -24,6 +24,7 @@ const Registration = () => {
   const [user, setUser] = useState('');
   const [data, setData] = useState([]);
   const isFocused = useIsFocused();
+  const [launchModalOpen, setLaunchModalOpen] = useState(false);
 
   const userDetails = data?.map(item => ({
     label: item?.name,
@@ -42,7 +43,7 @@ const Registration = () => {
     }
   }, [isFocused]);
 
-  const captureImageButtonHandler = async () => {
+  const captureImage = async () => {
     const grantedcamera = await PermissionsAndroid.request(
       PermissionsAndroid.PERMISSIONS.CAMERA,
       {
@@ -75,6 +76,7 @@ const Registration = () => {
         maxHeight: 1000,
         quality: 0.8,
         includeBase64: true,
+      
       };
       launchCamera(options, response => {
         if (response.didCancel) {
@@ -93,6 +95,32 @@ const Registration = () => {
       console.log('Camera permission denied');
     }
   };
+
+  const selectImageFromGallery = async () =>{
+   
+      let options = {
+        storageOptions: {
+          path: 'images',
+        },
+        maxWidth: 1000,
+        maxHeight: 1000,
+        quality: 0.8,
+        includeBase64: true,
+      };
+      launchImageLibrary(options, response => {
+        if (response.didCancel) {
+          null;
+        } else {
+          const source = response.assets[0].base64;
+          const imagePreview = {
+            uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
+          };
+          setImagePreview(imagePreview);
+          setImageUrl(source);
+          setImageType(response.assets[0].type);
+        }
+      });
+  }
 
   const submitButtonHandler = () => {
     if (username === '' || username === undefined || username === null) {
@@ -169,8 +197,10 @@ const Registration = () => {
 
           <TouchableHighlight
             style={styles.captureButton}
-            onPress={captureImageButtonHandler}>
-            <Text style={styles.buttonText}>Capture Image</Text>
+            onPress={() => {
+              setLaunchModalOpen(true);
+            }}>
+            <Text style={styles.buttonText}>Image Upload</Text>
           </TouchableHighlight>
 
           <TouchableHighlight
@@ -180,8 +210,54 @@ const Registration = () => {
             <Text style={styles.buttonText}>Submit</Text>
           </TouchableHighlight>
         </View>
+        <Modal
+        animationType="slide"
+        transparent={true}
+        visible={launchModalOpen}
+        onRequestClose={() => setLaunchModalOpen(false)}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <View style={{alignItems: 'center'}}>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: 'gray',
+                  borderRadius: 10,
+                  margin: 10,
+                }}
+                onPress={() => {
+                  captureImage();
+                  setLaunchModalOpen(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Camera</Text>
+              </TouchableOpacity>
+              <Text style={{fontWeight: 'bold'}}>OR</Text>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#0D59A9',
+                  borderRadius: 10,
+                  margin: 10,
+                }}
+                onPress={() => {
+                  selectImageFromGallery();
+                  setLaunchModalOpen(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Gallery</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
       </ScrollView>
     </View>
+    
   );
 };
 
@@ -295,6 +371,25 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     marginRight: 15,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
+  },
+  modalViewAudio: {
+    width: 300,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
   },
 });
 
