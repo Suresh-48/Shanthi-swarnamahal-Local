@@ -9,14 +9,12 @@ const Fingerprint = () => {
     checkFingerprintAvailability();
     return () => {
       FingerprintScanner.release();
-      console.log("FingerprintScanner......",FingerprintScanner.release());
     };
   }, []);
 
   const checkFingerprintAvailability = async () => {
     try {
-      const isAvailable = await FingerprintScanner.isSensorAvailable();
-      console.log("isAvailable.....",isAvailable)
+      const isAvailable = await FingerprintScanner.isSensorAvailable()
       setIsFingerprintAvailable(isAvailable);
     } catch (error) {
       console.log(error);
@@ -28,7 +26,7 @@ const Fingerprint = () => {
       await FingerprintScanner.authenticate({
         description: 'Scan your fingerprint to proceed.',
       });
-      console.log('Fingerprint authenticated successfully!',FingerprintScanner);
+
       // Handle successful authentication here
     } catch (error) {
       console.log("Error",error);
