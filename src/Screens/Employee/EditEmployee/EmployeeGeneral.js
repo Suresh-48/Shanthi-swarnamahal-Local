@@ -305,7 +305,9 @@ export default function EmployeeGeneral(props) {
             {isLoading ? (
               <ActivityIndicator size={38} color={'#0D59A9'} />
             ) : (
-              <ScrollView keyboardShouldPersistTaps="handled">
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}>
                 <View style={styles.topStyle}>
                   <KeyboardAvoidingView enabled>
                     <Text style={styles.label}>Name</Text>
@@ -392,7 +394,11 @@ export default function EmployeeGeneral(props) {
                         style={styles.inputStyle}
                         placeholder="Phone Number"
                         name="phoneNumber"
-                        onChangeText={handleChange('phoneNumber')}
+                        onChangeText={text => {
+                          // Remove commas and dots from the input
+                          const cleanedText = text.replace(/[,\.]/g, '');
+                          handleChange('phoneNumber')(cleanedText);
+                        }}
                         onBlur={handleBlur('phoneNumber')}
                         value={values.phoneNumber}
                         keyboardType="numeric"
@@ -412,7 +418,11 @@ export default function EmployeeGeneral(props) {
                         style={styles.inputStyle}
                         placeholder="Alternative Phone Number"
                         name="alterNativeNumber"
-                        onChangeText={handleChange('alterNativeNumber')}
+                        onChangeText={text => {
+                          // Remove commas and dots from the input
+                          const cleanedText = text.replace(/[,\.]/g, '');
+                          handleChange('alterNativeNumber')(cleanedText);
+                        }}
                         onBlur={handleBlur('alterNativeNumber')}
                         value={values.alterNativeNumber}
                         keyboardType="numeric"
@@ -547,12 +557,17 @@ export default function EmployeeGeneral(props) {
                     <View style={styles.SectionStyle}>
                       <TextInput
                         name="aadhar"
-                        onChangeText={handleChange('aadhar')}
+                        onChangeText={text => {
+                          // Remove commas and dots from the input
+                          const cleanedText = text.replace(/[,\.]/g, '');
+                          handleChange('aadhar')(cleanedText);
+                        }}
                         onBlur={handleBlur('aadhar')}
                         value={values.aadhar}
                         style={styles.inputStyle}
                         placeholder="Aadhar Card Number"
                         maxLength={12}
+                        keyboardType="numeric"
                       />
                     </View>
                     <HelperText
@@ -585,7 +600,11 @@ export default function EmployeeGeneral(props) {
                     <View style={styles.SectionStyle}>
                       <TextInput
                         name="salary"
-                        onChangeText={handleChange('salary')}
+                        onChangeText={text => {
+                          // Remove commas and dots from the input
+                          const cleanedText = text.replace(/[,\.]/g, '');
+                          handleChange('salary')(cleanedText);
+                        }}
                         onBlur={handleBlur('salary')}
                         value={values.salary}
                         mode="outlined"
@@ -607,7 +626,11 @@ export default function EmployeeGeneral(props) {
                     <View style={styles.SectionStyle}>
                       <TextInput
                         name="amount"
-                        onChangeText={handleChange('amount')}
+                        onChangeText={text => {
+                          // Remove commas and dots from the input
+                          const cleanedText = text.replace(/[,\.]/g, '');
+                          handleChange('amount')(cleanedText);
+                        }}
                         onBlur={handleBlur('amount')}
                         value={values.amount}
                         mode="outlined"
@@ -772,6 +795,7 @@ export default function EmployeeGeneral(props) {
                           onConfirm={ReliveDateConfirm}
                           onCancel={hideReliveDatePicker}
                           value={values.relievingDate}
+                          maximumDate={Date.now()}
                         />
                       </TouchableOpacity>
                     </View>

@@ -14,6 +14,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Trash from 'react-native-vector-icons/FontAwesome';
 import {Dropdown} from 'react-native-element-dropdown';
 import {useIsFocused} from '@react-navigation/native';
+import IconCalendar from 'react-native-vector-icons/FontAwesome';
+import moment from 'moment-timezone';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import {Checkbox} from 'react-native-paper';
 
 const CreateInwardProductBilling = props => {
   const [data, setData] = useState([]);
@@ -21,6 +25,29 @@ const CreateInwardProductBilling = props => {
   const [dealerData, setDealerData] = useState([]);
   const [dealerId, setDealerId] = useState('');
   const [productDetails, setProductDetails] = useState([]);
+  const [billAmt, setBillAmt] = useState('');
+  const [selectedDate, setSelectedDate] = useState('');
+  const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+  const [rtgsPayment, setrtgsPayment] = useState(false);
+  const [cashPayment, setCashPayment] = useState(false);
+
+  const phoneRegExp =
+    /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
+
+  //Date
+  const showDatePicker = () => {
+    setDatePickerVisibility(true);
+  };
+
+  const hideDatePicker = () => {
+    setDatePickerVisibility(false);
+  };
+
+  const handleDateConfirm = date => {
+    const datas = moment(date).format('DD MMM YYYY');
+    setSelectedDate(datas);
+    hideDatePicker();
+  };
 
   const isFocused = useIsFocused();
 
@@ -39,14 +66,13 @@ const CreateInwardProductBilling = props => {
     id: item.id,
   }));
 
-  let valueOfTotalAMount = 0;
+  let valueOfTotalAmount = 0;
 
-  data.map(list => {
-    valueOfTotalAMount =
-      valueOfTotalAMount + list?.totalCost ? list?.totalCost : 0;
+  data?.map(list => {
+    valueOfTotalAmount = valueOfTotalAmount + list?.totalCost;
   });
 
-  let finalAmount = valueOfTotalAMount.toString();
+  let finalAmount = valueOfTotalAmount.toString();
 
   const headers = ['Product', 'Qty', 'Damage', 'Cost', 'Total', 'Del'];
 
@@ -80,7 +106,11 @@ const CreateInwardProductBilling = props => {
         style={{padding: 5, paddingLeft: 0, paddingRight: 0, paddingBottom: 0}}>
         <TextInput
           style={styles.input}
-          onChangeText={text => handleTotalQty(text, item.id)}
+          onChangeText={text => {
+            // Remove commas and dots from the input
+            const cleanedText = text.replace(/[,\.]/g, '');
+            handleTotalQty(cleanedText, item.id);
+          }}
           value={item.totalQty}
           placeholder="Qty"
           keyboardType="numeric"
@@ -90,7 +120,11 @@ const CreateInwardProductBilling = props => {
         style={{padding: 5, paddingLeft: 0, paddingRight: 0, paddingBottom: 0}}>
         <TextInput
           style={styles.input}
-          onChangeText={text => handleDamageQty(text, item.id)}
+          onChangeText={text => {
+            // Remove commas and dots from the input
+            const cleanedText = text.replace(/[,\.]/g, '');
+            handleDamageQty(cleanedText, item.id);
+          }}
           value={item.damageQty}
           placeholder="Damage"
           keyboardType="numeric"
@@ -100,7 +134,11 @@ const CreateInwardProductBilling = props => {
         style={{padding: 5, paddingLeft: 0, paddingRight: 0, paddingBottom: 0}}>
         <TextInput
           style={styles.input}
-          onChangeText={text => handleProductCost(text, item.id)}
+          onChangeText={text => {
+            // Remove commas and dots from the input
+            const cleanedText = text.replace(/[,\.]/g, '');
+            handleProductCost(cleanedText, item.id);
+          }}
           value={item.productCost}
           placeholder="Cost"
           keyboardType="numeric"
@@ -189,7 +227,7 @@ const CreateInwardProductBilling = props => {
     );
   };
   const handleAddRow = () => {
-    const nextId = data.length + 1;
+    const nextId = data?.length + 1;
     setData(prevData => [
       ...prevData,
       {id: nextId, name: '', product: '', totalQty: '', damageQty: ''},
@@ -202,20 +240,34 @@ const CreateInwardProductBilling = props => {
   const submitForm = async () => {
     if (dealerId === '') {
       alert('Please select Dealer before Create');
+    } else if (data.length === 0) {
+      alert('Please Create a product and quantity');
     } else if (data.some(item => item.name === '' || item.totalQty === '')) {
       alert('Please Create a product and quantity');
+    } else if (billAmt === '' || (billAmt && (rtgsPayment || cashPayment))) {
+      if (parseInt(billAmt) > parseInt(finalAmount)) {
+        alert('Bill Amount Not Exceed Of Total Amount');
+      } else {
+        const userId = await AsyncStorage.getItem('userId');
+        Api.post('api/v1/inward/product/billing/create', {
+          totalAmount: finalAmount ? finalAmount : 0,
+          createdBy: userId,
+          productData: data,
+          dealerId: dealerId,
+          paymentType: cashPayment === true ? 'cash' : 'rtgs',
+          billAmount: billAmt,
+          billDate: billAmt
+            ? selectedDate
+              ? selectedDate
+              : moment(Date.now()).format('DD MMM YYYY')
+            : '',
+        }).then(res => {
+          alert('Created');
+          props.navigation.navigate('inward_product_billing_list');
+        });
+      }
     } else {
-      const userId = await AsyncStorage.getItem('userId');
-      Api.post('api/v1/inward/product/billing/create', {
-        totalAmount: finalAmount ? finalAmount : 0,
-        createdBy: userId,
-        productData: data,
-        dealerId: dealerId,
-        isPaid: false,
-      }).then(res => {
-        alert('Created');
-        props.navigation.navigate('inward_product_billing_list');
-      });
+      alert('Please select Payment type RTGS or Cash');
     }
   };
 
@@ -243,7 +295,7 @@ const CreateInwardProductBilling = props => {
       <KeyboardAvoidingView enabled>
         <View
           style={{
-            height: '80%',
+            height: '62%',
             alignItems: 'center',
           }}>
           <View style={styles.editSectionStyle}>
@@ -273,7 +325,7 @@ const CreateInwardProductBilling = props => {
             </TouchableOpacity>
           </View>
           <View style={{width: '95%', flex: 1}}>
-            <Table>
+            <Table style={{height: '100%'}}>
               <Row
                 data={headers}
                 style={{backgroundColor: '#0D59A9'}}
@@ -312,20 +364,105 @@ const CreateInwardProductBilling = props => {
             </Table>
           </View>
         </View>
-        <View
-          style={{
-            height: '20%',
-            backgroundColor: '#E5E4E2',
-          }}>
-          <View style={styles.sectionStyle}>
-            <Text style={styles.label}>Total Amount</Text>
-            <TextInput
-              style={styles.textInputBoxStyleDis}
-              placeholder="Enter Amount"
-              name="productName"
-              value={finalAmount === 'NaN' ? '-' : finalAmount}
-              editable={false}
-            />
+        <View style={{height: '38%', backgroundColor: '#dddddd'}}>
+          <View
+            style={{
+              height: '20%',
+              backgroundColor: '#fff',
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              elevation: 2,
+            }}>
+            <Text>Total Amount </Text>
+            <Text style={{fontWeight: 'bold'}}>
+              : {finalAmount === 'NaN' ? '-' : finalAmount}
+            </Text>
+          </View>
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-around',
+              paddingTop: 15,
+            }}>
+            <View style={{width: '45%'}}>
+              <Text style={styles.label}> Bill Amount</Text>
+              <TextInput
+                style={styles.textInputBoxStyleDis}
+                placeholder="Enter Amount"
+                name="amount"
+                onChangeText={e => {
+                  const formattedText = e.replace(/[,\.]/g, '');
+                  setBillAmt(formattedText);
+                  if (e === '') {
+                    setrtgsPayment(false);
+                    setCashPayment(false);
+                  }
+                }}
+                value={billAmt}
+                keyboardType="numeric"
+              />
+            </View>
+            <View>
+              <Text style={styles.label}>Bill Date</Text>
+              <View style={styles.SectionStyle}>
+                <TouchableOpacity
+                  style={styles.inputStyle}
+                  onPress={showDatePicker}>
+                  <IconCalendar name="calendar" size={22} color="#0D59A9" />
+                  <Text
+                    style={{
+                      paddingLeft: 10,
+                      color: 'black',
+                      fontSize: 15,
+                    }}>
+                    {` ${
+                      selectedDate
+                        ? moment(selectedDate).format('DD MMM YYYY')
+                        : moment(Date.now()).format('DD MMM YYYY')
+                    }`}
+                  </Text>
+                  <DateTimePickerModal
+                    isVisible={isDatePickerVisible}
+                    mode="date"
+                    onConfirm={handleDateConfirm}
+                    onCancel={hideDatePicker}
+                    maximumDate={Date.now()}
+                  />
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-evenly',
+              paddingTop: 15,
+            }}>
+            <View style={{flexDirection: 'row', alignItems: 'center'}}>
+              <Text>RTGS Payment</Text>
+              <Checkbox
+                status={rtgsPayment ? 'checked' : 'unchecked'}
+                color={'green'}
+                onPress={() => {
+                  setrtgsPayment(!rtgsPayment);
+                  setCashPayment(rtgsPayment ? true : false);
+                }}
+                disabled={billAmt ? false : true}
+              />
+            </View>
+            <View style={{flexDirection: 'row', alignItems: 'center'}}>
+              <Text>Cash Payment</Text>
+              <Checkbox
+                status={cashPayment ? 'checked' : 'unchecked'}
+                color={'green'}
+                onPress={() => {
+                  setCashPayment(!cashPayment);
+                  setrtgsPayment(cashPayment ? true : false);
+                }}
+                disabled={billAmt ? false : true}
+              />
+            </View>
           </View>
           <View style={{width: '100%', alignItems: 'center', marginTop: 10}}>
             <TouchableOpacity style={styles.createButton} onPress={submitForm}>
@@ -352,7 +489,6 @@ const styles = StyleSheet.create({
   },
   label: {
     fontWeight: 'bold',
-    marginLeft: 5,
   },
   editSectionStyle: {
     flexDirection: 'row',
@@ -380,15 +516,6 @@ const styles = StyleSheet.create({
     color: 'black',
     fontSize: 12,
   },
-  input1: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    height: 40,
-    // width: 85,
-    borderRadius: 5,
-    color: 'black',
-    fontSize: 12,
-  },
   createButton: {
     backgroundColor: '#0D59A9',
     width: '80%',
@@ -405,27 +532,10 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 15,
   },
-  createSectionStyle: {
-    width: '100%',
-    borderRadius: 15,
-    padding: 20,
-    marginTop: 100,
-    height: '0%',
-  },
-  sectionStyle: {
-    marginTop: 10,
-    padding: 20,
-    paddingTop: 3,
-    paddingBottom: 0,
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    flexDirection: 'row',
-    width: '100%',
-  },
   textInputBoxStyleDis: {
     borderRadius: 5,
     borderWidth: 1,
-    width: '60%',
+    width: '100%',
     height: 45,
     padding: 10,
     backgroundColor: 'white',
@@ -489,5 +599,18 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     borderColor: '#dddddd',
     marginTop: 5,
+  },
+  SectionStyle: {
+    width: '100%',
+    backgroundColor: '#fff',
+    borderRadius: 5,
+  },
+  inputStyle: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    flexDirection: 'row',
   },
 });

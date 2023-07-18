@@ -12,12 +12,7 @@ import {
   ScrollView,
 } from 'react-native';
 import IconUser from 'react-native-vector-icons/FontAwesome';
-import moment from 'moment';
-import IconCalendar from 'react-native-vector-icons/FontAwesome';
-import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
-import Trash from 'react-native-vector-icons/FontAwesome';
-import Edit from 'react-native-vector-icons/FontAwesome5';
 import {useIsFocused} from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from '../../Api';
@@ -295,7 +290,7 @@ const styles = StyleSheet.create({
   containerView: {
     padding: 20,
     paddingTop: 0,
-    height: '60%',
+    height: '79%',
     paddingBottom: 0,
   },
   modalViewAudio: {

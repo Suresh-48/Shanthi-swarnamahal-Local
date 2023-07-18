@@ -131,6 +131,7 @@ export default function EmployeeBankDetails(props) {
         }) => (
           <ScrollView
             keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
             refreshControl={
               <RefreshControl
                 refreshing={refreshing}
@@ -186,7 +187,11 @@ export default function EmployeeBankDetails(props) {
                     style={styles.inputStyle}
                     placeholder="Account Number"
                     name="accountNumber"
-                    onChangeText={handleChange('accountNumber')}
+                    onChangeText={text => {
+                      // Remove commas and dots from the input
+                      const cleanedText = text.replace(/[,\.]/g, '');
+                      handleChange('accountNumber')(cleanedText);
+                    }}
                     onBlur={handleBlur('accountNumber')}
                     value={values.accountNumber}
                     keyboardType="numeric"

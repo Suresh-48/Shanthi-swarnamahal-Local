@@ -3,14 +3,15 @@ import {ScrollView, StyleSheet, View} from 'react-native';
 import {Row, Rows, Table, TableWrapper} from 'react-native-table-component';
 import Api from '../../Api';
 import moment from 'moment';
+import {Text} from 'react-native';
 
 function OutwardProductReport(props) {
   const [productId, setProductId] = useState(props?.route?.params?.state?.id);
-  const noReportContent = [['No Reports To Display...!']];
-
+  const [quantity, setQuantity] = useState(props?.route?.params?.quantity);
   const [productData, setProductData] = useState([]);
-  console.log('productData', productData);
+
   const header = ['Counter', 'Quantity', 'Given By', 'Date'];
+  const noReportContent = [['No Reports To Display...!']];
 
   const productDataDetails = productData.map((list, index) => {
     return [
@@ -37,6 +38,19 @@ function OutwardProductReport(props) {
   return (
     <View style={styles.container}>
       <View style={styles.firtsView}>
+        <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+          <View style={{flexDirection: 'row', paddingBottom: 10}}>
+            <Text>Total Qty </Text>
+            <Text style={{fontWeight: 'bold'}}> : {quantity?.totalQty}</Text>
+          </View>
+          <View style={{flexDirection: 'row', paddingBottom: 10}}>
+            <Text>Available Qty </Text>
+            <Text style={{fontWeight: 'bold'}}>
+              {' '}
+              : {quantity?.availableQty}
+            </Text>
+          </View>
+        </View>
         <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
           <Row
             data={header}

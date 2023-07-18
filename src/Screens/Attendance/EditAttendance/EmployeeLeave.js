@@ -174,6 +174,7 @@ export default function EmployeeLeave(props) {
       <View style={styles.tableViewContent}>
         <ScrollView
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}

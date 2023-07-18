@@ -113,6 +113,7 @@ export default function InwardProductList({navigation}) {
           {userRole === 'super_admin' || dataAccess[0]?.inwardView ? (
             <ScrollView
               keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
               contentContainerStyle={styles.scrollStyle}
               refreshControl={
                 <RefreshControl
@@ -151,21 +152,45 @@ export default function InwardProductList({navigation}) {
                               alignContent: 'center',
                               borderRadius: 5,
                             }}>
-                            <Image
-                              source={{uri: item?.imageUrl}}
+                            <View
+                              style={{
+                                width: '100%',
+                                height: '100%',
+                                padding: 5,
+                                flexDirection: 'row',
+                                justifyContent: 'space-between',
+                              }}>
+                              <View style={{width: '50%'}}>
+                                <Image
+                                  source={{uri: item?.imageUrl[0]}}
+                                  style={styles.imageView}
+                                />
+                              </View>
+                              <View
+                                style={{
+                                  width: '50%',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                }}>
+                                <Text style={styles.CardText}>
+                                  {item?.productName}
+                                </Text>
+                              </View>
+                            </View>
+                            {/* <Image
+                              source={{uri: item?.imageUrl[0]}}
                               style={styles.imageView}
                             />
 
                             <View
                               style={{
-                                position: 'absolute',
                                 justifyContent: 'center',
                                 alignItems: 'center',
                               }}>
                               <Text style={styles.CardText}>
                                 {item?.productName}
                               </Text>
-                            </View>
+                            </View> */}
                           </TouchableOpacity>
                         </View>
                       )}
@@ -206,6 +231,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     width: '100%',
+    marginBottom: 10,
   },
   scrollStyle: {
     justifyContent: 'center',
@@ -213,16 +239,16 @@ const styles = StyleSheet.create({
   },
   CardText: {
     color: 'black',
-    padding: 5,
-    fontSize: 20,
+    fontSize: 16,
     fontWeight: 'bold',
   },
   cardAlign: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    height: 190,
+    height: 100,
     margin: 10,
+    marginTop: 0,
     borderRadius: 5,
     elevation: 3,
     backgroundColor: '#fff',
@@ -250,10 +276,9 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   imageView: {
-    width: '100%',
+    width: '80%',
     height: '100%',
     borderRadius: 5,
-    opacity: 0.4,
   },
   topSec: {
     backgroundColor: 'white',

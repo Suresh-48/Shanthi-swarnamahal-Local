@@ -21,6 +21,7 @@ import {Avatar} from 'react-native-paper';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from './Api';
+import {StackActions, NavigationActions} from 'react-navigation';
 
 const CustomDrawer = props => {
   const [imageUrl, setImageUrl] = useState('');
@@ -128,16 +129,26 @@ const CustomDrawer = props => {
     });
   };
 
-  const userLogout = async () => {
-    const phone = await AsyncStorage.getItem('phone');
-    const password = await AsyncStorage.getItem('password');
-    Api.post('api/v1/user/login', {
-      phone: phone,
-      password: password,
-      fcmToken: '',
-    }).then(res => {});
-    await AsyncStorage.clear();
-    props.navigation.navigate('login');
+  const userLogout = async navigation => {
+    try {
+      const phone = await AsyncStorage.getItem('phone');
+      const password = await AsyncStorage.getItem('password');
+      Api.post('api/v1/user/login', {
+        phone: phone,
+        password: password,
+        fcmToken: '',
+      }).then(res => {});
+      await AsyncStorage.clear();
+
+      const resetAction = StackActions.reset({
+        index: 0,
+        actions: props.navigation.navigate('login'),
+      });
+
+      navigation.dispatch(resetAction);
+    } catch (error) {
+      console.log('Error while logging out:', error);
+    }
   };
 
   useEffect(() => {

@@ -159,7 +159,9 @@ export default function InwardProductBillingList(props) {
                                 </Text>
                                 <Text style={styles.contentText}>Amount</Text>
                                 <Text style={styles.contentText}>Date</Text>
-                                <Text style={styles.contentText}>Status</Text>
+                                <Text style={styles.contentText}>
+                                  Payment Status
+                                </Text>
                               </View>
                               <View style={{padding: 5}}>
                                 <Text style={styles.colonStyle}> :</Text>
@@ -172,7 +174,9 @@ export default function InwardProductBillingList(props) {
                                   {item?.value?.dealerId?.agencyName}
                                 </Text>
                                 <Text style={styles.contentBottomOne}>
-                                  {item?.value?.totalAmount}
+                                  {item?.value?.totalAmount === 'NaN'
+                                    ? 0
+                                    : item?.value?.totalAmount}
                                 </Text>
                                 <Text style={styles.contentBottomOne}>
                                   {moment(item?.value?.createdAt).format(
@@ -181,17 +185,44 @@ export default function InwardProductBillingList(props) {
                                 </Text>
                                 <Text
                                   style={
-                                    item?.value?.isPaid === false
+                                    item?.value?.balanceAmount > 0 ||
+                                    item?.value?.balanceAmount === 'NaN'
                                       ? styles.statusStyle1
                                       : styles.statusStyle2
                                   }>
-                                  {item?.value?.isPaid === false
-                                    ? 'Pending'
-                                    : 'Paid'}
+                                  {item?.value?.balanceAmount > 0
+                                    ? 'Partly Paid'
+                                    : item?.value?.balanceAmount === 'NaN'
+                                    ? 'Amount yet to be Paid'
+                                    : 'Fully Paid'}
                                 </Text>
                               </View>
                             </View>
                           </TouchableOpacity>
+                          <View
+                            style={{
+                              padding: 10,
+                              paddingRight: 20,
+                              backgroundColor: '#dddddd',
+                              borderBottomLeftRadius: 10,
+                              borderBottomRightRadius: 10,
+                            }}>
+                            <TouchableOpacity
+                              style={{alignItems: 'flex-end'}}
+                              onPress={() =>
+                                props.navigation.navigate('payment_report', {
+                                  paymentDetails: item?.value,
+                                })
+                              }>
+                              <Text
+                                style={{
+                                  color: 'blue',
+                                  textDecorationLine: 'underline',
+                                }}>
+                                {`View Reports ->`}
+                              </Text>
+                            </TouchableOpacity>
+                          </View>
                         </Card>
                       </View>
                     );

@@ -14,8 +14,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import {TextInput as Input, HelperText} from 'react-native-paper';
-import moment from 'moment';
-import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
+import {Dropdown} from 'react-native-element-dropdown';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import * as yup from 'yup';
 import {styles} from '../../CascadingStyleSheet/commonStyles';
@@ -37,6 +36,8 @@ function MasterCreate(props) {
   const [isLoading, setIsLoading] = useState(true);
   const isFocused = useIsFocused();
   const [data, setData] = useState([]);
+  const [categoryDetails, setCategoryDetails] = useState([]);
+
   const masterId = props?.route?.params?.MasterId?.id;
 
   const getMasterDetails = () => {
@@ -49,8 +50,16 @@ function MasterCreate(props) {
     });
   };
 
+  const getMasterCategories = () => {
+    Api.get('/api/v1/master/category/getAll').then(res => {
+      const data = res?.data?.data?.data;
+      setCategoryDetails(data);
+    });
+  };
+
   useEffect(() => {
     getMasterDetails();
+    getMasterCategories();
   }, [masterId]);
 
   const errorHandlingSchema = yup.object().shape({
@@ -184,6 +193,11 @@ function MasterCreate(props) {
     });
   };
 
+  const categoryData = categoryDetails?.map(item => ({
+    label: item.categoryName,
+    value: item.categoryName,
+  }));
+
   return (
     <View style={style.contentMain}>
       {isLoading ? (
@@ -225,7 +239,9 @@ function MasterCreate(props) {
               touched,
             }) => (
               <View style={styles.topView}>
-                <ScrollView keyboardShouldPersistTaps="handled">
+                <ScrollView
+                  keyboardShouldPersistTaps="handled"
+                  showsVerticalScrollIndicator={false}>
                   <KeyboardAvoidingView enabled>
                     <Text style={style.labels}>Agency Name</Text>
                     <View style={styles.sectionStyle}>
@@ -247,25 +263,26 @@ function MasterCreate(props) {
 
                     <Text style={styles.label}>Category</Text>
                     <View style={style.pickerSelectView}>
-                      <RNPickerSelect
-                        placeholder={{
-                          label: 'Select Category',
-                          value: null,
-                        }}
-                        style={{placeholder: {color: 'gray'}}}
-                        items={[
-                          {
-                            label: 'Complementary Dealer',
-                            value: 'Complementary Dealer',
-                          },
-                          {label: 'Technician', value: 'Technician'},
-                        ]}
-                        onValueChange={(itemValue, itemIndex) => {
-                          setFieldValue('category', itemValue);
-                        }}
-                        name="category"
+                      <Dropdown
+                        style={style.button1}
+                        dropdownPosition="vertical"
+                        placeholderStyle={style.placeholderStyle1}
+                        selectedTextStyle={style.selectedTextStyle1}
+                        itemTextStyle={style.styleText}
+                        inputSearchStyle={style.inputSearchStyle}
+                        containerStyle={style.containerStyle}
+                        iconStyle={style.iconStyle1}
+                        data={categoryData ? categoryData : null}
+                        search
+                        maxHeight={300}
+                        labelField="label"
+                        valueField="value"
+                        placeholder="Select Category"
+                        searchPlaceholder="Search..."
                         value={values.category}
-                        useNativeAndroidPickerStyle={true}
+                        onChange={e => {
+                          setFieldValue('category', e.value);
+                        }}
                       />
                     </View>
                     <HelperText
@@ -298,9 +315,15 @@ function MasterCreate(props) {
                         style={styles.inputStyle}
                         placeholder="Phone Number"
                         name="phoneNumber"
-                        onChangeText={handleChange('phoneNumber')}
+                        onChangeText={text => {
+                          // Remove commas and dots from the input
+                          const cleanedText = text.replace(/[,\.]/g, '');
+                          handleChange('phoneNumber')(cleanedText);
+                        }}
                         onBlur={handleBlur('phoneNumber')}
                         value={values.phoneNumber}
+                        maxLength={10}
+                        keyboardType="numeric"
                       />
                     </View>
                     <HelperText
@@ -315,9 +338,15 @@ function MasterCreate(props) {
                         style={styles.inputStyle}
                         placeholder="Alter Native Phone Number"
                         name="alterNativePhoneNum"
-                        onChangeText={handleChange('alterNativePhoneNum')}
+                        onChangeText={text => {
+                          // Remove commas and dots from the input
+                          const cleanedText = text.replace(/[,\.]/g, '');
+                          handleChange('alterNativePhoneNum')(cleanedText);
+                        }}
                         onBlur={handleBlur('alterNativePhoneNum')}
                         value={values.alterNativePhoneNum}
+                        maxLength={10}
+                        keyboardType="numeric"
                       />
                     </View>
                     <HelperText
@@ -667,5 +696,36 @@ const style = StyleSheet.create({
     borderWidth: 1,
     height: 45,
     marginTop: 2,
+  },
+  button1: {
+    borderRadius: 5,
+    paddingLeft: 10,
+    color: 'black',
+    width: '100%',
+    height: '100%',
+  },
+  placeholderStyle1: {
+    fontSize: 14,
+    color: '#A6A6A6',
+  },
+  selectedTextStyle1: {
+    fontSize: 14,
+    color: 'black',
+  },
+  iconStyle1: {
+    width: 20,
+    height: 20,
+    marginRight: 15,
+  },
+  styleText: {fontSize: 15},
+  inputSearchStyle: {
+    height: 45,
+    fontSize: 14,
+    backgroundColor: '#fff',
+  },
+  containerStyle: {
+    borderWidth: 0.5,
+    borderColor: 'black',
+    borderRadius: 5,
   },
 });

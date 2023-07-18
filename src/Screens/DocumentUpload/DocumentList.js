@@ -166,6 +166,7 @@ function DocumentList(props) {
                     onConfirm={handleOverallFromDateConfirm}
                     onCancel={hideOverallFromDate}
                     value={selectedOverallFromDate}
+                    maximumDate={Date.now()}
                   />
                 </TouchableOpacity>
               </View>
@@ -192,6 +193,7 @@ function DocumentList(props) {
                     onConfirm={handleOverallToDateConfirm}
                     onCancel={hideOverallToDate}
                     value={selectedOverallToDate}
+                    maximumDate={Date.now()}
                   />
                 </TouchableOpacity>
               </View>

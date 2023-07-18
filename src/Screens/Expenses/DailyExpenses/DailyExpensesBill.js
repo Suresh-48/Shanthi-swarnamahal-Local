@@ -200,6 +200,7 @@ function DailyExpensesBill() {
                                 onConfirm={handleDateConfirm}
                                 onCancel={hideDatePicker}
                                 value={(values.headerDate = headerDate)}
+                                maximumDate={Date.now()}
                               />
                             </TouchableOpacity>
                           </View>
@@ -262,7 +263,11 @@ function DailyExpensesBill() {
                               style={styles.inputStyle}
                               placeholder="Enter Amount"
                               name="amount"
-                              onChangeText={handleChange('amount')}
+                              onChangeText={text => {
+                                // Remove commas and dots from the input
+                                const cleanedText = text.replace(/[,\.]/g, '');
+                                handleChange('amount')(cleanedText);
+                              }}
                               onBlur={handleBlur('amount')}
                               value={values.amount}
                               keyboardType="numeric"

@@ -127,6 +127,7 @@ function AMCExpensesCreate() {
         <View>
           <ScrollView
             keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
             refreshControl={
               <RefreshControl
                 refreshing={refreshing}

@@ -120,6 +120,7 @@ export default function AachariBankDetails(props) {
         }) => (
           <ScrollView
             keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
             refreshControl={
               <RefreshControl
                 refreshing={refreshing}

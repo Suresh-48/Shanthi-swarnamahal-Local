@@ -73,14 +73,10 @@ export default function EmployeeReport() {
         )}
       </Text>
     </TouchableOpacity>,
-    <TouchableOpacity
-      style={style.center}
-    >
+    <TouchableOpacity style={style.center}>
       <Text style={style.textColor}>Bank Amt</Text>
     </TouchableOpacity>,
-    <TouchableOpacity
-      style={style.center}
-    >
+    <TouchableOpacity style={style.center}>
       <Text style={style.textColor}>Cash Amt</Text>
     </TouchableOpacity>,
   ];
@@ -234,7 +230,7 @@ export default function EmployeeReport() {
     if (isFocused) {
       var date = new Date();
       const firstDate = new Date(date.getFullYear(), date.getMonth(), 1);
-    
+
       const year = firstDate.getFullYear();
       const month = firstDate.getMonth();
       const lastDayOfMonth = new Date(year, month + 1, 0);
@@ -415,6 +411,7 @@ export default function EmployeeReport() {
 
               <ScrollView
                 keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
                 refreshControl={
                   <RefreshControl
                     refreshing={refreshing}
@@ -491,7 +488,7 @@ export default function EmployeeReport() {
                               <Text
                                 style={{
                                   color: '#0D59A9',
-                                  fontSize: 18,
+                                  fontSize: 14,
                                   fontWeight: 'bold',
                                 }}>
                                 Edit Cash Amount
@@ -502,7 +499,14 @@ export default function EmployeeReport() {
                                   placeholder="Enter Cash Amount"
                                   keyboardType="numeric"
                                   name="cashAmount"
-                                  onChangeText={handleChange('cashAmount')}
+                                  onChangeText={text => {
+                                    // Remove commas and dots from the input
+                                    const cleanedText = text.replace(
+                                      /[,\.]/g,
+                                      '',
+                                    );
+                                    handleChange('cashAmount')(cleanedText);
+                                  }}
                                   onBlur={handleBlur('cashAmount')}
                                   value={values.cashAmount}
                                 />

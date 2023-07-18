@@ -9,7 +9,9 @@ import {
   ScrollView,
   RefreshControl,
   ActivityIndicator,
+  KeyboardAvoidingView,
 } from 'react-native';
+import {Formik} from 'formik';
 import Api from '../../../Api';
 import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -30,9 +32,9 @@ function DailyExpensesCreate() {
 
   const noReportContent = [['No Reports To Display...!']];
 
-  const postHeaderName = () => {
+  const postHeaderName = values => {
     Api.post('/api/v1/daily/expenses/create', {
-      dailyExpensesHeaderName: headerName,
+      dailyExpensesHeaderName: values.headerName,
     })
       .then(res => {
         setOpenModal(false);
@@ -54,9 +56,9 @@ function DailyExpensesCreate() {
       });
   };
 
-  const patchHeaderName = () => {
+  const patchHeaderName = values => {
     Api.put(`/api/v1/daily/expenses/update/${headerNameDetails?.id}`, {
-      dailyExpensesHeaderName: headerName,
+      dailyExpensesHeaderName: values.headerName,
     }).then(res => {
       setUpdateModal(false);
       getHeaderName();
@@ -236,58 +238,73 @@ function DailyExpensesCreate() {
         }}>
         <View style={styles.centeredViewAudio}>
           <View style={styles.modalViewAudio}>
-            <Text style={styles.txtLabel}>Header Name</Text>
-            <TextInput
-              style={styles.inputStyleDis}
-              placeholder="Enter Header Name"
-              name="createHeader"
-              value={
-                headerName
+            <Formik
+              initialValues={{
+                headerName: headerName
                   ? headerName
-                  : headerNameDetails?.dailyExpensesHeaderName
-              }
-              onChangeText={e => setHeaderName(e)}
-            />
-            <View style={styles.modView}>
-              <TouchableOpacity
-                style={styles.modBtn1}
-                onPress={() => {
-                  if (openModal) {
-                    setOpenModal(false);
-                    setHeaderName('');
-                  } else {
-                    setUpdateModal(false);
-                    setHeaderName('');
-                    setHeaderNameDetails('');
-                  }
-                }}>
-                <Text style={{color: '#fff', fontWeight: 'bold'}}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.modBtn2}
-                onPress={() => {
-                  if (openModal) {
-                    postHeaderName();
-                  } else {
-                    patchHeaderName();
-                  }
-                }}
-                disabled={
-                  openModal
-                    ? headerName === ''
-                      ? true
-                      : false
-                    : updateModal
-                    ? headerName === ''
-                      ? true
-                      : false
-                    : false
-                }>
-                <Text style={styles.modTxt}>
-                  {openModal ? 'Create' : 'Update'}
-                </Text>
-              </TouchableOpacity>
-            </View>
+                  : headerNameDetails?.dailyExpensesHeaderName,
+              }}
+              onSubmit={values => {
+                if (openModal) {
+                  postHeaderName(values);
+                } else {
+                  patchHeaderName(values);
+                }
+              }}>
+              {({handleChange, handleBlur, values, errors, handleSubmit}) => (
+                <KeyboardAvoidingView enabled>
+                  <View>
+                    <Text style={styles.txtLabel}>Header Name</Text>
+                    <TextInput
+                      style={styles.inputStyleDis}
+                      placeholder="Enter Header Name"
+                      name="headerName"
+                      value={values.headerName}
+                      onChangeText={handleChange('headerName')}
+                      onBlur={handleBlur('headerName')}
+                    />
+                    <View style={styles.modView}>
+                      <TouchableOpacity
+                        style={styles.modBtn1}
+                        onPress={() => {
+                          if (openModal) {
+                            setOpenModal(false);
+                            setHeaderName('');
+                          } else {
+                            setUpdateModal(false);
+                            setHeaderName('');
+                            setHeaderNameDetails('');
+                          }
+                        }}>
+                        <Text style={{color: '#fff', fontWeight: 'bold'}}>
+                          Cancel
+                        </Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={
+                          values.headerName ? styles.modBtn2 : styles.modBtn3
+                        }
+                        onPress={handleSubmit}
+                        disabled={
+                          openModal
+                            ? values.headerName === ''
+                              ? true
+                              : false
+                            : updateModal
+                            ? values.headerName === ''
+                              ? true
+                              : false
+                            : false
+                        }>
+                        <Text style={styles.modTxt}>
+                          {openModal ? 'Create' : 'Update'}
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                </KeyboardAvoidingView>
+              )}
+            </Formik>
           </View>
         </View>
       </Modal>
@@ -429,6 +446,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#0D59A9',
+    borderRadius: 5,
+  },
+  modBtn3: {
+    width: 100,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
     borderRadius: 5,
   },
   modTxt: {

@@ -229,6 +229,7 @@ export default function EmployeeAttachment(props) {
       ) : (
         <ScrollView
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -278,14 +279,14 @@ export default function EmployeeAttachment(props) {
           )}
         </ScrollView>
       )}
-        <View style={styles.sectionStyle}>
-          <TouchableOpacity
-            style={styles.buttonStyle}
-            activeOpacity={0.5}
-            onPress={() => setLaunchModalOpen()}>
-            <Text style={styles.buttonTextStyle}>Upload Documents</Text>
-          </TouchableOpacity>
-        </View>
+      <View style={styles.sectionStyle}>
+        <TouchableOpacity
+          style={styles.buttonStyle}
+          activeOpacity={0.5}
+          onPress={() => setLaunchModalOpen()}>
+          <Text style={styles.buttonTextStyle}>Upload Documents</Text>
+        </TouchableOpacity>
+      </View>
       <Modal
         animationType="fade"
         transparent={true}

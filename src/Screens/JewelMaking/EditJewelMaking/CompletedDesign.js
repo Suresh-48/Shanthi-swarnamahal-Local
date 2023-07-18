@@ -412,6 +412,7 @@ export default function CompletedDesign(props) {
       ) : (
         <ScrollView
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
           style={{height: '90%', flex: 1}}
           refreshControl={
             <RefreshControl
@@ -907,7 +908,7 @@ export default function CompletedDesign(props) {
       <Modal animationType="slide" transparent={true} visible={openRemarks}>
         <View style={styles.centeredViewAudio}>
           <View style={styles.modalViewAudio}>
-            <ScrollView>
+            <ScrollView showsVerticalScrollIndicator={false}>
               <Text style={{color: 'black', fontSize: 16}}>
                 {remarksDetails ? remarksDetails : '_'}
               </Text>

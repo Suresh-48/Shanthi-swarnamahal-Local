@@ -230,6 +230,7 @@ export default function TechnicianAttachment(props) {
       ) : (
         <ScrollView
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
           style={{height: '90%', flex: 1, marginTop: 10}}
           refreshControl={
             <RefreshControl

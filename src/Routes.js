@@ -91,6 +91,7 @@ import ServiceList from './Screens/ServiceScreen/ServiceList';
 import SpecificServiceList from './Screens/ServiceScreen/SpecificServiceList';
 import EditServiceBill from './Screens/ServiceScreen/EditServiceBill';
 import FaceApp from "./Screens/faceApi";
+import PaymentReport from './Screens/Inward/PaymentReport';
 
 const Drawer = createDrawerNavigator();
 
@@ -1508,6 +1509,18 @@ function Routes(props) {
             headerShown: false,
           }}
           component={FaceApp}
+         />
+        <Stack.Screen
+          name="payment_report"
+          options={{
+            title: 'Payment Reports',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={PaymentReport}
         />
       </Stack.Navigator>
     </NavigationContainer>
