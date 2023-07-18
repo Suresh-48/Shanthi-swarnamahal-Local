@@ -160,7 +160,9 @@ export default function JewelMaking(props) {
           touched,
         }) => (
           <View style={styles.mainViewSec}>
-            <ScrollView keyboardShouldPersistTaps="handled">
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}>
               <View>
                 <KeyboardAvoidingView enabled>
                   <Text style={styles.label}>Aachari Name</Text>
@@ -382,6 +384,7 @@ export default function JewelMaking(props) {
                         onConfirm={handleAssignDateConfirm}
                         onCancel={hideAssignDatePicker}
                         value={(values.selectedAssignDate = selectedAssignDate)}
+                        maximumDate={Date.now()}
                       />
                     </TouchableOpacity>
                   </View>
@@ -424,6 +427,7 @@ export default function JewelMaking(props) {
                         value={
                           (values.selectedDeliveryDate = selectedDeliveryDate)
                         }
+                        maximumDate={Date.now()}
                       />
                     </TouchableOpacity>
                   </View>

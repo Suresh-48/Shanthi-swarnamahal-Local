@@ -165,6 +165,7 @@ function EditServiceBill(props) {
                                   onConfirm={FromDateConfirm}
                                   onCancel={hideFromDatePicker}
                                   value={(values.fromDate = fromDate)}
+                                  maximumDate={Date.now()}
                                 />
                               </TouchableOpacity>
                               <HelperText
@@ -211,6 +212,7 @@ function EditServiceBill(props) {
                                   onConfirm={ToDateConfirm}
                                   onCancel={hideToDatePicker}
                                   value={(values.toDate = toDate)}
+                                  maximumDate={Date.now()}
                                 />
                               </TouchableOpacity>
                               <HelperText
@@ -267,7 +269,11 @@ function EditServiceBill(props) {
                               style={styles.inputStyle}
                               placeholder="Enter Amount"
                               name="amount"
-                              onChangeText={handleChange('amount')}
+                              onChangeText={text => {
+                                // Remove commas and dots from the input
+                                const cleanedText = text.replace(/[,\.]/g, '');
+                                handleChange('amount')(cleanedText);
+                              }}
                               onBlur={handleBlur('amount')}
                               value={values.amount}
                               keyboardType="numeric"

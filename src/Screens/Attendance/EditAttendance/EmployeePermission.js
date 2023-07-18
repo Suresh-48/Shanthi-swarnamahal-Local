@@ -237,6 +237,7 @@ export default function EditAttendance(props) {
       <View style={styles.tableViewContent}>
         <ScrollView
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}

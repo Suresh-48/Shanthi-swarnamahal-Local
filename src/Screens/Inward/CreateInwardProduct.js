@@ -181,7 +181,9 @@ export default function CreateInwardProduct({navigation}) {
         }) => (
           <View style={{flex: 1, paddingTop: 20}}>
             <View style={{flex: 1}}>
-              <ScrollView keyboardShouldPersistTaps="handled">
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}>
                 <KeyboardAvoidingView enabled>
                   <View style={styles.productSection}>
                     <Text style={styles.label}>Product Name</Text>

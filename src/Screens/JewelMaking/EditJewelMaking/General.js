@@ -202,7 +202,9 @@ export default function General(props) {
           touched,
         }) => (
           <View style={styles.mainViewSec}>
-            <ScrollView keyboardShouldPersistTaps="handled">
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}>
               {role === 'aachari' ? (
                 <View>
                   <View style={styles.topEditSectionStyle}>
@@ -529,6 +531,7 @@ export default function General(props) {
                           value={
                             (values.selectedAssignDate = selectedAssignDate)
                           }
+                          maximumDate={Date.now()}
                         />
                       </TouchableOpacity>
                     </View>
@@ -573,6 +576,7 @@ export default function General(props) {
                           value={
                             (values.selectedDeliveryDate = selectedDeliveryDate)
                           }
+                          maximumDate={Date.now()}
                         />
                       </TouchableOpacity>
                     </View>

@@ -86,53 +86,65 @@ function PaymentReport(props) {
               </Text>
             </View>
           </View>
-          <View style={{height: '77%', padding: 20, paddingTop: 0}}>
-            <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
-              <Row
-                data={header}
-                style={{backgroundColor: '#0D59A9'}}
-                height={40}
-                flexArr={[1, 1, 1]}
-                textStyle={{
-                  textAlign: 'center',
-                  fontSize: 11,
-                  color: '#fff',
-                  fontWeight: 'bold',
-                }}
-              />
-              <ScrollView
-                refreshControl={
-                  <RefreshControl
-                    refreshing={refreshing}
-                    onRefresh={() => {
-                      setRefreshing(true);
-                      getReportDetails();
-                    }}
-                    colors={['#0D59A9']}
-                    progressBackgroundColor="#fff"
-                  />
-                }
-                showsVerticalScrollIndicator={false}>
-                <TableWrapper
-                  borderStyle={{borderWidth: 1}}
-                  style={{
-                    flexDirection: 'row',
-                  }}>
-                  <Rows
-                    data={
-                      paymentData?.length > 0 ? paymentData : noReportContent
-                    }
-                    flexArr={paymentData?.length > 0 ? [1, 1, 1] : [1]}
-                    textStyle={{
-                      textAlign: 'center',
-                      fontSize: 11,
-                      height: 25,
-                      textAlignVertical: 'center',
-                    }}
-                  />
-                </TableWrapper>
-              </ScrollView>
-            </Table>
+          <View
+            style={{
+              height: '77%',
+              padding: 20,
+              paddingTop: 0,
+              paddingBottom: 8,
+            }}>
+            <View style={{height: '90%'}}>
+              <Table
+                borderStyle={{
+                  borderWidth: 1,
+                  borderColor: 'black',
+                }}>
+                <Row
+                  data={header}
+                  style={{backgroundColor: '#0D59A9'}}
+                  height={40}
+                  flexArr={[1, 1, 1]}
+                  textStyle={{
+                    textAlign: 'center',
+                    fontSize: 11,
+                    color: '#fff',
+                    fontWeight: 'bold',
+                  }}
+                />
+                <ScrollView
+                  refreshControl={
+                    <RefreshControl
+                      refreshing={refreshing}
+                      onRefresh={() => {
+                        setRefreshing(true);
+                        getReportDetails();
+                      }}
+                      colors={['#0D59A9']}
+                      progressBackgroundColor="#fff"
+                    />
+                  }
+                  showsVerticalScrollIndicator={false}>
+                  <TableWrapper
+                    borderStyle={{borderWidth: 1, borderRightWidth: 1}}
+                    style={{
+                      flexDirection: 'row',
+                    }}>
+                    <Rows
+                      data={
+                        paymentData?.length > 0 ? paymentData : noReportContent
+                      }
+                      flexArr={paymentData?.length > 0 ? [1, 1, 1] : [1]}
+                      textStyle={{
+                        textAlign: 'center',
+                        fontSize: 11,
+                        height: 25,
+                        textAlignVertical: 'center',
+                      }}
+                    />
+                  </TableWrapper>
+                </ScrollView>
+              </Table>
+            </View>
           </View>
           <View
             style={{
@@ -144,7 +156,7 @@ function PaymentReport(props) {
             <View style={{flexDirection: 'row'}}>
               <Text style={{fontSize: 16}}>Total Paid Amount</Text>
               <Text style={{fontWeight: 'bold', fontSize: 16}}>
-                : {totalPaidAmount}
+                : {totalPaidAmount ? totalPaidAmount : 0}
               </Text>
             </View>
           </View>

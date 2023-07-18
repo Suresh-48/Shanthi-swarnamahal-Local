@@ -162,6 +162,7 @@ function ProductOutwardList({navigation}) {
                               ) {
                                 navigation.navigate('outward_product_report', {
                                   state: item?.item,
+                                  quantity: item?.item,
                                 });
                               }
                             }}>

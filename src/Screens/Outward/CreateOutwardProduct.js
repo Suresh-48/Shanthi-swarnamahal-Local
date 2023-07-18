@@ -72,7 +72,11 @@ function CreateOutwardProduct({navigation}) {
         }}>
         <TextInput
           style={styles.input}
-          onChangeText={text => handleTotalQty(text, item.id)}
+          onChangeText={text => {
+            // Remove commas and dots from the input
+            const cleanedText = text.replace(/[,\.]/g, '');
+            handleTotalQty(cleanedText, item.id);
+          }}
           value={item.totalQty}
           placeholder="Qty"
           keyboardType="numeric"

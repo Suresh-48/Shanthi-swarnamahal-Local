@@ -126,7 +126,9 @@ export default function CreateTechnician({navigation}) {
           touched,
         }) => (
           <View style={styles.topView}>
-            <ScrollView keyboardShouldPersistTaps="handled">
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}>
               <View>
                 <KeyboardAvoidingView enabled>
                   <Text style={styles.label}>Agency Name</Text>
@@ -171,7 +173,11 @@ export default function CreateTechnician({navigation}) {
                       style={styles.inputStyle}
                       placeholder="Phone Number"
                       name="phone"
-                      onChangeText={handleChange('phone')}
+                      onChangeText={text => {
+                        // Remove commas and dots from the input
+                        const cleanedText = text.replace(/[,\.]/g, '');
+                        handleChange('phone')(cleanedText);
+                      }}
                       onBlur={handleBlur('phone')}
                       value={values.phone}
                       keyboardType="numeric"
@@ -191,7 +197,11 @@ export default function CreateTechnician({navigation}) {
                       style={styles.inputStyle}
                       placeholder=" Alternative Phone Number"
                       name="alternativeNumber"
-                      onChangeText={handleChange('alternativeNumber')}
+                      onChangeText={text => {
+                        // Remove commas and dots from the input
+                        const cleanedText = text.replace(/[,\.]/g, '');
+                        handleChange('alternativeNumber')(cleanedText);
+                      }}
                       onBlur={handleBlur('alternativeNumber')}
                       value={values.alternativeNumber}
                       keyboardType="numeric"
@@ -251,6 +261,7 @@ export default function CreateTechnician({navigation}) {
                         onConfirm={handleDateConfirm}
                         onCancel={hideDatePicker}
                         value={(values.nextDueDate = nextDueDate)}
+                        maximumDate={Date.now()}
                       />
                     </TouchableOpacity>
                   </View>

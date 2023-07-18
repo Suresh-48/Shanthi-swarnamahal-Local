@@ -21,7 +21,6 @@ import Api from '../../Api';
 export default function EditInwardProduct(props) {
   const [productId, setProductId] = useState(props?.route?.params?.product.id);
   const [productName, setProductName] = useState(props?.route?.params?.product);
-
   const [imageUrl, setImageUrl] = useState('');
   const [imageType, setImageType] = useState('');
   const [imagePreview, setImagePreview] = useState('');
@@ -31,7 +30,6 @@ export default function EditInwardProduct(props) {
   const [imgData, setImgData] = useState('');
   const [deleteId, setDeleteId] = useState('');
   const [deleteModal, setDeleteModal] = useState(false);
-  console.log('data?.length', data?.length);
 
   const productInwardEditSchema = yup.object().shape({
     productName: yup.string().required('Product Name is required'),
@@ -156,17 +154,23 @@ export default function EditInwardProduct(props) {
       images: data,
     }).then(res => {
       alert(res.data.message);
+      props.navigation.navigate('product_inward_list');
     });
   };
 
   const handleRemoveRow = () => {
     if (data.length > 1) {
-      Api.patch(`/api/v1/inward/product/remove/image/${productId}`, {
-        images: data,
-      }).then(res => {
+      if (deleteId) {
         setData(prevData => prevData.filter(item => item.id !== deleteId));
         setDeleteModal(false);
-      });
+      } else {
+        Api.patch(`/api/v1/inward/product/remove/image/${productId}`, {
+          images: imgData,
+        }).then(res => {
+          getProductDetails();
+          setDeleteModal(false);
+        });
+      }
     } else {
       setDeleteModal(false);
       alert('Product should have atleast a Image');
@@ -184,7 +188,9 @@ export default function EditInwardProduct(props) {
 
   return (
     <View style={styles.mainView}>
-      <ScrollView keyboardShouldPersistTaps="handled">
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}>
         <Formik
           initialValues={{
             productName: productName?.productName,

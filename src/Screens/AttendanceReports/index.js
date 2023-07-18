@@ -289,6 +289,7 @@ export default function AttendanceReports() {
                   onConfirm={handleOverallFromDateConfirm}
                   onCancel={hideOverallFromDate}
                   value={selectedOverallFromDate}
+                  maximumDate={new Date()}
                 />
               </TouchableOpacity>
             </View>
@@ -348,6 +349,7 @@ export default function AttendanceReports() {
           <View style={styles.container}>
             <ScrollView
               keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
               refreshControl={
                 <RefreshControl
                   refreshing={refreshing}

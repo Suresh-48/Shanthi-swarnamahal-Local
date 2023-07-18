@@ -250,7 +250,7 @@ function AMCExpensesEdit(props) {
                         onConfirm={handleDueDateConfirm}
                         onCancel={hideDueDatePicker}
                         value={values.dueDate}
-                        // maximumDate={new Date()}
+                        maximumDate={new Date()}
                       />
                     </TouchableOpacity>
                   </View>

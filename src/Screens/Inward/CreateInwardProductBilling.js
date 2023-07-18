@@ -31,6 +31,9 @@ const CreateInwardProductBilling = props => {
   const [rtgsPayment, setrtgsPayment] = useState(false);
   const [cashPayment, setCashPayment] = useState(false);
 
+  const phoneRegExp =
+    /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
+
   //Date
   const showDatePicker = () => {
     setDatePickerVisibility(true);
@@ -65,7 +68,7 @@ const CreateInwardProductBilling = props => {
 
   let valueOfTotalAmount = 0;
 
-  data.map(list => {
+  data?.map(list => {
     valueOfTotalAmount = valueOfTotalAmount + list?.totalCost;
   });
 
@@ -103,7 +106,11 @@ const CreateInwardProductBilling = props => {
         style={{padding: 5, paddingLeft: 0, paddingRight: 0, paddingBottom: 0}}>
         <TextInput
           style={styles.input}
-          onChangeText={text => handleTotalQty(text, item.id)}
+          onChangeText={text => {
+            // Remove commas and dots from the input
+            const cleanedText = text.replace(/[,\.]/g, '');
+            handleTotalQty(cleanedText, item.id);
+          }}
           value={item.totalQty}
           placeholder="Qty"
           keyboardType="numeric"
@@ -113,7 +120,11 @@ const CreateInwardProductBilling = props => {
         style={{padding: 5, paddingLeft: 0, paddingRight: 0, paddingBottom: 0}}>
         <TextInput
           style={styles.input}
-          onChangeText={text => handleDamageQty(text, item.id)}
+          onChangeText={text => {
+            // Remove commas and dots from the input
+            const cleanedText = text.replace(/[,\.]/g, '');
+            handleDamageQty(cleanedText, item.id);
+          }}
           value={item.damageQty}
           placeholder="Damage"
           keyboardType="numeric"
@@ -123,7 +134,11 @@ const CreateInwardProductBilling = props => {
         style={{padding: 5, paddingLeft: 0, paddingRight: 0, paddingBottom: 0}}>
         <TextInput
           style={styles.input}
-          onChangeText={text => handleProductCost(text, item.id)}
+          onChangeText={text => {
+            // Remove commas and dots from the input
+            const cleanedText = text.replace(/[,\.]/g, '');
+            handleProductCost(cleanedText, item.id);
+          }}
           value={item.productCost}
           placeholder="Cost"
           keyboardType="numeric"
@@ -229,9 +244,7 @@ const CreateInwardProductBilling = props => {
       alert('Please Create a product and quantity');
     } else if (data.some(item => item.name === '' || item.totalQty === '')) {
       alert('Please Create a product and quantity');
-    } else if (billAmt === '') {
-      alert('Please enter Bill Amount');
-    } else if (rtgsPayment || cashPayment) {
+    } else if (billAmt === '' || (billAmt && (rtgsPayment || cashPayment))) {
       if (parseInt(billAmt) > parseInt(finalAmount)) {
         alert('Bill Amount Not Exceed Of Total Amount');
       } else {
@@ -243,9 +256,11 @@ const CreateInwardProductBilling = props => {
           dealerId: dealerId,
           paymentType: cashPayment === true ? 'cash' : 'rtgs',
           billAmount: billAmt,
-          billDate: selectedDate
+          billDate: billAmt
             ? selectedDate
-            : moment(Date.now()).format('DD MMM YYYY'),
+              ? selectedDate
+              : moment(Date.now()).format('DD MMM YYYY')
+            : '',
         }).then(res => {
           alert('Created');
           props.navigation.navigate('inward_product_billing_list');
@@ -310,7 +325,7 @@ const CreateInwardProductBilling = props => {
             </TouchableOpacity>
           </View>
           <View style={{width: '95%', flex: 1}}>
-            <Table>
+            <Table style={{height: '100%'}}>
               <Row
                 data={headers}
                 style={{backgroundColor: '#0D59A9'}}
@@ -370,13 +385,20 @@ const CreateInwardProductBilling = props => {
               justifyContent: 'space-around',
               paddingTop: 15,
             }}>
-            <View>
+            <View style={{width: '45%'}}>
               <Text style={styles.label}> Bill Amount</Text>
               <TextInput
                 style={styles.textInputBoxStyleDis}
                 placeholder="Enter Amount"
                 name="amount"
-                onChangeText={e => setBillAmt(e)}
+                onChangeText={e => {
+                  const formattedText = e.replace(/[,\.]/g, '');
+                  setBillAmt(formattedText);
+                  if (e === '') {
+                    setrtgsPayment(false);
+                    setCashPayment(false);
+                  }
+                }}
                 value={billAmt}
                 keyboardType="numeric"
               />
@@ -405,6 +427,7 @@ const CreateInwardProductBilling = props => {
                     mode="date"
                     onConfirm={handleDateConfirm}
                     onCancel={hideDatePicker}
+                    maximumDate={Date.now()}
                   />
                 </TouchableOpacity>
               </View>
@@ -425,6 +448,7 @@ const CreateInwardProductBilling = props => {
                   setrtgsPayment(!rtgsPayment);
                   setCashPayment(rtgsPayment ? true : false);
                 }}
+                disabled={billAmt ? false : true}
               />
             </View>
             <View style={{flexDirection: 'row', alignItems: 'center'}}>
@@ -436,6 +460,7 @@ const CreateInwardProductBilling = props => {
                   setCashPayment(!cashPayment);
                   setrtgsPayment(cashPayment ? true : false);
                 }}
+                disabled={billAmt ? false : true}
               />
             </View>
           </View>
