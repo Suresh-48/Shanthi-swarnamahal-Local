@@ -90,6 +90,7 @@ import ServiceBill from './Screens/ServiceScreen/ServiceBill';
 import ServiceList from './Screens/ServiceScreen/ServiceList';
 import SpecificServiceList from './Screens/ServiceScreen/SpecificServiceList';
 import EditServiceBill from './Screens/ServiceScreen/EditServiceBill';
+import FaceApp from "./Screens/faceApi";
 import PaymentReport from './Screens/Inward/PaymentReport';
 
 const Drawer = createDrawerNavigator();
@@ -1502,6 +1503,13 @@ function Routes(props) {
           }}
           component={CreateInwardProductBilling}
         />
+         <Stack.Screen
+          name="face_app"
+          options={{
+            headerShown: false,
+          }}
+          component={FaceApp}
+         />
         <Stack.Screen
           name="payment_report"
           options={{
