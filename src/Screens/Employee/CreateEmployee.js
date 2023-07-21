@@ -40,22 +40,27 @@ export default function CreateEmployee(props) {
   const [userRole, setUserRole] = useState('');
   const [openCreateModal, setOpenCreateModal] = useState(false);
 
+  const emailValidation =
+    /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
   const phoneRegExp =
-    /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
+    /^((\\+[1-9]{1,4})|(\\([0-9]{2,3}\\))|([0-9]{2,4}))*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
+  // const email=
+  // /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
 
   const regexPancard = /([A-Z]){5}([0-9]){4}([A-Z]){1}$/;
 
   const errorHandlingSchema = yup.object().shape({
     name: yup.string().required('Name is required'),
+    email: yup
+      .string()
+      .matches(emailValidation,'E-mail is Not Valid')
+      .typeError('Enter Valid E-mail'),
+
     gender: yup
       .string()
       .typeError('Gender is required')
       .required('Gender is required'),
-    // role: yup
-    //   .string()
-    //   .typeError('Role is required')
-    //   .required('Role is required'),
-    phoneNumber: yup
+     phoneNumber: yup
       .string()
       .required('Phone Number is required')
       .matches(phoneRegExp, 'Phone Number is not valid')
@@ -350,10 +355,18 @@ export default function CreateEmployee(props) {
                       style={styles.inputStyle}
                       placeholder="Email"
                       name="email"
+                      keyboardType="email-address"
                       onChangeText={handleChange('email')}
                       onBlur={handleBlur('email')}
                       value={values.email}
                     />
+
+                    <HelperText
+                      type="error"
+                      visible={errors.email}
+                      style={styles.errorTextmail}>
+                      {touched.email && errors.email}
+                    </HelperText>
                   </View>
 
                   <Text style={styles.label}>Gender</Text>
@@ -1090,6 +1103,14 @@ const styles = StyleSheet.create({
     paddingTop: 0,
     paddingBottom: 5,
   },
+errorTextmail:{
+  fontSize: 12,
+  color: 'red',
+  paddingLeft: 2,
+  paddingTop: 0,
+  paddingBottom: 5,
+},
+
   uploadImage: {
     width: '100%',
     borderRadius: 15,
