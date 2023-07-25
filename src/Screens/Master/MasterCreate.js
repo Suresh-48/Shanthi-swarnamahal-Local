@@ -22,7 +22,7 @@ import Api from '../../Api';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 
 const phoneRegExp =
-  /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
+  /^((\\+[1-9]{1,4})|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
 
 const regexPancard = /([A-Z]){5}([0-9]){4}([A-Z]){1}$/;
 const tanCard = /([A-Z]){4}([0-9]){5}([A-Z]){1}$/;
@@ -37,14 +37,24 @@ function MasterCreate({navigation}) {
   const [categoryName, setCategoryName] = useState('');
   const [data, setData] = useState([]);
 
+
+  const emailValidation =
+  /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+const phoneRegExp =
+  /^((\\+[1-9]{1,4})|(\\([0-9]{2,3}\\))|([0-9]{2,4}))*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
   const errorHandlingSchema = yup.object().shape({
     agnecyName: yup.string().required('Agency Name is required'),
     typeOfService: yup.string().required('Type of Service is required'),
-    phoneNumber: yup.string().required('Phone Number is required'),
+    phoneNumber: yup
+    .string()
+    .matches(phoneRegExp, 'Phone Number is not valid')
+    .required('Phone Number is required'),
+   
     email: yup
-      .string()
-      .email('Enter Valid Email')
-      .required('Email is required'),
+    .string()
+    .required('E-Mail Address is Required')
+    .matches(emailValidation, 'E-mail is Not Valid')
+    .typeError('Enter Valid E-mail'),
     category: yup
       .string()
       .typeError('Category is required')
