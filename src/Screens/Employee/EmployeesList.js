@@ -175,7 +175,7 @@ export default function EmployeeList({navigation}) {
             <View style={styles.containerView}>
               {employeeData?.length > 0 ? (
                 <FlatList
-                  data={employeeData.slice(0, limit)}
+                  data={employeeData}
                   keyExtractor={(item, index) => {
                     index.toString();
                   }}

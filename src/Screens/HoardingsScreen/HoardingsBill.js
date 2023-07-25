@@ -20,7 +20,7 @@ import {useIsFocused} from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from '../../Api';
 
-function ServiceBill() {
+function HoardingsBill() {
   const [fromDatePickerVisibility, setFromDatePickerVisibility] =
     useState(false);
   const [fromDate, setFromDate] = useState('');
@@ -74,7 +74,7 @@ function ServiceBill() {
   };
 
   const getHeaderName = () => {
-    Api.get('/api/v1/services/data').then(res => {
+    Api.get('/api/v1/hoardings/data').then(res => {
       const data = res?.data?.data;
       setData(data);
       setIsLoading(false);
@@ -82,7 +82,7 @@ function ServiceBill() {
   };
 
   const postBilldata = (values, {resetForm}) => {
-    Api.post('/api/v1/services/bill', {
+    Api.post('/api/v1/hoardings/bill', {
       headerId: values.headerName,
       name: values.name,
       fromDate: moment(values.fromDate).format('DD MMM YYYY'),
@@ -128,7 +128,7 @@ function ServiceBill() {
 
   return (
     <View style={styles.mainDiv}>
-      {userRole === 'super_admin' || dataAccess[0]?.servicesCreate ? (
+      {userRole === 'super_admin' || dataAccess[0]?.hoardingsCreate ? (
         <View style={{flex: 1}}>
           {isLoading ? (
             <View style={{flex: 1, justifyContent: 'center'}}>
@@ -283,7 +283,7 @@ function ServiceBill() {
                                   }}
                                   style={{placeholder: {color: 'gray'}}}
                                   items={data?.map(list => ({
-                                    label: list?.servicesHeaderName,
+                                    label: list?.hoardingsHeaderName,
                                     value: list?.id,
                                   }))}
                                   onValueChange={(itemValue, itemIndex) => {
@@ -413,7 +413,7 @@ function ServiceBill() {
   );
 }
 
-export default ServiceBill;
+export default HoardingsBill;
 
 const styles = StyleSheet.create({
   mainDiv: {flex: 1, backgroundColor: '#fff'},

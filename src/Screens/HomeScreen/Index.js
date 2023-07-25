@@ -75,11 +75,11 @@ export default function HomeScreen({navigation}) {
           name: 'Users',
         }
       : null,
-    userRole === 'super_admin' || dataAccess[0]?.servicesMain
+    userRole === 'super_admin' || dataAccess[0]?.hoardingsMain
       ? {
           key: '8',
           src: '',
-          name: 'Services',
+          name: 'Hoardings',
         }
       : null,
   ];
@@ -104,7 +104,7 @@ export default function HomeScreen({navigation}) {
               : item.key === '7'
               ? navigation.navigate('users_list')
               : item.key === '8'
-              ? navigation.navigate('service_screen')
+              ? navigation.navigate('hoardings_screen')
               : null
           }
           style={

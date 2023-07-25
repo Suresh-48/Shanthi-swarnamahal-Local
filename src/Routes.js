@@ -85,13 +85,19 @@ import MasterCreate from './Screens/Master/MasterCreate';
 import EditMaster from './Screens/Master/EditMaster';
 import CreateInwardProductCategory from './Screens/Inward/CreateInwardProductCategory';
 import SpecificExpensesList from './Screens/Expenses/DailyExpenses/SpecificExpensesList';
-import ServiceHeader from './Screens/ServiceScreen/ServiceHeader';
-import ServiceBill from './Screens/ServiceScreen/ServiceBill';
-import ServiceList from './Screens/ServiceScreen/ServiceList';
-import SpecificServiceList from './Screens/ServiceScreen/SpecificServiceList';
-import EditServiceBill from './Screens/ServiceScreen/EditServiceBill';
-import FaceApp from "./Screens/faceApi";
+import HoardingsHeader from './Screens/HoardingsScreen/HoardingsHeader';
+import HoardingsBill from './Screens/HoardingsScreen/HoardingsBill';
+import HoardingsList from './Screens/HoardingsScreen/HoardingsList';
+import SpecificHoardingsList from './Screens/HoardingsScreen/SpecificHoardingsList';
+import EditHoardingsBill from './Screens/HoardingsScreen/EditHoardingsBill';
+import FaceApp from './Screens/faceApi';
 import PaymentReport from './Screens/Inward/PaymentReport';
+import ServicesList from './Screens/Services/ServicesList';
+import CreateServices from './Screens/Services/CreateServices';
+import EditServices from './Screens/Services/EditServices';
+import CreateHallMark from './Screens/HallMark/CreateHallMark';
+import EditHallMark from './Screens/HallMark/EditHallMark';
+import HallMarkList from './Screens/HallMark/HallMarkList';
 
 const Drawer = createDrawerNavigator();
 
@@ -99,7 +105,7 @@ const Stack = createNativeStackNavigator();
 
 const Tab = createMaterialTopTabNavigator();
 
-function ServiceScreenTabRoot(props) {
+function HoardingsScreenTabRoot(props) {
   return (
     <Tab.Navigator
       initialRouteName="status_open"
@@ -112,25 +118,25 @@ function ServiceScreenTabRoot(props) {
         },
       }}>
       <Tab.Screen
-        name="service_headerName"
+        name="hoardings_headerName"
         options={{
           title: 'Header',
         }}>
-        {() => <ServiceHeader {...props} />}
+        {() => <HoardingsHeader {...props} />}
       </Tab.Screen>
       <Tab.Screen
-        name="service_bill"
+        name="hoardings_bill"
         options={{
           title: 'Bill',
         }}>
-        {() => <ServiceBill {...props} />}
+        {() => <HoardingsBill {...props} />}
       </Tab.Screen>
       <Tab.Screen
-        name="service_list"
+        name="hoardings_list"
         options={{
           title: 'List',
         }}>
-        {() => <ServiceList {...props} />}
+        {() => <HoardingsList {...props} />}
       </Tab.Screen>
     </Tab.Navigator>
   );
@@ -1032,10 +1038,45 @@ function DrawerRoot(props) {
       ) : null}
 
       {userRole === 'super_admin' ||
-      permissionData[0]?.expensesMain ||
-      dataAccess[0]?.expensesMain ? (
+      permissionData[0]?.hoardingsMain ||
+      dataAccess[0]?.hoardingsMain ? (
         <Drawer.Screen
-          name="service_screen"
+          name="hoardings_screen"
+          options={{
+            title: 'Hoardings',
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+            drawerLabel: 'Hoardings',
+            drawerIcon: ({color}) => (
+              <View style={styles.iconWidth}>
+                <NoteBook
+                  name="human-male-board-poll"
+                  size={25}
+                  color={color}
+                />
+              </View>
+            ),
+            headerRight: color => (
+              <TouchableOpacity
+                style={{marginRight: 20}}
+                onPress={() => {
+                  props.navigation.navigate('home_screen');
+                }}>
+                <IconSettings name="home" size={23} color={'#fff'} />
+              </TouchableOpacity>
+            ),
+          }}
+          component={HoardingsScreenTabRoot}
+        />
+      ) : null}
+
+      {userRole === 'super_admin' ||
+      permissionData[0]?.servicesMain ||
+      dataAccess[0]?.servicesMain ? (
+        <Drawer.Screen
+          name="services_list"
           options={{
             title: 'Services',
             headerStyle: {
@@ -1062,7 +1103,42 @@ function DrawerRoot(props) {
               </TouchableOpacity>
             ),
           }}
-          component={ServiceScreenTabRoot}
+          component={ServicesList}
+        />
+      ) : null}
+
+      {userRole === 'super_admin' ||
+      permissionData[0]?.hallMarkMain ||
+      dataAccess[0]?.hallMarkMain ? (
+        <Drawer.Screen
+          name="hallmark_list"
+          options={{
+            title: 'Hall Mark',
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+            drawerLabel: 'Hall Mark',
+            drawerIcon: ({color}) => (
+              <View style={styles.iconWidth}>
+                <NoteBook
+                  name="human-male-board-poll"
+                  size={25}
+                  color={color}
+                />
+              </View>
+            ),
+            headerRight: color => (
+              <TouchableOpacity
+                style={{marginRight: 20}}
+                onPress={() => {
+                  props.navigation.navigate('home_screen');
+                }}>
+                <IconSettings name="home" size={23} color={'#fff'} />
+              </TouchableOpacity>
+            ),
+          }}
+          component={HallMarkList}
         />
       ) : null}
     </Drawer.Navigator>
@@ -1468,28 +1544,28 @@ function Routes(props) {
           component={SpecificExpensesList}
         />
         <Stack.Screen
-          name="specific_services_bill_screen"
+          name="specific_hoardings_bill_screen"
           options={{
-            title: 'Services',
+            title: 'Hoardings',
             headerShown: true,
             headerStyle: {
               backgroundColor: '#0D59A9',
             },
             headerTintColor: '#fff',
           }}
-          component={SpecificServiceList}
+          component={SpecificHoardingsList}
         />
         <Stack.Screen
-          name="edit_service_bill"
+          name="edit_hoardings_bill"
           options={{
-            title: 'Edit Service',
+            title: 'Edit Hoardings',
             headerShown: true,
             headerStyle: {
               backgroundColor: '#0D59A9',
             },
             headerTintColor: '#fff',
           }}
-          component={EditServiceBill}
+          component={EditHoardingsBill}
         />
         <Stack.Screen
           name="create_inward_product_billing"
@@ -1503,13 +1579,13 @@ function Routes(props) {
           }}
           component={CreateInwardProductBilling}
         />
-         <Stack.Screen
+        <Stack.Screen
           name="face_app"
           options={{
             headerShown: false,
           }}
           component={FaceApp}
-         />
+        />
         <Stack.Screen
           name="payment_report"
           options={{
@@ -1521,6 +1597,54 @@ function Routes(props) {
             headerTintColor: '#fff',
           }}
           component={PaymentReport}
+        />
+        <Stack.Screen
+          name="services_create"
+          options={{
+            title: 'Create Services',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={CreateServices}
+        />
+        <Stack.Screen
+          name="services_edit"
+          options={{
+            title: 'Edit Services',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={EditServices}
+        />
+        <Stack.Screen
+          name="hallmark_create"
+          options={{
+            title: 'Create Hall Mark',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={CreateHallMark}
+        />
+        <Stack.Screen
+          name="hallmark_edit"
+          options={{
+            title: 'Edit Hall Mark',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={EditHallMark}
         />
       </Stack.Navigator>
     </NavigationContainer>

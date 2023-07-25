@@ -191,16 +191,28 @@ function MasterCreate({navigation}) {
     Api.get('/api/v1/master/category/getAll').then(res => {
       const data = res?.data?.data?.data;
       setData(data);
+      setCategoryName('');
     });
   };
+
+  const staticData = [
+    {categoryName: 'Create New Category'},
+    {categoryName: 'Complementary Dealer'},
+    {categoryName: 'Hoarding Dealer'},
+    {categoryName: 'Technician'},
+  ];
+
+  const concatData = staticData.concat(data);
+
+  const categoryData = concatData?.map(item => ({
+    label: item.categoryName,
+    value: item.categoryName,
+  }));
 
   useEffect(() => {
     getMasterCategories();
   }, []);
-  const categoryData = data?.map(item => ({
-    label: item.categoryName,
-    value: item.categoryName,
-  }));
+
   return (
     <View style={style.contentMain}>
       {isLoading ? (

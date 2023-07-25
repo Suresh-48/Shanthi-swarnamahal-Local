@@ -16,7 +16,7 @@ import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
 import * as yup from 'yup';
 import Api from '../../Api';
 
-function EditServiceBill(props) {
+function EditHoardingsBill(props) {
   const [getDetails, setGetDetails] = useState(props?.route?.params);
   const [fromDatePickerVisibility, setFromDatePickerVisibility] =
     useState(false);
@@ -74,7 +74,7 @@ function EditServiceBill(props) {
 
   const updateDetails = values => {
     const id = getDetails?.id;
-    Api.put(`/api/v1/services/bill/${id}`, {
+    Api.put(`/api/v1/hoardings/bill/${id}`, {
       headerId: getDetails?.headerId?._id,
       name: values?.name,
       fromDate: values?.fromDate,
@@ -84,7 +84,7 @@ function EditServiceBill(props) {
       size: values?.size,
     }).then(res => {
       alert('Update');
-      props.navigation.navigate('specific_services_bill_screen');
+      props.navigation.navigate('specific_hoardings_bill_screen');
     });
   };
 
@@ -100,7 +100,7 @@ function EditServiceBill(props) {
               initialValues={{
                 fromDate: fromDate,
                 toDate: toDate,
-                headerName: getDetails?.headerId?.servicesHeaderName,
+                headerName: getDetails?.headerId?.hoardingsHeaderName,
                 name: getDetails?.name,
                 size: getDetails?.size,
                 amount: amt,
@@ -353,7 +353,7 @@ function EditServiceBill(props) {
   );
 }
 
-export default EditServiceBill;
+export default EditHoardingsBill;
 
 const styles = StyleSheet.create({
   mainDiv: {flex: 1, backgroundColor: '#fff'},

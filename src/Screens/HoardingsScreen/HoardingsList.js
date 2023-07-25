@@ -17,7 +17,7 @@ import {useIsFocused} from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from '../../Api';
 
-function ServiceList(props) {
+function HoardingsList(props) {
   const [searchValue, setSearchValue] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [data, setData] = useState([]);
@@ -34,8 +34,8 @@ function ServiceList(props) {
 
   const noReportContent = [['No Reports To Display...!']];
 
-  const getServicesBilldetails = () => {
-    Api.get('/api/v1/services/bill').then(res => {
+  const getHoardingsBilldetails = () => {
+    Api.get('/api/v1/hoardings/bill').then(res => {
       const data = res?.data?.getDetails;
       setData(data);
       setFilterData(data);
@@ -46,7 +46,7 @@ function ServiceList(props) {
 
   const searchFilterFunction = text => {
     const newData = filterData.filter(item => {
-      const itemData = `${item?.servicesHeaderName.toUpperCase()}`;
+      const itemData = `${item?.hoardingsHeaderName.toUpperCase()}`;
       const textData = text.toUpperCase();
 
       return itemData.indexOf(textData) > -1;
@@ -56,14 +56,14 @@ function ServiceList(props) {
 
   const deleteBill = () => {
     const id = getDetails?.id;
-    Api.delete(`/api/v1/services/bill/${id}`).then(res => {
-      getServicesBilldetails();
+    Api.delete(`/api/v1/hoardings/bill/${id}`).then(res => {
+      getHoardingsBilldetails();
       alert('Deleted Successfully');
     });
   };
 
   const getOverallFilterdate = () => {
-    Api.get('/api/v1/services/filter', {
+    Api.get('/api/v1/hoardings/filter', {
       params: {
         fromDate: selectedOverallFromDate,
         toDate: selectedOverallToDate,
@@ -76,7 +76,7 @@ function ServiceList(props) {
 
   let headerData = data?.map((list, index) => {
     return [
-      list?.servicesHeaderName,
+      list?.hoardingsHeaderName,
       list?.totalAmount,
       <View
         style={{
@@ -85,7 +85,7 @@ function ServiceList(props) {
         }}>
         <Text
           onPress={() =>
-            props.navigation.navigate('specific_services_bill_screen', {
+            props.navigation.navigate('specific_hoardings_bill_screen', {
               state: list,
             })
           }
@@ -119,7 +119,7 @@ function ServiceList(props) {
     }
     fetchData();
     if (isFocused) {
-      getServicesBilldetails();
+      getHoardingsBilldetails();
     }
     return () => {
       setIsLoading(true);
@@ -128,7 +128,7 @@ function ServiceList(props) {
 
   return (
     <View style={styles.mainDiv}>
-      {userRole === 'super_admin' || dataAccess[0]?.servicesView ? (
+      {userRole === 'super_admin' || dataAccess[0]?.hoardingsView ? (
         <View style={{flex: 1}}>
           {isLoading ? (
             <View style={{flex: 1, justifyContent: 'center'}}>
@@ -176,7 +176,7 @@ function ServiceList(props) {
                         refreshing={refreshing}
                         onRefresh={() => {
                           setRefreshing(true);
-                          getServicesBilldetails();
+                          getHoardingsBilldetails();
                         }}
                         colors={['#0D59A9']}
                         progressBackgroundColor="#fff"
@@ -268,7 +268,7 @@ function ServiceList(props) {
   );
 }
 
-export default ServiceList;
+export default HoardingsList;
 
 const styles = StyleSheet.create({
   mainDiv: {flex: 1, backgroundColor: '#fff'},

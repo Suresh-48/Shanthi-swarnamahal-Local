@@ -167,21 +167,21 @@ function UsersEdit(props) {
   const [expensesMain, setExpensesMain] = useState(
     isUsersDetails.userSpecialPermission[0].expensesMain,
   );
-  const [servicesMain, setServicesMain] = useState(
-    isUsersDetails.userSpecialPermission[0].servicesMain,
+  const [hoardingsMain, setHoardingsMain] = useState(
+    isUsersDetails.userSpecialPermission[0].hoardingsMain,
   );
 
-  const [servicesView, setServicesView] = useState(
-    isUsersDetails.userSpecialPermission[0].servicesView,
+  const [hoardingsView, setHoardingsView] = useState(
+    isUsersDetails.userSpecialPermission[0].hoardingsView,
   );
-  const [servicesCreate, setServicesCreate] = useState(
-    isUsersDetails.userSpecialPermission[0].servicesCreate,
+  const [hoardingsCreate, setHoardingsCreate] = useState(
+    isUsersDetails.userSpecialPermission[0].hoardingsCreate,
   );
-  const [servicesEdit, setServicesEdit] = useState(
-    isUsersDetails.userSpecialPermission[0].servicesEdit,
+  const [hoardingsEdit, setHoardingsEdit] = useState(
+    isUsersDetails.userSpecialPermission[0].hoardingsEdit,
   );
-  const [servicesDelete, setServicesDelete] = useState(
-    isUsersDetails.userSpecialPermission[0].servicesDelete,
+  const [hoardingsDelete, setHoardingsDelete] = useState(
+    isUsersDetails.userSpecialPermission[0].hoardingsDelete,
   );
 
   const isFocused = useIsFocused();
@@ -264,11 +264,11 @@ function UsersEdit(props) {
       inwardMain: inwardMain,
       outwardMain: outwardMain,
       expensesMain: expensesMain,
-      servicesMain: servicesMain,
-      servicesView: servicesView,
-      servicesCreate: servicesCreate,
-      servicesEdit: servicesEdit,
-      servicesDelete: servicesDelete,
+      hoardingsMain: hoardingsMain,
+      hoardingsView: hoardingsView,
+      hoardingsCreate: hoardingsCreate,
+      hoardingsEdit: hoardingsEdit,
+      hoardingsDelete: hoardingsDelete,
     }).then(res => {
       alert('Updated');
     });
@@ -1103,17 +1103,17 @@ function UsersEdit(props) {
                       alignItems: 'center',
                     }}>
                     <Text style={{fontWeight: 'bold', paddingBottom: 5}}>
-                      Services
+                      hoardings
                     </Text>
                     <Checkbox
-                      status={servicesMain ? 'checked' : 'unchecked'}
+                      status={hoardingsMain ? 'checked' : 'unchecked'}
                       color={'green'}
                       onPress={() => {
-                        setServicesMain(!servicesMain);
-                        setServicesView(false);
-                        setServicesCreate(false);
-                        setServicesEdit(false);
-                        setServicesDelete(false);
+                        setHoardingsMain(!hoardingsMain);
+                        setHoardingsView(false);
+                        setHoardingsCreate(false);
+                        setHoardingsEdit(false);
+                        setHoardingsDelete(false);
                       }}
                     />
                   </View>
@@ -1125,44 +1125,44 @@ function UsersEdit(props) {
                     <View>
                       <Text>View</Text>
                       <Checkbox
-                        disabled={servicesMain ? false : true}
-                        status={servicesView ? 'checked' : 'unchecked'}
+                        disabled={hoardingsMain ? false : true}
+                        status={hoardingsView ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
-                          setServicesView(!servicesView);
+                          setHoardingsView(!hoardingsView);
                         }}
                       />
                     </View>
                     <View>
                       <Text>Create</Text>
                       <Checkbox
-                        disabled={servicesMain ? false : true}
-                        status={servicesCreate ? 'checked' : 'unchecked'}
+                        disabled={hoardingsMain ? false : true}
+                        status={hoardingsCreate ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
-                          setServicesCreate(!servicesCreate);
+                          setHoardingsCreate(!hoardingsCreate);
                         }}
                       />
                     </View>
                     <View>
                       <Text>Edit</Text>
                       <Checkbox
-                        disabled={servicesMain ? false : true}
-                        status={servicesEdit ? 'checked' : 'unchecked'}
+                        disabled={hoardingsMain ? false : true}
+                        status={hoardingsEdit ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
-                          setServicesEdit(!servicesEdit);
+                          setHoardingsEdit(!hoardingsEdit);
                         }}
                       />
                     </View>
                     <View>
                       <Text>Delete</Text>
                       <Checkbox
-                        disabled={servicesMain ? false : true}
-                        status={servicesDelete ? 'checked' : 'unchecked'}
+                        disabled={hoardingsMain ? false : true}
+                        status={hoardingsDelete ? 'checked' : 'unchecked'}
                         color={'#0D59A9'}
                         onPress={() => {
-                          setServicesDelete(!servicesDelete);
+                          setHoardingsDelete(!hoardingsDelete);
                         }}
                       />
                     </View>
