@@ -1539,8 +1539,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
   scrollView: {
-    width: '90%', // Adjust the width as needed
-    maxHeight: '95%', // Adjust the maximum height as needed
+    width: '90%', 
+    maxHeight: '95%',
     backgroundColor: 'white',
     borderRadius: 10,
     padding: 20,
