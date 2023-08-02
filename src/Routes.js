@@ -90,7 +90,9 @@ import ServiceBill from './Screens/ServiceScreen/ServiceBill';
 import ServiceList from './Screens/ServiceScreen/ServiceList';
 import SpecificServiceList from './Screens/ServiceScreen/SpecificServiceList';
 import EditServiceBill from './Screens/ServiceScreen/EditServiceBill';
-import FaceApp from "./Screens/faceApi";
+import FaceApp from "./Screens/faceApi/Verification";
+import FaceRegistration from "./Screens/faceApi/Registration";
+// import FaceVerification from "./Screens/faceApi/Verification";
 import PaymentReport from './Screens/Inward/PaymentReport';
 
 const Drawer = createDrawerNavigator();
@@ -469,6 +471,42 @@ function AMCExpensesTabRoot(props) {
           title: 'List',
         }}>
         {() => <AMCExpensesList {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
+function AttandanceTabRoot(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="attendance_header"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="attendance_header"
+        options={{
+          title: 'Create',
+        }}>
+        {() => <Attendance {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="permission"
+        options={{
+          title: 'Permission',
+        }}>
+        {() => <EmployeePermission {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="Leave"
+        options={{
+          title: 'Leave',
+        }}>
+        {() => <EmployeeLeave {...props} />}
       </Tab.Screen>
     </Tab.Navigator>
   );
@@ -903,7 +941,7 @@ function DrawerRoot(props) {
               </TouchableOpacity>
             ),
           }}
-          component={Attendance}
+          component={AttandanceTabRoot}
         />
       ) : null}
 
@@ -1090,7 +1128,7 @@ function Routes(props) {
           options={{
             headerShown: false,
           }}
-          component={GetStartedScreen}
+          component={FaceApp}
         />
         <Stack.Screen
           name="login"
@@ -1360,6 +1398,18 @@ function Routes(props) {
           component={AMCExpensesTabRoot}
         />
         <Stack.Screen
+          name="employee_attendance_tabRoot"
+          options={{
+            title: 'Attendance',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={AttandanceTabRoot}
+        />
+        <Stack.Screen
           name="daily_expenses_edit"
           options={{
             title: 'Edit Daily Expenses',
@@ -1506,9 +1556,26 @@ function Routes(props) {
          <Stack.Screen
           name="face_app"
           options={{
-            headerShown: false,
+            title: 'Attendance',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
           }}
           component={FaceApp}
+         />
+          <Stack.Screen
+          name="create_face_attendance"
+          options={{
+            title: 'Employee Registration',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={FaceRegistration}
          />
         <Stack.Screen
           name="payment_report"
