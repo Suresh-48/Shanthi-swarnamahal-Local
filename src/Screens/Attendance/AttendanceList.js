@@ -155,7 +155,7 @@ export default function AttendanceList({navigation}) {
                     renderItem={item => {
                       return (
                         <View style={styles.cardContent}>
-                          <Card style={styles.attendanceCard}>
+                          <Card style={styles.attendanceAbsentCard}>
                             <TouchableOpacity
                               style={
                                 item?.item?.type === 'absent' ||
@@ -163,50 +163,51 @@ export default function AttendanceList({navigation}) {
                                   ? styles.attendanceAbsentCard
                                   : styles.attendancePresentCard
                               }
-                              onPress={() => {
-                                if (
-                                  userRole === 'super_admin' ||
-                                  dataAccess[0]?.attendanceEdit
-                                ) {
-                                  navigation.navigate(
-                                    'edit_attendance_tab_root',
-                                    {
-                                      attendanceDetails: item?.item,
-                                      role: role,
-                                    },
-                                  );
-                                }
-                              }}>
+                              // onPress={() => {
+                              //   if (
+                              //     userRole === 'super_admin' ||
+                              //     dataAccess[0]?.attendanceEdit
+                              //   ) {
+                              //     navigation.navigate(
+                              //       'edit_attendance_tab_root',
+                              //       {
+                              //         attendanceDetails: item?.item,
+                              //         role: role,
+                              //       },
+                              //     );
+                              //   }
+                              // }}
+                              >
                               <View style={styles.mainContent}>
                                 <View style={styles.contentBottom}>
                                   <Text style={styles.contentText}>Name</Text>
                                   <Text style={styles.contentText}>Date</Text>
-                                  <Text style={styles.contentText}>
+                                  {/* <Text style={styles.contentText}>
                                     Working Time
-                                  </Text>
+                                  </Text> */}
                                   <Text style={styles.contentText}>Status</Text>
                                 </View>
                                 <View style={{padding: 5}}>
                                   <Text style={styles.colonStyle}> :</Text>
                                   <Text style={styles.colonStyle}> :</Text>
-                                  <Text style={styles.colonStyle}> :</Text>
+                                  {/* <Text style={styles.colonStyle}> :</Text> */}
                                   <Text style={styles.colonStyle}> :</Text>
                                 </View>
                                 <View style={styles.contentBottom}>
                                   <Text style={styles.contentBottomOne}>
-                                    {item?.item?.userId?.name}
+                                    {item?.item?.name}
                                   </Text>
                                   <Text style={styles.contentBottomOne}>
                                     {moment(item?.item?.date).format(
                                       'DD MMM YYYY',
                                     )}
                                   </Text>
-                                  <Text style={styles.contentBottomOne}>
+                                  {/* <Text style={styles.contentBottomOne}>
                                     {item?.item?.loginTime} -{' '}
                                     {item?.item?.logoutTime}
-                                  </Text>
+                                  </Text> */}
                                   <Text style={styles.contentBottomOne}>
-                                    {item?.item?.type}
+                                    Absent
                                   </Text>
                                 </View>
                               </View>
@@ -248,6 +249,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginTop: 10,
     height: 130,
+    backgroundColor: 'gray',
   },
   attendancePresentCard: {
     flex: 1,
@@ -256,10 +258,12 @@ const styles = StyleSheet.create({
     paddingLeft: 10,
   },
   attendanceAbsentCard: {
-    flex: 1,
+    elevation: 5,
+    width: '90%',
+    alignSelf: 'center',
+    marginTop: 15,
+    height: 130,
     borderRadius: 10,
-    justifyContent: 'center',
-    paddingLeft: 10,
     backgroundColor: '#DCDCDC',
   },
   mainViewTwo: {flex: 1},

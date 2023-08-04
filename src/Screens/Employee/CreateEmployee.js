@@ -53,14 +53,14 @@ export default function CreateEmployee(props) {
     name: yup.string().required('Name is required'),
     email: yup
       .string()
-      .matches(emailValidation,'E-mail is Not Valid')
+      .matches(emailValidation, 'E-mail is Not Valid')
       .typeError('Enter Valid E-mail'),
 
     gender: yup
       .string()
       .typeError('Gender is required')
       .required('Gender is required'),
-     phoneNumber: yup
+    phoneNumber: yup
       .string()
       .required('Phone Number is required')
       .matches(phoneRegExp, 'Phone Number is not valid')
@@ -266,13 +266,27 @@ export default function CreateEmployee(props) {
         const data = res?.data;
         if (res?.data?.status == 'Created') {
           resetForm({values: ''});
-          alert('Created');
-          props.navigation.navigate('employee_list');
+          createEmployeeForAttendance(data);
         } else {
           alert(res?.data?.message);
         }
       });
     }
+  };
+  const createEmployeeForAttendance = userData => {
+    Api.post('api/v1/attendance/create/face', {
+      image: imageUrl,
+      imageType: imageType,
+      name: userData?.user?.name,
+      empData: userData?.user,
+    }).then(response => {
+      if (response.status === 200) {
+        alert(response.data.message);
+       props.navigation.navigate('employee_list');
+      } else {
+        alert(response.data.message);
+      }
+    });
   };
   const getUserRole = async () => {
     const userRole = await AsyncStorage.getItem('role');
@@ -1103,13 +1117,13 @@ const styles = StyleSheet.create({
     paddingTop: 0,
     paddingBottom: 5,
   },
-errorTextmail:{
-  fontSize: 12,
-  color: 'red',
-  paddingLeft: 2,
-  paddingTop: 0,
-  paddingBottom: 5,
-},
+  errorTextmail: {
+    fontSize: 12,
+    color: 'red',
+    paddingLeft: 2,
+    paddingTop: 0,
+    paddingBottom: 5,
+  },
 
   uploadImage: {
     width: '100%',

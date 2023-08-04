@@ -110,7 +110,7 @@ export default function AttendanceReports() {
   const getEmployeeData = values => {
     let date = new Date();
 
-    Api.get(`api/v1/attendance/report`).then(res => {
+    Api.get(`api/v1/attendance/report/all/users`).then(res => {
       const data = res.data.attendanceReport;
       setData(data);
       setUserValueData(data);
@@ -220,7 +220,7 @@ export default function AttendanceReports() {
 
   const searchFilterFunction = text => {
     const newData = filterData.filter(item => {
-      const itemData = `${item._id.empName.toUpperCase()} ${item._id.empId.toUpperCase()}`;
+      const itemData = `${item?._id?.empName.toUpperCase()} ${item?._id?.empId.toUpperCase()}`;
       const textData = text.toUpperCase();
       return itemData.indexOf(textData) > -1;
     });
@@ -446,6 +446,7 @@ export default function AttendanceReports() {
                     </View>
                     <View style={{width: '100%', marginTop: 10}}>
                       <Text style={styles.label}>Select User</Text>
+                      {console.log("userValueData....",userValueData[0])}
                       <View style={styles.pickerSelectView}>
                         <RNPickerSelect
                           placeholder={{
@@ -454,9 +455,11 @@ export default function AttendanceReports() {
                             color: 'gray',
                           }}
                           style={{placeholder: {color: 'gray'}}}
+                       
                           items={userValueData?.map(list => ({
-                            label: list?._id?.empName,
-                            value: list?._id?.userId,
+                        
+                            label: list?.empName,
+                            value: list?.userId,
                           }))}
                           onValueChange={(itemValue, itemIndex) => {
                             setFieldValue('user', itemValue);

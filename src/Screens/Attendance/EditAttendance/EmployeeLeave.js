@@ -27,7 +27,9 @@ export default function EmployeeLeave(props) {
     props?.route?.params?.attendanceDetails,
   );
   const [employeeData, setEmployeeData] = useState([]);
+  const [leaveModal, setLeaveModal] = useState(false);
   const [selectedDate, setSelectedDate] = useState('');
+  const [userDetails, setUserDetails] = useState(null);
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [openModal, setOpenModal] = useState(false);
   const [userLeaveDetails, setUserLeaveDetails] = useState([]);
@@ -36,10 +38,31 @@ export default function EmployeeLeave(props) {
   const [statusDetail, setStatusDetail] = useState('');
   const [statusChange, setStatusChange] = useState('');
   const [refreshing, setRefreshing] = useState(false);
+  const [data, setData] = useState([]);
+  const [userData, setUserData] = useState('');
 
-  const header = ['Date', 'Name', 'Type Of Leave', 'Status', 'Reason'];
+  const header = ['Date', 'Name', 'Type Of Leave', 'Approved By', 'Reason'];
 
   const isFocused = useIsFocused();
+
+  const leaveErrorSchema = yup.object().shape({
+    user: yup
+      .string()
+      .typeError('User is required')
+      .required('User is required'),
+    // typeOfLeave: yup.string().required('Type of leave is required'),
+    // selectedDate: yup.string().required('Date is required'),
+    // reason: yup.string().required('Reason is required'),
+    // typeOfFloor: yup
+    //   .string()
+    //   .typeError('Type Of Floor is required')
+    //   .required('Type Of Floor is required'),
+    // section: yup.string().required('Section is required'),
+    // approvedBy: yup
+    //   .string()
+    //   .typeError('Approved By is required')
+    //   .required('Approved By is required'),
+  });
 
   //Date
   const showDatePicker = () => {
@@ -55,45 +78,41 @@ export default function EmployeeLeave(props) {
     hideDatePicker();
   };
 
-  const errorHandlingSchema = yup.object().shape({
-    typeOfLeave: yup.string().required('Type Of Leave is required'),
-    reason: yup.string().required('Reason is required'),
-    status: yup
-      .string()
-      .typeError('Status is required')
-      .required('Status is required'),
-    selectedDate: yup
-      .string()
-      .typeError('Date is required')
-      .required('Date is required'),
-  });
+
+  const getUserEmployee = values => {
+    Api.get(`api/v1/user/employee/list`).then(res => {
+      const employeeData = res?.data?.userData;
+      setData(employeeData);
+    });
+  };
 
   const submitLeave = (values, {resetForm}) => {
-    const userId = attendanceDetails?.userId?._id;
-    const empId = attendanceDetails?.userId?.empId;
-    const empName = attendanceDetails?.userId?.name;
+
+    const empId = userData?.id;
+    const empName = userData?.name
     const newDate = moment(values.selectedDate).tz('Asia/Kolkata').format('ll');
     Api.post('api/v1/user/leave/create', {
-      userId: userId,
+      userId: empId,
       typeOfLeave: values.typeOfLeave,
       date: newDate,
       reason: values.reason,
       status: values.status,
-      empId: empId,
+      section: values.section,
+      typeOfLeave: values.typeOfLeave,
       empName: empName,
+      approvedBy: values.approvedBy,
     }).then(res => {
       alert(res?.data?.message);
       resetForm({values: ''});
       setSelectedDate('');
-      setOpenModal(false);
+      setLeaveModal(false);
       getUserLeveDetails();
     });
   };
 
   const getUserLeveDetails = () => {
-    const userId = attendanceDetails?.userId?._id;
-    Api.get(`/api/v1/user/leave/${userId}`).then(res => {
-      const data = res?.data?.userData;
+    Api.get(`/api/v1/user/leave/check/today/permission`).then(res => {
+      const data = res?.data?.userLeaveData;
       setUserLeaveDetails(data);
       setRefreshing(false);
     });
@@ -104,16 +123,7 @@ export default function EmployeeLeave(props) {
       moment(list?.date).format('DD MMM YYYY'),
       list?.userId?.name,
       list?.typeOfLeave,
-      <View style={{alignItems: 'center'}}>
-        <Text
-          onPress={() => {
-            setStatusModal(true);
-            setStatusDetail(list);
-          }}
-          style={{fontSize: 11, color: '#0000FF'}}>
-          {list?.status}
-        </Text>
-      </View>,
+      list?.approvedBy,
       <View>
         <Text
           numberOfLines={2}
@@ -129,6 +139,12 @@ export default function EmployeeLeave(props) {
 
   const noLeaveContent = [['No Leaves To Display...!']];
 
+  const getSingleEmployeeDetails = (userId) =>{
+    Api.get(`/api/v1/user/employee/${userId}`).then(res => {
+      const data = res?.data?.userData;
+     setUserData(data);
+    });
+  }
   const getUserRole = async () => {
     const userRole = await AsyncStorage.getItem('role');
     setRole(userRole);
@@ -149,7 +165,6 @@ export default function EmployeeLeave(props) {
       empId: empId,
       empName: empName,
     }).then(res => {
-      getUserLeveDetails();
       setStatusModal(false);
       alert('Status Updated Successfully!!');
     });
@@ -158,6 +173,7 @@ export default function EmployeeLeave(props) {
   useEffect(() => {
     if (isFocused) {
       getUserLeveDetails();
+      getUserEmployee();
       getUserRole();
     }
   }, [isFocused]);
@@ -166,7 +182,7 @@ export default function EmployeeLeave(props) {
     <View style={styles.mainView}>
       <View style={styles.editSectionStyle}>
         <TouchableOpacity
-          onPress={() => setOpenModal(true)}
+          onPress={() => setLeaveModal(true)}
           style={styles.editButton}>
           <Text style={styles.createButtonText}>Create</Text>
         </TouchableOpacity>
@@ -220,19 +236,19 @@ export default function EmployeeLeave(props) {
       <Modal
         animationType="fade"
         transparent={true}
-        visible={openModal}
-        onRequestClose={() => setOpenModal(false)}>
+        visible={leaveModal}
+        onRequestClose={() => setLeaveModal(false)}>
         <Formik
           initialValues={{
-            user: attendanceDetails?.userId?.name
-              ? attendanceDetails?.userId?.name
-              : '',
-            typeOfLeave: '',
+            user: '',
             selectedDate: '',
+            typeOfLeave: '',
             reason: '',
-            status: 'Pending',
+            typeOfFloor: '',
+            section: '',
+            approvedBy: '',
           }}
-          validationSchema={errorHandlingSchema}
+          validationSchema={leaveErrorSchema}
           onSubmit={(values, {resetForm}) => {
             submitLeave(values, {resetForm});
           }}>
@@ -246,8 +262,8 @@ export default function EmployeeLeave(props) {
             setFieldValue,
             touched,
           }) => (
-            <View style={styles.centeredView}>
-              <View style={styles.modalView}>
+            <View style={styles.modalContainer}>
+              <ScrollView style={styles.scrollView}>
                 <View style={styles.iconMainStyle}>
                   <View style={styles.filterCenterTextView}>
                     <Text style={styles.filterCenterText}>Create Leave</Text>
@@ -257,19 +273,33 @@ export default function EmployeeLeave(props) {
                     size={30}
                     style={styles.iconStyle}
                     onPress={() => {
-                      setOpenModal(false);
+                      setLeaveModal(false);
+                      getUserLeveDetails();
                     }}
                   />
                 </View>
-                <View style={{width: '100%', marginTop: 10}}>
-                  <Text style={styles.label}>User</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.inputStyleDis}
-                      placeholder="user"
+                <View style={{width: '100%'}}>
+                  <Text style={styles.label}>Users</Text>
+                  <View style={styles.UserSectionStyle}>
+                    <RNPickerSelect
+                      placeholder={{
+                        label: 'Select User',
+                        value: null,
+                        color: 'gray',
+                      }}
+                      style={{placeholder: {color: 'gray'}}}
+                      items={data?.map(list => ({
+                        label: list?.name,
+                        value: list?.id,
+                      }))}
+                      onValueChange={itemValue => {
+                        setFieldValue('user', itemValue);
+                        setUserData(itemValue);
+                        getSingleEmployeeDetails(itemValue);
+                      }}
                       name="user"
+                      useNativeAndroidPickerStyle={true}
                       value={values.user}
-                      editable={false}
                     />
                   </View>
                   <HelperText
@@ -278,25 +308,6 @@ export default function EmployeeLeave(props) {
                     style={styles.errorText}>
                     {touched.user && errors.user}
                   </HelperText>
-
-                  <Text style={styles.label}>Type Of Leave</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Type Of Leave"
-                      name="typeOfLeave"
-                      onChangeText={handleChange('typeOfLeave')}
-                      onBlur={handleBlur('typeOfLeave')}
-                      value={values.typeOfLeave}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.typeOfLeave}
-                    style={styles.errorText}>
-                    {touched.typeOfLeave && errors.typeOfLeave}
-                  </HelperText>
-
                   <Text style={styles.label}>Date</Text>
                   <View style={styles.SectionStyle}>
                     <TouchableOpacity
@@ -335,25 +346,32 @@ export default function EmployeeLeave(props) {
                     style={styles.errorText}>
                     {touched.selectedDate && errors.selectedDate}
                   </HelperText>
-
-                  <Text style={styles.addressLabel}>Reason</Text>
+                  <Text style={styles.label}>Type Of Leave</Text>
+                  <View style={styles.pickerSelectView}>
+                  <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Type of Leave"
+                      name="typeOfLeave"
+                      onChangeText={handleChange('typeOfLeave')}
+                      onBlur={handleBlur('typeOfLeave')}
+                      value={values.typeOfLeave}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.typeOfLeave}
+                    style={styles.errorText}>
+                    {touched.typeOfLeave && errors.typeOfLeave}
+                  </HelperText>
+                  <Text style={styles.label}>Reason</Text>
                   <View style={styles.SectionStyle}>
-                    <Input
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Reason"
                       name="reason"
                       onChangeText={handleChange('reason')}
                       onBlur={handleBlur('reason')}
                       value={values.reason}
-                      mode="outlined"
-                      multiline
-                      numberOfLines={5}
-                      underlineColor="transparent"
-                      style={styles.addressTextInput}
-                      placeholder="Reason"
-                      placeholderTextColor="gray"
-                      theme={{
-                        roundness: 5,
-                        colors: 'black',
-                      }}
                     />
                   </View>
                   <HelperText
@@ -362,50 +380,122 @@ export default function EmployeeLeave(props) {
                     style={styles.errorText}>
                     {touched.reason && errors.reason}
                   </HelperText>
-
-                  <Text style={styles.label}>Status</Text>
-                  <View
-                    style={
-                      role === 'admin'
-                        ? styles.adminPickerSelectView
-                        : styles.pickerSelectView
-                    }>
+                  <Text style={styles.label}>Floor</Text>
+                  <View style={styles.pickerSelectView}>
                     <RNPickerSelect
                       placeholder={{
-                        label: 'Pending',
-                        value: 'Pending',
+                        label: 'Select Floor',
+                        value: null,
+                        color: 'gray',
                       }}
-                      style={{placeholder: {color: 'black'}}}
+                      style={{placeholder: {color: 'gray'}}}
                       items={[
-                        {label: 'Approved', value: 'Approved'},
-                        {label: 'Reject', value: 'Reject'},
-                        {label: 'Cancelled', value: 'Cancelled'},
+                        {
+                          label: 'Ground Floor',
+                          value: '0',
+                        },
+                        {
+                          label: 'First Floor',
+                          value: '1',
+                        },
+                        {
+                          label: 'Second Floor',
+                          value: '2',
+                        },
+                        {
+                          label: 'Third Floor',
+                          value: '3',
+                        },
                       ]}
                       onValueChange={(itemValue, itemIndex) => {
-                        setFieldValue('status', itemValue);
+                        setFieldValue('typeOfFloor', itemValue);
                       }}
-                      name="status"
-                      value={values.status}
+                      name="typeOfFloor"
                       useNativeAndroidPickerStyle={true}
-                      disabled={role === 'admin' ? true : false}
+                      value={values.typeOfFloor}
                     />
                   </View>
                   <HelperText
                     type="error"
-                    visible={errors.status}
+                    visible={errors.typeOfFloor}
                     style={styles.errorText}>
-                    {touched.status && errors.status}
+                    {touched.typeOfFloor && errors.typeOfFloor}
                   </HelperText>
-
+                  <Text style={styles.label}>Section</Text>
                   <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Section"
+                      name="section"
+                      onChangeText={handleChange('section')}
+                      onBlur={handleBlur('section')}
+                      value={values.section}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.section}
+                    style={styles.errorText}>
+                    {touched.section && errors.section}
+                  </HelperText>
+                  <Text style={styles.label}>Approved By</Text>
+                  <View style={styles.pickerSelectView}>
+                    <RNPickerSelect
+                      placeholder={{
+                        label: 'Select Approved By',
+                        value: null,
+                        color: 'gray',
+                      }}
+                      style={{placeholder: {color: 'gray'}}}
+                      items={[
+                        {
+                          label: 'MD',
+                          value: 'MD',
+                        },
+                        {
+                          label: 'Aashish',
+                          value: 'Aashish',
+                        },
+                        {
+                          label: 'Anand',
+                          value: 'Anand',
+                        },
+                        {
+                          label: 'Arinanth',
+                          value: 'Arinanth',
+                        },
+                        {
+                          label: 'Sanjay',
+                          value: 'Sanjay',
+                        },
+                        {
+                          label: 'Others',
+                          value: 'Others',
+                        },
+                      ]}
+                      onValueChange={(itemValue, itemIndex) => {
+                        setFieldValue('approvedBy', itemValue);
+                      }}
+                      name="approvedBy"
+                      useNativeAndroidPickerStyle={true}
+                      value={values.approvedBy}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.approvedBy}
+                    style={styles.errorText}>
+                    {touched.approvedBy && errors.approvedBy}
+                  </HelperText>
+                  <View style={styles.modalContent}>
                     <TouchableOpacity
-                      style={styles.createButton}
+                      style={styles.applyBtn}
                       onPress={handleSubmit}>
-                      <Text style={styles.createButtonText}>Create</Text>
+                      <Text style={styles.applyText}>Create</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
-              </View>
+              </ScrollView>
             </View>
           )}
         </Formik>
@@ -502,15 +592,35 @@ const styles = StyleSheet.create({
   label: {
     fontWeight: '500',
     fontSize: 15,
-    paddingLeft: 20,
+    paddingLeft: 0,
     color: '#0D59A9',
   },
   SectionStyle: {
     width: '100%',
-    padding: 20,
-    paddingTop: 3,
+    paddingTop: 0,
     paddingBottom: 0,
   },
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  },
+  modalContent: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    paddingBottom: 20,
+  },
+  applyBtn: {
+    backgroundColor: '#0D59A9',
+    width: '100%',
+    height: 45,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 5,
+    marginBottom: 10,
+  },
+  applyText: {color: 'white', fontSize: 15, fontWeight: 'bold'},
   inputStyle: {
     borderRadius: 5,
     borderWidth: 1,
@@ -520,14 +630,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   pickerSelectView: {
-    width: '90%',
+    width: '100%',
     borderRadius: 5,
     justifyContent: 'center',
     alignSelf: 'center',
     alignItems: 'center',
     borderWidth: 1,
     height: 45,
-    marginTop: 2,
+  },
+  UserSectionStyle: {
+    width: '100%',
+    borderRadius: 5,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    height: 45,
   },
   adminPickerSelectView: {
     width: '90%',
@@ -543,7 +661,7 @@ const styles = StyleSheet.create({
   errorText: {
     fontSize: 12,
     color: 'red',
-    paddingLeft: 20,
+    paddingLeft: 0,
     paddingTop: 0,
     paddingBottom: 5,
   },
@@ -603,6 +721,13 @@ const styles = StyleSheet.create({
     borderBottomColor: 'gray',
     padding: 10,
     paddingTop: 0,
+  },
+  scrollView: {
+    width: '90%',
+    maxHeight: '100%',
+    backgroundColor: 'white',
+    borderRadius: 10,
+    padding: 20,
   },
   iconStyle: {
     backgroundColor: 'gray',
