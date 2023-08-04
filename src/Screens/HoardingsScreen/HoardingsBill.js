@@ -26,7 +26,7 @@ function HoardingsBill() {
   const [fromDate, setFromDate] = useState('');
   const [toDatePickerVisibility, setToDatePickerVisibility] = useState(false);
   const [toDate, setToDate] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [userRole, setUserRole] = useState('');
   const [dataAccess, setDataAccess] = useState('');
   const [data, setData] = useState([]);
@@ -120,7 +120,7 @@ function HoardingsBill() {
       getHeaderName();
     }
     return () => {
-      setIsLoading(false);
+      setIsLoading(true);
       setFromDate('');
       setToDate('');
     };
