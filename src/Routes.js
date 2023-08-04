@@ -98,12 +98,55 @@ import EditServices from './Screens/Services/EditServices';
 import CreateHallMark from './Screens/HallMark/CreateHallMark';
 import EditHallMark from './Screens/HallMark/EditHallMark';
 import HallMarkList from './Screens/HallMark/HallMarkList';
+import CreateSocialMedia from './Screens/SocialMedia/CreateSocialMedia';
+import EditSocialMedia from './Screens/SocialMedia/EditSocialMedia';
+import SocialMediaList from './Screens/SocialMedia/SocialMediaList';
+import CreateFoodAndSnacks from './Screens/FoodAndSnacks/CreateFoodAndSnacks';
+import FoodList from './Screens/FoodAndSnacks/FoodList';
+import SnacksList from './Screens/FoodAndSnacks/SnacksList';
 
 const Drawer = createDrawerNavigator();
 
 const Stack = createNativeStackNavigator();
 
 const Tab = createMaterialTopTabNavigator();
+
+function FoodAndSnacksTabRoot(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="create_foodandsnacks"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 12, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="create_foodandsnacks"
+        options={{
+          title: 'Count',
+        }}>
+        {() => <CreateFoodAndSnacks {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="food_list"
+        options={{
+          title: 'Food List',
+        }}>
+        {() => <FoodList {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="snacks_list"
+        options={{
+          title: 'Snacks List',
+        }}>
+        {() => <SnacksList {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
 
 function HoardingsScreenTabRoot(props) {
   return (
@@ -1141,6 +1184,76 @@ function DrawerRoot(props) {
           component={HallMarkList}
         />
       ) : null}
+
+      {userRole === 'super_admin' ||
+      permissionData[0]?.socialMediaMain ||
+      dataAccess[0]?.socialMediaMain ? (
+        <Drawer.Screen
+          name="socialmedia_list"
+          options={{
+            title: 'Social Media Promotion',
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+            drawerLabel: 'Social Media Promotion',
+            drawerIcon: ({color}) => (
+              <View style={styles.iconWidth}>
+                <NoteBook
+                  name="human-male-board-poll"
+                  size={25}
+                  color={color}
+                />
+              </View>
+            ),
+            headerRight: color => (
+              <TouchableOpacity
+                style={{marginRight: 20}}
+                onPress={() => {
+                  props.navigation.navigate('home_screen');
+                }}>
+                <IconSettings name="home" size={23} color={'#fff'} />
+              </TouchableOpacity>
+            ),
+          }}
+          component={SocialMediaList}
+        />
+      ) : null}
+
+      {userRole === 'super_admin' ||
+      permissionData[0]?.foodAndsnacksMain ||
+      dataAccess[0]?.foodAndsnacksMain ? (
+        <Drawer.Screen
+          name="foodandsnacks_tab"
+          options={{
+            title: 'Food and snacks',
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+            drawerLabel: 'Food and snacks',
+            drawerIcon: ({color}) => (
+              <View style={styles.iconWidth}>
+                <NoteBook
+                  name="human-male-board-poll"
+                  size={25}
+                  color={color}
+                />
+              </View>
+            ),
+            headerRight: color => (
+              <TouchableOpacity
+                style={{marginRight: 20}}
+                onPress={() => {
+                  props.navigation.navigate('home_screen');
+                }}>
+                <IconSettings name="home" size={23} color={'#fff'} />
+              </TouchableOpacity>
+            ),
+          }}
+          component={FoodAndSnacksTabRoot}
+        />
+      ) : null}
     </Drawer.Navigator>
   );
 }
@@ -1645,6 +1758,30 @@ function Routes(props) {
             headerTintColor: '#fff',
           }}
           component={EditHallMark}
+        />
+        <Stack.Screen
+          name="socialmedia_create"
+          options={{
+            title: 'Create Social Media Promotion',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={CreateSocialMedia}
+        />
+        <Stack.Screen
+          name="socialmedia_edit"
+          options={{
+            title: 'Edit Social Media Promotion',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={EditSocialMedia}
         />
       </Stack.Navigator>
     </NavigationContainer>

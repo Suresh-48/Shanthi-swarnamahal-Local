@@ -115,9 +115,7 @@ function EditServices(props) {
     });
   };
 
-  const technicianDealer = data.filter(
-    item => item.category === 'Hoarding Dealer',
-  );
+  const technicianDealer = data.filter(item => item.category === 'Technician');
 
   const categoryData = technicianDealer?.map(item => ({
     label: item.agencyName,

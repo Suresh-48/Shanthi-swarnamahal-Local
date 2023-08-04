@@ -217,7 +217,7 @@ export default function EmployeeGeneral(props) {
     if (values.phoneNumber === values.alterNativeNumber) {
       setIsLoading(false);
       setAlertModalOpen(true);
-    } else {
+    } else {      
       Api.put(`api/v1/user/${userId}`, {
         empId: values.employeeId,
         name: values.name,

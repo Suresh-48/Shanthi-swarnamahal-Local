@@ -215,9 +215,31 @@ function MasterCreate(props) {
 
   const concatData = staticData.concat(categoryDetails);
 
+  const renderDropdownItem = (item, index, isSelected) => {
+    return (
+      <View
+        style={{
+          backgroundColor: item.bold ? '#dddddd' : '#fff',
+          justifyContent: item.bold ? 'center' : 'flex-start',
+          alignItems: item.bold ? 'center' : 'flex-start',
+        }}>
+        <Text
+          style={{
+            fontWeight: item.bold ? 'bold' : 'normal',
+            padding: item.bold ? 15 : 20,
+            paddingBottom: 10,
+            fontSize: 14,
+          }}>
+          {item.label}
+        </Text>
+      </View>
+    );
+  };
+
   const categoryData = concatData?.map(item => ({
     label: item.categoryName,
     value: item.categoryName,
+    bold: item.categoryName === 'Create New Category',
   }));
 
   return (
@@ -302,6 +324,7 @@ function MasterCreate(props) {
                         placeholder="Select Category"
                         searchPlaceholder="Search..."
                         value={values.category}
+                        renderItem={renderDropdownItem}
                         onChange={e => {
                           if (e.value === 'Create New Category') {
                             setOpenModel(true);

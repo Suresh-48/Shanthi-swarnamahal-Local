@@ -273,7 +273,11 @@ const CreateInwardProductBilling = props => {
 
   const getDealer = () => {
     Api.get('/api/v1/master/get/dealer').then(res => {
-      setDealerData(res?.data?.userData);
+      const data = res?.data?.userData;
+      const hoardingDealers = data.filter(
+        item => item.category === 'Complementary Dealer',
+      );
+      setDealerData(hoardingDealers);
     });
   };
 

@@ -80,9 +80,7 @@ function CreateServices({navigation}) {
     });
   };
 
-  const technicianDealer = data.filter(
-    item => item.category === 'Hoarding Dealer',
-  );
+  const technicianDealer = data.filter(item => item.category === 'Technician');
 
   const submit = values => {
     setIsLoading(true);
@@ -436,7 +434,7 @@ function CreateServices({navigation}) {
                     </HelperText>
 
                     <View>
-                      <Text style={styles.label}>Upload Product Image</Text>
+                      <Text style={styles.label}>Upload Image</Text>
                       <View style={styles.uploadImage}>
                         {serviceImagesData?.length === 0 ? (
                           <TouchableOpacity

@@ -35,7 +35,7 @@ function Master({navigation}) {
   const isFocused = useIsFocused();
   const [refreshing, setRefreshing] = useState(false);
   const [loadMore, setLoadMore] = useState(false);
-  const [limit, setLimit] = useState(2);
+  const [limit, setLimit] = useState(10);
   const [searchValue, setSearchValue] = useState('');
   const [searchData, setSearchData] = useState([]);
   const [userRole, setUserRole] = useState('');

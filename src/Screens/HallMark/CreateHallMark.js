@@ -91,7 +91,29 @@ function CreateHallMark({navigation}) {
   const categoryData = concatData?.map(item => ({
     label: item.categoryName,
     value: item.categoryName,
+    bold: item.categoryName === 'Create New Hall Mark Center',
   }));
+
+  const renderDropdownItem = (item, index, isSelected) => {
+    return (
+      <View
+        style={{
+          backgroundColor: item.bold ? '#dddddd' : '#fff',
+          justifyContent: item.bold ? 'center' : 'flex-start',
+          alignItems: item.bold ? 'center' : 'flex-start',
+        }}>
+        <Text
+          style={{
+            fontWeight: item.bold ? 'bold' : 'normal',
+            padding: item.bold ? 15 : 20,
+            paddingBottom: 10,
+            fontSize: 14,
+          }}>
+          {item.label}
+        </Text>
+      </View>
+    );
+  };
 
   const typeData = [
     {label: 'Engraving', value: 'Engraving'},
@@ -192,6 +214,7 @@ function CreateHallMark({navigation}) {
                         placeholder="Select Hall Mark Center"
                         searchPlaceholder="Search..."
                         value={values.hallMarkCenter}
+                        renderItem={renderDropdownItem}
                         onChange={e => {
                           if (e.label === 'Create New Hall Mark Center') {
                             setOpenModel(true);

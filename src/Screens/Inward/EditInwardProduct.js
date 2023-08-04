@@ -456,6 +456,7 @@ export default function EditInwardProduct(props) {
           </View>
         </View>
       </Modal>
+      
       <Modal
         animationType="slide"
         transparent={true}
