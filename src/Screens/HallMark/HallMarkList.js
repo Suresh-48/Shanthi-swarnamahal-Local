@@ -4,18 +4,20 @@ import {
   Text,
   View,
   TouchableOpacity,
-  Image,
   TextInput,
   ActivityIndicator,
-  FlatList,
   RefreshControl,
-  Modal,
+  ScrollView,
 } from 'react-native';
-import {Card} from 'react-native-paper';
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {Row, Rows, Table, TableWrapper} from 'react-native-table-component';
+import moment from 'moment';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import Edit from 'react-native-vector-icons/FontAwesome5';
+import Icon from 'react-native-vector-icons/FontAwesome';
 
 function HallMarkList(props) {
   const [isLoading, setIsLoading] = useState(true);
@@ -25,11 +27,78 @@ function HallMarkList(props) {
   const [refreshing, setRefreshing] = useState(false);
   const [hallMarkData, setHallMarkData] = useState([]);
   const [hallMarkSearchData, setHallMarkSearchData] = useState([]);
-  const [limit, setLimit] = useState(10);
-  const [hallMarkLength, setHallMarkLength] = useState('');
-  const [loadMore, setLoadMore] = useState(false);
+  const [fromDatePickerVisibility, setFromDatePickerVisibility] =
+    useState(false);
+  const [fromDate, setFromDate] = useState('');
+  const [toDatePickerVisibility, setToDatePickerVisibility] = useState(false);
+  const [toDate, setToDate] = useState('');
 
   const isFocused = useIsFocused();
+
+  const header = ['Hall Mark Center', 'Item', 'Type', 'Edit'];
+
+  const noReportContent = [['No Records To Display...!']];
+
+  // From Date
+  const hideFromDatePicker = () => {
+    setFromDatePickerVisibility(false);
+  };
+
+  const showFromDatePicker = () => {
+    setFromDatePickerVisibility(true);
+  };
+
+  const FromDateConfirm = selectedDate => {
+    setFromDate(selectedDate);
+    hideFromDatePicker();
+  };
+
+  // To Date
+  const hideToDatePicker = () => {
+    setToDatePickerVisibility(false);
+  };
+
+  const showToDatePicker = () => {
+    setToDatePickerVisibility(true);
+  };
+
+  const ToDateConfirm = selectedDate => {
+    const fromDateTimestamp = fromDate.getTime();
+    const selectedDateTimestamp = selectedDate.getTime();
+
+    if (fromDateTimestamp > selectedDateTimestamp) {
+      alert('Please select To Date greater than or equal to From Date');
+      hideToDatePicker();
+    } else {
+      setToDate(selectedDate);
+      hideToDatePicker();
+    }
+  };
+
+  let headerData = hallMarkData?.map((item, index) => {
+    return [
+      item?.hallMarkCenter,
+      item?.itemName,
+      item?.type,
+      <View>
+        {userRole === 'super_admin' || dataAccess[0]?.hallMarkEdit ? (
+          <TouchableOpacity
+            onPress={() => {
+              props.navigation.navigate('hallmark_edit', {
+                id: item?.id,
+              });
+            }}
+            style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Edit name="edit" color={'#0D59A9'} size={14} />
+          </TouchableOpacity>
+        ) : (
+          <View style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Text>-</Text>
+          </View>
+        )}
+      </View>,
+    ];
+  });
 
   const searchFilterFunction = text => {
     const newData = hallMarkSearchData.filter(item => {
@@ -43,55 +112,19 @@ function HallMarkList(props) {
     setHallMarkData(newData);
   };
 
-  const getAllHallMark = () => {
+  const getAllHallMark = value => {
     Api.get('/api/v1/hallmark/getAll', {
       params: {
-        limit: limit,
+        fromDate: value ? '' : fromDate,
+        toDate: value ? '' : toDate,
       },
     }).then(res => {
       const data = res?.data?.getHallMarkDatas;
-      const hallMarkLength = res?.data?.hallMarkLength;
-      setHallMarkLength(hallMarkLength);
       setHallMarkData(data);
       setHallMarkSearchData(data);
       setIsLoading(false);
       setRefreshing(false);
     });
-  };
-
-  //load more
-  const renderLoader = () => {
-    return (
-      <View style={{alignItems: 'center', marginVertical: 15}}>
-        {hallMarkData?.length < 10
-          ? null
-          : loadMore === true && (
-              <ActivityIndicator size={38} color={'#0D59A9'} />
-            )}
-      </View>
-    );
-  };
-
-  const getLoader = () => {
-    if (!searchValue) {
-      if (hallMarkLength === hallMarkData.length) {
-        setLoadMore(false);
-      } else {
-        setLimit(prevLimit => prevLimit + 10);
-        setLoadMore(true);
-        Api.get('/api/v1/hallmark/getAll', {
-          params: {
-            limit: limit,
-          },
-        }).then(res => {
-          const data = res?.data?.getHallMarkDatas;
-          setHallMarkData(data);
-          setHallMarkSearchData(data);
-          setIsLoading(false);
-          setRefreshing(false);
-        });
-      }
-    }
   };
 
   useEffect(() => {
@@ -115,6 +148,8 @@ function HallMarkList(props) {
 
     if (isFocused) {
       getAllHallMark();
+      setFromDate('');
+      setToDate('');
     }
     return () => {
       setIsLoading(true);
@@ -142,7 +177,7 @@ function HallMarkList(props) {
             dataAccess[0]?.hallMarkView ||
             dataAccess[0]?.hallMarkEdit ? (
               <View style={styles.topSec}>
-                <IconUser name="search" size={18} color={'#0D59A9'} />
+                <IconUser name="search" size={16} color={'#0D59A9'} />
                 <TextInput
                   placeholder="Search ..."
                   onChangeText={values => {
@@ -156,101 +191,174 @@ function HallMarkList(props) {
             ) : null}
           </View>
           {userRole === 'super_admin' || dataAccess[0]?.hallMarkView ? (
-            <View style={styles.containerView}>
-              {hallMarkData?.length > 0 ? (
-                <FlatList
-                  data={hallMarkData}
-                  keyExtractor={(item, index) => {
-                    index.toString();
-                  }}
-                  refreshControl={
-                    <RefreshControl
-                      refreshing={refreshing}
-                      onRefresh={() => {
-                        setRefreshing(true);
-                        getAllHallMark();
-                      }}
+            <View
+              style={{
+                justifyContent: 'space-between',
+                padding: 20,
+                paddingBottom: 0,
+                paddingTop: 0,
+              }}>
+              <View
+                style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+                <View style={{width: '47%'}}>
+                  <Text style={styles.label}>From Date</Text>
+                  <TouchableOpacity
+                    style={styles.dateInputStyle}
+                    onPress={showFromDatePicker}>
+                    <Icon name="calendar" size={18} color="#0D59A9" />
+                    <Text
+                      style={
+                        !fromDate
+                          ? {
+                              paddingLeft: 10,
+                              color: 'gray',
+                              fontSize: 12,
+                            }
+                          : {
+                              paddingLeft: 10,
+                              color: 'black',
+                              fontSize: 15,
+                            }
+                      }>
+                      {` ${
+                        fromDate
+                          ? moment(fromDate).format('DD MMM YYYY')
+                          : 'Select From date'
+                      }`}
+                    </Text>
+                    <DateTimePickerModal
+                      isVisible={fromDatePickerVisibility}
+                      mode="date"
+                      onConfirm={FromDateConfirm}
+                      onCancel={hideFromDatePicker}
+                      value={fromDate}
+                      maximumDate={Date.now()}
                     />
-                  }
-                  renderItem={item => {
-                    return (
-                      <View style={styles.cardContent}>
-                        <Card style={styles.technicianCard} elevation={3}>
-                          <TouchableOpacity
-                            style={styles.technicianCardTouchable}
-                            onPress={() => {
-                              if (
-                                userRole === 'super_admin' ||
-                                dataAccess[0]?.hallMarkEdit
-                              ) {
-                                props.navigation.navigate('hallmark_edit', {
-                                  id: item?.item?.id,
-                                });
-                              }
-                            }}>
-                            <View style={styles.cardRight}>
-                              <Text
-                                style={styles.productStyle}
-                                numberOfLines={1}>
-                                Hall Mark Center
-                              </Text>
-                              <Text style={styles.colonStyle} numberOfLines={1}>
-                                :
-                              </Text>
-                              <Text
-                                style={styles.productNameStyle}
-                                numberOfLines={1}>
-                                {item?.item?.hallMarkCenter}
-                              </Text>
-                            </View>
-                            <View style={styles.cardRight}>
-                              <Text
-                                style={styles.productStyle}
-                                numberOfLines={1}>
-                                Item Name
-                              </Text>
-                              <Text style={styles.colonStyle} numberOfLines={1}>
-                                :
-                              </Text>
-                              <Text
-                                style={styles.productNameStyle}
-                                numberOfLines={1}>
-                                {item?.item?.itemName}
-                              </Text>
-                            </View>
-                            <View style={styles.cardRight}>
-                              <Text
-                                style={styles.productStyle}
-                                numberOfLines={1}>
-                                Type
-                              </Text>
-                              <Text style={styles.colonStyle} numberOfLines={1}>
-                                :
-                              </Text>
-                              <Text
-                                style={styles.productNameStyle}
-                                numberOfLines={1}>
-                                {item?.item?.type}
-                              </Text>
-                            </View>
-                          </TouchableOpacity>
-                        </Card>
-                      </View>
-                    );
-                  }}
-                  ListFooterComponent={renderLoader}
-                  onEndReached={getLoader}
-                  onEndReachedThreshold={1}
-                />
-              ) : (
-                <View style={styles.noContentView}>
-                  <Text style={styles.noCOntentText}>
-                    Hall Mark Center Yet To Be Created...!
-                  </Text>
+                  </TouchableOpacity>
                 </View>
-              )}
+                <View style={{width: '47%'}}>
+                  <Text style={styles.label}>To Date</Text>
+                  <TouchableOpacity
+                    disabled={fromDate ? false : true}
+                    style={
+                      fromDate
+                        ? styles.dateInputStyle
+                        : styles.dateInputStyleDis
+                    }
+                    onPress={showToDatePicker}>
+                    <Icon name="calendar" size={18} color="#0D59A9" />
+                    <Text
+                      style={
+                        !toDate
+                          ? {
+                              paddingLeft: 10,
+                              color: 'gray',
+                              fontSize: 12,
+                            }
+                          : {
+                              paddingLeft: 10,
+                              color: 'black',
+                              fontSize: 15,
+                            }
+                      }>
+                      {` ${
+                        toDate
+                          ? moment(toDate).format('DD MMM YYYY')
+                          : 'Select To date'
+                      }`}
+                    </Text>
+                    <DateTimePickerModal
+                      isVisible={toDatePickerVisibility}
+                      mode="date"
+                      onConfirm={ToDateConfirm}
+                      onCancel={hideToDatePicker}
+                      value={toDate}
+                    />
+                  </TouchableOpacity>
+                </View>
+              </View>
+              <View style={{padding: 10, paddingRight: 0}}>
+                <TouchableOpacity
+                  style={toDate ? styles.searchButton : styles.searchButtonDis}
+                  disabled={toDate ? false : true}
+                  onPress={() => getAllHallMark()}>
+                  <IconUser
+                    name="search"
+                    size={15}
+                    color={'#fff'}
+                    style={{paddingRight: 10}}
+                  />
+                  <Text style={styles.createButtonText}>Search By Date</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           ) : null}
+
+          {userRole === 'super_admin' || dataAccess[0]?.hallMarkView ? (
+            <View style={styles.containerView}>
+              <View style={{height: '97%'}}>
+                <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
+                  <Row
+                    data={header}
+                    style={{backgroundColor: '#0D59A9'}}
+                    height={30}
+                    flexArr={[2, 1, 0.8, 0.5]}
+                    textStyle={{
+                      textAlign: 'center',
+                      fontSize: 10,
+                      color: '#fff',
+                      fontWeight: 'bold',
+                    }}
+                  />
+                  <ScrollView
+                    refreshControl={
+                      <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={() => {
+                          setFromDate('');
+                          setToDate('');
+                          setRefreshing(true);
+                          getAllHallMark('isTrue');
+                        }}
+                        colors={['#0D59A9']}
+                        progressBackgroundColor="#fff"
+                      />
+                    }
+                    showsVerticalScrollIndicator={false}>
+                    <TableWrapper
+                      borderStyle={{borderWidth: 1}}
+                      style={{
+                        flexDirection: 'row',
+                      }}>
+                      <Rows
+                        data={
+                          headerData?.length > 0 ? headerData : noReportContent
+                        }
+                        flexArr={
+                          headerData?.length > 0 ? [2, 1, 0.8, 0.5] : [1]
+                        }
+                        textStyle={{
+                          textAlign: 'center',
+                          fontSize: 11,
+                          height: 25,
+                          textAlignVertical: 'center',
+                        }}
+                      />
+                    </TableWrapper>
+                  </ScrollView>
+                </Table>
+              </View>
+            </View>
+          ) : (
+            <View
+              style={{
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <Text>No Permission</Text>
+            </View>
+          )}
         </View>
       )}
     </View>
@@ -270,7 +378,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 5,
   },
-  containerView: {height: '88%', flex: 1, paddingTop: 15},
+  containerView: {height: '88%', flex: 1, padding: 20, paddingTop: 0},
   editButton: {
     backgroundColor: '#0D59A9',
     width: 150,
@@ -281,40 +389,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-end',
   },
+  searchButton: {
+    backgroundColor: '#0D59A9',
+    width: 150,
+    height: 40,
+    borderRadius: 5,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'flex-end',
+  },
+  searchButtonDis: {
+    backgroundColor: 'gray',
+    width: 150,
+    height: 40,
+    borderRadius: 5,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'flex-end',
+  },
   createButtonText: {
     color: 'white',
     fontWeight: 'bold',
     fontSize: 15,
-  },
-  technicianCard: {
-    width: '90%',
-    borderRadius: 10,
-    marginLeft: 0,
-    marginRight: 0,
-    marginTop: 5,
-  },
-  cardContent: {
-    width: '100%',
-    alignItems: 'center',
-  },
-  productStyle: {
-    width: '41%',
-  },
-  colonStyle: {width: '9%', fontWeight: 'bold'},
-  productNameStyle: {
-    fontWeight: 'bold',
-    width: '50%',
-  },
-  technicianCardTouchable: {flex: 1, borderRadius: 10},
-  cardRight: {
-    flexDirection: 'row',
-    padding: 20,
-    paddingRight: 10,
-    paddingBottom: 5,
-    paddingTop: 5,
-    width: '100%',
-    overflow: 'hidden',
-    alignItems: 'center',
   },
   textStyle: {
     width: '90%',
@@ -331,7 +429,7 @@ const styles = StyleSheet.create({
   topSec: {
     backgroundColor: 'white',
     width: '100%',
-    height: 45,
+    height: 40,
     borderRadius: 5,
     elevation: 8,
     flexDirection: 'row',
@@ -339,12 +437,30 @@ const styles = StyleSheet.create({
     paddingLeft: 15,
     margin: 15,
   },
-  noCOntentText: {fontSize: 16},
-  noContentView: {
-    height: 500,
+  label: {
+    fontWeight: '500',
+    fontSize: 15,
+    color: '#0D59A9',
+  },
+  dateInputStyle: {
+    borderRadius: 5,
+    borderWidth: 1,
     width: '100%',
+    height: 40,
+    padding: 10,
+    paddingBottom: 9,
+    flexDirection: 'row',
     alignItems: 'center',
-    alignSelf: 'center',
-    justifyContent: 'center',
+  },
+  dateInputStyleDis: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 40,
+    padding: 10,
+    paddingBottom: 9,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#dddddd',
   },
 });

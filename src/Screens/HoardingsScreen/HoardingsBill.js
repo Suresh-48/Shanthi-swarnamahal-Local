@@ -9,16 +9,16 @@ import {
   TouchableOpacity,
   TextInput,
   ActivityIndicator,
+  View,
 } from 'react-native';
-import {View} from 'react-native';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import Icon from 'react-native-vector-icons/FontAwesome';
-import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
+import {TextInput as Input, HelperText} from 'react-native-paper';
 import * as yup from 'yup';
 import {useIsFocused} from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from '../../Api';
+import {Dropdown} from 'react-native-element-dropdown';
 
 function HoardingsBill() {
   const [fromDatePickerVisibility, setFromDatePickerVisibility] =
@@ -30,18 +30,23 @@ function HoardingsBill() {
   const [userRole, setUserRole] = useState('');
   const [dataAccess, setDataAccess] = useState('');
   const [data, setData] = useState([]);
+  const [headerId, setHeaderId] = useState();
+  const [dealerData, setDealerData] = useState([]);
 
   const isFocused = useIsFocused();
 
   const validation = yup.object().shape({
     fromDate: yup.string().required('From Date is required'),
     toDate: yup.string().required('To Date is required'),
+    dealer: yup
+      .string()
+      .typeError('Dealer is required')
+      .required('Dealer is required'),
     headerName: yup
       .string()
       .typeError('Header Name is required')
       .required('Header Name is required'),
     name: yup.string().required('Name is required'),
-    // size: yup.string().required('Size is required'),
     amount: yup.string().required('Amount is required'),
   });
 
@@ -82,21 +87,46 @@ function HoardingsBill() {
   };
 
   const postBilldata = (values, {resetForm}) => {
+    setIsLoading(true);
     Api.post('/api/v1/hoardings/bill', {
-      headerId: values.headerName,
+      headerId: headerId,
+      dealer: values.dealer,
       name: values.name,
       fromDate: moment(values.fromDate).format('DD MMM YYYY'),
       toDate: moment(values.toDate).format('DD MMM YYYY'),
       amount: values.amount,
       remarks: values.remarks,
       size: values.size,
+      units: values.units,
     }).then(res => {
+      setIsLoading(false);
       alert('Created Successfully');
       resetForm({values: ''});
       setFromDate('');
       setToDate('');
     });
   };
+
+  const getAllMasterData = () => {
+    Api.get('/api/v1/master/').then(res => {
+      const data = res?.data?.data;
+      const hoardingDealer = data.filter(
+        item => item.category === 'Hoarding Dealer',
+      );
+      setDealerData(hoardingDealer);
+    });
+  };
+
+  const dealearsList = dealerData?.map(item => ({
+    label: item.agencyName,
+    value: item.agencyName,
+  }));
+
+  const headerData = data?.map(item => ({
+    label: item.hoardingsHeaderName,
+    value: item.hoardingsHeaderName,
+    id: item.id,
+  }));
 
   useEffect(() => {
     async function fetchData() {
@@ -118,6 +148,7 @@ function HoardingsBill() {
     fetchData();
     if (isFocused) {
       getHeaderName();
+      getAllMasterData();
     }
     return () => {
       setIsLoading(true);
@@ -143,11 +174,13 @@ function HoardingsBill() {
                   initialValues={{
                     fromDate: fromDate,
                     toDate: toDate,
+                    dealer: '',
                     headerName: '',
                     name: '',
                     size: '',
                     amount: '',
                     remarks: '',
+                    units: '',
                   }}
                   validationSchema={validation}
                   onSubmit={(values, {resetForm}) =>
@@ -177,6 +210,7 @@ function HoardingsBill() {
                                   justifyContent: 'space-between',
                                 }}>
                                 <View style={{width: '47%'}}>
+                                  <Text style={styles.label}>From Date</Text>
                                   <TouchableOpacity
                                     style={styles.dateInputStyle}
                                     onPress={showFromDatePicker}>
@@ -226,6 +260,7 @@ function HoardingsBill() {
                                   </HelperText>
                                 </View>
                                 <View style={{width: '47%'}}>
+                                  <Text style={styles.label}>To Date</Text>
                                   <TouchableOpacity
                                     style={styles.dateInputStyle}
                                     onPress={showToDatePicker}>
@@ -273,25 +308,60 @@ function HoardingsBill() {
                                 </View>
                               </View>
 
+                              <Text style={styles.label}>Dealer</Text>
+                              <View style={styles.pickerSelectView}>
+                                <Dropdown
+                                  style={styles.button1}
+                                  dropdownPosition="vertical"
+                                  placeholderStyle={styles.placeholderStyle1}
+                                  selectedTextStyle={styles.selectedTextStyle1}
+                                  itemTextStyle={styles.styleText}
+                                  inputSearchStyle={styles.inputSearchStyle}
+                                  containerStyle={styles.containerStyle}
+                                  iconStyle={styles.iconStyle1}
+                                  data={dealearsList ? dealearsList : null}
+                                  search
+                                  maxHeight={300}
+                                  labelField="label"
+                                  valueField="value"
+                                  placeholder="Select Dealer"
+                                  searchPlaceholder="Search..."
+                                  value={values.dealer}
+                                  onChange={value => {
+                                    setFieldValue('dealer', value.value);
+                                  }}
+                                />
+                              </View>
+                              <HelperText
+                                type="error"
+                                visible={errors.dealer}
+                                style={styles.errorText}>
+                                {touched.dealer && errors.dealer}
+                              </HelperText>
+
                               <Text style={styles.label}>Header Name</Text>
                               <View style={styles.pickerSelectView}>
-                                <RNPickerSelect
-                                  placeholder={{
-                                    label: 'Select Header Name',
-                                    value: null,
-                                    color: 'gray',
-                                  }}
-                                  style={{placeholder: {color: 'gray'}}}
-                                  items={data?.map(list => ({
-                                    label: list?.hoardingsHeaderName,
-                                    value: list?.id,
-                                  }))}
-                                  onValueChange={(itemValue, itemIndex) => {
-                                    setFieldValue('headerName', itemValue);
-                                  }}
-                                  name="headerName"
+                                <Dropdown
+                                  style={styles.button1}
+                                  dropdownPosition="vertical"
+                                  placeholderStyle={styles.placeholderStyle1}
+                                  selectedTextStyle={styles.selectedTextStyle1}
+                                  itemTextStyle={styles.styleText}
+                                  inputSearchStyle={styles.inputSearchStyle}
+                                  containerStyle={styles.containerStyle}
+                                  iconStyle={styles.iconStyle1}
+                                  data={headerData ? headerData : null}
+                                  search
+                                  maxHeight={300}
+                                  labelField="label"
+                                  valueField="value"
+                                  placeholder="Select Agency"
+                                  searchPlaceholder="Search..."
                                   value={values.headerName}
-                                  useNativeAndroidPickerStyle={true}
+                                  onChange={value => {
+                                    setFieldValue('headerName', value.value);
+                                    setHeaderId(value.id);
+                                  }}
                                 />
                               </View>
                               <HelperText
@@ -364,6 +434,24 @@ function HoardingsBill() {
                                 {touched.size && errors.size}
                               </HelperText>
 
+                              <Text style={styles.label}>Units</Text>
+                              <View style={styles.SectionStyle}>
+                                <TextInput
+                                  style={styles.inputStyle}
+                                  placeholder="Enter Units"
+                                  name="units"
+                                  onChangeText={handleChange('units')}
+                                  onBlur={handleBlur('units')}
+                                  value={values.units}
+                                />
+                              </View>
+                              <HelperText
+                                type="error"
+                                visible={errors.units}
+                                style={styles.errorText}>
+                                {touched.units && errors.units}
+                              </HelperText>
+
                               <Text style={styles.label}>Remarks</Text>
                               <View style={styles.SectionStyle}>
                                 <Input
@@ -408,7 +496,11 @@ function HoardingsBill() {
             </View>
           )}
         </View>
-      ) : null}
+      ) : (
+        <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
+          <Text>No Permission</Text>
+        </View>
+      )}
     </View>
   );
 }
@@ -477,6 +569,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 40,
     padding: 10,
+    paddingBottom: 9,
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -502,5 +595,31 @@ const styles = StyleSheet.create({
     color: 'white',
     fontWeight: 'bold',
     fontSize: 15,
+  },
+  button1: {
+    borderRadius: 5,
+    paddingLeft: 10,
+    color: 'black',
+    width: '100%',
+    height: '100%',
+  },
+  placeholderStyle1: {
+    fontSize: 14,
+    color: '#A6A6A6',
+  },
+  selectedTextStyle1: {
+    fontSize: 14,
+    color: 'black',
+  },
+  iconStyle1: {
+    width: 20,
+    height: 20,
+    marginRight: 15,
+  },
+  styleText: {fontSize: 15},
+  containerStyle: {
+    borderWidth: 0.5,
+    borderColor: 'black',
+    borderRadius: 5,
   },
 });

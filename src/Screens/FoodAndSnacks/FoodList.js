@@ -18,6 +18,7 @@ import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
 import {Dropdown} from 'react-native-element-dropdown';
 import {Formik} from 'formik';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 function FoodList() {
   const [isLoading, setIsLoading] = useState(true);
@@ -29,6 +30,8 @@ function FoodList() {
   const [detailsData, setDetailsData] = useState([]);
   const [openModal, setOpenModal] = useState(false);
   const [selectedRemarks, setSelectedRemarks] = useState();
+  const [dataAccess, setDataAccess] = useState('');
+  const [userRole, setUserRole] = useState('');
 
   const remarksInputRef = useRef(null);
   const amountInputRef = useRef(null);
@@ -167,6 +170,23 @@ function FoodList() {
   });
 
   useEffect(() => {
+    async function fetchData() {
+      try {
+        const value = await AsyncStorage.getItem('dataAccess');
+        if (value !== null) {
+          // The value previously saved in AsyncStorage as a string
+          const dataAccess = JSON.parse(value);
+          // Do something with the retrieved dataAccess object
+          setDataAccess(dataAccess);
+        }
+
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
     getFoodDetails();
     getFoodandSnacksAmountDetails();
     return () => {
@@ -188,298 +208,331 @@ function FoodList() {
       {isLoading ? (
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
-        <View style={{height: '100%'}}>
-          <View style={{height: '57%', padding: 20, paddingTop: 10}}>
-            <View>
-              <View
-                style={{
-                  justifyContent: 'space-between',
-                  flexDirection: 'row',
-                  paddingBottom: 10,
-                }}>
-                <View style={{width: '46%'}}>
-                  <Text style={styles.labels}>Select Month</Text>
-                  <View style={styles.pickerSelectView}>
-                    <Dropdown
-                      style={styles.button1}
-                      dropdownPosition="vertical"
-                      placeholderStyle={styles.placeholderStyle1}
-                      selectedTextStyle={styles.selectedTextStyle1}
-                      itemTextStyle={styles.styleText}
-                      inputSearchStyle={styles.inputSearchStyle}
-                      containerStyle={styles.containerStyle}
-                      iconStyle={styles.iconStyle1}
-                      data={monthsData}
-                      search
-                      maxHeight={300}
-                      labelField="label"
-                      valueField="value"
-                      placeholder="Select Category"
-                      searchPlaceholder="Search..."
-                      value={selectedMonth ? selectedMonth : month}
-                      onChange={e => {
-                        setSelectedMonth(e.value);
-                      }}
-                    />
-                  </View>
-                </View>
-                <View style={{width: '46%'}}>
-                  <Text style={styles.labels}>Select Year</Text>
-                  <View style={styles.pickerSelectView}>
-                    <Dropdown
-                      style={styles.button1}
-                      dropdownPosition="vertical"
-                      placeholderStyle={styles.placeholderStyle1}
-                      selectedTextStyle={styles.selectedTextStyle1}
-                      itemTextStyle={styles.styleText}
-                      inputSearchStyle={styles.inputSearchStyle}
-                      containerStyle={styles.containerStyle}
-                      iconStyle={styles.iconStyle1}
-                      data={yearsData}
-                      search
-                      maxHeight={300}
-                      labelField="label"
-                      valueField="value"
-                      placeholder="Select Category"
-                      searchPlaceholder="Search..."
-                      value={selectedYear ? selectedYear : yearString}
-                      onChange={e => {
-                        setSelectedYear(e.value);
-                      }}
-                    />
-                  </View>
-                </View>
-              </View>
-              <View
-                style={{
-                  width: '100%',
-                  justifyContent: 'center',
-                  alignItems: 'flex-end',
-                  paddingBottom: 10,
-                }}>
-                <TouchableOpacity
-                  style={{
-                    backgroundColor: '#0D59A9',
-                    width: '40%',
-                    height: 35,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    borderRadius: 5,
-                    flexDirection: 'row',
-                  }}
-                  onPress={() => {
-                    getFoodDetails();
-                    getFoodandSnacksAmountDetails();
-                  }}>
-                  <IconUser name="search" size={16} color={'#fff'} />
-                  <Text
-                    style={{
-                      fontWeight: 'bold',
-                      color: '#fff',
-                      paddingLeft: 10,
-                    }}>
-                    Search
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-            <View style={{height: '64%'}}>
-              <Table
-                borderStyle={{
-                  borderWidth: 1,
-                  borderColor: 'black',
-                }}>
-                <Row
-                  data={header}
-                  style={{backgroundColor: '#0D59A9'}}
-                  height={24}
-                  flexArr={[2, 1, 1, 1]}
-                  textStyle={{
-                    textAlign: 'center',
-                    fontSize: 10,
-                    color: '#fff',
-                    fontWeight: 'bold',
-                  }}
-                />
-                <ScrollView
-                  refreshControl={
-                    <RefreshControl
-                      refreshing={refreshing}
-                      onRefresh={() => {
-                        setRefreshing(true);
-                        getFoodDetails();
-                        getFoodandSnacksAmountDetails();
-                      }}
-                      colors={['#0D59A9']}
-                      progressBackgroundColor="#fff"
-                    />
-                  }
-                  showsVerticalScrollIndicator={false}>
-                  <TableWrapper
-                    borderStyle={{borderWidth: 1}}
-                    style={{
-                      flexDirection: 'row',
-                    }}>
-                    <Rows
-                      data={foodData?.length > 0 ? foodData : noReportContent}
-                      flexArr={foodData?.length > 0 ? [2, 1, 1, 1] : [1]}
-                      textStyle={{
-                        textAlign: 'center',
-                        fontSize: 11,
-                        height: 20,
-                        textAlignVertical: 'center',
-                      }}
-                    />
-                  </TableWrapper>
-                </ScrollView>
-              </Table>
-            </View>
-          </View>
-          <View style={{height: '43%', backgroundColor: '#dddddd'}}>
-            <Formik
-              initialValues={{
-                payingAmount: '',
-                remarks: amountDetails?.remarks,
-              }}>
-              {({
-                handleChange,
-                handleBlur,
-                handleSubmit,
-                values,
-                setFieldValue,
-              }) => (
-                <ScrollView keyboardShouldPersistTaps="handled">
+        <View style={{flex: 1}}>
+          {userRole === 'super_admin' || dataAccess[0]?.foodAndSnacksView ? (
+            <View style={{height: '100%'}}>
+              <View style={{height: '57%', padding: 20, paddingTop: 10}}>
+                <View>
                   <View
                     style={{
-                      backgroundColor: '#fff',
+                      justifyContent: 'space-between',
                       flexDirection: 'row',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      elevation: 2,
-                      height: 26,
-                    }}>
-                    <Text>Total Amount </Text>
-                    <Text style={{fontWeight: 'bold'}}>
-                      : {valueOfTotal ? valueOfTotal : 0}
-                    </Text>
-                  </View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      justifyContent: 'space-around',
-                      paddingTop: 15,
-                      width: '100%',
-                    }}>
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        width: '40%',
-                        paddingLeft: 10,
-                      }}>
-                      <Text
-                        style={{color: 'green', fontSize: 14, width: '50%'}}>
-                        Paid Amt{' '}
-                      </Text>
-                      <Text
-                        style={{fontWeight: 'bold', width: '50%'}}
-                        numberOfLines={1}>
-                        :{' '}
-                        {amountDetails?.paidAmount
-                          ? amountDetails?.paidAmount
-                          : 0}
-                      </Text>
-                    </View>
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        width: '50%',
-                        paddingRight: 10,
-                      }}>
-                      <Text style={{color: 'red', fontSize: 14, width: '50%'}}>
-                        Balance Amt{' '}
-                      </Text>
-                      <Text
-                        style={{fontWeight: 'bold', width: '50%'}}
-                        numberOfLines={1}>
-                        :{' '}
-                        {amountDetails?.balanceAmount
-                          ? amountDetails?.balanceAmount
-                          : valueOfTotal}
-                      </Text>
-                    </View>
-                  </View>
-
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      padding: 20,
-                      paddingTop: 15,
                       paddingBottom: 10,
                     }}>
-                    <Text style={styles.label}>Amount : </Text>
-                    <TextInput
-                      style={styles.inputStyle}
-                      ref={amountInputRef}
-                      placeholder="Enter Amount"
-                      name="payingAmount"
-                      onChangeText={e => {
-                        const cleanedText = e.replace(/[,\.]/g, '');
-                        if (cleanedText > intToBalanceAmt) {
-                          alert('Your Amount is exceed than Balance Amount');
-                        } else if (cleanedText > valueOfTotal) {
-                          alert('Your Amount is exceed than Total Amount');
-                        } else {
-                          setFieldValue('payingAmount', cleanedText);
-                          setPayingAmount(cleanedText);
-                        }
-                      }}
-                      value={payingAmount ? payingAmount : ''}
-                      keyboardType="numeric"
-                    />
+                    <View style={{width: '46%'}}>
+                      <Text style={styles.labels}>Select Month</Text>
+                      <View style={styles.pickerSelectView}>
+                        <Dropdown
+                          style={styles.button1}
+                          dropdownPosition="vertical"
+                          placeholderStyle={styles.placeholderStyle1}
+                          selectedTextStyle={styles.selectedTextStyle1}
+                          itemTextStyle={styles.styleText}
+                          inputSearchStyle={styles.inputSearchStyle}
+                          containerStyle={styles.containerStyle}
+                          iconStyle={styles.iconStyle1}
+                          data={monthsData}
+                          search
+                          maxHeight={300}
+                          labelField="label"
+                          valueField="value"
+                          placeholder="Select Category"
+                          searchPlaceholder="Search..."
+                          value={selectedMonth ? selectedMonth : month}
+                          onChange={e => {
+                            setSelectedMonth(e.value);
+                          }}
+                        />
+                      </View>
+                    </View>
+                    <View style={{width: '46%'}}>
+                      <Text style={styles.labels}>Select Year</Text>
+                      <View style={styles.pickerSelectView}>
+                        <Dropdown
+                          style={styles.button1}
+                          dropdownPosition="vertical"
+                          placeholderStyle={styles.placeholderStyle1}
+                          selectedTextStyle={styles.selectedTextStyle1}
+                          itemTextStyle={styles.styleText}
+                          inputSearchStyle={styles.inputSearchStyle}
+                          containerStyle={styles.containerStyle}
+                          iconStyle={styles.iconStyle1}
+                          data={yearsData}
+                          search
+                          maxHeight={300}
+                          labelField="label"
+                          valueField="value"
+                          placeholder="Select Category"
+                          searchPlaceholder="Search..."
+                          value={selectedYear ? selectedYear : yearString}
+                          onChange={e => {
+                            setSelectedYear(e.value);
+                          }}
+                        />
+                      </View>
+                    </View>
                   </View>
                   <View
                     style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      paddingLeft: 20,
+                      width: '100%',
+                      justifyContent: 'center',
+                      alignItems: 'flex-end',
+                      paddingBottom: 10,
                     }}>
-                    <Text style={styles.label}>Remarks : </Text>
-                    <View style={styles.SectionStyle}>
-                      <Input
-                        name="remarks"
-                        ref={remarksInputRef}
-                        onChangeText={e => {
-                          handleChange('remarks')(e);
-                          setSelectedRemarks(e);
-                        }}
-                        onBlur={handleBlur('remarks')}
-                        value={values.remarks}
-                        mode="outlined"
-                        multiline
-                        numberOfLines={3}
-                        underlineColor="transparent"
-                        style={styles.addressTextInput}
-                        placeholder="Remarks"
-                        placeholderTextColor="gray"
-                        theme={{
-                          roundness: 5,
-                          colors: 'black',
-                        }}
-                      />
-                    </View>
-                  </View>
-                  <View style={styles.createSectionStyle}>
                     <TouchableOpacity
-                      style={styles.createButton}
-                      onPress={() => setOpenModal(true)}>
-                      <Text style={styles.createButtonText}>Save</Text>
+                      style={{
+                        backgroundColor: '#0D59A9',
+                        width: '40%',
+                        height: 35,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        borderRadius: 5,
+                        flexDirection: 'row',
+                      }}
+                      onPress={() => {
+                        getFoodDetails();
+                        getFoodandSnacksAmountDetails();
+                      }}>
+                      <IconUser name="search" size={16} color={'#fff'} />
+                      <Text
+                        style={{
+                          fontWeight: 'bold',
+                          color: '#fff',
+                          paddingLeft: 10,
+                        }}>
+                        Search
+                      </Text>
                     </TouchableOpacity>
                   </View>
-                </ScrollView>
-              )}
-            </Formik>
-          </View>
+                </View>
+                <View style={{height: '64%'}}>
+                  <Table
+                    borderStyle={{
+                      borderWidth: 1,
+                      borderColor: 'black',
+                    }}>
+                    <Row
+                      data={header}
+                      style={{backgroundColor: '#0D59A9'}}
+                      height={24}
+                      flexArr={[2, 1, 1, 1]}
+                      textStyle={{
+                        textAlign: 'center',
+                        fontSize: 10,
+                        color: '#fff',
+                        fontWeight: 'bold',
+                      }}
+                    />
+                    <ScrollView
+                      refreshControl={
+                        <RefreshControl
+                          refreshing={refreshing}
+                          onRefresh={() => {
+                            setRefreshing(true);
+                            getFoodDetails();
+                            getFoodandSnacksAmountDetails();
+                          }}
+                          colors={['#0D59A9']}
+                          progressBackgroundColor="#fff"
+                        />
+                      }
+                      showsVerticalScrollIndicator={false}>
+                      <TableWrapper
+                        borderStyle={{borderWidth: 1}}
+                        style={{
+                          flexDirection: 'row',
+                        }}>
+                        <Rows
+                          data={
+                            foodData?.length > 0 ? foodData : noReportContent
+                          }
+                          flexArr={foodData?.length > 0 ? [2, 1, 1, 1] : [1]}
+                          textStyle={{
+                            textAlign: 'center',
+                            fontSize: 11,
+                            height: 20,
+                            textAlignVertical: 'center',
+                          }}
+                        />
+                      </TableWrapper>
+                    </ScrollView>
+                  </Table>
+                </View>
+              </View>
+              <View style={{height: '43%', backgroundColor: '#dddddd'}}>
+                <Formik
+                  initialValues={{
+                    payingAmount: '',
+                    remarks: amountDetails?.remarks,
+                  }}>
+                  {({
+                    handleChange,
+                    handleBlur,
+                    handleSubmit,
+                    values,
+                    setFieldValue,
+                  }) => (
+                    <ScrollView keyboardShouldPersistTaps="handled">
+                      <View
+                        style={{
+                          backgroundColor: '#fff',
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          elevation: 2,
+                          height: 26,
+                        }}>
+                        <Text>Total Amount </Text>
+                        <Text style={{fontWeight: 'bold'}}>
+                          : {valueOfTotal ? valueOfTotal : 0}
+                        </Text>
+                      </View>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          justifyContent: 'space-around',
+                          paddingTop: 15,
+                          width: '100%',
+                        }}>
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            width: '40%',
+                            paddingLeft: 10,
+                          }}>
+                          <Text
+                            style={{
+                              color: 'green',
+                              fontSize: 14,
+                              width: '50%',
+                            }}>
+                            Paid Amt{' '}
+                          </Text>
+                          <Text
+                            style={{fontWeight: 'bold', width: '50%'}}
+                            numberOfLines={1}>
+                            :{' '}
+                            {amountDetails?.paidAmount
+                              ? amountDetails?.paidAmount
+                              : 0}
+                          </Text>
+                        </View>
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            width: '50%',
+                            paddingRight: 10,
+                          }}>
+                          <Text
+                            style={{color: 'red', fontSize: 14, width: '50%'}}>
+                            Balance Amt{' '}
+                          </Text>
+                          <Text
+                            style={{fontWeight: 'bold', width: '50%'}}
+                            numberOfLines={1}>
+                            :{' '}
+                            {amountDetails?.balanceAmount
+                              ? amountDetails?.balanceAmount
+                              : valueOfTotal}
+                          </Text>
+                        </View>
+                      </View>
+
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          padding: 20,
+                          paddingTop: 15,
+                          paddingBottom: 10,
+                        }}>
+                        <Text style={styles.label}>Amount : </Text>
+                        <TextInput
+                          style={styles.inputStyle}
+                          ref={amountInputRef}
+                          placeholder="Enter Amount"
+                          name="payingAmount"
+                          onChangeText={e => {
+                            const cleanedText = e.replace(/[,\.]/g, '');
+                            if (cleanedText > intToBalanceAmt) {
+                              alert(
+                                'Your Amount is exceed than Balance Amount',
+                              );
+                            } else if (cleanedText > valueOfTotal) {
+                              alert('Your Amount is exceed than Total Amount');
+                            } else {
+                              setFieldValue('payingAmount', cleanedText);
+                              setPayingAmount(cleanedText);
+                            }
+                          }}
+                          value={payingAmount ? payingAmount : ''}
+                          keyboardType="numeric"
+                        />
+                      </View>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          paddingLeft: 20,
+                        }}>
+                        <Text style={styles.label}>Remarks : </Text>
+                        <View style={styles.SectionStyle}>
+                          <Input
+                            name="remarks"
+                            ref={remarksInputRef}
+                            onChangeText={e => {
+                              handleChange('remarks')(e);
+                              setSelectedRemarks(e);
+                            }}
+                            onBlur={handleBlur('remarks')}
+                            value={values.remarks}
+                            mode="outlined"
+                            multiline
+                            numberOfLines={3}
+                            underlineColor="transparent"
+                            style={styles.addressTextInput}
+                            placeholder="Remarks"
+                            placeholderTextColor="gray"
+                            theme={{
+                              roundness: 5,
+                              colors: 'black',
+                            }}
+                          />
+                        </View>
+                      </View>
+                      <View style={styles.createSectionStyle}>
+                        <TouchableOpacity
+                          style={styles.createButton}
+                          onPress={() => {
+                            if (
+                              userRole === 'super_admin' ||
+                              dataAccess[0]?.foodAndSnacksCreate
+                            ) {
+                              setOpenModal(true);
+                            } else {
+                              alert(
+                                'You do not have permission to create or save ',
+                              );
+                            }
+                          }}>
+                          <Text style={styles.createButtonText}>Save</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </ScrollView>
+                  )}
+                </Formik>
+              </View>
+            </View>
+          ) : (
+            <View
+              style={{
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <Text>No Permission</Text>
+            </View>
+          )}
         </View>
       )}
 

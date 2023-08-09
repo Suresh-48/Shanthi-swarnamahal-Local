@@ -163,15 +163,16 @@ function HoardingsHeader() {
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
         <View style={styles.secDiv}>
-          <View style={styles.editSectionStyle}>
-            {userRole === 'super_admin' || dataAccess[0]?.hoardingsCreate ? (
+          {userRole === 'super_admin' || dataAccess[0]?.hoardingsCreate ? (
+            <View style={styles.editSectionStyle}>
               <TouchableOpacity
                 onPress={() => setOpenModal(true)}
                 style={styles.editButton}>
                 <Text style={styles.createButtonText}>Create</Text>
               </TouchableOpacity>
-            ) : null}
-          </View>
+            </View>
+          ) : null}
+
           <View style={{height: '82%'}}>
             {userRole === 'super_admin' || dataAccess[0]?.hoardingsView ? (
               <Table
@@ -226,7 +227,16 @@ function HoardingsHeader() {
                   </TableWrapper>
                 </ScrollView>
               </Table>
-            ) : null}
+            ) : (
+              <View
+                style={{
+                  flex: 1,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}>
+                <Text>No Permission</Text>
+              </View>
+            )}
           </View>
         </View>
       )}

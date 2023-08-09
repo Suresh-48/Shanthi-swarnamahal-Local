@@ -7,12 +7,10 @@ import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs
 
 //ICONS
 import IconUser from 'react-native-vector-icons/FontAwesome5';
-import IconTech from 'react-native-vector-icons/MaterialIcons';
+import Service from 'react-native-vector-icons/MaterialIcons';
 import IconSettings from 'react-native-vector-icons/Ionicons';
 import Document from 'react-native-vector-icons/FontAwesome';
 import NoteBook from 'react-native-vector-icons/MaterialCommunityIcons';
-import IconUsers from 'react-native-vector-icons/FontAwesome';
-import MasterIcon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 //COMPONENTS
 import Login from './Screens/Login/Login';
@@ -68,15 +66,6 @@ import EditOnlinePayment from './Screens/OnlinePaymentRecords/EditOnlinePayment'
 import DocumentCreate from './Screens/DocumentUpload/DocumentCreate';
 import DocumentDetail from './Screens/DocumentUpload/DocumentDetail';
 import DocumentList from './Screens/DocumentUpload/DocumentList';
-import Expenses from './Screens/Expenses/Expenses/Expenses';
-import DailyExpensesCreate from './Screens/Expenses/DailyExpenses/DailyExpensesCreate';
-import DailyExpensesBill from './Screens/Expenses/DailyExpenses/DailyExpensesBill';
-import DailyExpensesList from './Screens/Expenses/DailyExpenses/DailyExpensesList';
-import AMCExpensesCreate from './Screens/Expenses/AMCExpenses/AMCExpensesCreate';
-import AMCExpensesBill from './Screens/Expenses/AMCExpenses/AMCExpensesBill';
-import AMCExpensesList from './Screens/Expenses/AMCExpenses/AMCExpensesList';
-import DailyExpensesEdit from './Screens/Expenses/DailyExpenses/DailyExpensesEdit';
-import AMCExpensesEdit from './Screens/Expenses/AMCExpenses/AMCExpensesEdit';
 import UsersCreate from './Screens/Users/UsersCreate';
 import UsersList from './Screens/Users/UsersList';
 import UsersEdit from './Screens/Users/UsersEdit';
@@ -84,7 +73,6 @@ import Master from './Screens/Master/Master';
 import MasterCreate from './Screens/Master/MasterCreate';
 import EditMaster from './Screens/Master/EditMaster';
 import CreateInwardProductCategory from './Screens/Inward/CreateInwardProductCategory';
-import SpecificExpensesList from './Screens/Expenses/DailyExpenses/SpecificExpensesList';
 import HoardingsHeader from './Screens/HoardingsScreen/HoardingsHeader';
 import HoardingsBill from './Screens/HoardingsScreen/HoardingsBill';
 import HoardingsList from './Screens/HoardingsScreen/HoardingsList';
@@ -104,6 +92,11 @@ import SocialMediaList from './Screens/SocialMedia/SocialMediaList';
 import CreateFoodAndSnacks from './Screens/FoodAndSnacks/CreateFoodAndSnacks';
 import FoodList from './Screens/FoodAndSnacks/FoodList';
 import SnacksList from './Screens/FoodAndSnacks/SnacksList';
+import ExpensesCreate from './Screens/Expenses/ExpensesCreate';
+import ExpensesBill from './Screens/Expenses/ExpensesBill';
+import ExpensesList from './Screens/Expenses/ExpensesList';
+import ExpensesEdit from './Screens/Expenses/ExpensesEdit';
+import SpecificExpensesList from './Screens/Expenses/SpecificExpensesList';
 
 const Drawer = createDrawerNavigator();
 
@@ -449,7 +442,7 @@ function ProductInwardTabRoot(props) {
     </Tab.Navigator>
   );
 }
-function DailyExpensesTabRoot(props) {
+function ExpensesTabRoot(props) {
   return (
     <Tab.Navigator
       initialRouteName="create"
@@ -466,58 +459,21 @@ function DailyExpensesTabRoot(props) {
         options={{
           title: 'Create',
         }}>
-        {() => <DailyExpensesCreate {...props} />}
+        {() => <ExpensesCreate {...props} />}
       </Tab.Screen>
       <Tab.Screen
         name="bill"
         options={{
           title: 'Bill',
         }}>
-        {() => <DailyExpensesBill {...props} />}
+        {() => <ExpensesBill {...props} />}
       </Tab.Screen>
       <Tab.Screen
         name="list"
         options={{
           title: 'List',
         }}>
-        {() => <DailyExpensesList {...props} />}
-      </Tab.Screen>
-    </Tab.Navigator>
-  );
-}
-
-function AMCExpensesTabRoot(props) {
-  return (
-    <Tab.Navigator
-      initialRouteName="expenses_header_create"
-      screenOptions={{
-        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
-        tabBarStyle: {backgroundColor: '#0D59A9'},
-        tabBarActiveTintColor: '#fff',
-        tabBarIndicatorStyle: {
-          backgroundColor: '#fff',
-        },
-      }}>
-      <Tab.Screen
-        name="expenses_header_create"
-        options={{
-          title: 'Create',
-        }}>
-        {() => <AMCExpensesCreate {...props} />}
-      </Tab.Screen>
-      <Tab.Screen
-        name="bill"
-        options={{
-          title: 'Bill',
-        }}>
-        {() => <AMCExpensesBill {...props} />}
-      </Tab.Screen>
-      <Tab.Screen
-        name="list"
-        options={{
-          title: 'List',
-        }}>
-        {() => <AMCExpensesList {...props} />}
+        {() => <ExpensesList {...props} />}
       </Tab.Screen>
     </Tab.Navigator>
   );
@@ -657,7 +613,6 @@ function DrawerRoot(props) {
   const [permissionData, setPermissionData] = useState(
     props?.route?.params?.data ? props?.route?.params?.data : '',
   );
-
   const [userRole, setUserRole] = useState();
   const [dataAccess, setDataAccess] = useState('');
 
@@ -790,7 +745,7 @@ function DrawerRoot(props) {
             drawerLabel: 'Users',
             drawerIcon: ({color}) => (
               <View style={styles.iconWidth}>
-                <IconUsers name="users" size={20} color={color} />
+                <Document name="users" size={20} color={color} />
               </View>
             ),
             headerRight: color => (
@@ -821,7 +776,7 @@ function DrawerRoot(props) {
             drawerLabel: 'Master',
             drawerIcon: ({color}) => (
               <View style={styles.iconWidth}>
-                <MasterIcon name="mastodon" size={25} color={color} />
+                <NoteBook name="mastodon" size={25} color={color} />
               </View>
             ),
             headerRight: color => (
@@ -1076,7 +1031,7 @@ function DrawerRoot(props) {
               </TouchableOpacity>
             ),
           }}
-          component={DailyExpensesTabRoot}
+          component={ExpensesTabRoot}
         />
       ) : null}
 
@@ -1129,11 +1084,7 @@ function DrawerRoot(props) {
             drawerLabel: 'Services',
             drawerIcon: ({color}) => (
               <View style={styles.iconWidth}>
-                <NoteBook
-                  name="human-male-board-poll"
-                  size={25}
-                  color={color}
-                />
+                <Service name="home-repair-service" size={25} color={color} />
               </View>
             ),
             headerRight: color => (
@@ -1164,11 +1115,7 @@ function DrawerRoot(props) {
             drawerLabel: 'Hall Mark',
             drawerIcon: ({color}) => (
               <View style={styles.iconWidth}>
-                <NoteBook
-                  name="human-male-board-poll"
-                  size={25}
-                  color={color}
-                />
+                <NoteBook name="gold" size={25} color={color} />
               </View>
             ),
             headerRight: color => (
@@ -1199,11 +1146,7 @@ function DrawerRoot(props) {
             drawerLabel: 'Social Media Promotion',
             drawerIcon: ({color}) => (
               <View style={styles.iconWidth}>
-                <NoteBook
-                  name="human-male-board-poll"
-                  size={25}
-                  color={color}
-                />
+                <Document name="youtube-square" size={30} color={color} />
               </View>
             ),
             headerRight: color => (
@@ -1221,8 +1164,8 @@ function DrawerRoot(props) {
       ) : null}
 
       {userRole === 'super_admin' ||
-      permissionData[0]?.foodAndsnacksMain ||
-      dataAccess[0]?.foodAndsnacksMain ? (
+      permissionData[0]?.foodAndSnacksMain ||
+      dataAccess[0]?.foodAndSnacksMain ? (
         <Drawer.Screen
           name="foodandsnacks_tab"
           options={{
@@ -1234,11 +1177,7 @@ function DrawerRoot(props) {
             drawerLabel: 'Food and snacks',
             drawerIcon: ({color}) => (
               <View style={styles.iconWidth}>
-                <NoteBook
-                  name="human-male-board-poll"
-                  size={25}
-                  color={color}
-                />
+                <IconSettings name="fast-food" size={25} color={color} />
               </View>
             ),
             headerRight: color => (
@@ -1525,52 +1464,16 @@ function Routes(props) {
           component={EditOnlinePayment}
         />
         <Stack.Screen
-          name="daily_expenses_tabRoot"
+          name="expenses_edit"
           options={{
-            title: 'Daily Expenses',
+            title: 'Edit Expenses',
             headerShown: true,
             headerStyle: {
               backgroundColor: '#0D59A9',
             },
             headerTintColor: '#fff',
           }}
-          component={DailyExpensesTabRoot}
-        />
-        <Stack.Screen
-          name="amc_expenses_tabRoot"
-          options={{
-            title: 'AMC Expenses',
-            headerShown: true,
-            headerStyle: {
-              backgroundColor: '#0D59A9',
-            },
-            headerTintColor: '#fff',
-          }}
-          component={AMCExpensesTabRoot}
-        />
-        <Stack.Screen
-          name="daily_expenses_edit"
-          options={{
-            title: 'Edit Daily Expenses',
-            headerShown: true,
-            headerStyle: {
-              backgroundColor: '#0D59A9',
-            },
-            headerTintColor: '#fff',
-          }}
-          component={DailyExpensesEdit}
-        />
-        <Stack.Screen
-          name="amc_expenses_edit"
-          options={{
-            title: 'Edit AMC Expenses',
-            headerShown: true,
-            headerStyle: {
-              backgroundColor: '#0D59A9',
-            },
-            headerTintColor: '#fff',
-          }}
-          component={AMCExpensesEdit}
+          component={ExpensesEdit}
         />
         <Stack.Screen
           name="users_create_screen"

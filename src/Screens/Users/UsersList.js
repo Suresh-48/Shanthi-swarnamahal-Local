@@ -180,13 +180,26 @@ function UsersList({navigation}) {
                               <Text
                                 style={styles.technicianDetails}
                                 numberOfLines={1}>
-                                {item?.item?.userId?.empId}
-                              </Text>
-                              <Text
-                                style={styles.technicianDetails}
-                                numberOfLines={1}>
                                 {item?.item?.userId?.phone}
                               </Text>
+                              {item?.item?.userSpecialPermission?.map(item => (
+                                <View
+                                  style={{
+                                    width: '100%',
+                                    flexDirection: 'row',
+                                  }}>
+                                  <Text>CRM </Text>
+                                  <Text> : </Text>
+                                  <Text
+                                    style={{
+                                      fontWeight: 'bold',
+                                      color: item?.CRM ? 'green' : 'red',
+                                      paddingLeft: 5,
+                                    }}>
+                                    {item?.CRM ? 'Yes' : 'No'}
+                                  </Text>
+                                </View>
+                              ))}
                             </View>
                           </TouchableOpacity>
                         </Card>

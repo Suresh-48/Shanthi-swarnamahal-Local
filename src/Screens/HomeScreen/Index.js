@@ -6,21 +6,19 @@ import {
   Text,
   TouchableOpacity,
   View,
-  FlatList,
   BackHandler,
-  Alert,
-  Platform,
   Modal,
+  ScrollView,
 } from 'react-native';
 import Box from 'react-native-vector-icons/FontAwesome5';
+import FoodAndSnacks from 'react-native-vector-icons/Ionicons';
 import Document from 'react-native-vector-icons/FontAwesome';
 import NoteBook from 'react-native-vector-icons/MaterialCommunityIcons';
-import Api from '../../Api';
+import Service from 'react-native-vector-icons/MaterialIcons';
 import {useNavigationState} from '@react-navigation/native';
 
 export default function HomeScreen({navigation}) {
   const [userRole, setUserRole] = useState('');
-  const [employeeData, setEmployeeData] = useState([]);
   const [openLogoutModal, setOpenLogoutModal] = useState(false);
   const [dataAccess, setDataAccess] = useState('');
 
@@ -29,6 +27,7 @@ export default function HomeScreen({navigation}) {
       ? {
           key: '1',
           src: require('../../Images/EmployeesImg.png'),
+          iconName: '',
           name: 'Employees',
         }
       : null,
@@ -36,6 +35,7 @@ export default function HomeScreen({navigation}) {
       ? {
           key: '2',
           src: '',
+          iconName: 'clipboard-list',
           name: 'Attendance',
         }
       : null,
@@ -43,6 +43,7 @@ export default function HomeScreen({navigation}) {
       ? {
           key: '3',
           src: '',
+          iconName: 'box-open',
           name: 'Inward',
         }
       : null,
@@ -51,6 +52,7 @@ export default function HomeScreen({navigation}) {
       ? {
           key: '4',
           src: '',
+          iconName: 'box-open',
           name: 'Outward',
         }
       : null,
@@ -58,6 +60,7 @@ export default function HomeScreen({navigation}) {
       ? {
           key: '5',
           src: '',
+          iconName: 'mastodon',
           name: 'Master',
         }
       : null,
@@ -65,6 +68,7 @@ export default function HomeScreen({navigation}) {
       ? {
           key: '6',
           src: '',
+          iconName: 'notebook-edit',
           name: 'Expenses',
         }
       : null,
@@ -72,6 +76,7 @@ export default function HomeScreen({navigation}) {
       ? {
           key: '7',
           src: '',
+          iconName: 'users',
           name: 'Users',
         }
       : null,
@@ -79,93 +84,43 @@ export default function HomeScreen({navigation}) {
       ? {
           key: '8',
           src: '',
+          iconName: '',
           name: 'Hoardings',
         }
       : null,
+    userRole === 'super_admin' || dataAccess[0]?.servicesMain
+      ? {
+          key: '9',
+          src: '',
+          iconName: '',
+          name: 'Services',
+        }
+      : null,
+    userRole === 'super_admin' || dataAccess[0]?.hallMarkMain
+      ? {
+          key: '10',
+          src: require('../../Images/hallMark.png'),
+          iconName: '',
+          name: 'Hall Mark',
+        }
+      : null,
+    userRole === 'super_admin' || dataAccess[0]?.socialMediaMain
+      ? {
+          key: '11',
+          src: require('../../Images/socialmedia.png'),
+          iconName: '',
+          name: 'Social Media',
+        }
+      : null,
+    userRole === 'super_admin' || dataAccess[0]?.foodAndSnacksMain
+      ? {
+          key: '12',
+          src: '',
+          iconName: '',
+          name: 'Food and Snacks',
+        }
+      : null,
   ];
-
-  const renderItem = ({item, index}) => {
-    return (
-      <View style={item.empty ? styles.invisibleCard : styles.renderCard}>
-        <TouchableOpacity
-          onPress={() =>
-            item.key === '1'
-              ? navigation.navigate('employee_list')
-              : item.key === '2'
-              ? navigation.navigate('attendance')
-              : item.key === '3'
-              ? navigation.navigate('inward_tab_root')
-              : item.key === '4'
-              ? navigation.navigate('product_outward_list')
-              : item.key === '5'
-              ? navigation.navigate('master')
-              : item.key === '6'
-              ? navigation.navigate('expenses')
-              : item.key === '7'
-              ? navigation.navigate('users_list')
-              : item.key === '8'
-              ? navigation.navigate('hoardings_screen')
-              : null
-          }
-          style={
-            item.empty ? styles.renderCardBtnInvisible : styles.renderCardBtn
-          }>
-          {item.key === '2' ? (
-            <Box name="clipboard-list" size={45} />
-          ) : item.key === '3' ? (
-            <Box name="box" size={45} />
-          ) : item.key === '4' ? (
-            <Box name="box-open" size={40} />
-          ) : item.key === '5' ? (
-            <NoteBook name="mastodon" size={45} />
-          ) : item.key === '6' ? (
-            <NoteBook name="notebook-edit" size={45} />
-          ) : item.key === '7' ? (
-            <Document name="users" size={45} />
-          ) : item.key === '8' ? (
-            <NoteBook name="human-male-board-poll" size={45} />
-          ) : (
-            <Image
-              style={
-                item.key === '1' ? styles.imageStyleOne : styles.imageStyleTwo
-              }
-              source={item.src}
-            />
-          )}
-          <Text
-            style={{
-              padding: 10,
-              paddingRight: 0,
-              paddingLeft: 0,
-              fontSize: 20,
-              fontWeight: 'bold',
-            }}>
-            {item.name}
-          </Text>
-        </TouchableOpacity>
-      </View>
-    );
-  };
-  const numColumns = 2;
-
-  const formData = (dataList, numColumns) => {
-    const totalRows = Math.floor(dataList.length / numColumns);
-    let totalLastRows = dataList.length - totalRows * numColumns;
-
-    while (totalLastRows !== 0 && totalLastRows !== numColumns) {
-      dataList.push({key: 'blank', empty: true});
-      totalLastRows++;
-    }
-    return dataList;
-  };
-
-  const getUserData = async () => {
-    const userId = await AsyncStorage.getItem('userId');
-    Api.get(`api/v1/user/employee/${userId}`).then(res => {
-      const employeeData = res?.data?.userData[0]?.permissionModules[0];
-      setEmployeeData(employeeData);
-    });
-  };
 
   //index to get index of home screen when index == 0 in navigation stack
   const index = useNavigationState(state => state.index);
@@ -193,7 +148,6 @@ export default function HomeScreen({navigation}) {
       }
     }
     fetchData();
-    getUserData();
 
     // if index==0 this is initial screen 'Home Screen'
     if (index == 0) {
@@ -205,17 +159,108 @@ export default function HomeScreen({navigation}) {
 
   return (
     <View style={styles.mainView}>
-      <View style={{marginTop: 0, padding: 10, paddingTop: 0}}>
-        <View style={{height: '100%'}}>
-          <FlatList
-            data={formData(dataList, numColumns)}
-            renderItem={renderItem}
-            keyExtractor={(item, index) => index.toString()}
-            numColumns={numColumns}
-            showsVerticalScrollIndicator={false}
-          />
+      <ScrollView>
+        <View style={{paddingTop: 10}}>
+          <View style={{height: '100%'}}>
+            <View
+              style={{
+                width: '100%',
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                justifyContent: 'space-evenly',
+              }}>
+              {dataList.map(item => (
+                <TouchableOpacity
+                  style={{
+                    height: 90,
+                    width: '40%',
+                    backgroundColor: '#fff',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    elevation: 2,
+                    borderRadius: 10,
+                    marginBottom: 20,
+                  }}
+                  onPress={() =>
+                    item?.key === '1'
+                      ? navigation.navigate('employee_list')
+                      : item?.key === '2'
+                      ? navigation.navigate('attendance')
+                      : item?.key === '3'
+                      ? navigation.navigate('inward_tab_root')
+                      : item?.key === '4'
+                      ? navigation.navigate('product_outward_list')
+                      : item?.key === '5'
+                      ? navigation.navigate('master')
+                      : item?.key === '6'
+                      ? navigation.navigate('expenses')
+                      : item?.key === '7'
+                      ? navigation.navigate('users_list')
+                      : item?.key === '8'
+                      ? navigation.navigate('hoardings_screen')
+                      : item?.key === '9'
+                      ? navigation.navigate('services_list')
+                      : item?.key === '10'
+                      ? navigation.navigate('hallmark_list')
+                      : item?.key === '11'
+                      ? navigation.navigate('socialmedia_list')
+                      : item?.key === '12'
+                      ? navigation.navigate('foodandsnacks_tab')
+                      : null
+                  }>
+                  <View
+                    style={{
+                      justifyContent: 'space-evenly',
+                      alignItems: 'center',
+                      height: '100%',
+                    }}>
+                    <Text style={{fontWeight: 'bold'}}>{item?.name}</Text>
+
+                    {item?.key === '2' ? (
+                      <Box name="clipboard-list" size={30} />
+                    ) : item?.key === '3' ? (
+                      <Box name="box" size={30} />
+                    ) : item?.key === '4' ? (
+                      <Box name="box-open" size={30} />
+                    ) : item?.key === '5' ? (
+                      <NoteBook name="mastodon" size={30} />
+                    ) : item?.key === '6' ? (
+                      <NoteBook name="notebook-edit" size={30} />
+                    ) : item?.key === '7' ? (
+                      <Document name="users" size={30} />
+                    ) : item?.key === '8' ? (
+                      <NoteBook name="human-male-board-poll" size={30} />
+                    ) : item?.key === '9' ? (
+                      <Service name="home-repair-service" size={35} />
+                    ) : item?.key === '12' ? (
+                      <FoodAndSnacks name="fast-food" size={35} />
+                    ) : (
+                      <Image
+                        style={
+                          item?.key === '1'
+                            ? styles.imageStyleOne
+                            : item?.key === '10'
+                            ? styles.imageStyleTwo
+                            : item?.key === '11'
+                            ? styles.socialStyle
+                            : null
+                        }
+                        source={
+                          item?.key === '1'
+                            ? item?.key === '1' && item?.src
+                            : item?.key === '10'
+                            ? item?.key === '10' && item?.src
+                            : item?.key === '11' && item?.src
+                        }
+                      />
+                    )}
+                  </View>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
         </View>
-      </View>
+      </ScrollView>
       <Modal animationType="fade" transparent={true} visible={openLogoutModal}>
         <View style={styles.centeredViewAudio}>
           <View style={styles.modalViewAudio}>
@@ -272,15 +317,22 @@ const styles = StyleSheet.create({
     backgroundColor: '#efe9f7',
   },
   imageStyleOne: {
-    width: 125,
-    height: 60,
+    width: 55,
+    height: 45,
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',
   },
   imageStyleTwo: {
+    width: 35,
+    height: 35,
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
+  },
+  socialStyle: {
     width: 50,
-    height: 60,
+    height: 40,
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'center',

@@ -50,6 +50,7 @@ function CreateHallMark({navigation}) {
       type: values.type,
       pcs: values.pcs,
       givenBy: values.givenBy,
+      report: values.report,
     }).then(res => {
       if (res?.status === 200) {
         setIsLoading(false);
@@ -143,6 +144,7 @@ function CreateHallMark({navigation}) {
           type: '',
           pcs: '',
           givenBy: '',
+          report: '',
         }}
         validationSchema={validateSchema}
         onSubmit={values => submit(values)}>
@@ -314,6 +316,24 @@ function CreateHallMark({navigation}) {
                       visible={errors.givenBy}
                       style={styles.errorText}>
                       {touched.givenBy && errors.givenBy}
+                    </HelperText>
+
+                    <Text style={styles.label}>Report</Text>
+                    <View style={styles.SectionStyle}>
+                      <TextInput
+                        style={styles.inputStyle}
+                        placeholder="Report"
+                        name="report"
+                        onChangeText={handleChange('report')}
+                        onBlur={handleBlur('report')}
+                        value={values.report}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.report}
+                      style={styles.errorText}>
+                      {touched.report && errors.report}
                     </HelperText>
 
                     <View style={styles.createSectionStyle}>

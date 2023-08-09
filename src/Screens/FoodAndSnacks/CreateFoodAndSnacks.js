@@ -18,6 +18,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 function CreateFoodAndSnacks() {
   const [isLoading, setIsLoading] = useState(false);
+  const [dataAccess, setDataAccess] = useState('');
+  const [userRole, setUserRole] = useState('');
+
   const snacksValidate = yup.object().shape({
     snacksName: yup.string().required('Required'),
     snacksCount: yup.string().required('Required'),
@@ -74,10 +77,32 @@ function CreateFoodAndSnacks() {
 
   useEffect(() => {
     return () => {
-      snacksFormikRef.current.resetForm();
-      foodFormikRef.current.resetForm();
+      if (userRole === 'super_admin' || dataAccess[0]?.foodAndSnacksCreate) {
+        snacksFormikRef.current.resetForm();
+        foodFormikRef.current.resetForm();
+      }
     };
   }, [isFocused]);
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const value = await AsyncStorage.getItem('dataAccess');
+        if (value !== null) {
+          // The value previously saved in AsyncStorage as a string
+          const dataAccess = JSON.parse(value);
+          // Do something with the retrieved dataAccess object
+          setDataAccess(dataAccess);
+        }
+
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
+  }, []);
 
   return (
     <View style={styles.mainView}>
@@ -85,247 +110,258 @@ function CreateFoodAndSnacks() {
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
         <View style={styles.secView}>
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}>
-            <View style={{flex: 1, marginBottom: 50}}>
-              <Formik
-                validateOnBlur={false}
-                innerRef={foodFormikRef}
-                initialValues={{
-                  foodName: '',
-                  foodCount: '',
-                  foodAmount: '',
-                }}
-                onSubmit={(values, {resetForm}) =>
-                  submitFood(values, {resetForm})
-                }
-                validationSchema={foodValidate}>
-                {({
-                  handleChange,
-                  handleBlur,
-                  handleSubmit,
-                  values,
-                  errors,
-                  isValid,
-                  setFieldValue,
-                  touched,
-                }) => (
-                  <View style={{flex: 1}}>
-                    <KeyboardAvoidingView enabled>
-                      <View>
-                        <View style={styles.headLabel}>
-                          <Text style={styles.headText}>Food</Text>
-                        </View>
-                        <View
-                          style={{
-                            flexDirection: 'row',
-                            width: '100%',
-                          }}>
-                          <View style={{width: '50%'}}>
-                            <Text style={styles.label}>Food Name</Text>
-                            <View style={styles.SectionStyle}>
-                              <TextInput
-                                name="foodName"
-                                onChangeText={handleChange('foodName')}
-                                onBlur={handleBlur('foodName')}
-                                value={values.foodName}
-                                style={styles.nameInputStyle}
-                                placeholder="Name"
-                              />
-                            </View>
-                            <Text
-                              type="error"
-                              visible={errors.foodName}
-                              style={styles.errorText}>
-                              {touched.foodName && errors.foodName}
-                            </Text>
+          {userRole === 'super_admin' || dataAccess[0]?.foodAndSnacksCreate ? (
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}>
+              <View style={{flex: 1, marginBottom: 50}}>
+                <Formik
+                  validateOnBlur={false}
+                  innerRef={foodFormikRef}
+                  initialValues={{
+                    foodName: '',
+                    foodCount: '',
+                    foodAmount: '',
+                  }}
+                  onSubmit={(values, {resetForm}) =>
+                    submitFood(values, {resetForm})
+                  }
+                  validationSchema={foodValidate}>
+                  {({
+                    handleChange,
+                    handleBlur,
+                    handleSubmit,
+                    values,
+                    errors,
+                    isValid,
+                    setFieldValue,
+                    touched,
+                  }) => (
+                    <View style={{flex: 1}}>
+                      <KeyboardAvoidingView enabled>
+                        <View>
+                          <View style={styles.headLabel}>
+                            <Text style={styles.headText}>Food</Text>
                           </View>
+                          <View
+                            style={{
+                              flexDirection: 'row',
+                              width: '100%',
+                            }}>
+                            <View style={{width: '50%'}}>
+                              <Text style={styles.label}>Food Name</Text>
+                              <View style={styles.SectionStyle}>
+                                <TextInput
+                                  name="foodName"
+                                  onChangeText={handleChange('foodName')}
+                                  onBlur={handleBlur('foodName')}
+                                  value={values.foodName}
+                                  style={styles.nameInputStyle}
+                                  placeholder="Name"
+                                />
+                              </View>
+                              <Text
+                                type="error"
+                                visible={errors.foodName}
+                                style={styles.errorText}>
+                                {touched.foodName && errors.foodName}
+                              </Text>
+                            </View>
 
-                          <View style={{width: '25%'}}>
-                            <Text style={styles.label}>Count</Text>
-                            <View style={styles.SectionStyleCount}>
-                              <TextInput
-                                name="foodCount"
-                                onChangeText={handleChange('foodCount')}
-                                onBlur={handleBlur('foodCount')}
-                                value={values.foodCount}
-                                style={styles.countInputStyle}
-                                placeholder="Count"
-                                keyboardType="numeric"
-                              />
+                            <View style={{width: '25%'}}>
+                              <Text style={styles.label}>Count</Text>
+                              <View style={styles.SectionStyleCount}>
+                                <TextInput
+                                  name="foodCount"
+                                  onChangeText={handleChange('foodCount')}
+                                  onBlur={handleBlur('foodCount')}
+                                  value={values.foodCount}
+                                  style={styles.countInputStyle}
+                                  placeholder="Count"
+                                  keyboardType="numeric"
+                                />
+                              </View>
+                              <Text
+                                type="error"
+                                visible={errors.foodCount}
+                                style={styles.errorText}>
+                                {touched.foodCount && errors.foodCount}
+                              </Text>
                             </View>
-                            <Text
-                              type="error"
-                              visible={errors.foodCount}
-                              style={styles.errorText}>
-                              {touched.foodCount && errors.foodCount}
-                            </Text>
-                          </View>
 
-                          <View style={{width: '25%'}}>
-                            <Text style={styles.label}>Amount</Text>
-                            <View style={styles.SectionStyleAmt}>
-                              <TextInput
-                                name="foodAmount"
-                                onChangeText={text => {
-                                  // Remove commas and dots from the input
-                                  const cleanedText = text.replace(
-                                    /[,\.]/g,
-                                    '',
-                                  );
-                                  handleChange('foodAmount')(cleanedText);
-                                }}
-                                onBlur={handleBlur('foodAmount')}
-                                value={values.foodAmount}
-                                style={styles.countInputStyle}
-                                placeholder="Amt"
-                                keyboardType="numeric"
-                              />
+                            <View style={{width: '25%'}}>
+                              <Text style={styles.label}>Amount</Text>
+                              <View style={styles.SectionStyleAmt}>
+                                <TextInput
+                                  name="foodAmount"
+                                  onChangeText={text => {
+                                    // Remove commas and dots from the input
+                                    const cleanedText = text.replace(
+                                      /[,\.]/g,
+                                      '',
+                                    );
+                                    handleChange('foodAmount')(cleanedText);
+                                  }}
+                                  onBlur={handleBlur('foodAmount')}
+                                  value={values.foodAmount}
+                                  style={styles.countInputStyle}
+                                  placeholder="Amt"
+                                  keyboardType="numeric"
+                                />
+                              </View>
+                              <Text
+                                type="error"
+                                visible={errors.foodAmount}
+                                style={styles.errorText}>
+                                {touched.foodAmount && errors.foodAmount}
+                              </Text>
                             </View>
-                            <Text
-                              type="error"
-                              visible={errors.foodAmount}
-                              style={styles.errorText}>
-                              {touched.foodAmount && errors.foodAmount}
-                            </Text>
+                          </View>
+                          <View style={styles.createSectionStyle}>
+                            <TouchableOpacity
+                              style={styles.createButton}
+                              onPress={handleSubmit}>
+                              <Text style={styles.createButtonText}>
+                                Save Food
+                              </Text>
+                            </TouchableOpacity>
                           </View>
                         </View>
-                        <View style={styles.createSectionStyle}>
-                          <TouchableOpacity
-                            style={styles.createButton}
-                            onPress={handleSubmit}>
-                            <Text style={styles.createButtonText}>
-                              Save Food
-                            </Text>
-                          </TouchableOpacity>
+                      </KeyboardAvoidingView>
+                    </View>
+                  )}
+                </Formik>
+              </View>
+
+              <View style={{flex: 1}}>
+                <Formik
+                  validateOnBlur={false}
+                  innerRef={snacksFormikRef}
+                  initialValues={{
+                    snacksName: '',
+                    snacksCount: '',
+                    snacksAmount: '',
+                  }}
+                  onSubmit={(values, {resetForm}) =>
+                    submitSnacks(values, {resetForm})
+                  }
+                  validationSchema={snacksValidate}>
+                  {({
+                    handleChange,
+                    handleBlur,
+                    handleSubmit,
+                    values,
+                    errors,
+                    isValid,
+                    setFieldValue,
+                    touched,
+                  }) => (
+                    <View style={{flex: 1}}>
+                      <KeyboardAvoidingView enabled>
+                        <View>
+                          <View style={styles.headLabel}>
+                            <Text style={styles.headText}>Snacks</Text>
+                          </View>
+                          <View
+                            style={{
+                              flexDirection: 'row',
+                              width: '100%',
+                            }}>
+                            <View style={{width: '50%'}}>
+                              <Text style={styles.label}>Snacks Name</Text>
+                              <View style={styles.SectionStyle}>
+                                <TextInput
+                                  name="snacksName"
+                                  onChangeText={handleChange('snacksName')}
+                                  onBlur={handleBlur('snacksName')}
+                                  value={values.snacksName}
+                                  style={styles.nameInputStyle}
+                                  placeholder="Name"
+                                />
+                              </View>
+                              <Text
+                                type="error"
+                                visible={errors.snacksName}
+                                style={styles.errorText}>
+                                {touched.snacksName && errors.snacksName}
+                              </Text>
+                            </View>
+
+                            <View style={{width: '25%'}}>
+                              <Text style={styles.label}>Count</Text>
+                              <View style={styles.SectionStyleCount}>
+                                <TextInput
+                                  name="snacksCount"
+                                  onChangeText={handleChange('snacksCount')}
+                                  onBlur={handleBlur('snacksCount')}
+                                  value={values.snacksCount}
+                                  style={styles.countInputStyle}
+                                  placeholder="Count"
+                                  keyboardType="numeric"
+                                />
+                              </View>
+                              <Text
+                                type="error"
+                                visible={errors.snacksCount}
+                                style={styles.errorText}>
+                                {touched.snacksCount && errors.snacksCount}
+                              </Text>
+                            </View>
+
+                            <View style={{width: '25%'}}>
+                              <Text style={styles.label}>Amount</Text>
+                              <View style={styles.SectionStyleAmt}>
+                                <TextInput
+                                  name="snacksAmount"
+                                  onChangeText={text => {
+                                    // Remove commas and dots from the input
+                                    const cleanedText = text.replace(
+                                      /[,\.]/g,
+                                      '',
+                                    );
+                                    handleChange('snacksAmount')(cleanedText);
+                                  }}
+                                  onBlur={handleBlur('snacksAmount')}
+                                  value={values.snacksAmount}
+                                  style={styles.countInputStyle}
+                                  placeholder="Amt"
+                                  keyboardType="numeric"
+                                />
+                              </View>
+                              <Text
+                                type="error"
+                                visible={errors.snacksAmount}
+                                style={styles.errorText}>
+                                {touched.snacksAmount && errors.snacksAmount}
+                              </Text>
+                            </View>
+                          </View>
+                          <View style={styles.createSectionStyle}>
+                            <TouchableOpacity
+                              style={styles.createButton}
+                              onPress={handleSubmit}>
+                              <Text style={styles.createButtonText}>
+                                Save Snacks
+                              </Text>
+                            </TouchableOpacity>
+                          </View>
                         </View>
-                      </View>
-                    </KeyboardAvoidingView>
-                  </View>
-                )}
-              </Formik>
+                      </KeyboardAvoidingView>
+                    </View>
+                  )}
+                </Formik>
+              </View>
+            </ScrollView>
+          ) : (
+            <View
+              style={{
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <Text>No Permission</Text>
             </View>
-
-            <View style={{flex: 1}}>
-              <Formik
-                validateOnBlur={false}
-                innerRef={snacksFormikRef}
-                initialValues={{
-                  snacksName: '',
-                  snacksCount: '',
-                  snacksAmount: '',
-                }}
-                onSubmit={(values, {resetForm}) =>
-                  submitSnacks(values, {resetForm})
-                }
-                validationSchema={snacksValidate}>
-                {({
-                  handleChange,
-                  handleBlur,
-                  handleSubmit,
-                  values,
-                  errors,
-                  isValid,
-                  setFieldValue,
-                  touched,
-                }) => (
-                  <View style={{flex: 1}}>
-                    <KeyboardAvoidingView enabled>
-                      <View>
-                        <View style={styles.headLabel}>
-                          <Text style={styles.headText}>Snacks</Text>
-                        </View>
-                        <View
-                          style={{
-                            flexDirection: 'row',
-                            width: '100%',
-                          }}>
-                          <View style={{width: '50%'}}>
-                            <Text style={styles.label}>Snacks Name</Text>
-                            <View style={styles.SectionStyle}>
-                              <TextInput
-                                name="snacksName"
-                                onChangeText={handleChange('snacksName')}
-                                onBlur={handleBlur('snacksName')}
-                                value={values.snacksName}
-                                style={styles.nameInputStyle}
-                                placeholder="Name"
-                              />
-                            </View>
-                            <Text
-                              type="error"
-                              visible={errors.snacksName}
-                              style={styles.errorText}>
-                              {touched.snacksName && errors.snacksName}
-                            </Text>
-                          </View>
-
-                          <View style={{width: '25%'}}>
-                            <Text style={styles.label}>Count</Text>
-                            <View style={styles.SectionStyleCount}>
-                              <TextInput
-                                name="snacksCount"
-                                onChangeText={handleChange('snacksCount')}
-                                onBlur={handleBlur('snacksCount')}
-                                value={values.snacksCount}
-                                style={styles.countInputStyle}
-                                placeholder="Count"
-                                keyboardType="numeric"
-                              />
-                            </View>
-                            <Text
-                              type="error"
-                              visible={errors.snacksCount}
-                              style={styles.errorText}>
-                              {touched.snacksCount && errors.snacksCount}
-                            </Text>
-                          </View>
-
-                          <View style={{width: '25%'}}>
-                            <Text style={styles.label}>Amount</Text>
-                            <View style={styles.SectionStyleAmt}>
-                              <TextInput
-                                name="snacksAmount"
-                                onChangeText={text => {
-                                  // Remove commas and dots from the input
-                                  const cleanedText = text.replace(
-                                    /[,\.]/g,
-                                    '',
-                                  );
-                                  handleChange('snacksAmount')(cleanedText);
-                                }}
-                                onBlur={handleBlur('snacksAmount')}
-                                value={values.snacksAmount}
-                                style={styles.countInputStyle}
-                                placeholder="Amt"
-                                keyboardType="numeric"
-                              />
-                            </View>
-                            <Text
-                              type="error"
-                              visible={errors.snacksAmount}
-                              style={styles.errorText}>
-                              {touched.snacksAmount && errors.snacksAmount}
-                            </Text>
-                          </View>
-                        </View>
-                        <View style={styles.createSectionStyle}>
-                          <TouchableOpacity
-                            style={styles.createButton}
-                            onPress={handleSubmit}>
-                            <Text style={styles.createButtonText}>
-                              Save Snacks
-                            </Text>
-                          </TouchableOpacity>
-                        </View>
-                      </View>
-                    </KeyboardAvoidingView>
-                  </View>
-                )}
-              </Formik>
-            </View>
-          </ScrollView>
+          )}
         </View>
       )}
     </View>
