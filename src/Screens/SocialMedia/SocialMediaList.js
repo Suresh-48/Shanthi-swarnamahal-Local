@@ -32,11 +32,11 @@ function SocialMediaList(props) {
   const isFocused = useIsFocused();
 
   const searchFilterFunction = text => {
-    const newData = socialMediaSearchData.filter(item => {
-      const itemData = `${item?.name?.toUpperCase()}
-      ${item?.phoneNumber?.toUpperCase()}`;
+    const newData = socialMediaSearchData?.filter(item => {
+      const itemData = `${item?.name.toUpperCase()} ${item?.phoneNumber.toString().toUpperCase()}`;
       const textData = text.toUpperCase();
-      return itemData.indexOf(textData) > -1;
+
+    return itemData.indexOf(textData) > -1;
     });
     setSocialMediaData(newData);
   };

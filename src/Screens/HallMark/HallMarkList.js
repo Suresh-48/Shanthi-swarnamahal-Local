@@ -223,7 +223,7 @@ function HallMarkList(props) {
                       {` ${
                         fromDate
                           ? moment(fromDate).format('DD MMM YYYY')
-                          : 'Select From date'
+                          : 'Select From Date'
                       }`}
                     </Text>
                     <DateTimePickerModal
@@ -264,7 +264,7 @@ function HallMarkList(props) {
                       {` ${
                         toDate
                           ? moment(toDate).format('DD MMM YYYY')
-                          : 'Select To date'
+                          : 'Select To Date'
                       }`}
                     </Text>
                     <DateTimePickerModal

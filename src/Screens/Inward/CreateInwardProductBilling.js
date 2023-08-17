@@ -396,11 +396,13 @@ const CreateInwardProductBilling = props => {
                 placeholder="Enter Amount"
                 name="amount"
                 onChangeText={e => {
-                  const formattedText = e.replace(/[,\.]/g, '');
-                  setBillAmt(formattedText);
-                  if (e === '') {
-                    setrtgsPayment(false);
-                    setCashPayment(false);
+                  const formattedText = e.replace(/[,\.-]/g, '');
+                  if (!formattedText.startsWith('0')) {
+                    setBillAmt(formattedText);
+                    if (e === '') {
+                      setrtgsPayment(false);
+                      setCashPayment(false);
+                    }
                   }
                 }}
                 value={billAmt}

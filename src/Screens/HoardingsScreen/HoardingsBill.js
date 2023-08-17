@@ -238,7 +238,7 @@ function HoardingsBill() {
                                           ? moment(fromDate).format(
                                               'DD MMM YYYY',
                                             )
-                                          : 'Select From date'
+                                          : 'Select From Date'
                                       }`}
                                     </Text>
                                     <DateTimePickerModal
@@ -286,7 +286,7 @@ function HoardingsBill() {
                                       {` ${
                                         toDate
                                           ? moment(toDate).format('DD MMM YYYY')
-                                          : 'Select To date'
+                                          : 'Select To Date'
                                       }`}
                                     </Text>
                                     <DateTimePickerModal
@@ -355,7 +355,7 @@ function HoardingsBill() {
                                   maxHeight={300}
                                   labelField="label"
                                   valueField="value"
-                                  placeholder="Select Agency"
+                                  placeholder="Select Header Name"
                                   searchPlaceholder="Search..."
                                   value={values.headerName}
                                   onChange={value => {

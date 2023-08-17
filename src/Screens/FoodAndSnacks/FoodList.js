@@ -453,7 +453,7 @@ function FoodList() {
                           placeholder="Enter Amount"
                           name="payingAmount"
                           onChangeText={e => {
-                            const cleanedText = e.replace(/[,\.]/g, '');
+                            const cleanedText = e.replace(/[,\.-]/g, '');
                             if (cleanedText > intToBalanceAmt) {
                               alert(
                                 'Your Amount is exceed than Balance Amount',
@@ -465,7 +465,12 @@ function FoodList() {
                               setPayingAmount(cleanedText);
                             }
                           }}
-                          value={payingAmount ? payingAmount : ''}
+                          value={
+                            payingAmount &&
+                            !payingAmount.startsWith('0')
+                              ? payingAmount
+                              : ''
+                          }
                           keyboardType="numeric"
                         />
                       </View>
@@ -713,7 +718,6 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     fontSize: 15,
     color: '#0D59A9',
-    paddingLeft: 10,
   },
   addressTextInput: {
     width: '78%',
