@@ -36,6 +36,8 @@ export default function FaceApp() {
   const [leaveModal, setLeaveModal] = useState(false);
   const [userDetails, setUserDetails] = useState(null);
   const [selectedDate, setSelectedDate] = useState();
+  const [leaveFromDate, setLeaveFromDate] = useState();
+  const [leaveToDate, setLeaveToDate] = useState();
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [isInTimePickerVisible, setInTimePickerVisibility] = useState(false);
   const [selectedInTime, setSelectedInTime] = useState();
@@ -50,6 +52,8 @@ export default function FaceApp() {
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
   const [responseMessage, setResponseMessage] = useState('');
   const [showResponseMessage, setShowResponseMessage] = useState(false);
+  const [isFromDatePickerVisible, setFromDatePickerVisibility] = useState(false);
+const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
 
 
   const permissionErrorSchema = yup.object().shape({
@@ -69,7 +73,7 @@ export default function FaceApp() {
       .required('Type of Floor is required'),
     section: yup.string().required('Section is required'),
     selectedOutTime: yup.string().required('Out Time is required'),
-    selectedInTime: yup.string().required('In Time is required'),
+    // selectedInTime: yup.string().required('In Time is required'),
     approvedBy: yup
       .string()
       .typeError('Approved by is required')
@@ -82,7 +86,8 @@ export default function FaceApp() {
       .typeError('User is required')
       .required('User is required'),
     typeOfLeave: yup.string().required('Type of leave is required'),
-    selectedDate: yup.string().required('Date is required'),
+    leaveFromDate: yup.string().required('Date is required'),
+    leaveToDate: yup.string().required('Date is required'),
     reason: yup.string().required('Reason is required'),
     typeOfFloor: yup
       .string()
@@ -218,6 +223,7 @@ export default function FaceApp() {
     }
   };
   const captureImagePermission = async () => {
+    
     const grantedcamera = await PermissionsAndroid.request(
       PermissionsAndroid.PERMISSIONS.CAMERA,
       {
@@ -274,7 +280,7 @@ export default function FaceApp() {
               imageType: response.assets[0].type,
             }).then((response) => {
               const data = response.data.userData;
-              setUserId(data.employeeId._id);
+              setUserId(data?.employeeId?._id);
               setUserDetails(data);
               if(data){
               setIsLoading(true);
@@ -297,6 +303,7 @@ export default function FaceApp() {
             });
           }else{
             showAlertFor3Seconds(response?.data?.message);
+            setIsLoading(false);
             setShowSuccessMessage(false);
           }
            
@@ -309,7 +316,7 @@ export default function FaceApp() {
     }
   };
   const captureImageLeave = async () => {
-   
+    setLeaveModal(true);
     const grantedcamera = await PermissionsAndroid.request(
       PermissionsAndroid.PERMISSIONS.CAMERA,
       {
@@ -436,8 +443,14 @@ export default function FaceApp() {
     hideInTimePicker();
   };
   //Date
-  const showDatePicker = () => {
-    setDatePickerVisibility(true);
+  const showDatePicker = (datePickerType) => {
+    if (datePickerType === 'fromDate') {
+      setFromDatePickerVisibility(true);
+      setToDatePickerVisibility(false);
+    } else if (datePickerType === 'toDate') {
+      setFromDatePickerVisibility(false); 
+      setToDatePickerVisibility(true);
+    }
   };
 
   const hideDatePicker = () => {
@@ -448,9 +461,14 @@ export default function FaceApp() {
     setSelectedDate(date);
     hideDatePicker();
   };
-  const toggleModal = () => {
-    setModalVisible(!modalVisible);
+  const handleLeaveDateConfirm = date => {
+    setLeaveFromDate(date);
+    hideDatePicker();
   };
+  const handleToDateConfirm = date =>{
+    setLeaveToDate(date);
+    hideDatePicker();
+  }
   const closeModal = () => {
     setModalVisible(false);
     setIsLoading(false);
@@ -475,7 +493,7 @@ export default function FaceApp() {
           : '',
       date: newDate,
       outTime: values.selectedOutTime,
-      inTime: values.selectedInTime,
+      inTime: selectedInTime,
       reason: values.reason,
       floor: values.floor,
       section: values.section,
@@ -496,13 +514,16 @@ export default function FaceApp() {
     });
   };
   const submitLeave = (values, {resetForm}) => {
+  
     const employeeName = userDetails.employeeId.name;
 
-    const newDate = moment(values.selectedDate).tz('Asia/Kolkata').format('ll');
+    const fromDate = moment(leaveFromDate).tz('Asia/Kolkata').format('ll');
+    const toDate = moment(leaveToDate).tz('Asia/Kolkata').format('ll');
     setIsLoading(true);
     Api.post('api/v1/user/leave/create', {
       userId: userId,
-      date: newDate,
+      date: fromDate,
+      toDate:toDate,
       reason: values.reason,
       typeOfLeave: values.typeOfLeave,
       floor: values.floor,
@@ -564,20 +585,7 @@ export default function FaceApp() {
             onPress={() => captureImageAttendance()}>
             <Text style={styles.permissionButtonText}>Create Attendance</Text>
           </TouchableHighlight>
-          <TouchableHighlight
-            style={[styles.buttonContainer, styles.button]}
-            onPress={toggleModal}>
-            <Text style={styles.permissionButtonText}>Others</Text>
-          </TouchableHighlight>
-        </View>
-      </View>
-      )}
-      <Modal animationType="fade" transparent={true} visible={modalVisible}>
-        <TouchableWithoutFeedback onPress={closeModal}>
-          <View style={styles.centeredViewAudio}>
-            <View style={styles.modalViewAudio}>
-              <View style={{flexDirection: 'column'}}>
-                <TouchableOpacity
+          <TouchableOpacity
                   style={styles.permissionButton}
                   onPress={() => {
                     captureImagePermission();
@@ -593,11 +601,10 @@ export default function FaceApp() {
                   }}>
                   <Text style={styles.leaveButtonText}>Leave</Text>
                 </TouchableOpacity>
-              </View>
-            </View>
-          </View>
-        </TouchableWithoutFeedback>
-      </Modal>
+        
+        </View>
+      </View>
+      )}
       <Modal
         animationType="fade"
         transparent={true}
@@ -869,12 +876,12 @@ export default function FaceApp() {
                           mode="time"
                           onConfirm={handleOutTimeConfirm}
                           onCancel={hideOutTimePicker}
-                          value={new Date()} // Set the default value to the current time
+                          value={new Date()}
                         />
                       </TouchableOpacity>
                     </View>
 
-                    <View style={styles.timeInputSelectStyle}>
+                    {/* <View style={styles.timeInputSelectStyle}>
                     <Text style={styles.label}>In Time</Text>
                       <TouchableOpacity
                         style={styles.timeInputStyle}
@@ -897,7 +904,7 @@ export default function FaceApp() {
                           value={(values.selectedInTime = selectedInTime)}
                         />
                       </TouchableOpacity>
-                    </View>
+                    </View> */}
                   </View>
                   <View
                     style={{
@@ -911,12 +918,6 @@ export default function FaceApp() {
                       visible={!selectedOutTime ? errors.selectedOutTime : null}
                       style={styles.errorText}>
                       {touched.selectedOutTime && errors.selectedOutTime}
-                    </HelperText>
-                    <HelperText
-                      type="error"
-                      visible={!selectedInTime ? errors.selectedInTime : null}
-                      style={styles.errorText}>
-                      {touched.selectedInTime && errors.selectedInTime}
                     </HelperText>
                   </View>
 
@@ -991,7 +992,8 @@ export default function FaceApp() {
         <Formik
           initialValues={{
             user: userDetails?.employeeId?.name ? userDetails?.employeeId?.name : '',
-            selectedDate: selectedDate || null,
+            leaveFromDate: '',
+            leaveToDate:'',
             typeOfLeave: '',
             reason: '',
             typeOfFloor: '',
@@ -1050,45 +1052,84 @@ export default function FaceApp() {
                     style={styles.errorText}>
                     {touched.user && errors.user}
                   </HelperText>
+                  <Text style={styles.label}>From Date</Text>
+<View style={styles.SectionStyle}>
+  <TouchableOpacity
+    style={styles.inputStyle}
+    onPress={() => showDatePicker('fromDate')}>
+    <IconCalendar name="calendar" size={22} color="#0D59A9" />
+    <Text
+      style={
+        !leaveFromDate
+          ? { paddingLeft: 10, color: 'gray', fontSize: 15 }
+          : {
+              paddingLeft: 10,
+              color: 'black',
+              fontSize: 15,
+            }
+      }>
+      {` ${
+        leaveFromDate
+          ? moment(leaveFromDate).format('DD MMM YYYY')
+          : 'Select Date'
+      }`}
+    </Text>
+    <DateTimePickerModal
+      isVisible={isFromDatePickerVisible}
+      mode="date"
+      onConfirm={(date) => handleLeaveDateConfirm(date, 'fromDate')}
+      onCancel={hideDatePicker}
+      value={leaveFromDate}
+      minimumDate={Date.now()}
+    />
+  </TouchableOpacity>
+</View>
+<HelperText
+  type="error"
+  visible={!leaveFromDate ? errors.leaveFromDate : null}
+  style={styles.errorText}>
+  {touched.leaveFromDate && errors.leaveFromDate}
+</HelperText>
 
-                  <Text style={styles.label}>Date</Text>
-                  <View style={styles.SectionStyle}>
-                    <TouchableOpacity
-                      style={styles.inputStyle}
-                      onPress={showDatePicker}>
-                      <IconCalendar name="calendar" size={22} color="#0D59A9" />
-                      <Text
-                        style={
-                          !selectedDate
-                            ? {paddingLeft: 10, color: 'gray', fontSize: 15}
-                            : {
-                                paddingLeft: 10,
-                                color: 'black',
-                                fontSize: 15,
-                              }
-                        }>
-                        {` ${
-                          selectedDate
-                            ? moment(selectedDate).format('DD MMM YYYY')
-                            : 'Select Date'
-                        }`}
-                      </Text>
-                      <DateTimePickerModal
-                        isVisible={isDatePickerVisible}
-                        mode="date"
-                        onConfirm={handleDateConfirm}
-                        onCancel={hideDatePicker}
-                        value={(values.selectedDate = selectedDate)}
-                        minimumDate={Date.now()}
-                      />
-                    </TouchableOpacity>
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={!selectedDate ? errors.selectedDate : null}
-                    style={styles.errorText}>
-                    {touched.selectedDate && errors.selectedDate}
-                  </HelperText>
+<Text style={styles.label}>To Date</Text>
+<View style={styles.SectionStyle}>
+  <TouchableOpacity
+    style={styles.inputStyle}
+    onPress={() => showDatePicker('toDate')}>
+    <IconCalendar name="calendar" size={22} color="#0D59A9" />
+    <Text
+      style={
+        !leaveToDate
+          ? { paddingLeft: 10, color: 'gray', fontSize: 15 }
+          : {
+              paddingLeft: 10,
+              color: 'black',
+              fontSize: 15,
+            }
+      }>
+      {` ${
+        leaveToDate
+          ? moment(leaveToDate).format('DD MMM YYYY')
+          : 'Select Date'
+      }`}
+    </Text>
+    <DateTimePickerModal
+      isVisible={isToDatePickerVisible}
+      mode="date"
+      onConfirm={(date) => handleToDateConfirm(date, 'toDate')}
+      onCancel={hideDatePicker}
+      value={leaveToDate}
+      minimumDate={Date.now()}
+    />
+  </TouchableOpacity>
+</View>
+<HelperText
+  type="error"
+  visible={!leaveToDate ? errors.leaveToDate : null}
+  style={styles.errorText}>
+  {touched.leaveToDate && errors.leaveToDate}
+</HelperText>
+
 
                   <Text style={styles.label}>Type Of Leave</Text>
                   <View style={styles.pickerSelectView}>
@@ -1325,7 +1366,7 @@ const styles = StyleSheet.create({
     paddingBottom: 0,
   },
   timeInputSelectStyle: {
-    width: '48%',
+    width: '100%',
     marginTop: 3,
   },
   filterCenterTextView: {

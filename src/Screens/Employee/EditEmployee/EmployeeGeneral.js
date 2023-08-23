@@ -255,11 +255,31 @@ export default function EmployeeGeneral(props) {
         image: imageUrl,
         imageType: imageType,
       }).then(res => {
+        const data = res.data.editUser;
+        updateEmployeeForAttendance(data);
         setIsLoading(false);
-        alert(res?.data?.message);
+       
+       
       });
     }
   };
+
+  const updateEmployeeForAttendance = (userData) =>{
+    console.log("userData...",userData)
+    Api.put('api/v1/attendance/update/face', {
+      image: imageUrl,
+      imageType: imageType,
+      name: userData?.name,
+      empData: userData,
+    }).then(response => {
+      if (response.status === 200) {
+        alert(response?.data?.message);
+     //  props.navigation.navigate('employee_list');
+      } else {
+        alert(response.data.message);
+      }
+    });
+  }
 
   const getUserRole = async () => {
     const userRole = await AsyncStorage.getItem('role');

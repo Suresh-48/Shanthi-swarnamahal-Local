@@ -186,8 +186,8 @@ export default function AttendanceReports() {
         ? workingDays
         : list.present
         ? list.present
-        : list.permissions
-        ? list.permissions
+        : list.permission
+        ? list.permission
         : 0,
       leaveDays ? leaveDays : list.leave ? list.leave : 0,
       permissionDays
