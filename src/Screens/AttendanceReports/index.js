@@ -179,6 +179,7 @@ export default function AttendanceReports() {
   };
 
   let employeeData = data?.map(list => {
+    
     return [
       list?.empId ? list?.empId : list?._id?.empId,
       list?.empName ? list?.empName : list?._id?.empName,
@@ -193,7 +194,7 @@ export default function AttendanceReports() {
       permissionDays
         ? permissionDays + ' hrs'
         : list?.permission
-        ? list.permission + ' hrs'
+        ? `${list.permission} (${list.totalPermissionHours} hrs)`
         : 0,
       absentDays ? absentDays : list?.absent ? list?.absent : 0,
     ];
@@ -408,7 +409,7 @@ export default function AttendanceReports() {
             onRequestClose={() => setOpenModal(false)}>
             <Formik
               initialValues={{
-                user: '',
+                user: null,
                 selectedFromDate: '',
                 selectedToDate: '',
               }}
@@ -446,7 +447,7 @@ export default function AttendanceReports() {
                     </View>
                     <View style={{width: '100%', marginTop: 10}}>
                       <Text style={styles.label}>Select User</Text>
-                      {console.log("userValueData....",userValueData[0])}
+                      
                       <View style={styles.pickerSelectView}>
                         <RNPickerSelect
                           placeholder={{
@@ -462,6 +463,7 @@ export default function AttendanceReports() {
                             value: list?.userId,
                           }))}
                           onValueChange={(itemValue, itemIndex) => {
+                            console.log("itemValue....",values.user)
                             setFieldValue('user', itemValue);
                           }}
                           name="user"

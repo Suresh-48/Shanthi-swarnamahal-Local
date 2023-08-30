@@ -94,6 +94,7 @@ import FaceApp from "./Screens/faceApi/Verification";
 import FaceRegistration from "./Screens/faceApi/Registration";
 // import FaceVerification from "./Screens/faceApi/Verification";
 import PaymentReport from './Screens/Inward/PaymentReport';
+import WipeData from './Screens/WipeData/wipeData';
 
 const Drawer = createDrawerNavigator();
 
@@ -137,6 +138,7 @@ function ServiceScreenTabRoot(props) {
     </Tab.Navigator>
   );
 }
+
 
 function JewelStatusTabRoot(props) {
   return (
@@ -1103,6 +1105,37 @@ function DrawerRoot(props) {
           component={ServiceScreenTabRoot}
         />
       ) : null}
+
+{userRole === 'super_admin' ||
+      permissionData[0]?.expensesMain ||
+      dataAccess[0]?.expensesMain ? (
+        <Drawer.Screen
+        name="delete_screen"
+        options={{
+          title: 'Wipe Data',
+          headerStyle: {
+            backgroundColor: '#0D59A9',
+          },
+          headerTintColor: '#fff',
+          drawerLabel: 'WipeData',
+          drawerIcon: ({color}) => (
+            <View style={styles.iconWidth}>
+              <Document name="file-text" size={22} color={color} />
+            </View>
+          ),
+          headerRight: color => (
+            <TouchableOpacity
+              style={{marginRight: 20}}
+              onPress={() => {
+                props.navigation.navigate('home_screen');
+              }}>
+              <IconSettings name="home" size={23} color={'#fff'} />
+            </TouchableOpacity>
+          ),
+        }}
+        component={WipeData}
+      />
+      ) : null}
     </Drawer.Navigator>
   );
 }
@@ -1128,7 +1161,7 @@ function Routes(props) {
           options={{
             headerShown: false,
           }}
-          component={FaceApp}
+          component={GetStartedScreen}
         />
         <Stack.Screen
           name="login"
