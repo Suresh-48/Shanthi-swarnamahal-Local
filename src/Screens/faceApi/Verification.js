@@ -12,12 +12,13 @@ import {
   PermissionsAndroid,
   Image,
   ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import moment from 'moment-timezone';
 import {launchCamera} from 'react-native-image-picker';
 import Api from '../../Api';
 import * as yup from 'yup';
-import {Formik  } from 'formik';
+import {Formik} from 'formik';
 import CancelIcon from 'react-native-vector-icons/Feather';
 import {HelperText} from 'react-native-paper';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
@@ -25,7 +26,6 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import RNPickerSelect from 'react-native-picker-select';
 import {useIsFocused} from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
 
 export default function FaceApp() {
   const [modalVisible, setModalVisible] = useState(false);
@@ -36,8 +36,6 @@ export default function FaceApp() {
   const [leaveModal, setLeaveModal] = useState(false);
   const [userDetails, setUserDetails] = useState(null);
   const [selectedDate, setSelectedDate] = useState();
-  const [leaveFromDate, setLeaveFromDate] = useState();
-  const [leaveToDate, setLeaveToDate] = useState();
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [isInTimePickerVisible, setInTimePickerVisibility] = useState(false);
   const [selectedInTime, setSelectedInTime] = useState();
@@ -52,9 +50,12 @@ export default function FaceApp() {
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
   const [responseMessage, setResponseMessage] = useState('');
   const [showResponseMessage, setShowResponseMessage] = useState(false);
-  const [isFromDatePickerVisible, setFromDatePickerVisibility] = useState(false);
-const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
-
+  const [isFromDatePickerVisible, setFromDatePickerVisibility] =
+    useState(false);
+  const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [selectedFromDate, setSelectedFromDate] = useState('');
+  const [selectedToDate, setSelectedToDate] = useState('');
 
   const permissionErrorSchema = yup.object().shape({
     user: yup
@@ -86,8 +87,8 @@ const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
       .typeError('User is required')
       .required('User is required'),
     typeOfLeave: yup.string().required('Type of leave is required'),
-    leaveFromDate: yup.string().required('Date is required'),
-    leaveToDate: yup.string().required('Date is required'),
+    selectedFromDate: yup.string().required('Date is required'),
+     selectedToDate: yup.string().required('Date is required'),
     reason: yup.string().required('Reason is required'),
     typeOfFloor: yup
       .string()
@@ -100,7 +101,6 @@ const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
       .required('Approved By is required'),
   });
 
-
   const getUserRole = async () => {
     const userRole = await AsyncStorage.getItem('role');
     setRole(userRole);
@@ -110,6 +110,8 @@ const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
     if (isFocused) {
       getUserRole();
       getDateAndTimeVallidations();
+      setSelectedFromDate('');
+      setSelectedToDate('');
     }
     return () => {
       setIsLoading(true);
@@ -209,7 +211,7 @@ const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
                 showAlertFor3Seconds(response.data.message);
                 setIsLoading(false);
                 setShowSuccessMessage(false);
-              }else {
+              } else {
                 showAlertFor3Seconds('User Not Found');
                 setIsLoading(false);
                 setShowSuccessMessage(false);
@@ -223,7 +225,6 @@ const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
     }
   };
   const captureImagePermission = async () => {
-    
     const grantedcamera = await PermissionsAndroid.request(
       PermissionsAndroid.PERMISSIONS.CAMERA,
       {
@@ -272,51 +273,46 @@ const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
           if (source === '' || source === undefined || source === null) {
             alert('Please Capture the Image');
           } else {
-            
             getDateAndTimeVallidations();
             setIsLoading(true);
             Api.post('api/v1/user/get/user/face/details', {
               image: source,
               imageType: response.assets[0].type,
-            }).then((response) => {
+            }).then(response => {
               const data = response.data.userData;
               setUserId(data?.employeeId?._id);
               setUserDetails(data);
-              if(data){
-              setIsLoading(true);
-              Api.get('api/v1/user/permission/check/permission', {
-              params: {
-              userId: data.employeeId._id,
-              }
-              }).then((res)=>{
+              if (data) {
+                setIsLoading(true);
+                Api.get('api/v1/user/permission/check/permission', {
+                  params: {
+                    userId: data.employeeId._id,
+                  },
+                }).then(res => {
                   const permissionData = res.data.userPermissionData;
                   setIsLoading(false);
-                if(permissionData.length === 0){
+                  if (permissionData.length === 0) {
                     setPermissionModal(true);
                     getDateAndTimeVallidations();
-                }
-                else{
-                  showAlertFor3Seconds(res?.data?.message);
-                  setShowSuccessMessage(true);
-                }
-             
+                  } else {
+                    showAlertFor3Seconds(res?.data?.message);
+                    setShowSuccessMessage(true);
+                  }
+                });
+              } else {
+                showAlertFor3Seconds(response?.data?.message);
+                setIsLoading(false);
+                setShowSuccessMessage(false);
+              }
             });
-          }else{
-            showAlertFor3Seconds(response?.data?.message);
-            setIsLoading(false);
-            setShowSuccessMessage(false);
           }
-           
-          })
         }
-    }
-  });
+      });
     } else {
       console.log('Camera permission denied');
     }
   };
   const captureImageLeave = async () => {
-    setLeaveModal(true);
     const grantedcamera = await PermissionsAndroid.request(
       PermissionsAndroid.PERMISSIONS.CAMERA,
       {
@@ -369,24 +365,23 @@ const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
             Api.post('api/v1/user/get/user/face/details', {
               image: source,
               imageType: response.assets[0].type,
-            }).then((response) => {
+            }).then(response => {
               const data = response.data.userData;
               setUserId(data?.employeeId?._id);
               setUserDetails(data);
-              if(data){
+              if (data) {
                 setIsLoading(false);
-                  setLeaveModal(true);
-                  getDateAndTimeVallidations();
-              }else{
+                setLeaveModal(true);
+                getDateAndTimeVallidations();
+              } else {
                 showAlertFor3Seconds(response?.data?.message);
                 setIsLoading(false);
                 setShowSuccessMessage(false);
-              }               
+              }
             });
-         
+          }
         }
-    }
-  });
+      });
     } else {
       console.log('Camera permission denied');
     }
@@ -431,7 +426,7 @@ const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
     setInTimePickerVisibility(false);
   };
 
-  const showAlertFor3Seconds = (message) => {
+  const showAlertFor3Seconds = message => {
     setResponseMessage(message);
     setShowResponseMessage(true);
     setImageUrl('');
@@ -443,12 +438,12 @@ const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
     hideInTimePicker();
   };
   //Date
-  const showDatePicker = (datePickerType) => {
+  const showDatePicker = datePickerType => {
     if (datePickerType === 'fromDate') {
       setFromDatePickerVisibility(true);
       setToDatePickerVisibility(false);
     } else if (datePickerType === 'toDate') {
-      setFromDatePickerVisibility(false); 
+      setFromDatePickerVisibility(false);
       setToDatePickerVisibility(true);
     }
   };
@@ -456,19 +451,34 @@ const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
   const hideDatePicker = () => {
     setDatePickerVisibility(false);
   };
+  const hideFromDatePicker = () => {
+    setFromDatePickerVisibility(false);
+  };
+
+  const hideToDatePicker = () => {
+    setToDatePickerVisibility(false);
+  };
+
+  const handleFromDateConfirm = date => {
+    setSelectedFromDate(date);
+    hideFromDatePicker();
+  };
+  const handleToDateConfirm = date =>{
+setSelectedToDate(date);
+hideToDatePicker();
+  }
+  const showFromDatePicker = () => {
+    setFromDatePickerVisibility(true);
+  };
+  const showToDatePicker =  () =>{
+    setToDatePickerVisibility(true);
+  }
 
   const handleDateConfirm = date => {
     setSelectedDate(date);
     hideDatePicker();
   };
-  const handleLeaveDateConfirm = date => {
-    setLeaveFromDate(date);
-    hideDatePicker();
-  };
-  const handleToDateConfirm = date =>{
-    setLeaveToDate(date);
-    hideDatePicker();
-  }
+
   const closeModal = () => {
     setModalVisible(false);
     setIsLoading(false);
@@ -501,8 +511,8 @@ const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
       empName: employeeName,
     }).then(res => {
       setIsLoading(false);
-        showAlertFor3Seconds(res?.data?.message);
-        setShowSuccessMessage(false);
+      showAlertFor3Seconds(res?.data?.message);
+      setShowSuccessMessage(false);
       setPermissionModal(false);
       setModalVisible(false);
       setImageUrl('');
@@ -514,16 +524,16 @@ const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
     });
   };
   const submitLeave = (values, {resetForm}) => {
-  
+    console.log('values.....', values);
     const employeeName = userDetails.employeeId.name;
 
-    const fromDate = moment(leaveFromDate).tz('Asia/Kolkata').format('ll');
-    const toDate = moment(leaveToDate).tz('Asia/Kolkata').format('ll');
+    const fromDate = moment(selectedFromDate).tz('Asia/Kolkata').format('ll');
+    const toDate = moment(selectedToDate).tz('Asia/Kolkata').format('ll');
     setIsLoading(true);
     Api.post('api/v1/user/leave/create', {
       userId: userId,
       date: fromDate,
-      toDate:toDate,
+      toDate: toDate,
       reason: values.reason,
       typeOfLeave: values.typeOfLeave,
       floor: values.floor,
@@ -536,7 +546,7 @@ const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
       if (status === 201) {
         showAlertFor3Seconds(res?.data?.message);
         setShowSuccessMessage(true);
-      }else{
+      } else {
         showAlertFor3Seconds(res?.data?.message);
         setShowSuccessMessage(false);
       }
@@ -546,6 +556,9 @@ const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
       setImagePreview('');
       resetForm({values: ''});
       setSelectedDate('');
+      setSelectedFromDate('')
+      setSelectedToDate('');
+
     });
   };
   return (
@@ -553,67 +566,77 @@ const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
       {isLoading ? (
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
-      <View
-        style={{
-          flex: 1,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}>
-         {showResponseMessage ? 
-  <Modal animationType="fade" transparent={true} visible={showResponseMessage} >
-    <View style={styles.modalAlertMsgContainer}>
-      <View style={styles.messageContent}>
-        <Text style={showSuccessMessage ? styles.successText : styles.errorMsgText}>{responseMessage}</Text>
-      </View>
-    </View>
-  </Modal>
-: null}
-        {imageUrl !== '' && (
-          <View style={styles.imageholder}>
-            <TouchableOpacity>
-              <Image source={imagePreview} style={styles.uploadImageStyle} />
-            </TouchableOpacity>
-          </View>
-        )}
         <View
           style={{
+            flex: 1,
             alignItems: 'center',
             justifyContent: 'center',
           }}>
-          <TouchableHighlight
-            style={[styles.buttonContainer, styles.button]}
-            onPress={() => captureImageAttendance()}>
-            <Text style={styles.permissionButtonText}>Create Attendance</Text>
-          </TouchableHighlight>
-          <TouchableOpacity
-                  style={styles.permissionButton}
-                  onPress={() => {
-                    captureImagePermission();
-                    closeModal();
-                  }}>
-                  <Text style={styles.permissionButtonText}>Permissions</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.leaveButton}
-                  onPress={() => {
-                    captureImageLeave();
-                    closeModal();
-                  }}>
-                  <Text style={styles.leaveButtonText}>Leave</Text>
-                </TouchableOpacity>
-        
+          {showResponseMessage ? (
+            <Modal
+              animationType="fade"
+              transparent={true}
+              visible={showResponseMessage}>
+              <View style={styles.modalAlertMsgContainer}>
+                <View style={styles.messageContent}>
+                  <Text
+                    style={
+                      showSuccessMessage
+                        ? styles.successText
+                        : styles.errorMsgText
+                    }>
+                    {responseMessage}
+                  </Text>
+                </View>
+              </View>
+            </Modal>
+          ) : null}
+          {imageUrl !== '' && (
+            <View style={styles.imageholder}>
+              <TouchableOpacity>
+                <Image source={imagePreview} style={styles.uploadImageStyle} />
+              </TouchableOpacity>
+            </View>
+          )}
+          <View
+            style={{
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+            <TouchableHighlight
+              style={[styles.buttonContainer, styles.button]}
+              onPress={() => captureImageAttendance()}>
+              <Text style={styles.permissionButtonText}>Create Attendance</Text>
+            </TouchableHighlight>
+            <TouchableOpacity
+              style={styles.permissionButton}
+              onPress={() => {
+                captureImagePermission();
+                closeModal();
+              }}>
+              <Text style={styles.permissionButtonText}>Permissions</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.leaveButton}
+              onPress={() => {
+                captureImageLeave();
+                closeModal();
+              }}>
+              <Text style={styles.leaveButtonText}>Leave</Text>
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
       )}
       <Modal
         animationType="fade"
         transparent={true}
         visible={permissionModal}
-        
         onRequestClose={() => setPermissionModal(false)}>
         <Formik
           initialValues={{
-            user: userDetails?.employeeId?.name ? userDetails?.employeeId?.name : '',
+            user: userDetails?.employeeId?.name
+              ? userDetails?.employeeId?.name
+              : '',
             selectedDate: selectedDate || null,
             typeOfPermission: '',
             reason: '',
@@ -848,8 +871,7 @@ const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
                       flexDirection: 'row',
                       justifyContent: 'space-between',
                       width: '100%',
-                    }}>
-                  </View>
+                    }}></View>
                   <View
                     style={{
                       flexDirection: 'row',
@@ -857,7 +879,7 @@ const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
                       width: '100%',
                     }}>
                     <View style={styles.timeInputSelectStyle}>
-                    <Text style={styles.label}>Out Time</Text>
+                      <Text style={styles.label}>Out Time</Text>
                       <TouchableOpacity
                         style={styles.timeInputStyle}
                         disabled
@@ -987,13 +1009,14 @@ const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
         animationType="fade"
         transparent={true}
         visible={leaveModal}
-        
         onRequestClose={() => setLeaveModal(false)}>
         <Formik
           initialValues={{
-            user: userDetails?.employeeId?.name ? userDetails?.employeeId?.name : '',
-            leaveFromDate: '',
-            leaveToDate:'',
+            user: userDetails?.employeeId?.name
+              ? userDetails?.employeeId?.name
+              : '',
+            selectedFromDate: '',
+            selectedToDate: '',
             typeOfLeave: '',
             reason: '',
             typeOfFloor: '',
@@ -1015,12 +1038,25 @@ const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
             touched,
           }) => (
             <View style={styles.modalContainer}>
-              <ScrollView style={styles.scrollView}>
+              <ScrollView
+                style={styles.scrollView}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+                refreshControl={
+                  <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={() => {
+                      setRefreshing(true);
+                      setSelectedFromDate('');
+                      setSelectedToDate('');
+                    }}
+                    colors={['#0D59A9']}
+                    progressBackgroundColor="#fff"
+                  />
+                }>
                 <View style={styles.iconMainStyle}>
                   <View style={styles.filterCenterTextView}>
-                    <Text style={styles.filterCenterText}>
-                      Create Leave
-                    </Text>
+                    <Text style={styles.filterCenterText}>Create Leave</Text>
                   </View>
                   <CancelIcon
                     name="x-circle"
@@ -1053,87 +1089,86 @@ const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
                     {touched.user && errors.user}
                   </HelperText>
                   <Text style={styles.label}>From Date</Text>
-<View style={styles.SectionStyle}>
-  <TouchableOpacity
-    style={styles.inputStyle}
-    onPress={() => showDatePicker('fromDate')}>
-    <IconCalendar name="calendar" size={22} color="#0D59A9" />
-    <Text
-      style={
-        !leaveFromDate
-          ? { paddingLeft: 10, color: 'gray', fontSize: 15 }
-          : {
-              paddingLeft: 10,
-              color: 'black',
-              fontSize: 15,
-            }
-      }>
-      {` ${
-        leaveFromDate
-          ? moment(leaveFromDate).format('DD MMM YYYY')
-          : 'Select Date'
-      }`}
-    </Text>
-    <DateTimePickerModal
-      isVisible={isFromDatePickerVisible}
-      mode="date"
-      onConfirm={(date) => handleLeaveDateConfirm(date, 'fromDate')}
-      onCancel={hideDatePicker}
-      value={leaveFromDate}
-      minimumDate={Date.now()}
-    />
-  </TouchableOpacity>
-</View>
-<HelperText
-  type="error"
-  visible={!leaveFromDate ? errors.leaveFromDate : null}
-  style={styles.errorText}>
-  {touched.leaveFromDate && errors.leaveFromDate}
-</HelperText>
+                  <View style={styles.SectionStyle}>
+                    <TouchableOpacity
+                      style={styles.inputStyle}
+                      onPress={showFromDatePicker}>
+                      <IconCalendar name="calendar" size={22} color="#0D59A9" />
+                      <Text
+                        style={
+                          !selectedFromDate
+                            ? {paddingLeft: 10, color: 'gray', fontSize: 15}
+                            : {
+                                paddingLeft: 10,
+                                color: 'black',
+                                fontSize: 15,
+                              }
+                        }>
+                        {` ${
+                          selectedFromDate
+                            ? moment(selectedFromDate).format('DD MMM YYYY')
+                            : 'Select From date'
+                        }`}
+                      </Text>
+                      <DateTimePickerModal
+                        isVisible={isFromDatePickerVisible}
+                        mode="date"
+                        onConfirm={handleFromDateConfirm}
+                        onCancel={hideFromDatePicker}
+                        value={(values.selectedFromDate = selectedFromDate)}
+                        maximumDate={new Date()}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={!selectedFromDate ? errors.selectedFromDate : null}
+                    style={styles.errorText}>
+                    {touched.selectedFromDate && errors.selectedFromDate}
+                  </HelperText>
 
-<Text style={styles.label}>To Date</Text>
-<View style={styles.SectionStyle}>
-  <TouchableOpacity
-    style={styles.inputStyle}
-    onPress={() => showDatePicker('toDate')}>
-    <IconCalendar name="calendar" size={22} color="#0D59A9" />
-    <Text
-      style={
-        !leaveToDate
-          ? { paddingLeft: 10, color: 'gray', fontSize: 15 }
-          : {
-              paddingLeft: 10,
-              color: 'black',
-              fontSize: 15,
-            }
-      }>
-      {` ${
-        leaveToDate
-          ? moment(leaveToDate).format('DD MMM YYYY')
-          : 'Select Date'
-      }`}
-    </Text>
-    <DateTimePickerModal
-      isVisible={isToDatePickerVisible}
-      mode="date"
-      onConfirm={(date) => handleToDateConfirm(date, 'toDate')}
-      onCancel={hideDatePicker}
-      value={leaveToDate}
-      minimumDate={Date.now()}
-    />
-  </TouchableOpacity>
-</View>
-<HelperText
-  type="error"
-  visible={!leaveToDate ? errors.leaveToDate : null}
-  style={styles.errorText}>
-  {touched.leaveToDate && errors.leaveToDate}
-</HelperText>
-
+                  <Text style={styles.label}>To Date</Text>
+                  <View style={styles.SectionStyle}>
+                    <TouchableOpacity
+                      style={styles.inputStyle}
+                      onPress={showToDatePicker}>
+                      <IconCalendar name="calendar" size={22} color="#0D59A9" />
+                      <Text
+                        style={
+                          !selectedToDate
+                            ? {paddingLeft: 10, color: 'gray', fontSize: 15}
+                            : {
+                                paddingLeft: 10,
+                                color: 'black',
+                                fontSize: 15,
+                              }
+                        }>
+                        {` ${
+                          selectedToDate
+                            ? moment(selectedToDate).format('DD MMM YYYY')
+                            : 'Select From date'
+                        }`}
+                      </Text>
+                      <DateTimePickerModal
+                        isVisible={isToDatePickerVisible}
+                        mode="date"
+                        onConfirm={handleToDateConfirm}
+                        onCancel={hideToDatePicker}
+                        value={(values.selectedToDate = selectedToDate)}
+                       
+                      />
+                    </TouchableOpacity>
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={!selectedToDate ? errors.selectedToDate : null}
+                    style={styles.errorText}>
+                    {touched.selectedToDate && errors.selectedToDate}
+                  </HelperText>
 
                   <Text style={styles.label}>Type Of Leave</Text>
                   <View style={styles.pickerSelectView}>
-                  <TextInput
+                    <TextInput
                       style={styles.inputStyle}
                       placeholder="Type of Leave"
                       name="typeOfLeave"
@@ -1289,7 +1324,6 @@ const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
           )}
         </Formik>
       </Modal>
-      
     </View>
   );
 }
@@ -1580,7 +1614,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
   scrollView: {
-    width: '90%', 
+    width: '90%',
     maxHeight: '95%',
     backgroundColor: 'white',
     borderRadius: 10,
