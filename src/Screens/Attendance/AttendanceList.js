@@ -46,7 +46,7 @@ export default function AttendanceList({navigation}) {
 
   const searchFilterFunction = text => {
     const newData = searchData.filter(item => {
-      const itemData = `${item.empName.toUpperCase()}`;
+      const itemData = `${item?.name.toUpperCase()}`;
 
       const textData = text.toUpperCase();
 

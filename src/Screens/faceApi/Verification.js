@@ -1116,7 +1116,6 @@ hideToDatePicker();
                         onConfirm={handleFromDateConfirm}
                         onCancel={hideFromDatePicker}
                         value={(values.selectedFromDate = selectedFromDate)}
-                        maximumDate={new Date()}
                       />
                     </TouchableOpacity>
                   </View>

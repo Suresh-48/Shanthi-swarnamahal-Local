@@ -50,18 +50,18 @@ export default function EmployeeLeave(props) {
       .string()
       .typeError('User is required')
       .required('User is required'),
-    // typeOfLeave: yup.string().required('Type of leave is required'),
-    // selectedDate: yup.string().required('Date is required'),
-    // reason: yup.string().required('Reason is required'),
-    // typeOfFloor: yup
-    //   .string()
-    //   .typeError('Type Of Floor is required')
-    //   .required('Type Of Floor is required'),
-    // section: yup.string().required('Section is required'),
-    // approvedBy: yup
-    //   .string()
-    //   .typeError('Approved By is required')
-    //   .required('Approved By is required'),
+    typeOfLeave: yup.string().required('Type of leave is required'),
+    selectedDate: yup.string().required('Date is required'),
+    reason: yup.string().required('Reason is required'),
+    typeOfFloor: yup
+      .string()
+      .typeError('Type Of Floor is required')
+      .required('Type Of Floor is required'),
+    section: yup.string().required('Section is required'),
+    approvedBy: yup
+      .string()
+      .typeError('Approved By is required')
+      .required('Approved By is required'),
   });
 
   //Date
