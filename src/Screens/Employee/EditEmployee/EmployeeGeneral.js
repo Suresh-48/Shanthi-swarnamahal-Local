@@ -46,6 +46,9 @@ export default function EmployeeGeneral(props) {
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
+  const emailValidation =
+  /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+
   const phoneRegExp =
     /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
 
@@ -53,7 +56,14 @@ export default function EmployeeGeneral(props) {
 
   const errorHandlingSchema = yup.object().shape({
     name: yup.string().required('Name is required'),
-    employeeId: yup.string().required('Employee Id is required'),
+
+    email: yup
+    .string()
+    .matches(emailValidation, 'E-mail is Not Valid')
+    .typeError('Enter Valid E-mail'),
+    employeeId: yup
+    
+    .string().required('Employee Id is required'),
     gender: yup
       .string()
       .typeError('Gender is required')

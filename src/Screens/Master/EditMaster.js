@@ -75,11 +75,23 @@ function MasterCreate(props) {
     getMasterCategories();
   }, [masterId]);
 
+  const emailValidation =
+    /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
   const errorHandlingSchema = yup.object().shape({
     agnecyName: yup.string().required('Agnecy Name is required'),
     typeOfService: yup.string().required('Type of Service is required'),
     phoneNumber: yup.string().required('Phone Number is required'),
-    email: yup.string().required('Email is required'),
+    // email: yup.string()
+    // .required('Email is required'),
+
+
+    email: yup
+    .string()
+    .required('E-Mail Address is Required')
+    .matches(emailValidation, 'E-mail is Not Valid')
+    .typeError('Enter Valid E-mail'),
+
+
     category: yup
       .string()
       .typeError('Category is required')
