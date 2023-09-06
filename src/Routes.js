@@ -1223,7 +1223,7 @@ function Routes(props) {
           options={{
             headerShown: false,
           }}
-          component={FaceApp}
+          component={GetStartedScreen}
         />
         <Stack.Screen
           name="login"
