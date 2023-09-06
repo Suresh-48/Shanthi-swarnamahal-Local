@@ -31,10 +31,10 @@ export default function WipeData() {
     selectedOverallToDate: yup.string().required('To Date is required'),
   });
   const moduleOptions = [
-    {label: 'Inward', value: '0'},
-    {label: 'Outward', value: '1'},
-    {label: 'Attendance', value: '2'},
-    {label: 'Expenses', value: '3'},
+    {label: 'Attendance', value: '0'},
+    {label: 'Expenses', value: '1'},
+    {label: 'Hall Mark', value: '2'},
+    {label: 'Food & Snacks', value: '3'},
   ];
 
   const header = ['S.No', 'Module Name', 'Product Name', 'Category Name', 'Date'];
@@ -437,6 +437,8 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
+    width: '100%',
+    padding: 8,
   },
   modalViewAudio: {
     width: 300,
