@@ -23,7 +23,7 @@ import * as yup from 'yup';
 import {HelperText} from 'react-native-paper';
 import {useIsFocused} from '@react-navigation/native';
 
-export default function AttendanceReports() {
+export default function AttendanceReports(props) {
   const [data, setData] = useState([]);
   const [openModal, setOpenModal] = useState(false);
   const [filterChange, setFilterChange] = useState(false);
@@ -45,7 +45,6 @@ export default function AttendanceReports() {
   const [selectedOverallToDate, setSelectedOverallToDate] = useState('');
   const [overallToDatePicker, setOverallToDatePicker] = useState(false);
   const [userValueData, setUserValueData] = useState([]);
-  const [showEmpModel, setShowEmpModel] = useState(false);
   const [employeeDetails, setEmployeeDetails] = useState([]);
   const [employeeId, setEmployeeId] = useState();
 
@@ -216,35 +215,6 @@ export default function AttendanceReports() {
     });
   };
 
-  let employeeSingleDetails = employeeDetails?.map(list => {
-    return [
-      list?.empId ? list?.empId : list?._id?.empId,
-      <View style={{alignItems: 'center'}}>
-        <Text
-          style={{color: 'blue'}}
-          onPress={() => {
-            getEmployeeDetails(list);
-            setShowEmpModel(true);
-          }}>
-          {list?.empName ? list?.empName : list?._id?.empName}
-        </Text>
-      </View>,
-      workingDays
-        ? workingDays
-        : list.present
-        ? list.present
-        : list.permission
-        ? list.permission
-        : 0,
-      leaveDays ? leaveDays : list.totalLeaveDays ? list.totalLeaveDays : 0,
-      permissionDays
-        ? permissionDays + ' hrs'
-        : list?.permission
-        ? `${list.permission} (${list.totalPermissionHours} hrs)`
-        : 0,
-      absentDays ? absentDays : list?.absent ? list?.absent : 0,
-    ];
-  });
   let employeeData = data?.map(list => {
     return [
       list?.empId ? list?.empId : list?._id?.empId,
@@ -252,8 +222,7 @@ export default function AttendanceReports() {
         <Text
           style={{color: 'blue'}}
           onPress={() => {
-            getEmployeeDetails(list);
-            setShowEmpModel(true);
+            props.navigation.navigate('employee_attendance_report_tab_root', list);
           }}>
           {list?.empName ? list?.empName : list?._id?.empName}
         </Text>
@@ -658,228 +627,7 @@ export default function AttendanceReports() {
               )}
             </Formik>
           </Modal>
-          <Modal
-            animationType="fade"
-            transparent={true}
-            visible={showEmpModel}
-            onRequestClose={() => setShowEmpModel(false)}>
-            <View style={styles.employeeModelView}>
-              <View style={styles.employeeModalView}>
-                <View style={{height: '100%', width: '100%'}}>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                      width: '100%',
-                      borderBottomColor: 'gray',
-                      padding: 10,
-                      paddingTop: 0,
-                      height: '7%',
-                    }}>
-                    <View style={styles.filterCenterTextView}>
-                      <Text style={styles.filterCenterText}>
-                        Employee Report
-                      </Text>
-                    </View>
-                    <CancelIcon
-                      name="x-circle"
-                      size={30}
-                      style={styles.iconStyle}
-                      onPress={() => {
-                        setShowEmpModel(false);
-                        setFilterChange(false);
-                      }}
-                    />
-                  </View>
-                  <View style={{height: '18%', width: '100%'}}>
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        width: '100%',
-                        justifyContent: 'space-between',
-                        paddingBottom: 10,
-                      }}>
-                      <View style={{width: '48%', paddingLeft: 20}}>
-                        <TouchableOpacity
-                          style={styles.overallInputStyle}
-                          onPress={showOverallFromDate}>
-                          <IconCalendar
-                            name="calendar"
-                            size={18}
-                            color="#0D59A9"
-                          />
-                          <Text
-                            style={
-                              selectedOverallFromDate
-                                ? {
-                                    paddingLeft: 10,
-                                    color: 'black',
-                                    fontSize: 15,
-                                  }
-                                : {paddingLeft: 10, color: 'gray', fontSize: 13}
-                            }>
-                            {` ${
-                              selectedOverallFromDate
-                                ? moment(selectedOverallFromDate).format(
-                                    'DD MMM YYYY',
-                                  )
-                                : 'Select From Date'
-                            }`}
-                          </Text>
-                          <DateTimePickerModal
-                            isVisible={overallFromDatePicker}
-                            mode="date"
-                            onConfirm={handleOverallFromDateConfirm}
-                            onCancel={hideOverallFromDate}
-                            value={selectedOverallFromDate}
-                            maximumDate={new Date()}
-                          />
-                        </TouchableOpacity>
-                      </View>
-                      <View style={{width: '48%', paddingRight: 20}}>
-                        <TouchableOpacity
-                          style={styles.overallInputStyle}
-                          onPress={showOverallToDate}>
-                          <IconCalendar
-                            name="calendar"
-                            size={18}
-                            color="#0D59A9"
-                          />
-                          <Text
-                            style={
-                              selectedOverallToDate
-                                ? {
-                                    paddingLeft: 10,
-                                    color: 'black',
-                                    fontSize: 15,
-                                  }
-                                : {paddingLeft: 10, color: 'gray', fontSize: 13}
-                            }>
-                            {` ${
-                              selectedOverallToDate
-                                ? moment(selectedOverallToDate).format(
-                                    'DD MMM YYYY',
-                                  )
-                                : 'Select To Date'
-                            }`}
-                          </Text>
-                          <DateTimePickerModal
-                            isVisible={overallToDatePicker}
-                            mode="date"
-                            onConfirm={handleOverallToDateConfirm}
-                            onCancel={hideOverallToDate}
-                            value={selectedOverallToDate}
-                            maximumDate={Date.now()}
-                          />
-                        </TouchableOpacity>
-                      </View>
-                    </View>
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        width: '100%',
-                        justifyContent: 'flex-end',
-                        padding: 10,
-                      }}>
-                      <TouchableOpacity
-                        onPress={() => getEmployeeFilterData()}
-                        style={{
-                          height: 40,
-                          width: 120,
-                          backgroundColor:
-                            selectedOverallFromDate && selectedOverallToDate
-                              ? '#0D59A9'
-                              : 'gray',
-                          borderRadius: 5,
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                        disabled={
-                          selectedOverallFromDate && selectedOverallToDate
-                            ? false
-                            : true
-                        }>
-                        <Text style={styles.applyText}>Search</Text>
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-                  <View
-                    style={{
-                      width: '100%',
-                      padding: 3,
-                      height: '65%',
-                    }}>
-                    <ScrollView
-                      keyboardShouldPersistTaps="handled"
-                      showsVerticalScrollIndicator={false}
-                      refreshControl={
-                        <RefreshControl
-                          refreshing={refreshing}
-                          onRefresh={() => {
-                            setRefreshing(true);
-                            setWorkingDays();
-                            setLeaveDays();
-                            setPermissionDays();
-                            setAbsentDays();
-                            getEmployeeData();
-                            setSelectedOverallFromDate('');
-                            setSelectedOverallToDate('');
-                          }}
-                          colors={['#0D59A9']}
-                          progressBackgroundColor="#fff"
-                        />
-                      }>
-                      <Table
-                        borderStyle={{borderWidth: 1, borderColor: 'black'}}>
-                        <Row
-                          data={header}
-                          style={{backgroundColor: '#0D59A9'}}
-                          height={40}
-                          flexArr={[1, 2, 0.5, 0.5, 0.8, 0.5]}
-                          textStyle={{
-                            textAlign: 'center',
-                            fontSize: 11,
-                            color: '#fff',
-                            fontWeight: 'bold',
-                          }}
-                        />
-                        <TableWrapper
-                          style={{
-                            flexDirection: 'row',
-                          }}>
-                          <Rows
-                            data={
-                              employeeSingleDetails?.length > 0
-                                ? employeeSingleDetails
-                                : noReportContent
-                            }
-                            flexArr={[1, 2, 0.5, 0.5, 0.8, 0.5]}
-                            textStyle={{
-                              textAlign: 'center',
-                              fontSize: 11,
-                              height: 40,
-                              textAlignVertical: 'center',
-                            }}
-                            style={{height: 30}}
-                          />
-                        </TableWrapper>
-                      </Table>
-                    </ScrollView>
-                  </View>
-                  <View style={styles.closeSectionStyle}>
-                    <TouchableOpacity
-                      style={styles.closeButton}
-                      onPress={() => {
-                        setShowEmpModel(false);
-                        setFilterChange(false);
-                      }}>
-                      <Text style={styles.closeButtonText}>Close</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              </View>
-            </View>
-          </Modal>
+       
         </View>
       )}
     </View>

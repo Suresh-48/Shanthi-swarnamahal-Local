@@ -95,6 +95,8 @@ import FaceRegistration from "./Screens/faceApi/Registration";
 // import FaceVerification from "./Screens/faceApi/Verification";
 import PaymentReport from './Screens/Inward/PaymentReport';
 import WipeData from './Screens/WipeData/wipeData';
+import EmployeeIndividualReport from './Screens/AttendanceReports/EmpyIndiualAttanceRprt';
+import EmployeeAttendanceRewards from './Screens/AttendanceReports/EmpAttendanRewards';
 
 const Drawer = createDrawerNavigator();
 
@@ -509,6 +511,35 @@ function AttandanceTabRoot(props) {
           title: 'Leave',
         }}>
         {() => <EmployeeLeave {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
+function EmployeeAttandanceTabRoot(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="attendance_Report_header"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="attendance_Report_header"
+        options={{
+          title: 'Attendance Report',
+        }}>
+        {() => <EmployeeIndividualReport {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="permission"
+        options={{
+          title: 'Attendance Rewards',
+        }}>
+        {() => <EmployeeAttendanceRewards {...props} />}
       </Tab.Screen>
     </Tab.Navigator>
   );
@@ -947,6 +978,37 @@ function DrawerRoot(props) {
         />
       ) : null}
 
+{userRole === 'super_admin' ||
+      permissionData[0]?.attendanceMain ||
+      dataAccess[0]?.attendanceMain ? (
+        <Drawer.Screen
+          name="employee_attendance_report_tab_root"
+          options={{
+            title: 'Employee Individual Report',
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+            drawerLabel: 'Attendance',
+            drawerIcon: ({color}) => (
+              <View style={styles.iconWidth}>
+                <IconUser name="clipboard-list" size={22} color={color} />
+              </View>
+            ),
+            headerRight: color => (
+              <TouchableOpacity
+                style={{marginRight: 20}}
+                onPress={() => {
+                  props.navigation.navigate('home_screen');
+                }}>
+                <IconSettings name="home" size={23} color={'#fff'} />
+              </TouchableOpacity>
+            ),
+          }}
+          component={EmployeeAttandanceTabRoot}
+        />
+      ) : null}
+
       {userRole === 'super_admin' ||
       permissionData[0]?.attendanceReportMain ||
       dataAccess[0]?.attendanceReportMain ? (
@@ -1161,7 +1223,7 @@ function Routes(props) {
           options={{
             headerShown: false,
           }}
-          component={GetStartedScreen}
+          component={FaceApp}
         />
         <Stack.Screen
           name="login"
@@ -1441,6 +1503,18 @@ function Routes(props) {
             headerTintColor: '#fff',
           }}
           component={AttandanceTabRoot}
+        />
+         <Stack.Screen
+          name="employee_attendance_individual_tabRoot"
+          options={{
+            title: 'Employee Report',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={EmployeeAttandanceTabRoot}
         />
         <Stack.Screen
           name="daily_expenses_edit"
