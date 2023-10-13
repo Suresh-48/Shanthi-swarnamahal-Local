@@ -25,6 +25,7 @@ import {useIsFocused} from '@react-navigation/native';
 export default function EmployeeAttendanceRewards(props) {
     console.log("props.....", props.route.params)
   const [data, setData] = useState([]);
+  const [rewardsData, setRewardsData] = useState([]);
   const [openModal, setOpenModal] = useState(false);
   const [filterChange, setFilterChange] = useState(false);
   const [selectedFromDate, setSelectedFromDate] = useState('');
@@ -51,7 +52,7 @@ export default function EmployeeAttendanceRewards(props) {
 
   const isFocused = useIsFocused();
 
-  const header = ['Emp.ID', 'Name', 'Bonus', 'Bonus Hrs', 'Late', 'Late Hrs'];
+  const header = ['Emp.ID', 'Name', 'M.B', 'M.B.H', 'M.L', 'M.L.H', 'E.B', 'E.B.H', 'E.L', 'E.L.H' ];
   //overall From Date
   const showOverallFromDate = () => {
     setOverallFromDatePicker(true);
@@ -108,12 +109,12 @@ export default function EmployeeAttendanceRewards(props) {
     hideToDatePicker();
   };
 
-  const getEmployeeData = values => {
-    let date = new Date();
+  const getEmployeeRewardsData = values => {
 
-    Api.get(`api/v1/attendance/report/all/users`).then(res => {
+
+    Api.get(`api/v1/attendance/employee/rewards`).then(res => {
       const data = res.data.attendanceReport;
-      setData(data);
+      setRewardsData(data);
       setUserValueData(data);
       setFilterData(data);
       setOpenModal(false);
@@ -216,7 +217,8 @@ export default function EmployeeAttendanceRewards(props) {
     });
   };
 
-  let employeeSingleDetails = employeeDetails?.map(list => {
+  let employeeRewardsDetails = rewardsData?.map(list => {
+    console.log("list......", list)
     return [
       list?.empId ? list?.empId : list?._id?.empId,
       <View style={{alignItems: 'center'}}>
@@ -229,20 +231,10 @@ export default function EmployeeAttendanceRewards(props) {
           {list?.empName ? list?.empName : list?._id?.empName}
         </Text>
       </View>,
-      workingDays
-        ? workingDays
-        : list.present
-        ? list.present
-        : list.permission
-        ? list.permission
-        : 0,
-      leaveDays ? leaveDays : list.totalLeaveDays ? list.totalLeaveDays : 0,
-      permissionDays
-        ? permissionDays + ' hrs'
-        : list?.permission
-        ? `${list.permission} (${list.totalPermissionHours} hrs)`
-        : 0,
-      absentDays ? absentDays : list?.absent ? list?.absent : 0,
+       list?.loginGraceTime ? list?.loginGraceTime : 0,
+       list?.loginGraceTime ? list?.loginGraceTime : 0,
+       list?.loginGraceTime ? list?.loginGraceTime : 0,
+       list?.loginGraceTime ? list?.loginGraceTime : 0,
     ];
   });
   let employeeData = data?.map(list => {
@@ -258,6 +250,7 @@ export default function EmployeeAttendanceRewards(props) {
           {list?.empName ? list?.empName : list?._id?.empName}
         </Text>
       </View>,
+      list?.loginGraceTime ? list?.loginGraceTime : 0,
       workingDays
         ? workingDays
         : list.present
@@ -288,7 +281,7 @@ export default function EmployeeAttendanceRewards(props) {
 
   useEffect(() => {
     if (isFocused) {
-      getEmployeeData();
+      getEmployeeRewardsData();
       setSelectedOverallFromDate('');
       setSelectedOverallToDate('');
     }
@@ -452,7 +445,7 @@ export default function EmployeeAttendanceRewards(props) {
                             setLeaveDays();
                             setPermissionDays();
                             setAbsentDays();
-                            getEmployeeData();
+                            getEmployeeRewardsData();
                             setSelectedOverallFromDate('');
                             setSelectedOverallToDate('');
                           }}
@@ -466,7 +459,7 @@ export default function EmployeeAttendanceRewards(props) {
                           data={header}
                           style={{backgroundColor: '#0D59A9'}}
                           height={40}
-                          flexArr={[0.8, 1.5, 0.5, 0.8, 0.5, 0.8]}
+                          flexArr={[0.8, 1.5, 0.5, 0.5, 0.5, 0.5,0.5,0.8]}
                           textStyle={{
                             textAlign: 'center',
                             fontSize: 11,
@@ -480,11 +473,11 @@ export default function EmployeeAttendanceRewards(props) {
                           }}>
                           <Rows
                             data={
-                              employeeSingleDetails?.length > 0
-                                ? employeeSingleDetails
+                              employeeRewardsDetails?.length > 0
+                                ? employeeRewardsDetails
                                 : noReportContent
                             }
-                            flexArr={[1, 2, 0.5, 0.5, 0.8, 0.5]}
+                            flexArr={[0.8, 1.5, 0.5, 0.8, 0.5, 0.8]}
                             textStyle={{
                               textAlign: 'center',
                               fontSize: 11,
