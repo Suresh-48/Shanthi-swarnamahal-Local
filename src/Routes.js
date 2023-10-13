@@ -989,10 +989,10 @@ function DrawerRoot(props) {
               backgroundColor: '#0D59A9',
             },
             headerTintColor: '#fff',
-            drawerLabel: 'Attendance',
+            drawerLabel: 'Rewards',
             drawerIcon: ({color}) => (
               <View style={styles.iconWidth}>
-                <IconUser name="clipboard-list" size={22} color={color} />
+                <IconUser name="medal" size={22} color={color} />
               </View>
             ),
             headerRight: color => (

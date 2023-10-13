@@ -431,16 +431,6 @@ export default function EmployeeIndividualReport(props) {
                       </Table>
                     </ScrollView>
                   </View>
-                  <View style={styles.closeSectionStyle}>
-                    <TouchableOpacity
-                      style={styles.closeButton}
-                      onPress={() => {
-                        setShowEmpModel(false);
-                        setFilterChange(false);
-                      }}>
-                      <Text style={styles.closeButtonText}>Close</Text>
-                    </TouchableOpacity>
-                  </View>
                 </View>
               </View>
             </View>
