@@ -179,30 +179,7 @@ export default function EmployeeIndividualReport(props) {
       setIsLoading(false);
     });
   };
-  const getEmployeeFilterData = () => {
-    const startDates = moment(selectedOverallFromDate)
-      .tz('Asia/Kolkata')
-      .format('ll');
-    const endDates = moment(selectedOverallToDate)
-      .tz('Asia/Kolkata')
-      .format('ll');
-    var startDate = new Date(startDates);
-    var endDate = new Date(endDates);
-    startDate.setDate(startDate.getDate() + 1);
-    endDate.setDate(endDate.getDate() + 1);
-    Api.get('api/v1/attendance/employee/report/date/wise', {
-      params: {
-        startDate: startDate,
-        endDate: endDate,
-        userId: employeeId,
-      },
-    }).then(res => {
-      const data = res.data.attendanceReport;
-
-      setEmployeeDetails(data);
-      setIsLoading(false);
-    });
-  };
+  
   const getEmployeeDetails = values => {
     const uId = values.userId.userId;
     setEmployeeId(values.userId.userId);
@@ -216,35 +193,7 @@ export default function EmployeeIndividualReport(props) {
     });
   };
 
-  let employeeSingleDetails = employeeDetails?.map(list => {
-    return [
-      list?.empId ? list?.empId : list?._id?.empId,
-      <View style={{alignItems: 'center'}}>
-        <Text
-          style={{color: 'blue'}}
-          onPress={() => {
-            getEmployeeDetails(list);
-            setShowEmpModel(true);
-          }}>
-          {list?.empName ? list?.empName : list?._id?.empName}
-        </Text>
-      </View>,
-      workingDays
-        ? workingDays
-        : list.present
-        ? list.present
-        : list.permission
-        ? list.permission
-        : 0,
-      leaveDays ? leaveDays : list.totalLeaveDays ? list.totalLeaveDays : 0,
-      permissionDays
-        ? permissionDays + ' hrs'
-        : list?.permission
-        ? `${list.permission} (${list.totalPermissionHours} hrs)`
-        : 0,
-      absentDays ? absentDays : list?.absent ? list?.absent : 0,
-    ];
-  });
+
   let employeeData = data?.map(list => {
     return [
       list?.empId ? list?.empId : list?._id?.empId,
@@ -277,14 +226,7 @@ export default function EmployeeIndividualReport(props) {
 
   const noReportContent = [['No Reports To Display...!']];
 
-  const errorHandlingSchema = yup.object().shape({
-    user: yup
-      .string()
-      .typeError('User is required')
-      .required('User is required'),
-    selectedFromDate: yup.string().required('From Date is required'),
-    selectedToDate: yup.string().required('To Date is required'),
-  });
+
 
   useEffect(() => {
     if (isFocused) {
@@ -294,14 +236,6 @@ export default function EmployeeIndividualReport(props) {
     }
   }, [isFocused]);
 
-  const searchFilterFunction = text => {
-    const newData = filterData.filter(item => {
-      const itemData = `${item?._id?.empName.toUpperCase()} ${item?._id?.empId.toUpperCase()}`;
-      const textData = text.toUpperCase();
-      return itemData.indexOf(textData) > -1;
-    });
-    setData(newData);
-  };
 
   return (
     <View style={styles.contentMain}>
@@ -413,7 +347,7 @@ export default function EmployeeIndividualReport(props) {
                         padding: 10,
                       }}>
                       <TouchableOpacity
-                        onPress={() => getEmployeeFilterData()}
+                        onPress={() => getOverallFilterdate()}
                         style={{
                           height: 40,
                           width: 120,
@@ -480,8 +414,8 @@ export default function EmployeeIndividualReport(props) {
                           }}>
                           <Rows
                             data={
-                              employeeSingleDetails?.length > 0
-                                ? employeeSingleDetails
+                              employeeData?.length > 0
+                                ? employeeData
                                 : noReportContent
                             }
                             flexArr={[1, 2, 0.5, 0.5, 0.8, 0.5]}
