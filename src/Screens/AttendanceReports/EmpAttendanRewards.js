@@ -23,7 +23,6 @@ import {HelperText} from 'react-native-paper';
 import {useIsFocused} from '@react-navigation/native';
 
 export default function EmployeeAttendanceRewards(props) {
-    console.log("props.....", props.route.params)
   const [data, setData] = useState([]);
   const [rewardsData, setRewardsData] = useState([]);
   const [openModal, setOpenModal] = useState(false);
@@ -52,7 +51,7 @@ export default function EmployeeAttendanceRewards(props) {
 
   const isFocused = useIsFocused();
 
-  const header = ['Emp.ID', 'Name', 'M.B', 'M.B.H', 'M.L', 'M.L.H', 'E.B', 'E.B.H', 'E.L', 'E.L.H' ];
+  const header = ['Emp.ID', 'Name', 'M.G.T', 'M.L.T', 'E.G.T', 'E.L.T'];
   //overall From Date
   const showOverallFromDate = () => {
     setOverallFromDatePicker(true);
@@ -218,7 +217,6 @@ export default function EmployeeAttendanceRewards(props) {
   };
 
   let employeeRewardsDetails = rewardsData?.map(list => {
-    console.log("list......", list)
     return [
       list?.empId ? list?.empId : list?._id?.empId,
       <View style={{alignItems: 'center'}}>
@@ -231,10 +229,10 @@ export default function EmployeeAttendanceRewards(props) {
           {list?.empName ? list?.empName : list?._id?.empName}
         </Text>
       </View>,
-       list?.loginGraceTime ? list?.loginGraceTime : 0,
-       list?.loginGraceTime ? list?.loginGraceTime : 0,
-       list?.loginGraceTime ? list?.loginGraceTime : 0,
-       list?.loginGraceTime ? list?.loginGraceTime : 0,
+       list?.loginGraceCount ? list?.loginGraceCount : 0,
+       list?.loginLateCount ? list?.loginLateCount : 0,
+       list?.logoutGraceCount ? list?.logoutGraceCount : 0,
+       list?.logoutLateCount ? list?.logoutLateCount : 0,
     ];
   });
   let employeeData = data?.map(list => {
@@ -459,7 +457,7 @@ export default function EmployeeAttendanceRewards(props) {
                           data={header}
                           style={{backgroundColor: '#0D59A9'}}
                           height={40}
-                          flexArr={[0.8, 1.5, 0.5, 0.5, 0.5, 0.5,0.5,0.8]}
+                          flexArr={[0.8, 1.5, 0.5, 0.5, 0.5, 0.5]}
                           textStyle={{
                             textAlign: 'center',
                             fontSize: 11,
@@ -477,7 +475,7 @@ export default function EmployeeAttendanceRewards(props) {
                                 ? employeeRewardsDetails
                                 : noReportContent
                             }
-                            flexArr={[0.8, 1.5, 0.5, 0.8, 0.5, 0.8]}
+                            flexArr={[0.8, 1.5, 0.5, 0.5, 0.5, 0.5]}
                             textStyle={{
                               textAlign: 'center',
                               fontSize: 11,
