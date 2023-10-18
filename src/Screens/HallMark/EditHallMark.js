@@ -54,7 +54,6 @@ function EditHallMark(props) {
       type: values.type,
       pcs: values.pcs,
       givenBy: values.givenBy,
-      report: values.report,
     }).then(res => {
       if (res?.status === 200) {
         setIsLoading(false);
@@ -157,7 +156,6 @@ function EditHallMark(props) {
           type: data?.type,
           pcs: data?.pcs,
           givenBy: data?.givenBy,
-          report: data?.report,
         }}
         validationSchema={validateSchema}
         onSubmit={values => updateHallMark(values)}>
@@ -301,7 +299,11 @@ function EditHallMark(props) {
                         style={styles.inputStyle}
                         placeholder="PCS"
                         name="pcs"
-                        onChangeText={handleChange('pcs')}
+                        onChangeText={text => {
+                          // Remove commas and dots from the input
+                          const cleanedText = text.replace(/[,\.\-]/g, '');
+                          handleChange('pcs')(cleanedText);
+                        }}
                         onBlur={handleBlur('pcs')}
                         value={values.pcs}
                       />
@@ -329,24 +331,6 @@ function EditHallMark(props) {
                       visible={errors.givenBy}
                       style={styles.errorText}>
                       {touched.givenBy && errors.givenBy}
-                    </HelperText>
-
-                    <Text style={styles.label}>Report</Text>
-                    <View style={styles.SectionStyle}>
-                      <TextInput
-                        style={styles.inputStyle}
-                        placeholder="Report"
-                        name="report"
-                        onChangeText={handleChange('report')}
-                        onBlur={handleBlur('report')}
-                        value={values.report}
-                      />
-                    </View>
-                    <HelperText
-                      type="error"
-                      visible={errors.report}
-                      style={styles.errorText}>
-                      {touched.report && errors.report}
                     </HelperText>
 
                     <View style={styles.createSectionStyle}>

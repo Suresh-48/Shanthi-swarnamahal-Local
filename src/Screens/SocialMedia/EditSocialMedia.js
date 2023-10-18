@@ -18,6 +18,9 @@ import {HelperText, Checkbox, TextInput as Input} from 'react-native-paper';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import Api from '../../Api';
+import IconCalendar from 'react-native-vector-icons/FontAwesome';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import moment from 'moment-timezone';
 
 function EditSocialMedia(props) {
   const [isId, setId] = useState(props?.route?.params?.id);
@@ -36,10 +39,33 @@ function EditSocialMedia(props) {
   const [data, setData] = useState();
   const [deleteModal, setDeleteModal] = useState(false);
   const [deleteId, setDeleteId] = useState();
+  const [selectedDate, setSelectedDate] = useState();
+  const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+
+  //Date
+  const showDatePicker = () => {
+    setDatePickerVisibility(true);
+  };
+
+  const hideDatePicker = () => {
+    setDatePickerVisibility(false);
+  };
+
+  const handleDateConfirm = date => {
+    setSelectedDate(date);
+    hideDatePicker();
+  };
 
   const validateSchema = yup.object().shape({
     name: yup.string().required('Name is Required'),
-    phoneNumber: yup.string().required('Phone Number is Required'),
+    phoneNumber: yup
+      .string()
+      .min(10, 'Enter valid phone number')
+      .required('Phone Number is Required'),
+    alternatePhoneNumber: yup
+      .string()
+      .min(10, 'Enter valid phone number')
+      .nullable(),
   });
 
   const openGallery = () => {
@@ -170,6 +196,7 @@ function EditSocialMedia(props) {
       insta: isInsta,
       yt: isYouTube,
       gr: isGoogleReview,
+      date: selectedDate ? selectedDate : values?.date,
       name: values.name,
       Fname_Hname: values.Fname_Hname,
       phoneNumber: values.phoneNumber,
@@ -211,6 +238,7 @@ function EditSocialMedia(props) {
         enableReinitialize={true}
         initialValues={{
           name: data?.name,
+          selectedDate: selectedDate ? selectedDate : data?.date,
           Fname_Hname: data?.Fname_Hname,
           phoneNumber: data?.phoneNumber?.toString(),
           alternatePhoneNumber: data?.alternatePhoneNumber?.toString(),
@@ -302,6 +330,47 @@ function EditSocialMedia(props) {
                       </View>
                     </View>
 
+                    <Text style={styles.label}>Date</Text>
+                    <View style={styles.SectionStyle}>
+                      <TouchableOpacity
+                        style={styles.inputStyle}
+                        onPress={showDatePicker}>
+                        <IconCalendar
+                          name="calendar"
+                          size={22}
+                          color="#0D59A9"
+                        />
+                        <Text
+                          style={{
+                            paddingLeft: 10,
+                            color: 'black',
+                            fontSize: 15,
+                          }}>
+                          {` ${
+                            selectedDate
+                              ? moment(selectedDate).format('DD MMM YYYY')
+                              : moment(values.selectedDate).format(
+                                  'DD MMM YYYY',
+                                )
+                          }`}
+                        </Text>
+                        <DateTimePickerModal
+                          isVisible={isDatePickerVisible}
+                          mode="date"
+                          maximumDate={new Date()}
+                          onConfirm={handleDateConfirm}
+                          onCancel={hideDatePicker}
+                          value={values.selectedDate}
+                        />
+                      </TouchableOpacity>
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={!selectedDate ? errors.selectedDate : null}
+                      style={styles.errorText}>
+                      {touched.selectedDate && errors.selectedDate}
+                    </HelperText>
+
                     <Text style={styles.label}>Name</Text>
                     <View style={styles.SectionStyle}>
                       <TextInput
@@ -344,7 +413,11 @@ function EditSocialMedia(props) {
                         style={styles.inputStyle}
                         placeholder="Phone Number"
                         name="phoneNumber"
-                        onChangeText={handleChange('phoneNumber')}
+                        onChangeText={text => {
+                          // Remove commas and dots from the input
+                          const cleanedText = text.replace(/[,\.]/g, '');
+                          handleChange('phoneNumber')(cleanedText);
+                        }}
                         onBlur={handleBlur('phoneNumber')}
                         value={values.phoneNumber}
                         keyboardType="numeric"
@@ -364,7 +437,11 @@ function EditSocialMedia(props) {
                         style={styles.inputStyle}
                         placeholder=" Alternate Phone Number"
                         name="alternatePhoneNumber"
-                        onChangeText={handleChange('alternatePhoneNumber')}
+                        onChangeText={text => {
+                          // Remove commas and dots from the input
+                          const cleanedText = text.replace(/[,\.]/g, '');
+                          handleChange('alternatePhoneNumber')(cleanedText);
+                        }}
                         onBlur={handleBlur('alternatePhoneNumber')}
                         value={values.alternatePhoneNumber}
                         keyboardType="numeric"
@@ -487,7 +564,9 @@ function EditSocialMedia(props) {
                       <TouchableOpacity
                         style={styles.createButton}
                         onPress={handleSubmit}>
-                        <Text style={styles.createButtonText}>Create</Text>
+                        <Text style={styles.createButtonText}>
+                          Save Changes
+                        </Text>
                       </TouchableOpacity>
                     </View>
                   </KeyboardAvoidingView>

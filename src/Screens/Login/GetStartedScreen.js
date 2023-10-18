@@ -41,7 +41,7 @@ export default function GetStartedScreen({navigation}) {
               <View style={styles.imageView}>
                 <Image source={SSMimg} style={styles.imageStyle} />
 
-                <View style={{alignItems: 'center'}}>
+                <View style={{alignItems: 'center', marginTop: 30}}>
                   <Text style={styles.welcomeNotes}>Welcome </Text>
                   <Text style={styles.welcomeNotes}>To</Text>
                   <Text style={styles.welcomeNotes}> Shanthi Swarna Mahal</Text>
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
   },
 
   imageStyle: {
-    height: 150,
+    height: 250,
     width: 250,
     justifyContent: 'center',
     alignItems: 'center',

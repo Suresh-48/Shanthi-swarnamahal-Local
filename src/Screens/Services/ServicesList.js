@@ -28,6 +28,8 @@ function ServicesList(props) {
   const [limit, setLimit] = useState(10);
   const [servicesLength, setServicesLength] = useState('');
   const [loadMore, setLoadMore] = useState(false);
+  const [openDeleteModal, setOpenDeleteModal] = useState(false);
+  const [deleteId, setDeleteId] = useState('');
 
   const isFocused = useIsFocused();
 
@@ -94,6 +96,15 @@ function ServicesList(props) {
     }
   };
 
+  const deleteService = () => {
+    const id = deleteId?.id;
+    Api.delete(`/api/v1/services/delete/${id}`).then(res => {
+      getAllServices();
+      setOpenDeleteModal(false);
+      alert('Deleted');
+    });
+  };
+
   useEffect(() => {
     async function fetchData() {
       try {
@@ -129,12 +140,26 @@ function ServicesList(props) {
         <View style={styles.bottomStyle}>
           <View style={styles.topMain}>
             {userRole === 'super_admin' || dataAccess[0]?.servicesCreate ? (
-              <View style={styles.editSectionStyle}>
-                <TouchableOpacity
-                  onPress={() => props.navigation.navigate('services_create')}
-                  style={styles.editButton}>
-                  <Text style={styles.createButtonText}>Create</Text>
-                </TouchableOpacity>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  width: '100%',
+                  justifyContent: 'space-between',
+                }}>
+                <View style={styles.editSectionStyle}>
+                  <TouchableOpacity
+                    onPress={() => props.navigation.navigate('dueDate_screen')}
+                    style={styles.editButton}>
+                    <Text style={styles.createButtonText}>Due Date</Text>
+                  </TouchableOpacity>
+                </View>
+                <View style={styles.editSectionStyle}>
+                  <TouchableOpacity
+                    onPress={() => props.navigation.navigate('services_create')}
+                    style={styles.editButton}>
+                    <Text style={styles.createButtonText}>Create</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             ) : null}
 
@@ -187,6 +212,10 @@ function ServicesList(props) {
                                   id: item?.item?.id,
                                 });
                               }
+                            }}
+                            onLongPress={() => {
+                              setDeleteId(item?.item);
+                              setOpenDeleteModal(true);
                             }}>
                             <View style={styles.cardRight}>
                               <Text
@@ -262,6 +291,50 @@ function ServicesList(props) {
           )}
         </View>
       )}
+
+      <Modal animationType="fade" transparent={true} visible={openDeleteModal}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <Text style={{color: 'black', fontSize: 18, fontWeight: 'bold'}}>
+              Are you sure want to Delete ?
+            </Text>
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: 'gray',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginRight: 10,
+                }}
+                onPress={() => {
+                  setOpenDeleteModal(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#D22B2B',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginLeft: 10,
+                }}
+                onPress={() => {
+                  deleteService();
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Delete</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -276,7 +349,6 @@ const styles = StyleSheet.create({
   },
   bottomStyle: {flex: 1},
   editSectionStyle: {
-    width: '100%',
     borderRadius: 5,
   },
   containerView: {height: '88%', flex: 1, paddingTop: 15},
@@ -285,10 +357,8 @@ const styles = StyleSheet.create({
     width: 150,
     height: 40,
     borderRadius: 5,
-    display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    alignSelf: 'flex-end',
   },
   createButtonText: {
     color: 'white',
@@ -355,5 +425,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     justifyContent: 'center',
+  },
+  modalViewAudio: {
+    width: 300,
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
   },
 });

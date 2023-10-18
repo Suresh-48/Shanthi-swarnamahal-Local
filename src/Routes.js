@@ -97,6 +97,8 @@ import ExpensesBill from './Screens/Expenses/ExpensesBill';
 import ExpensesList from './Screens/Expenses/ExpensesList';
 import ExpensesEdit from './Screens/Expenses/ExpensesEdit';
 import SpecificExpensesList from './Screens/Expenses/SpecificExpensesList';
+import ServiceDueDate from './Screens/Services/ServiceDueDate';
+import FoodAndSnacksEdit from './Screens/FoodAndSnacks/FoodAndSnacksEdit';
 
 const Drawer = createDrawerNavigator();
 
@@ -1392,6 +1394,18 @@ function Routes(props) {
           component={CreateAachari}
         />
         <Stack.Screen
+          name="dueDate_screen"
+          options={{
+            title: 'Due Date',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={ServiceDueDate}
+        />
+        <Stack.Screen
           name="aachari_tab_root"
           options={{
             title: 'Aachari Edit Details',
@@ -1685,6 +1699,18 @@ function Routes(props) {
             headerTintColor: '#fff',
           }}
           component={EditSocialMedia}
+        />
+        <Stack.Screen
+          name="fodd_snacks_edit"
+          options={{
+            title: 'Edit',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={FoodAndSnacksEdit}
         />
       </Stack.Navigator>
     </NavigationContainer>

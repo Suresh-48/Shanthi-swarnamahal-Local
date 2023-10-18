@@ -31,12 +31,24 @@ function SocialMediaList(props) {
 
   const isFocused = useIsFocused();
 
-  const searchFilterFunction = text => {
-    const newData = socialMediaSearchData?.filter(item => {
-      const itemData = `${item?.name.toUpperCase()} ${item?.phoneNumber.toString().toUpperCase()}`;
-      const textData = text.toUpperCase();
+  // const searchFilterFunction = text => {
+  //   const newData = socialMediaSearchData.filter(item => {
+  //     const itemData = `${item?.name?.toUpperCase()}
+  //     ${item?.phoneNumber?.toUpperCase()}`;
+  //     const textData = text.toUpperCase();
+  //     return itemData.indexOf(textData) > -1;
+  //   });
+  //   setSocialMediaData(newData);
+  // };
 
-    return itemData.indexOf(textData) > -1;
+  const searchFilterFunction = text => {
+    const newData = socialMediaSearchData.filter(item => {
+      const name = item?.name?.toUpperCase() || ''; // Ensure name is a string
+      const phoneNumber = (item?.phoneNumber || '').toString().toUpperCase(); // Ensure phoneNumber is a string
+
+      const itemData = `${name} ${phoneNumber}`;
+      const textData = text.toUpperCase();
+      return itemData.indexOf(textData) > -1;
     });
     setSocialMediaData(newData);
   };

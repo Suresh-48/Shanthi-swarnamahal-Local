@@ -19,8 +19,10 @@ import {useIsFocused} from '@react-navigation/native';
 import {Dropdown} from 'react-native-element-dropdown';
 import {Formik} from 'formik';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Edit from 'react-native-vector-icons/FontAwesome5';
+import Trash from 'react-native-vector-icons/FontAwesome';
 
-function SnacksList() {
+function SnacksList(props) {
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [payingAmount, setPayingAmount] = useState(0);
@@ -32,6 +34,8 @@ function SnacksList() {
   const [selectedRemarks, setSelectedRemarks] = useState();
   const [dataAccess, setDataAccess] = useState('');
   const [userRole, setUserRole] = useState('');
+  const [isDeleteId, setIsDeleteId] = useState();
+  const [deleteModal, setDeleteModal] = useState(false);
 
   const remarksInputRef = useRef(null);
   const amountInputRef = useRef(null);
@@ -156,7 +160,15 @@ function SnacksList() {
     });
   };
 
-  const header = ['Name', 'Date', 'Count', 'Amount'];
+  const handleDelete = () => {
+    Api.delete(`/api/v1/foodandsnacks/${isDeleteId}`).then(res => {
+      setDeleteModal(false);
+      alert('Deleted Successfully!!');
+      getSnacksDetails();
+    });
+  };
+
+  const header = ['Name', 'Count', 'Amount', 'Date', 'Edit', 'Delete'];
 
   const noReportContent = [['No Reports To Display...!']];
 
@@ -166,6 +178,40 @@ function SnacksList() {
       list?.count,
       list?.amount,
       moment(list?.createdAt).format('DD MMM YYYY'),
+      <View>
+        {userRole === 'super_admin' || dataAccess[0]?.foodAndSnacksEdit ? (
+          <TouchableOpacity
+            onPress={() => {
+              props.navigation.navigate('fodd_snacks_edit', {
+                data: list,
+                type: 'snacks',
+              });
+            }}
+            style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Edit name="edit" color={'#0D59A9'} size={14} />
+          </TouchableOpacity>
+        ) : (
+          <View style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Text>-</Text>
+          </View>
+        )}
+      </View>,
+      <View>
+        {userRole === 'super_admin' || dataAccess[0]?.foodAndSnacksDelete ? (
+          <TouchableOpacity
+            onPress={() => {
+              setDeleteModal(true);
+              setIsDeleteId(list?.id);
+            }}
+            style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Trash name="trash" color={'#D22B2B'} size={15} />
+          </TouchableOpacity>
+        ) : (
+          <View style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Text>-</Text>
+          </View>
+        )}
+      </View>,
     ];
   });
 
@@ -211,7 +257,7 @@ function SnacksList() {
         <View style={{flex: 1}}>
           {userRole === 'super_admin' || dataAccess[0]?.foodAndSnacksView ? (
             <View style={{height: '100%'}}>
-              <View style={{height: '57%', padding: 20, paddingTop: 10}}>
+              <View style={{height: '62%', padding: 20, paddingTop: 10}}>
                 <View>
                   <View
                     style={{
@@ -315,7 +361,7 @@ function SnacksList() {
                       data={header}
                       style={{backgroundColor: '#0D59A9'}}
                       height={24}
-                      flexArr={[2, 1, 1, 1]}
+                      flexArr={[2, 1, 1, 1, 0.5, 0.5]}
                       textStyle={{
                         textAlign: 'center',
                         fontSize: 10,
@@ -348,7 +394,11 @@ function SnacksList() {
                               ? snacksData
                               : noReportContent
                           }
-                          flexArr={snacksData?.length > 0 ? [2, 1, 1, 1] : [1]}
+                          flexArr={
+                            snacksData?.length > 0
+                              ? [2, 1, 1, 1, 0.5, 0.5]
+                              : [1]
+                          }
                           textStyle={{
                             textAlign: 'center',
                             fontSize: 11,
@@ -361,7 +411,7 @@ function SnacksList() {
                   </Table>
                 </View>
               </View>
-              <View style={{height: '43%', backgroundColor: '#dddddd'}}>
+              <View style={{height: '38%', backgroundColor: '#dddddd'}}>
                 <Formik
                   initialValues={{
                     payingAmount: '',
@@ -689,6 +739,50 @@ function SnacksList() {
           </View>
         </View>
       </Modal>
+
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={deleteModal}
+        onRequestClose={() => setDeleteModal(false)}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio1}>
+            <Text style={{fontSize: 16, padding: 10}}>
+              Are you sure want to Delete?
+            </Text>
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                style={{
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: 100,
+                  height: 40,
+                  borderRadius: 5,
+                  backgroundColor: 'gray',
+                  margin: 5,
+                }}
+                onPress={() => {
+                  setDeleteModal(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: 100,
+                  height: 40,
+                  borderRadius: 5,
+                  backgroundColor: '#D22B2B',
+                  margin: 5,
+                }}
+                onPress={() => handleDelete()}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Ok</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -704,7 +798,7 @@ const styles = StyleSheet.create({
   inputStyle: {
     borderRadius: 5,
     borderWidth: 1,
-    width: '78%',
+    width: '81%',
     marginLeft: 5,
     height: 40,
     padding: 10,
@@ -721,7 +815,7 @@ const styles = StyleSheet.create({
     color: '#0D59A9',
   },
   addressTextInput: {
-    width: '78%',
+    width: '81%',
   },
   SectionStyle: {
     width: '100%',
@@ -818,5 +912,29 @@ const styles = StyleSheet.create({
     elevation: 5,
     padding: 20,
     paddingTop: 10,
+  },
+  modalViewAudio1: {
+    width: 300,
+    backgroundColor: 'white',
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
   },
 });
