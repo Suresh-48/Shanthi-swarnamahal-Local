@@ -11,7 +11,7 @@ import Api from '../../Api';
 import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
 
 export default function WipeData() {
-  const [selectedModule, setSelectedModule] = useState(null);
+  const [selectedModule, setSelectedModule] = useState(0);
   const [overallFromDatePicker, setOverallFromDatePicker] = useState(false);
   const [selectedOverallFromDate, setSelectedOverallFromDate] = useState('');
   const [overallToDatePicker, setOverallToDatePicker] = useState(false);
@@ -33,12 +33,28 @@ export default function WipeData() {
   const moduleOptions = [
     {label: 'Attendance', value: '0'},
     {label: 'Expenses', value: '1'},
-    {label: 'Hall Mark', value: '2'},
-    {label: 'Food & Snacks', value: '3'},
+    {label: 'Inward', value: '2'},
+    {label: 'OutWard', value: '3'},
   ];
 
-  const header = ['S.No', 'Module Name', 'Product Name', 'Category Name', 'Date'];
-
+  const attendanceHeader = ['S.No', 'Module Name', 'Emp Id', 'Emp Name', 'Type'];
+  const expenseHeader = ['S.No', 'Module Name', 'Expenses', 'Date', 'Amount'];
+  const inwardHeader = ['S.No', 'Module Name', 'Product Name', 'Total Qty', 'Total Amt'];
+  const outwardHeader = ['S.No', 'Module Name', 'Category', 'Product Name', 'Date'];
+  
+  let header;
+  if (selectedModule == 0) {
+      header = attendanceHeader;
+  } else if (selectedModule == 1) {
+      header = expenseHeader;
+  } else if (selectedModule == 2) {
+      header = inwardHeader;
+  } else if (selectedModule == 3) {
+      header = outwardHeader;
+  } else {
+      header = attendanceHeader; // Default to attendanceHeader if selectedModule is not 0, 1, 2, or 3
+  }
+  
   const noReportContent = [['No Reports To Display...!']];
 
   const dealerDetails = moduleOptions?.map(item => {
@@ -97,7 +113,7 @@ export default function WipeData() {
         toDate: selectedOverallToDate,  
         }
     }).then((res)=>{
-        setSelectedModule("");
+        setSelectedModule(0);
         setSelectedModuleName("");
         setSelectedOverallFromDate("");
        setSelectedOverallToDate("");
@@ -108,18 +124,64 @@ export default function WipeData() {
   const cancelDelete = () => {
     setShowModal(false);
   };
-  let mData = moduleData?.map((list, index) => {
+  let mData;
+  let attendanceData = moduleData?.map((list, index) => {
+    const dateObject = new Date(list.createdAt);
+    const formattedDate = moment(dateObject).format("DD MMM YYYY");
+    return [
+    index + 1,
+    selectedModuleName,
+    list.empId,
+    list.empName,
+    list.type,
+    ];
+  });
+  let expenseData = moduleData?.map((list, index) => {
     const dateObject = new Date(list.createdAt);
 
     const formattedDate = moment(dateObject).format("DD MMM YYYY");
     return [
     index + 1,
     selectedModuleName,
-    list.productName,
-    list.categoryName,
+    list.expensesHeaderName,
     formattedDate,
+    list.totalAmount,
     ];
   });
+ 
+  let outwardData = moduleData?.map((list, index) => {
+    const dateObject = new Date(list.createdAt);
+    const formattedDate = moment(dateObject).format("DD MMM YYYY");
+    return [
+    index + 1,
+    selectedModuleName,
+    list?.productId?.categoryName,
+    list?.productId?.productName,
+    list?.date,
+    ];
+  });
+  let inwardData = moduleData?.map((list, index) => {
+    const dateObject = new Date(list.createdAt);
+    return [
+    index + 1,
+    selectedModuleName,
+    list?.productData[0]?.name ? list?.productData[0]?.name : null,
+    list?.productData[0]?.totalQty ? list?.productData[0]?.totalQty : null,
+    list?.productData[0]?.totalCost ?  list?.productData[0]?.totalCost : null,
+    ];
+  });
+  if(selectedModule == 0){
+    mData = attendanceData
+  }else if(selectedModule == 1){
+    mData =expenseData;
+  }
+  else if(selectedModule == 2){
+    mData = inwardData;
+  }
+  else if(selectedModule == 3){
+    mData = outwardData;
+  }
+
   return (
     <View style={styles.contentMain}>
       <Formik
