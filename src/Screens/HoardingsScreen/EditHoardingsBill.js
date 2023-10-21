@@ -1,6 +1,6 @@
 import {Formik} from 'formik';
 import moment from 'moment';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   StyleSheet,
   Text,
@@ -15,8 +15,9 @@ import Icon from 'react-native-vector-icons/FontAwesome';
 import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
 import * as yup from 'yup';
 import Api from '../../Api';
+import { Dropdown } from 'react-native-element-dropdown';
 
-function EditServiceBill(props) {
+function EditHoardingsBill(props) {
   const [getDetails, setGetDetails] = useState(props?.route?.params);
   const [fromDatePickerVisibility, setFromDatePickerVisibility] =
     useState(false);
@@ -27,12 +28,17 @@ function EditServiceBill(props) {
   const [toDate, setToDate] = useState(
     moment(props?.route?.params?.toDate).format('DD MMM YYYY'),
   );
+  const [dealerData, setDealerData] = useState([]);
 
   const amt = getDetails?.amount?.toString();
 
   const validation = yup.object().shape({
     fromDate: yup.string().required('From Date is required'),
     toDate: yup.string().required('To Date is required'),
+    dealer: yup
+      .string()
+      .typeError('Dealer is required')
+      .required('Dealer is required'),
     headerName: yup
       .string()
       .typeError('Header Name is required')
@@ -74,23 +80,43 @@ function EditServiceBill(props) {
 
   const updateDetails = values => {
     const id = getDetails?.id;
-    Api.put(`/api/v1/services/bill/${id}`, {
+    Api.put(`/api/v1/hoardings/bill/${id}`, {
       headerId: getDetails?.headerId?._id,
+      dealer: values.dealer,
       name: values?.name,
       fromDate: values?.fromDate,
       toDate: values?.toDate,
       amount: values?.amount,
       remarks: values?.remarks,
       size: values?.size,
+      units: values?.units,
     }).then(res => {
       alert('Update');
-      props.navigation.navigate('specific_services_bill_screen');
+      props.navigation.navigate('specific_hoardings_bill_screen');
     });
   };
 
+  const getAllMasterData = () => {
+    Api.get('/api/v1/master/').then(res => {
+      const data = res?.data?.data;
+      const hoardingDealer = data.filter(
+        item => item.category === 'Hoarding Dealer',
+      );
+      setDealerData(hoardingDealer);
+    });
+  };
+
+  const dealearsList = dealerData?.map(item => ({
+    label: item.agencyName,
+    value: item.agencyName,
+  }));
+
+  useEffect(() => {
+    getAllMasterData();
+  }, []);
+
   return (
     <View style={styles.mainDiv}>
-      {/* {userRole === 'super_admin' || dataAccess[0]?.expensesCreate ? ( */}
       <View style={{flex: 1}}>
         <View style={styles.secDiv}>
           <View>
@@ -100,11 +126,13 @@ function EditServiceBill(props) {
               initialValues={{
                 fromDate: fromDate,
                 toDate: toDate,
-                headerName: getDetails?.headerId?.servicesHeaderName,
+                headerName: getDetails?.headerId?.hoardingsHeaderName,
+                dealer: getDetails.dealer,
                 name: getDetails?.name,
                 size: getDetails?.size,
                 amount: amt,
                 remarks: getDetails?.remarks,
+                units: getDetails?.units,
               }}
               validationSchema={validation}
               onSubmit={values => updateDetails(values)}>
@@ -131,6 +159,7 @@ function EditServiceBill(props) {
                               justifyContent: 'space-between',
                             }}>
                             <View style={{width: '47%'}}>
+                              <Text style={styles.label}>From Date</Text>
                               <TouchableOpacity
                                 style={styles.dateInputStyle}
                                 onPress={showFromDatePicker}>
@@ -178,6 +207,7 @@ function EditServiceBill(props) {
                               </HelperText>
                             </View>
                             <View style={{width: '47%'}}>
+                              <Text style={styles.label}>To Date</Text>
                               <TouchableOpacity
                                 style={styles.dateInputStyle}
                                 onPress={showToDatePicker}>
@@ -225,6 +255,37 @@ function EditServiceBill(props) {
                               </HelperText>
                             </View>
                           </View>
+
+                          <Text style={styles.label}>Dealer</Text>
+                          <View style={styles.pickerSelectView}>
+                            <Dropdown
+                              style={styles.button1}
+                              dropdownPosition="vertical"
+                              placeholderStyle={styles.placeholderStyle1}
+                              selectedTextStyle={styles.selectedTextStyle1}
+                              itemTextStyle={styles.styleText}
+                              inputSearchStyle={styles.inputSearchStyle}
+                              containerStyle={styles.containerStyle}
+                              iconStyle={styles.iconStyle1}
+                              data={dealearsList ? dealearsList : null}
+                              search
+                              maxHeight={300}
+                              labelField="label"
+                              valueField="value"
+                              placeholder="Select Dealer"
+                              searchPlaceholder="Search..."
+                              value={values.dealer}
+                              onChange={value => {
+                                setFieldValue('dealer', value.value);
+                              }}
+                            />
+                          </View>
+                          <HelperText
+                            type="error"
+                            visible={errors.dealer}
+                            style={styles.errorText}>
+                            {touched.dealer && errors.dealer}
+                          </HelperText>
 
                           <Text style={styles.label}>Header Name</Text>
                           <View style={styles.SectionStyle}>
@@ -305,6 +366,24 @@ function EditServiceBill(props) {
                             {touched.size && errors.size}
                           </HelperText>
 
+                          <Text style={styles.label}>Units</Text>
+                          <View style={styles.SectionStyle}>
+                            <TextInput
+                              style={styles.inputStyle}
+                              placeholder="Enter Units"
+                              name="units"
+                              onChangeText={handleChange('units')}
+                              onBlur={handleBlur('units')}
+                              value={values.units}
+                            />
+                          </View>
+                          <HelperText
+                            type="error"
+                            visible={errors.units}
+                            style={styles.errorText}>
+                            {touched.units && errors.units}
+                          </HelperText>
+
                           <Text style={styles.label}>Remarks</Text>
                           <View style={styles.SectionStyle}>
                             <Input
@@ -348,12 +427,11 @@ function EditServiceBill(props) {
           </View>
         </View>
       </View>
-      {/* ) : null} */}
     </View>
   );
 }
 
-export default EditServiceBill;
+export default EditHoardingsBill;
 
 const styles = StyleSheet.create({
   mainDiv: {flex: 1, backgroundColor: '#fff'},
@@ -452,5 +530,31 @@ const styles = StyleSheet.create({
     color: 'white',
     fontWeight: 'bold',
     fontSize: 15,
+  },
+  button1: {
+    borderRadius: 5,
+    paddingLeft: 10,
+    color: 'black',
+    width: '100%',
+    height: '100%',
+  },
+  placeholderStyle1: {
+    fontSize: 14,
+    color: '#A6A6A6',
+  },
+  selectedTextStyle1: {
+    fontSize: 14,
+    color: 'black',
+  },
+  iconStyle1: {
+    width: 20,
+    height: 20,
+    marginRight: 15,
+  },
+  styleText: {fontSize: 15},
+  containerStyle: {
+    borderWidth: 0.5,
+    borderColor: 'black',
+    borderRadius: 5,
   },
 });

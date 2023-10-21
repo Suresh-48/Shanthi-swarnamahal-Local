@@ -15,12 +15,12 @@ import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 import Icon from 'react-native-vector-icons/FontAwesome';
-import Api from '../../../Api';
 import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import {useIsFocused} from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Api from '../../Api';
 
-function DailyExpensesBill() {
+function ExpensesBill() {
   const [data, setData] = useState([]);
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [headerDate, setHeaderDate] = useState(new Date());
@@ -76,7 +76,7 @@ function DailyExpensesBill() {
   });
 
   const getHeaderName = () => {
-    Api.get('/api/v1/daily/expenses/data').then(res => {
+    Api.get('/api/v1/expenses/data').then(res => {
       const data = res?.data?.data;
       setData(data);
       setIsLoading(false);
@@ -84,7 +84,7 @@ function DailyExpensesBill() {
   };
 
   const postBilldata = (values, {resetForm}) => {
-    Api.post('/api/v1/daily/expenses/bill', {
+    Api.post('/api/v1/expenses/bill', {
       headerId: values.headerName,
       name: values.name,
       date: moment(values.headerDate).format('DD MMM YYYY'),
@@ -221,7 +221,7 @@ function DailyExpensesBill() {
                               }}
                               style={{placeholder: {color: 'gray'}}}
                               items={data?.map(list => ({
-                                label: list?.dailyExpensesHeaderName,
+                                label: list?.expensesHeaderName,
                                 value: list?.id,
                               }))}
                               onValueChange={(itemValue, itemIndex) => {
@@ -395,7 +395,7 @@ function DailyExpensesBill() {
   );
 }
 
-export default DailyExpensesBill;
+export default ExpensesBill;
 
 const styles = StyleSheet.create({
   mainDiv: {flex: 1, backgroundColor: '#fff'},

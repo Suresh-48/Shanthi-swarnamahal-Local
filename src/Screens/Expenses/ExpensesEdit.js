@@ -9,15 +9,15 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { TextInput as Input, HelperText} from 'react-native-paper';
+import {TextInput as Input, HelperText} from 'react-native-paper';
 import {Formik} from 'formik';
 import * as yup from 'yup';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import Api from '../../../Api';
+import Api from '../../Api';
 
-function AMCExpensesEdit(props) {
-  const [getDetails, setGetDetails] = useState(props.route.params.item);
+function ExpensesEdit(props) {
+  const [getDetails, setGetDetails] = useState(props?.route.params);
   const [date, setDate] = useState('');
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [dueDate, setDueDate] = useState('');
@@ -25,9 +25,9 @@ function AMCExpensesEdit(props) {
 
   const validation = yup.object().shape({
     name: yup.string().required('Name is required'),
-    id: yup.string().required('Id is required'),
+    // id: yup.string().required('Id is required'),
     amount: yup.string().required('Amount is required'),
-    remarks: yup.string().required('Remarks is required'),
+    // remarks: yup.string().required('Remarks is required'),
   });
 
   // Update date
@@ -63,12 +63,13 @@ function AMCExpensesEdit(props) {
   };
 
   const updateDetails = values => {
-    const id = getDetails?.item?.id;
-    Api.put(`/api/v1/amc/expenses/bill/${id}`, {
+    const id = getDetails?.id;
+    Api.put(`/api/v1/expenses/bill/${id}`, {
+      headerId: getDetails?.headerId?._id,
       name: values.name,
       date: date ? date : values.date,
       amount: values.amount,
-      dueDate: dueDate ? dueDate : values.dueDate,
+      // dueDate: dueDate ? dueDate : values.dueDate,
       remarks: values.remarks,
     }).then(res => {
       alert('Update Successfully');
@@ -81,13 +82,13 @@ function AMCExpensesEdit(props) {
         <Formik
           validationSchema={validation}
           initialValues={{
-            headerName: getDetails?.item?.headerId?.amcExpensesHeaderName,
-            name: getDetails?.item?.name,
-            id: getDetails?.item?.billId,
-            date: date ? date : getDetails?.item?.date,
-            amount: getDetails?.item?.amount,
-            dueDate: dueDate ? dueDate : getDetails?.item?.dueDate,
-            remarks: getDetails?.item?.remarks,
+            headerName: getDetails?.headerId?.expensesHeaderName,
+            name: getDetails?.name,
+            // id: getDetails?.billId,
+            date: date ? date : getDetails?.date,
+            amount: getDetails?.amount,
+            // dueDate: dueDate ? dueDate : getDetails?.dueDate,
+            remarks: getDetails?.remarks,
           }}
           onSubmit={values => updateDetails(values)}>
           {({
@@ -105,60 +106,6 @@ function AMCExpensesEdit(props) {
               showsVerticalScrollIndicator={false}>
               <KeyboardAvoidingView enabled>
                 <View style={{width: '100%'}}>
-                  <Text style={styles.label}>Header Name</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.inputStyleDis}
-                      placeholder="Header Name"
-                      name="headerName"
-                      onChangeText={handleChange('headerName')}
-                      onBlur={handleBlur('headerName')}
-                      value={values.headerName}
-                      editable={false}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.headerName}
-                    style={styles.errorText}>
-                    {touched.headerName && errors.headerName}
-                  </HelperText>
-                  <Text style={styles.label}>Name</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Enter Name"
-                      name="name"
-                      onChangeText={handleChange('name')}
-                      onBlur={handleBlur('name')}
-                      value={values.name}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.name}
-                    style={styles.errorText}>
-                    {touched.name && errors.name}
-                  </HelperText>
-
-                  <Text style={styles.label}>Id</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Enter Id"
-                      name="id"
-                      onChangeText={handleChange('id')}
-                      onBlur={handleBlur('id')}
-                      value={values.id}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.id}
-                    style={styles.errorText}>
-                    {touched.id && errors.id}
-                  </HelperText>
-
                   <Text style={styles.label}>Date</Text>
                   <View style={styles.panSectionStyle}>
                     <TouchableOpacity
@@ -198,15 +145,74 @@ function AMCExpensesEdit(props) {
                     </TouchableOpacity>
                   </View>
 
+                  <Text style={styles.label}>Header Name</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.inputStyleDis}
+                      placeholder="Header Name"
+                      name="headerName"
+                      onChangeText={handleChange('headerName')}
+                      onBlur={handleBlur('headerName')}
+                      value={values.headerName}
+                      editable={false}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.headerName}
+                    style={styles.errorText}>
+                    {touched.headerName && errors.headerName}
+                  </HelperText>
+                  <Text style={styles.label}>Name</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Enter Name"
+                      name="name"
+                      onChangeText={handleChange('name')}
+                      onBlur={handleBlur('name')}
+                      value={values.name}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.name}
+                    style={styles.errorText}>
+                    {touched.name && errors.name}
+                  </HelperText>
+
+                  {/* <Text style={styles.label}>Id</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Enter Id"
+                      name="id"
+                      onChangeText={handleChange('id')}
+                      onBlur={handleBlur('id')}
+                      value={values.id}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.id}
+                    style={styles.errorText}>
+                    {touched.id && errors.id}
+                  </HelperText> */}
+
                   <Text style={styles.label}>Amount</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
                       style={styles.inputStyle}
                       placeholder="Enter Amount"
                       name="amount"
-                      onChangeText={handleChange('amount')}
+                      onChangeText={text => {
+                        // Remove commas and dots from the input
+                        const cleanedText = text.replace(/[,\.]/g, '');
+                        handleChange('amount')(cleanedText);
+                      }}
                       onBlur={handleBlur('amount')}
-                      value={values.amount}
+                      value={values.amount.toString()}
+                      keyboardType="numeric"
                     />
                   </View>
                   <HelperText
@@ -216,7 +222,7 @@ function AMCExpensesEdit(props) {
                     {touched.amount && errors.amount}
                   </HelperText>
 
-                  <Text style={styles.label}>Due Date</Text>
+                  {/* <Text style={styles.label}>Due Date</Text>
                   <View style={styles.panSectionStyle}>
                     <TouchableOpacity
                       style={styles.dateInputStyle}
@@ -250,10 +256,10 @@ function AMCExpensesEdit(props) {
                         onConfirm={handleDueDateConfirm}
                         onCancel={hideDueDatePicker}
                         value={values.dueDate}
-                        maximumDate={new Date()}
+                        // maximumDate={new Date()}
                       />
                     </TouchableOpacity>
-                  </View>
+                  </View> */}
 
                   <Text style={styles.label}>Remarks</Text>
                   <View style={styles.SectionStyle}>
@@ -299,7 +305,7 @@ function AMCExpensesEdit(props) {
   );
 }
 
-export default AMCExpensesEdit;
+export default ExpensesEdit;
 
 const styles = StyleSheet.create({
   mainDiv: {flex: 1, backgroundColor: '#fff'},
@@ -356,7 +362,6 @@ const styles = StyleSheet.create({
   createSectionStyle: {
     width: '100%',
     borderRadius: 15,
-    padding: 20,
     paddingTop: 0,
     paddingBottom: 10,
     justifyContent: 'center',

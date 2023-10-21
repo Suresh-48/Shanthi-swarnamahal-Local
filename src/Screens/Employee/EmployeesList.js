@@ -109,6 +109,7 @@ export default function EmployeeList({navigation}) {
     const id = deleteId?.id;
     Api.delete(`/api/v1/user/${id}`).then(res => {
       getEmployeeData();
+      setOpenDeleteModal(false);
       alert('Deleted');
     });
   };
@@ -175,7 +176,7 @@ export default function EmployeeList({navigation}) {
             <View style={styles.containerView}>
               {employeeData?.length > 0 ? (
                 <FlatList
-                  data={employeeData.slice(0, limit)}
+                  data={employeeData}
                   keyExtractor={(item, index) => {
                     index.toString();
                   }}
@@ -250,7 +251,7 @@ export default function EmployeeList({navigation}) {
           ) : null}
         </View>
       )}
-      <Modal animationType="slide" transparent={true} visible={openDeleteModal}>
+      <Modal animationType="fade" transparent={true} visible={openDeleteModal}>
         <View style={styles.centeredViewAudio}>
           <View style={styles.modalViewAudio}>
             <Text style={{color: 'black', fontSize: 18, fontWeight: 'bold'}}>
@@ -285,7 +286,6 @@ export default function EmployeeList({navigation}) {
                   marginLeft: 10,
                 }}
                 onPress={() => {
-                  setOpenDeleteModal(false);
                   deleteUser();
                 }}>
                 <Text style={{color: '#fff', fontWeight: 'bold'}}>Delete</Text>

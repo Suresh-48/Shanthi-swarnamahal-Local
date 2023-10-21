@@ -68,7 +68,7 @@ function CreateInwardProductCategory() {
       index + 1,
       list?.name,
       <View>
-        {userRole === 'super_admin' || dataAccess[0]?.expensesEdit ? (
+        {userRole === 'super_admin' || dataAccess[0]?.inwardEdit ? (
           <TouchableOpacity
             onPress={() => {
               setUpdateModal(true);
@@ -86,7 +86,7 @@ function CreateInwardProductCategory() {
         )}
       </View>,
       <View>
-        {userRole === 'super_admin' || dataAccess[0]?.expensesDelete ? (
+        {userRole === 'super_admin' || dataAccess[0]?.inwardDelete ? (
           <TouchableOpacity
             onPress={() => {
               setDeleteModal(true);
@@ -143,7 +143,7 @@ function CreateInwardProductCategory() {
     <View style={styles.mainDiv}>
       <View style={styles.secDiv}>
         <View style={styles.editSectionStyle}>
-          {userRole === 'super_admin' || dataAccess[0]?.expensesView ? (
+          {userRole === 'super_admin' || dataAccess[0]?.inwardView ? (
             <TouchableOpacity
               onPress={() => setOpenModal(true)}
               style={styles.editButton}>
@@ -152,7 +152,7 @@ function CreateInwardProductCategory() {
           ) : null}
         </View>
         <View style={{height: '83%'}}>
-          {userRole === 'super_admin' || dataAccess[0]?.expensesView ? (
+          {userRole === 'super_admin' || dataAccess[0]?.inwardView ? (
             <Table
               borderStyle={{borderWidth: 1, borderColor: 'black'}}>
               <Row

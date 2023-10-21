@@ -104,7 +104,7 @@ function Master({navigation}) {
 
   const searchFilterFunction = text => {
     const newData = searchData?.filter(item => {
-      const itemData = `${item.agencyName.toUpperCase()} ${item.phoneNum.toUpperCase()} ${item.typeOfServices.toUpperCase()} ${item.email.toUpperCase()} ${item.jobTitle.toUpperCase()}`;
+      const itemData = `${item.agencyName.toUpperCase()} ${item.phoneNum.toUpperCase()} ${item.typeOfServices.toUpperCase()} ${item.email.toUpperCase()} ${item.category.toUpperCase()} ${item.jobTitle.toUpperCase()}`;
       const textData = text.toUpperCase();
 
       return itemData.indexOf(textData) > -1;

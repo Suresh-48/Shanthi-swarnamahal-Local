@@ -37,6 +37,8 @@ function MasterCreate(props) {
   const isFocused = useIsFocused();
   const [data, setData] = useState([]);
   const [categoryDetails, setCategoryDetails] = useState([]);
+  const [openModel, setOpenModel] = useState(false);
+  const [categoryName, setCategoryName] = useState();
 
   const masterId = props?.route?.params?.MasterId?.id;
 
@@ -54,6 +56,17 @@ function MasterCreate(props) {
     Api.get('/api/v1/master/category/getAll').then(res => {
       const data = res?.data?.data?.data;
       setCategoryDetails(data);
+    });
+  };
+
+  const createMasterCategory = () => {
+    Api.post('/api/v1/master/category/create', {
+      categoryName: categoryName,
+    }).then(res => {
+      alert(res?.data?.message);
+      getMasterCategories();
+      setOpenModel(false);
+      setCategoryName('');
     });
   };
 
@@ -205,9 +218,40 @@ function MasterCreate(props) {
     });
   };
 
-  const categoryData = categoryDetails?.map(item => ({
+  const staticData = [
+    {categoryName: 'Create New Category'},
+    {categoryName: 'Complementary Dealer'},
+    {categoryName: 'Hoarding Dealer'},
+    {categoryName: 'Technician'},
+  ];
+
+  const concatData = staticData.concat(categoryDetails);
+
+  const renderDropdownItem = (item, index, isSelected) => {
+    return (
+      <View
+        style={{
+          backgroundColor: item.bold ? '#dddddd' : '#fff',
+          justifyContent: item.bold ? 'center' : 'flex-start',
+          alignItems: item.bold ? 'center' : 'flex-start',
+        }}>
+        <Text
+          style={{
+            fontWeight: item.bold ? 'bold' : 'normal',
+            padding: item.bold ? 15 : 20,
+            paddingBottom: 10,
+            fontSize: 14,
+          }}>
+          {item.label}
+        </Text>
+      </View>
+    );
+  };
+
+  const categoryData = concatData?.map(item => ({
     label: item.categoryName,
     value: item.categoryName,
+    bold: item.categoryName === 'Create New Category',
   }));
 
   return (
@@ -292,8 +336,13 @@ function MasterCreate(props) {
                         placeholder="Select Category"
                         searchPlaceholder="Search..."
                         value={values.category}
+                        renderItem={renderDropdownItem}
                         onChange={e => {
-                          setFieldValue('category', e.value);
+                          if (e.value === 'Create New Category') {
+                            setOpenModel(true);
+                          } else {
+                            setFieldValue('category', e.value);
+                          }
                         }}
                       />
                     </View>
@@ -658,6 +707,43 @@ function MasterCreate(props) {
               </View>
             </View>
           </Modal>
+
+          <Modal
+            animationType="slide"
+            transparent={true}
+            visible={openModel}
+            onRequestClose={() => {
+              setOpenModel(false);
+            }}>
+            <View style={style.centeredViewAudio}>
+              <View style={style.modalViewAudio}>
+                <Text style={style.txtLabel}>Category</Text>
+                <TextInput
+                  style={style.inputStyleDis}
+                  placeholder="Enter Category Name"
+                  name="createHeader"
+                  value={categoryName}
+                  onChangeText={e => setCategoryName(e)}
+                />
+                <View style={style.modView}>
+                  <TouchableOpacity
+                    style={style.modBtn1}
+                    onPress={() => {
+                      setOpenModel(false);
+                    }}>
+                    <Text style={{color: '#fff', fontWeight: 'bold'}}>
+                      Cancel
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={style.modBtn2}
+                    onPress={() => createMasterCategory()}>
+                    <Text style={style.modTxt}>Create</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+          </Modal>
         </View>
       )}
     </View>
@@ -739,5 +825,76 @@ const style = StyleSheet.create({
     borderWidth: 0.5,
     borderColor: 'black',
     borderRadius: 5,
+  },
+  inputStyleDis: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    flexDirection: 'row',
+    backgroundColor: '#dddddd',
+    color: 'black',
+  },
+  modView: {
+    width: '100%',
+    height: 40,
+    marginTop: 20,
+    alignItems: 'flex-end',
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+  },
+  modBtn1: {
+    width: 100,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    borderRadius: 5,
+    marginRight: 10,
+  },
+  modBtn2: {
+    width: 100,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#0D59A9',
+    borderRadius: 5,
+  },
+  modTxt: {
+    color: '#fff',
+    fontWeight: 'bold',
+  },
+  modalViewAudio: {
+    width: 300,
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
+  },
+  txtLabel: {
+    width: '100%',
+    fontWeight: '500',
+    fontSize: 15,
+    paddingBottom: 5,
+    color: '#0D59A9',
   },
 });

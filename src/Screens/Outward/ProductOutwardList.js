@@ -27,12 +27,18 @@ function ProductOutwardList({navigation}) {
   const [limit, setLimit] = useState(10);
   const [userRole, setUserRole] = useState('');
   const [dataAccess, setDataAccess] = useState('');
+  const [productLength, setProductLength] = useState('');
 
   const isFocused = useIsFocused();
 
   const getInwardProductData = () => {
-    Api.get('/api/v1/outward/product/list').then(res => {
+    Api.get('/api/v1/outward/product/list', {
+      params: {
+        limit: limit,
+      },
+    }).then(res => {
       const employeeData = res?.data?.data;
+      setProductLength(res?.data?.userLength);
       setEmployeeData(employeeData);
       setIsLoading(false);
       setEmpData(employeeData);
@@ -64,11 +70,23 @@ function ProductOutwardList({navigation}) {
 
   const getLoader = () => {
     if (!searchValue) {
-      setLimit(limit + 10);
-      setLoadMore(true);
-      setTimeout(() => {
+      if (productLength === employeeData.length) {
         setLoadMore(false);
-      }, 2000);
+      } else {
+        setLimit(prevLimit => prevLimit + 10);
+        setLoadMore(true);
+        Api.get('/api/v1/outward/product/list', {
+          params: {
+            limit: limit,
+          },
+        }).then(res => {
+          const employeeData = res?.data?.data;
+          setEmployeeData(employeeData);
+          setIsLoading(false);
+          setEmpData(employeeData);
+          setRefreshing(false);
+        });
+      }
     }
   };
 
@@ -136,7 +154,7 @@ function ProductOutwardList({navigation}) {
             <View style={styles.containerView}>
               {employeeData?.length > 0 ? (
                 <FlatList
-                  data={employeeData.slice(0, limit)}
+                  data={employeeData}
                   keyExtractor={(item, index) => {
                     index.toString();
                   }}
@@ -294,23 +312,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     alignItems: 'center',
   },
-  empName: {
-    flexDirection: 'row',
-    width: '100%',
-    alignSelf: 'flex-start',
-    alignItems: 'flex-start',
-    justifyContent: 'flex-start',
-    paddingLeft: 30,
-  },
-  empText: {
-    fontWeight: 'bold',
-    fontSize: 15,
-    color: 'black',
-  },
-  empNameText: {
-    fontSize: 15,
-    paddingLeft: 9,
-  },
   textStyle: {
     width: '90%',
     paddingLeft: 15,
@@ -341,30 +342,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     justifyContent: 'center',
-  },
-  modalViewAudio: {
-    width: 300,
-    // height: 200,
-    backgroundColor: 'white',
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
-    backgroundColor: '#dfe0e2',
-    padding: 30,
-  },
-  centeredViewAudio: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'gray',
-    opacity: 0.9,
   },
 });

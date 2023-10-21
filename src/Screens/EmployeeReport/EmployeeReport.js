@@ -427,8 +427,8 @@ export default function EmployeeReport() {
                   <Row
                     data={header}
                     style={{backgroundColor: '#0D59A9'}}
-                    height={40}
-                    flexArr={[0.7, 1.3, 1, 1]}
+                    height={30}
+                    flexArr={[0.7, 2, 0.8, 0.8]}
                     textStyle={{
                       textAlign: 'center',
                       fontSize: 11,
@@ -447,14 +447,15 @@ export default function EmployeeReport() {
                           : noReportContent
                       }
                       flexArr={
-                        employeeData?.length > 0 ? [0.7, 1.3, 1, 1] : [1]
+                        employeeData?.length > 0 ? [0.7, 2, 0.8, 0.8] : [1]
                       }
                       textStyle={{
                         textAlign: 'center',
                         fontSize: 11,
-                        height: 40,
+                        height: 30,
                         textAlignVertical: 'center',
                       }}
+                      style={{height: 30}}
                     />
                   </TableWrapper>
                 </Table>

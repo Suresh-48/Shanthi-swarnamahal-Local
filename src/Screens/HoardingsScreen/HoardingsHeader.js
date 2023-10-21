@@ -17,7 +17,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
 
-function ServiceHeader() {
+function HoardingsHeader() {
   const [refreshing, setRefreshing] = useState(false);
   const [headerNameDetails, setHeaderNameDetails] = useState('');
   const [data, setData] = useState([]);
@@ -34,8 +34,8 @@ function ServiceHeader() {
   const noReportContent = [['No Reports To Display...!']];
 
   const postHeaderName = values => {
-    Api.post('/api/v1/services/create', {
-      servicesHeaderName: values.headerName,
+    Api.post('/api/v1/hoardings/create', {
+      hoardingsHeaderName: values.headerName,
     })
       .then(res => {
         setOpenModal(false);
@@ -58,8 +58,8 @@ function ServiceHeader() {
   };
 
   const patchHeaderName = values => {
-    Api.put(`/api/v1/services/update/${headerNameDetails?.id}`, {
-      servicesHeaderName: values.headerName,
+    Api.put(`/api/v1/hoardings/update/${headerNameDetails?.id}`, {
+      hoardingsHeaderName: values.headerName,
     }).then(res => {
       setUpdateModal(false);
       getHeaderName();
@@ -70,7 +70,7 @@ function ServiceHeader() {
   };
 
   const getHeaderName = () => {
-    Api.get('/api/v1/services/data').then(res => {
+    Api.get('/api/v1/hoardings/data').then(res => {
       const data = res?.data?.data;
       setData(data);
       setRefreshing(false);
@@ -79,7 +79,7 @@ function ServiceHeader() {
   };
 
   const deleteHeaderName = id => {
-    Api.delete(`/api/v1/services/delete/${id}`).then(res => {
+    Api.delete(`/api/v1/hoardings/delete/${id}`).then(res => {
       setDeleteModal(false);
       getHeaderName();
       setHeaderName('');
@@ -91,9 +91,9 @@ function ServiceHeader() {
   let headerData = data?.map((list, index) => {
     return [
       index + 1,
-      list?.servicesHeaderName,
+      list?.hoardingsHeaderName,
       <View>
-        {userRole === 'super_admin' || dataAccess[0]?.servicesEdit ? (
+        {userRole === 'super_admin' || dataAccess[0]?.hoardingsEdit ? (
           <TouchableOpacity
             onPress={() => {
               setUpdateModal(true);
@@ -111,7 +111,7 @@ function ServiceHeader() {
         )}
       </View>,
       <View>
-        {userRole === 'super_admin' || dataAccess[0]?.servicesDelete ? (
+        {userRole === 'super_admin' || dataAccess[0]?.hoardingsDelete ? (
           <TouchableOpacity
             onPress={() => {
               setDeleteModal(true);
@@ -163,17 +163,18 @@ function ServiceHeader() {
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
         <View style={styles.secDiv}>
-          <View style={styles.editSectionStyle}>
-            {userRole === 'super_admin' || dataAccess[0]?.servicesCreate ? (
+          {userRole === 'super_admin' || dataAccess[0]?.hoardingsCreate ? (
+            <View style={styles.editSectionStyle}>
               <TouchableOpacity
                 onPress={() => setOpenModal(true)}
                 style={styles.editButton}>
                 <Text style={styles.createButtonText}>Create</Text>
               </TouchableOpacity>
-            ) : null}
-          </View>
+            </View>
+          ) : null}
+
           <View style={{height: '82%'}}>
-            {userRole === 'super_admin' || dataAccess[0]?.servicesView ? (
+            {userRole === 'super_admin' || dataAccess[0]?.hoardingsView ? (
               <Table
                 borderStyle={{
                   borderWidth: 1,
@@ -226,7 +227,16 @@ function ServiceHeader() {
                   </TableWrapper>
                 </ScrollView>
               </Table>
-            ) : null}
+            ) : (
+              <View
+                style={{
+                  flex: 1,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}>
+                <Text>No Permission</Text>
+              </View>
+            )}
           </View>
         </View>
       )}
@@ -245,7 +255,7 @@ function ServiceHeader() {
               initialValues={{
                 headerName: headerName
                   ? headerName
-                  : headerNameDetails?.servicesHeaderName,
+                  : headerNameDetails?.hoardingsHeaderName,
               }}
               onSubmit={values => {
                 if (openModal) {
@@ -360,7 +370,7 @@ function ServiceHeader() {
   );
 }
 
-export default ServiceHeader;
+export default HoardingsHeader;
 
 const styles = StyleSheet.create({
   mainDiv: {

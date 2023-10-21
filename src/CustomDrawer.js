@@ -146,6 +146,7 @@ const CustomDrawer = props => {
       });
 
       navigation.dispatch(resetAction);
+      navigation.closeDrawer(); // Close the drawer after logging out
     } catch (error) {
       console.log('Error while logging out:', error);
     }
