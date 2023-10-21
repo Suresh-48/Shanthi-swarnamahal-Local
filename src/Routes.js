@@ -73,16 +73,9 @@ import Master from './Screens/Master/Master';
 import MasterCreate from './Screens/Master/MasterCreate';
 import EditMaster from './Screens/Master/EditMaster';
 import CreateInwardProductCategory from './Screens/Inward/CreateInwardProductCategory';
-import SpecificExpensesList from './Screens/Expenses/DailyExpenses/SpecificExpensesList';
-import ServiceHeader from './Screens/ServiceScreen/ServiceHeader';
-import ServiceBill from './Screens/ServiceScreen/ServiceBill';
-import ServiceList from './Screens/ServiceScreen/ServiceList';
-import SpecificServiceList from './Screens/ServiceScreen/SpecificServiceList';
-import EditServiceBill from './Screens/ServiceScreen/EditServiceBill';
 import FaceApp from "./Screens/faceApi/Verification";
 import FaceRegistration from "./Screens/faceApi/Registration";
 // import FaceVerification from "./Screens/faceApi/Verification";
-import PaymentReport from './Screens/Inward/PaymentReport';
 import WipeData from './Screens/WipeData/wipeData';
 import EmployeeIndividualReport from './Screens/AttendanceReports/EmpyIndiualAttanceRprt';
 import EmployeeAttendanceRewards from './Screens/AttendanceReports/EmpAttendanRewards';
@@ -91,7 +84,6 @@ import HoardingsBill from './Screens/HoardingsScreen/HoardingsBill';
 import HoardingsList from './Screens/HoardingsScreen/HoardingsList';
 import SpecificHoardingsList from './Screens/HoardingsScreen/SpecificHoardingsList';
 import EditHoardingsBill from './Screens/HoardingsScreen/EditHoardingsBill';
-import FaceApp from './Screens/faceApi';
 import PaymentReport from './Screens/Inward/PaymentReport';
 import ServicesList from './Screens/Services/ServicesList';
 import CreateServices from './Screens/Services/CreateServices';
@@ -1618,7 +1610,7 @@ function Routes(props) {
           }}
           component={EditOnlinePayment}
         />
-        <Stack.Screen
+        {/* <Stack.Screen
           name="expenses_edit"
           options={{
             title: 'Edit Expenses',
@@ -1629,8 +1621,8 @@ function Routes(props) {
             headerTintColor: '#fff',
           }}
           component={DailyExpensesTabRoot}
-        />
-        <Stack.Screen
+        /> */}
+        {/* <Stack.Screen
           name="amc_expenses_tabRoot"
           options={{
             title: 'AMC Expenses',
@@ -1641,7 +1633,7 @@ function Routes(props) {
             headerTintColor: '#fff',
           }}
           component={AMCExpensesTabRoot}
-        />
+        /> */}
         <Stack.Screen
           name="employee_attendance_tabRoot"
           options={{
@@ -1666,7 +1658,7 @@ function Routes(props) {
           }}
           component={EmployeeAttandanceTabRoot}
         />
-        <Stack.Screen
+        {/* <Stack.Screen
           name="daily_expenses_edit"
           options={{
             title: 'Edit Daily Expenses',
@@ -1677,8 +1669,8 @@ function Routes(props) {
             headerTintColor: '#fff',
           }}
           component={DailyExpensesEdit}
-        />
-        <Stack.Screen
+        /> */}
+        {/* <Stack.Screen
           name="amc_expenses_edit"
           options={{
             title: 'Edit AMC Expenses',
@@ -1689,7 +1681,7 @@ function Routes(props) {
             headerTintColor: '#fff',
           }}
           component={AMCExpensesEdit}
-        />
+        /> */}
         <Stack.Screen
           name="users_create_screen"
           options={{
