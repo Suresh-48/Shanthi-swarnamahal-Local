@@ -524,7 +524,6 @@ hideToDatePicker();
     });
   };
   const submitLeave = (values, {resetForm}) => {
-    console.log('values.....', values);
     const employeeName = userDetails.employeeId.name;
 
     const fromDate = moment(selectedFromDate).tz('Asia/Kolkata').format('ll');

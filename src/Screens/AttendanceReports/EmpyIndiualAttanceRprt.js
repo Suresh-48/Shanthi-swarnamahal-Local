@@ -23,7 +23,6 @@ import {HelperText} from 'react-native-paper';
 import {useIsFocused} from '@react-navigation/native';
 
 export default function EmployeeIndividualReport(props) {
-    console.log("props.....", props.route.params)
   const [data, setData] = useState([]);
   const [openModal, setOpenModal] = useState(false);
   const [filterChange, setFilterChange] = useState(false);

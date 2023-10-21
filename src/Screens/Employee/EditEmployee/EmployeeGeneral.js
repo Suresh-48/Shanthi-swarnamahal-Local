@@ -265,7 +265,6 @@ export default function EmployeeGeneral(props) {
   };
 
   const updateEmployeeForAttendance = (userData) =>{
-    console.log("userData...",userData)
     Api.put('api/v1/attendance/update/face', {
       image: imageUrl,
       imageType: imageType,

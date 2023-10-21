@@ -73,7 +73,6 @@ export default function Login({navigation}) {
       // fcmToken: fcmToken,
     })
       .then(async response => {
-        console.log("test1")
         setOpenModal(false);
         const userData = response?.data;
         const employeeRole = 'employee';
@@ -89,7 +88,6 @@ export default function Login({navigation}) {
           ];
           const password = ['password', userData?.user?.password];
           const sessionId = ['sessionId', userData?.user?.sessionId];
-          console.log("3")
           if (userData?.user?.imageUrl) {
             const imageUrl = ['imageUrl', userData?.user?.imageUrl];
             await AsyncStorage.multiSet([imageUrl]);
@@ -106,7 +104,6 @@ export default function Login({navigation}) {
             password,
             sessionId,
           ]);
-          console.log("test2")
           // getStoragePermission(); //Get Permission For Internal and External Storage
           if (userData?.user?.role === 'super_admin') {
             resetForm({values: ''});
