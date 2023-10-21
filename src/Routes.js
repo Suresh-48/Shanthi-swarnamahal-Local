@@ -73,6 +73,19 @@ import Master from './Screens/Master/Master';
 import MasterCreate from './Screens/Master/MasterCreate';
 import EditMaster from './Screens/Master/EditMaster';
 import CreateInwardProductCategory from './Screens/Inward/CreateInwardProductCategory';
+import SpecificExpensesList from './Screens/Expenses/DailyExpenses/SpecificExpensesList';
+import ServiceHeader from './Screens/ServiceScreen/ServiceHeader';
+import ServiceBill from './Screens/ServiceScreen/ServiceBill';
+import ServiceList from './Screens/ServiceScreen/ServiceList';
+import SpecificServiceList from './Screens/ServiceScreen/SpecificServiceList';
+import EditServiceBill from './Screens/ServiceScreen/EditServiceBill';
+import FaceApp from "./Screens/faceApi/Verification";
+import FaceRegistration from "./Screens/faceApi/Registration";
+// import FaceVerification from "./Screens/faceApi/Verification";
+import PaymentReport from './Screens/Inward/PaymentReport';
+import WipeData from './Screens/WipeData/wipeData';
+import EmployeeIndividualReport from './Screens/AttendanceReports/EmpyIndiualAttanceRprt';
+import EmployeeAttendanceRewards from './Screens/AttendanceReports/EmpAttendanRewards';
 import HoardingsHeader from './Screens/HoardingsScreen/HoardingsHeader';
 import HoardingsBill from './Screens/HoardingsScreen/HoardingsBill';
 import HoardingsList from './Screens/HoardingsScreen/HoardingsList';
@@ -179,6 +192,7 @@ function HoardingsScreenTabRoot(props) {
     </Tab.Navigator>
   );
 }
+
 
 function JewelStatusTabRoot(props) {
   return (
@@ -476,6 +490,71 @@ function ExpensesTabRoot(props) {
           title: 'List',
         }}>
         {() => <ExpensesList {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
+function AttandanceTabRoot(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="attendance_header"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="attendance_header"
+        options={{
+          title: 'Create',
+        }}>
+        {() => <Attendance {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="permission"
+        options={{
+          title: 'Permission',
+        }}>
+        {() => <EmployeePermission {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="Leave"
+        options={{
+          title: 'Leave',
+        }}>
+        {() => <EmployeeLeave {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
+function EmployeeAttandanceTabRoot(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="attendance_Report_header"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="attendance_Report_header"
+        options={{
+          title: 'Attendance Report',
+        }}>
+        {() => <EmployeeIndividualReport {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="permission"
+        options={{
+          title: 'Attendance Rewards',
+        }}>
+        {() => <EmployeeAttendanceRewards {...props} />}
       </Tab.Screen>
     </Tab.Navigator>
   );
@@ -909,7 +988,38 @@ function DrawerRoot(props) {
               </TouchableOpacity>
             ),
           }}
-          component={Attendance}
+          component={AttandanceTabRoot}
+        />
+      ) : null}
+
+{userRole === 'super_admin' ||
+      permissionData[0]?.attendanceMain ||
+      dataAccess[0]?.attendanceMain ? (
+        <Drawer.Screen
+          name="employee_attendance_report_tab_root"
+          options={{
+            title: 'Employee Individual Report',
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+            drawerLabel: 'Rewards',
+            drawerIcon: ({color}) => (
+              <View style={styles.iconWidth}>
+                <IconUser name="medal" size={22} color={color} />
+              </View>
+            ),
+            headerRight: color => (
+              <TouchableOpacity
+                style={{marginRight: 20}}
+                onPress={() => {
+                  props.navigation.navigate('home_screen');
+                }}>
+                <IconSettings name="home" size={23} color={'#fff'} />
+              </TouchableOpacity>
+            ),
+          }}
+          component={EmployeeAttandanceTabRoot}
         />
       ) : null}
 
@@ -1194,6 +1304,37 @@ function DrawerRoot(props) {
           }}
           component={FoodAndSnacksTabRoot}
         />
+      ) : null}
+
+{userRole === 'super_admin' ||
+      permissionData[0]?.expensesMain ||
+      dataAccess[0]?.expensesMain ? (
+        <Drawer.Screen
+        name="delete_screen"
+        options={{
+          title: 'Wipe Data',
+          headerStyle: {
+            backgroundColor: '#0D59A9',
+          },
+          headerTintColor: '#fff',
+          drawerLabel: 'WipeData',
+          drawerIcon: ({color}) => (
+            <View style={styles.iconWidth}>
+              <Document name="file-text" size={22} color={color} />
+            </View>
+          ),
+          headerRight: color => (
+            <TouchableOpacity
+              style={{marginRight: 20}}
+              onPress={() => {
+                props.navigation.navigate('home_screen');
+              }}>
+              <IconSettings name="home" size={23} color={'#fff'} />
+            </TouchableOpacity>
+          ),
+        }}
+        component={WipeData}
+      />
       ) : null}
     </Drawer.Navigator>
   );
@@ -1487,7 +1628,67 @@ function Routes(props) {
             },
             headerTintColor: '#fff',
           }}
-          component={ExpensesEdit}
+          component={DailyExpensesTabRoot}
+        />
+        <Stack.Screen
+          name="amc_expenses_tabRoot"
+          options={{
+            title: 'AMC Expenses',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={AMCExpensesTabRoot}
+        />
+        <Stack.Screen
+          name="employee_attendance_tabRoot"
+          options={{
+            title: 'Attendance',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={AttandanceTabRoot}
+        />
+         <Stack.Screen
+          name="employee_attendance_individual_tabRoot"
+          options={{
+            title: 'Employee Report',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={EmployeeAttandanceTabRoot}
+        />
+        <Stack.Screen
+          name="daily_expenses_edit"
+          options={{
+            title: 'Edit Daily Expenses',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={DailyExpensesEdit}
+        />
+        <Stack.Screen
+          name="amc_expenses_edit"
+          options={{
+            title: 'Edit AMC Expenses',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={AMCExpensesEdit}
         />
         <Stack.Screen
           name="users_create_screen"
@@ -1612,10 +1813,27 @@ function Routes(props) {
         <Stack.Screen
           name="face_app"
           options={{
-            headerShown: false,
+            title: 'Attendance',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
           }}
           component={FaceApp}
-        />
+         />
+          <Stack.Screen
+          name="create_face_attendance"
+          options={{
+            title: 'Employee Registration',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={FaceRegistration}
+         />
         <Stack.Screen
           name="payment_report"
           options={{

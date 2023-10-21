@@ -88,7 +88,12 @@ export default function Login({navigation}) {
           ];
           const password = ['password', userData?.user?.password];
           const sessionId = ['sessionId', userData?.user?.sessionId];
-          const imageUrl = ['sessionId', userData?.user?.imageUrl];
+          if (userData?.user?.imageUrl) {
+            const imageUrl = ['imageUrl', userData?.user?.imageUrl];
+            await AsyncStorage.multiSet([imageUrl]);
+          }
+        
+         
 
           await AsyncStorage.multiSet([
             userId,
@@ -98,7 +103,6 @@ export default function Login({navigation}) {
             role,
             password,
             sessionId,
-            imageUrl,
           ]);
           // getStoragePermission(); //Get Permission For Internal and External Storage
           if (userData?.user?.role === 'super_admin') {

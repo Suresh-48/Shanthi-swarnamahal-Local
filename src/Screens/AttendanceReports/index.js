@@ -23,7 +23,7 @@ import * as yup from 'yup';
 import {HelperText} from 'react-native-paper';
 import {useIsFocused} from '@react-navigation/native';
 
-export default function AttendanceReports() {
+export default function AttendanceReports(props) {
   const [data, setData] = useState([]);
   const [openModal, setOpenModal] = useState(false);
   const [filterChange, setFilterChange] = useState(false);
@@ -45,6 +45,8 @@ export default function AttendanceReports() {
   const [selectedOverallToDate, setSelectedOverallToDate] = useState('');
   const [overallToDatePicker, setOverallToDatePicker] = useState(false);
   const [userValueData, setUserValueData] = useState([]);
+  const [employeeDetails, setEmployeeDetails] = useState([]);
+  const [employeeId, setEmployeeId] = useState();
 
   const isFocused = useIsFocused();
 
@@ -104,13 +106,11 @@ export default function AttendanceReports() {
     setSelectedToDate(date);
     hideToDatePicker();
   };
-  const daysInMonth = (month, year) => {
-    return new Date(year, month, 0).getDate();
-  };
+
   const getEmployeeData = values => {
     let date = new Date();
 
-    Api.get(`api/v1/attendance/report`).then(res => {
+    Api.get(`api/v1/attendance/report/all/users`).then(res => {
       const data = res.data.attendanceReport;
       setData(data);
       setUserValueData(data);
@@ -165,6 +165,7 @@ export default function AttendanceReports() {
       params: {
         startDate: startDate,
         endDate: endDate,
+        userId: employeeId,
       },
     }).then(res => {
       const data = res.data.attendanceReport;
@@ -177,23 +178,67 @@ export default function AttendanceReports() {
       setIsLoading(false);
     });
   };
+  const getEmployeeFilterData = () => {
+    const startDates = moment(selectedOverallFromDate)
+      .tz('Asia/Kolkata')
+      .format('ll');
+    const endDates = moment(selectedOverallToDate)
+      .tz('Asia/Kolkata')
+      .format('ll');
+    var startDate = new Date(startDates);
+    var endDate = new Date(endDates);
+    startDate.setDate(startDate.getDate() + 1);
+    endDate.setDate(endDate.getDate() + 1);
+    Api.get('api/v1/attendance/employee/report/date/wise', {
+      params: {
+        startDate: startDate,
+        endDate: endDate,
+        userId: employeeId,
+      },
+    }).then(res => {
+      const data = res.data.attendanceReport;
+
+      setEmployeeDetails(data);
+      setIsLoading(false);
+    });
+  };
+  const getEmployeeDetails = values => {
+    const uId = values.userId.userId;
+    setEmployeeId(values.userId.userId);
+    Api.get('/api/v1/attendance/employee/report/', {
+      params: {
+        userId: uId,
+      },
+    }).then(res => {
+      const data = res.data.attendanceReport;
+      setEmployeeDetails(data);
+    });
+  };
 
   let employeeData = data?.map(list => {
     return [
       list?.empId ? list?.empId : list?._id?.empId,
-      list?.empName ? list?.empName : list?._id?.empName,
+      <View>
+        <Text
+          style={{color: 'blue'}}
+          onPress={() => {
+            props.navigation.navigate('employee_attendance_report_tab_root', list);
+          }}>
+          {list?.empName ? list?.empName : list?._id?.empName}
+        </Text>
+      </View>,
       workingDays
         ? workingDays
         : list.present
         ? list.present
-        : list.permissions
-        ? list.permissions
+        : list.permission
+        ? list.permission
         : 0,
-      leaveDays ? leaveDays : list.leave ? list.leave : 0,
+      leaveDays ? leaveDays : list.totalLeaveDays ? list.totalLeaveDays : 0,
       permissionDays
         ? permissionDays + ' hrs'
         : list?.permission
-        ? list.permission + ' hrs'
+        ? `${list.permission} (${list.totalPermissionHours} hrs)`
         : 0,
       absentDays ? absentDays : list?.absent ? list?.absent : 0,
     ];
@@ -220,7 +265,7 @@ export default function AttendanceReports() {
 
   const searchFilterFunction = text => {
     const newData = filterData.filter(item => {
-      const itemData = `${item._id.empName.toUpperCase()} ${item._id.empId.toUpperCase()}`;
+      const itemData = `${item?._id?.empName.toUpperCase()} ${item?._id?.empId.toUpperCase()}`;
       const textData = text.toUpperCase();
       return itemData.indexOf(textData) > -1;
     });
@@ -446,6 +491,7 @@ export default function AttendanceReports() {
                     </View>
                     <View style={{width: '100%', marginTop: 10}}>
                       <Text style={styles.label}>Select User</Text>
+
                       <View style={styles.pickerSelectView}>
                         <RNPickerSelect
                           placeholder={{
@@ -455,15 +501,15 @@ export default function AttendanceReports() {
                           }}
                           style={{placeholder: {color: 'gray'}}}
                           items={userValueData?.map(list => ({
-                            label: list?._id?.empName,
-                            value: list?._id?.userId,
+                            label: list?.empName,
+                            value: list?.userId.userId,
                           }))}
                           onValueChange={(itemValue, itemIndex) => {
                             setFieldValue('user', itemValue);
                           }}
                           name="user"
                           useNativeAndroidPickerStyle={true}
-                          value={values.user || ''}
+                          value={values.user}
                         />
                       </View>
                       <HelperText
@@ -472,7 +518,6 @@ export default function AttendanceReports() {
                         style={styles.errorText}>
                         {touched.user && errors.user}
                       </HelperText>
-
                       <Text style={styles.label}>From Date</Text>
                       <View style={styles.SectionStyle}>
                         <TouchableOpacity
@@ -582,6 +627,7 @@ export default function AttendanceReports() {
               )}
             </Formik>
           </Modal>
+       
         </View>
       )}
     </View>
@@ -601,7 +647,12 @@ const styles = StyleSheet.create({
     paddingTop: 10,
   },
   cancelText: {color: 'black', fontSize: 15, fontWeight: 'bold'},
-  applyText: {color: 'white', fontSize: 15, fontWeight: 'bold'},
+  applyText: {
+    color: 'white',
+    fontSize: 15,
+    fontWeight: 'bold',
+    alignItems: 'center',
+  },
   cancelBtn: {
     width: 80,
     height: 45,
@@ -610,6 +661,29 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     marginRight: 10,
     borderWidth: 1,
+  },
+  closeSectionStyle: {
+    width: '100%',
+    borderRadius: 15,
+    paddingTop: 10,
+    justifyContent: 'center',
+    alignSelf: 'center',
+    alignItems: 'center',
+  },
+  closeButton: {
+    backgroundColor: '#0D59A9',
+    width: '90%',
+    height: 45,
+    borderRadius: 8,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 5,
+  },
+  closeButtonText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 15,
   },
   applyBtn: {
     backgroundColor: '#0D59A9',
@@ -699,9 +773,32 @@ const styles = StyleSheet.create({
     backgroundColor: 'gray',
     opacity: 0.9,
   },
+  employeeModelView: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
+  },
   modalView: {
     width: 360,
     height: 410,
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    paddingTop: 10,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  employeeModalView: {
+    width: 390,
+    height: 650,
     backgroundColor: '#fff',
     borderRadius: 10,
     paddingTop: 10,

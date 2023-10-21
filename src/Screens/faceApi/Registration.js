@@ -149,15 +149,6 @@ const Registration = () => {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
         <View>
-          <Text
-            style={{
-              fontSize: 20,
-              color: '#000',
-              textAlign: 'center',
-              marginBottom: 25,
-            }}>
-            Employee Register Face
-          </Text>
           <View style={styles.userView}>
             <Text style={styles.label}>Select Users</Text>
             <Dropdown

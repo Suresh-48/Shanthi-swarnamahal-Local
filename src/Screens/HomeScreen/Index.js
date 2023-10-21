@@ -301,7 +301,7 @@ export default function HomeScreen({navigation}) {
                   BackHandler.exitApp();
                   setOpenLogoutModal(false);
                 }}>
-                <Text style={{color: '#fff', fontWeight: 'bold'}}>ok</Text>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Ok</Text>
               </TouchableOpacity>
             </View>
           </View>
