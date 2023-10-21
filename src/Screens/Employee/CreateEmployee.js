@@ -12,14 +12,13 @@ import {
   PermissionsAndroid,
   ActivityIndicator,
 } from 'react-native';
-import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
+import {TextInput as Input, HelperText} from 'react-native-paper';
 import {Formik, Form} from 'formik';
 import * as yup from 'yup';
-import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
+import RNPickerSelect from 'react-native-picker-select';
 import Api from '../../Api';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
-import EyeIcon from 'react-native-vector-icons/FontAwesome5';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -33,8 +32,6 @@ export default function CreateEmployee(props) {
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [relievingDatePickerVisibility, setRelievingDatePickerVisibility] =
     useState(false);
-  const [passwordShown, setPasswordShown] = useState(false);
-  const [confirmPasswordShown, setConfirmPasswordShown] = useState(false);
   const [alertModalOpen, setAlertModalOpen] = useState(false);
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
   const [userRole, setUserRole] = useState('');
@@ -73,23 +70,6 @@ export default function CreateEmployee(props) {
       .min(10, 'Enter valid Alternative Number')
       .max(10, 'Enter valid Alternative Number')
       .nullable('Enter valid Alternative Phone Number'),
-
-    // password: yup
-    //   .string()
-    //   .matches(
-    //     '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*])',
-    //     'Password Should Contain Uppercase, Lowercase, Numbers and Special Characters',
-    //   )
-    //   .min(8, 'Password Required Minimum 8 Characters')
-    //   .nullable(),
-    // confirmPassword: yup
-    //   .string()
-    //   .oneOf([yup.ref('password'), null], 'Passwords must match')
-    //   .matches(
-    //     '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*])',
-    //     'Confirm Password Should Contain Uppercase, Lowercase, Numbers and Special Characters',
-    //   )
-    //   .nullable(),
     jobTitle: yup.string().required('Job Title is required'),
     address: yup.string().required('Address is required'),
     aadhar: yup
@@ -116,16 +96,7 @@ export default function CreateEmployee(props) {
       .string()
       .typeError('Status is required')
       .required('Status is required'),
-    // relievingDate: yup.string().required('Resigned date is required'),
   });
-
-  const passwordVisibility = () => {
-    setPasswordShown(!passwordShown);
-  };
-
-  const confirmPasswordVisibility = () => {
-    setConfirmPasswordShown(!confirmPasswordShown);
-  };
 
   //Date
   const showDatePicker = () => {
@@ -239,14 +210,11 @@ export default function CreateEmployee(props) {
       setAlertModalOpen(true);
     } else {
       Api.post('api/v1/user/create', {
-        // role: values.role,
         name: values.name,
         email: values.email,
         gender: values.gender,
         phone: values.phoneNumber,
         alterNativeNumber: values.alterNativeNumber,
-        // password: values.password,
-        // confirmPassword: values.confirmPassword,
         jobTitle: values.jobTitle,
         department: values.department,
         address: values.address,
@@ -256,6 +224,7 @@ export default function CreateEmployee(props) {
         relievingDate: values.relievingDate,
         salary: values.salary,
         amount: values.amount,
+        pf: values.pf,
         bikeDetails: values.bikeDetails,
         remarks: values.remarks,
         status: values.status,
@@ -294,8 +263,6 @@ export default function CreateEmployee(props) {
           gender: 'Male',
           phoneNumber: '',
           alterNativeNumber: '',
-          // password: '',
-          // confirmPassword: '',
           jobTitle: '',
           department: '',
           address: '',
@@ -306,10 +273,10 @@ export default function CreateEmployee(props) {
           relievingDate: '',
           salary: '',
           amount: '',
+          pf: '',
           bikeDetails: '',
           remarks: '',
           status: true,
-          // role: '',
         }}
         validationSchema={errorHandlingSchema}
         onSubmit={(values, {resetForm}) => {
@@ -440,56 +407,6 @@ export default function CreateEmployee(props) {
                     {touched.alterNativeNumber && errors.alterNativeNumber}
                   </HelperText>
 
-                  {/* <Text style={styles.label}>Password</Text>
-                  <View style={styles.passwordSection}>
-                    <TextInput
-                      style={styles.passwordText}
-                      name="password"
-                      value={values.password}
-                      placeholder="Password"
-                      secureTextEntry={passwordShown ? false : true}
-                      onChangeText={handleChange('password')}
-                      onBlur={handleBlur('password')}
-                    />
-                    <EyeIcon
-                      name={passwordShown ? 'eye-slash' : 'eye'}
-                      size={22}
-                      color={'black'}
-                      onPress={() => passwordVisibility()}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.password}
-                    style={styles.errorText}>
-                    {touched.password && errors.password}
-                  </HelperText> */}
-
-                  {/* <Text style={styles.label}>Confirm Password</Text>
-                  <View style={styles.passwordSection}>
-                    <TextInput
-                      style={styles.passwordText}
-                      name="confirmPassword"
-                      value={values.confirmPassword}
-                      placeholder="Confirm Password"
-                      secureTextEntry={confirmPasswordShown ? false : true}
-                      onChangeText={handleChange('confirmPassword')}
-                      onBlur={handleBlur('confirmPassword')}
-                    />
-                    <EyeIcon
-                      name={confirmPasswordShown ? 'eye-slash' : 'eye'}
-                      size={22}
-                      color={'black'}
-                      onPress={() => confirmPasswordVisibility()}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.confirmPassword}
-                    style={styles.errorText}>
-                    {touched.confirmPassword && errors.confirmPassword}
-                  </HelperText> */}
-
                   <Text style={styles.label}>Job Title</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
@@ -527,10 +444,9 @@ export default function CreateEmployee(props) {
                       onChangeText={handleChange('address')}
                       onBlur={handleBlur('address')}
                       value={values.address}
-                      mode="outlined"
                       multiline
                       numberOfLines={5}
-                      underlineColor="transparent"
+                      mode="outlined"
                       style={styles.addressTextInput}
                       placeholder="Address"
                       placeholderTextColor="gray"
@@ -604,7 +520,6 @@ export default function CreateEmployee(props) {
                       }}
                       onBlur={handleBlur('aadhar')}
                       value={values.aadhar}
-                      underlineColor="transparent"
                       style={styles.inputStyle}
                       placeholder="Aadhar Card Number"
                       maxLength={12}
@@ -648,8 +563,6 @@ export default function CreateEmployee(props) {
                       }}
                       onBlur={handleBlur('salary')}
                       value={values.salary}
-                      mode="outlined"
-                      underlineColor="transparent"
                       style={styles.inputStyle}
                       placeholder="Enter Salary"
                       placeholderTextColor="gray"
@@ -674,8 +587,6 @@ export default function CreateEmployee(props) {
                       }}
                       onBlur={handleBlur('amount')}
                       value={values.amount}
-                      mode="outlined"
-                      underlineColor="transparent"
                       style={styles.inputStyle}
                       placeholder="Enter Amount"
                       placeholderTextColor="gray"
@@ -689,6 +600,25 @@ export default function CreateEmployee(props) {
                     {touched.amount && errors.amount}
                   </HelperText>
 
+                  <Text style={styles.label}>PF</Text>
+                  <View style={styles.SectionStyle}>
+                    <TextInput
+                      name="pf"
+                      onChangeText={handleChange('pf')}
+                      onBlur={handleBlur('pf')}
+                      value={values.pf}
+                      style={styles.inputStyle}
+                      placeholder="Enter PF"
+                      maxLength={10}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.pf}
+                    style={styles.errorText}>
+                    {touched.pf && errors.pf}
+                  </HelperText>
+
                   <Text style={styles.label}>Bike Details</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
@@ -696,8 +626,6 @@ export default function CreateEmployee(props) {
                       onChangeText={handleChange('bikeDetails')}
                       onBlur={handleBlur('bikeDetails')}
                       value={values.bikeDetails}
-                      mode="outlined"
-                      underlineColor="transparent"
                       style={styles.inputStyle}
                       placeholder="Enter Bike Details"
                       maxLength={10}
@@ -709,37 +637,6 @@ export default function CreateEmployee(props) {
                     style={styles.errorText}>
                     {touched.bikeDetails && errors.bikeDetails}
                   </HelperText>
-
-                  {/* <Text style={styles.label}>Role</Text>
-                  <View style={styles.pickerSelectView}>
-                    <RNPickerSelect
-                      placeholder={{
-                        label: 'Select Role',
-                        value: null,
-                      }}
-                      style={{placeholder: {color: 'gray'}}}
-                      items={
-                        userRole === 'admin'
-                          ? [{label: 'Employee', value: 'employee'}]
-                          : [
-                              {label: 'Employee', value: 'employee'},
-                              {label: 'Admin', value: 'admin'},
-                            ]
-                      }
-                      onValueChange={(itemValue, itemIndex) => {
-                        setFieldValue('role', itemValue);
-                      }}
-                      name="role"
-                      value={values.role}
-                      useNativeAndroidPickerStyle={true}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.role}
-                    style={styles.errorText}>
-                    {touched.role && errors.role}
-                  </HelperText> */}
 
                   <Text style={styles.label}>Status</Text>
                   <View style={styles.pickerSelectView}>
@@ -844,12 +741,11 @@ export default function CreateEmployee(props) {
                       onChangeText={handleChange('remarks')}
                       onBlur={handleBlur('remarks')}
                       value={values.remarks}
-                      mode="outlined"
                       multiline
                       numberOfLines={5}
-                      underlineColor="transparent"
                       style={styles.addressTextInput}
                       placeholder="Remarks"
+                      mode="outlined"
                       placeholderTextColor="gray"
                       theme={{
                         roundness: 5,
@@ -987,21 +883,6 @@ const styles = StyleSheet.create({
     color: '#0D59A9',
     marginBottom: -5,
   },
-  passwordText: {width: 280},
-  passwordSection: {
-    borderWidth: 1,
-    borderColor: 'black',
-    height: 45,
-    width: '90%',
-    borderRadius: 5,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    alignSelf: 'center',
-    paddingLeft: 8,
-    paddingRight: 15,
-    marginTop: 3,
-  },
   SectionStyle: {
     width: '100%',
     padding: 20,
@@ -1020,15 +901,6 @@ const styles = StyleSheet.create({
     paddingTop: 3,
     paddingBottom: 20,
   },
-  buttonSectionStyle: {
-    width: '100%',
-    borderRadius: 10,
-    padding: 15,
-    paddingTop: 10,
-    justifyContent: 'center',
-    alignSelf: 'center',
-    alignItems: 'center',
-  },
   inputStyle: {
     borderRadius: 5,
     borderWidth: 1,
@@ -1044,19 +916,6 @@ const styles = StyleSheet.create({
     height: 45,
     padding: 10,
     flexDirection: 'row',
-  },
-  editButton: {
-    backgroundColor: '#0D59A9',
-    width: '70%',
-    height: 40,
-    borderRadius: 10,
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  textInput: {
-    width: '90%',
-    alignSelf: 'center',
   },
   createButton: {
     backgroundColor: '#0D59A9',
@@ -1140,16 +999,6 @@ errorTextmail:{
     padding: 10,
   },
   alignWidth: {width: '100%'},
-  remarksSectionStyle: {
-    width: '100%',
-    borderRadius: 15,
-    padding: 20,
-    paddingTop: 5,
-    paddingBottom: 0,
-    justifyContent: 'flex-end',
-    alignSelf: 'flex-end',
-    alignItems: 'flex-end',
-  },
   uploadImageStyle: {
     width: '100%',
     height: 200,
@@ -1186,7 +1035,6 @@ errorTextmail:{
   },
   modalViewAudio: {
     width: 300,
-    // height: 200,
     backgroundColor: 'white',
     borderRadius: 20,
     alignItems: 'center',

@@ -10,12 +10,12 @@ import {
   Modal,
 } from 'react-native';
 import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
-import Api from '../../../Api';
 import Trash from 'react-native-vector-icons/FontAwesome';
 import Edit from 'react-native-vector-icons/FontAwesome5';
 import moment from 'moment';
 import {useIsFocused} from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Api from '../../Api';
 
 function SpecificExpensesList(props) {
   const [expensesDetails, setExpensesDetails] = useState(
@@ -44,7 +44,7 @@ function SpecificExpensesList(props) {
         {userRole === 'super_admin' || dataAccess[0]?.expensesEdit ? (
           <TouchableOpacity
             onPress={() => {
-              props.navigation.navigate('daily_expenses_edit', list);
+              props.navigation.navigate('expenses_edit', list);
             }}
             style={{alignItems: 'center', justifyContent: 'center'}}>
             <Edit name="edit" color={'#0D59A9'} size={14} />
@@ -76,7 +76,7 @@ function SpecificExpensesList(props) {
 
   const getExpensesData = () => {
     Api.get(
-      `/api/v1/daily/expenses/header/product/list/${expensesDetails?.id}`,
+      `/api/v1/expenses/header/product/list/${expensesDetails?.id}`,
     ).then(res => {
       const data = res?.data?.productData;
       setData(data);
@@ -85,7 +85,7 @@ function SpecificExpensesList(props) {
   };
 
   const deleteParticularExpenses = id => {
-    Api.delete(`/api/v1/daily/expenses/bill/${id}`).then(res => {
+    Api.delete(`/api/v1/expenses/bill/${id}`).then(res => {
       setDeleteModal(false);
       getExpensesData();
       alert('Deleted');
@@ -131,7 +131,7 @@ function SpecificExpensesList(props) {
             }}>
             <Text>Header Name :</Text>
             <Text style={{paddingLeft: 10, fontWeight: 'bold'}}>
-              {expensesDetails?.dailyExpensesHeaderName}
+              {expensesDetails?.expensesHeaderName}
             </Text>
           </View>
           <View style={{height: '93%'}}>

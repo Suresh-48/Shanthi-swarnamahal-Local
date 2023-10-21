@@ -12,11 +12,11 @@ import {
   KeyboardAvoidingView,
 } from 'react-native';
 import {Formik} from 'formik';
-import Api from '../../../Api';
 import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Api from '../../Api';
 
-function DailyExpensesCreate() {
+function ExpensesCreate() {
   const [openModal, setOpenModal] = useState(false);
   const [headerName, setHeaderName] = useState('');
   const [refreshing, setRefreshing] = useState(false);
@@ -33,8 +33,8 @@ function DailyExpensesCreate() {
   const noReportContent = [['No Reports To Display...!']];
 
   const postHeaderName = values => {
-    Api.post('/api/v1/daily/expenses/create', {
-      dailyExpensesHeaderName: values.headerName,
+    Api.post('/api/v1/expenses/create', {
+      expensesHeaderName: values.headerName,
     })
       .then(res => {
         setOpenModal(false);
@@ -57,8 +57,8 @@ function DailyExpensesCreate() {
   };
 
   const patchHeaderName = values => {
-    Api.put(`/api/v1/daily/expenses/update/${headerNameDetails?.id}`, {
-      dailyExpensesHeaderName: values.headerName,
+    Api.put(`/api/v1/expenses/update/${headerNameDetails?.id}`, {
+      expensesHeaderName: values.headerName,
     }).then(res => {
       setUpdateModal(false);
       getHeaderName();
@@ -69,7 +69,7 @@ function DailyExpensesCreate() {
   };
 
   const getHeaderName = () => {
-    Api.get('/api/v1/daily/expenses/data').then(res => {
+    Api.get('/api/v1/expenses/data').then(res => {
       const data = res?.data?.data;
       setData(data);
       setRefreshing(false);
@@ -80,7 +80,7 @@ function DailyExpensesCreate() {
   let headerData = data?.map((list, index) => {
     return [
       index + 1,
-      list?.dailyExpensesHeaderName,
+      list?.expensesHeaderName,
       <View>
         {userRole === 'super_admin' || dataAccess[0]?.expensesEdit ? (
           <TouchableOpacity
@@ -121,7 +121,7 @@ function DailyExpensesCreate() {
   });
 
   const deleteHeaderName = id => {
-    Api.delete(`/api/v1/daily/expenses/delete/${id}`).then(res => {
+    Api.delete(`/api/v1/expenses/delete/${id}`).then(res => {
       setDeleteModal(false);
       getHeaderName();
       setHeaderName('');
@@ -242,7 +242,7 @@ function DailyExpensesCreate() {
               initialValues={{
                 headerName: headerName
                   ? headerName
-                  : headerNameDetails?.dailyExpensesHeaderName,
+                  : headerNameDetails?.expensesHeaderName,
               }}
               onSubmit={values => {
                 if (openModal) {
@@ -357,7 +357,7 @@ function DailyExpensesCreate() {
   );
 }
 
-export default DailyExpensesCreate;
+export default ExpensesCreate;
 
 const styles = StyleSheet.create({
   mainDiv: {flex: 1, backgroundColor: '#fff', justifyContent: 'center'},

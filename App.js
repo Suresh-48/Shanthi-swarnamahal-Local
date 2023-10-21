@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {StyleSheet, View, Image} from 'react-native';
 import Routes from './src/Routes.js';
-import RemotePushController from './src/Services/RemotePushController.js';
+import RemotePushController from './src/NotificationServices/RemotePushController.js';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from './src/Api.js';
 import ssmImg from './src/Images/ssmSplashImage.png';

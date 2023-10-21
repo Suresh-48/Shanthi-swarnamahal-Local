@@ -17,8 +17,8 @@ import {useIsFocused} from '@react-navigation/native';
 import Api from '../../Api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-function SpecificServiceList(props) {
-  const [servicesDetails, setServicesDetails] = useState(
+function SpecificHoardingsList(props) {
+  const [hoardingsDetails, setHoardingsDetails] = useState(
     props.route.params?.state,
   );
   const [data, setData] = useState([]);
@@ -50,10 +50,10 @@ function SpecificServiceList(props) {
       list?.amount,
       list?.size ? list?.size : '-',
       <View>
-        {userRole === 'super_admin' || dataAccess[0]?.servicesEdit ? (
+        {userRole === 'super_admin' || dataAccess[0]?.hoardingsEdit ? (
           <TouchableOpacity
             onPress={() => {
-              props.navigation.navigate('edit_service_bill', list);
+              props.navigation.navigate('edit_hoardings_bill', list);
             }}
             style={{alignItems: 'center', justifyContent: 'center'}}>
             <Edit name="edit" color={'#0D59A9'} size={14} />
@@ -65,7 +65,7 @@ function SpecificServiceList(props) {
         )}
       </View>,
       <View>
-        {userRole === 'super_admin' || dataAccess[0]?.servicesDelete ? (
+        {userRole === 'super_admin' || dataAccess[0]?.hoardingsDelete ? (
           <TouchableOpacity
             onPress={() => {
               setDeleteModal(true);
@@ -84,7 +84,7 @@ function SpecificServiceList(props) {
   });
 
   const getExpensesData = () => {
-    Api.get(`/api/v1/services/header/product/list/${servicesDetails?.id}`).then(
+    Api.get(`/api/v1/hoardings/header/product/list/${hoardingsDetails?.id}`).then(
       res => {
         const data = res?.data?.productData;
         setData(data);
@@ -94,7 +94,7 @@ function SpecificServiceList(props) {
   };
 
   const deleteParticularExpenses = id => {
-    Api.delete(`/api/v1/services/bill/${id}`).then(res => {
+    Api.delete(`/api/v1/hoardings/bill/${id}`).then(res => {
       setDeleteModal(false);
       getExpensesData();
       alert('Deleted');
@@ -138,7 +138,7 @@ function SpecificServiceList(props) {
             }}>
             <Text>Header Name :</Text>
             <Text style={{paddingLeft: 10, fontWeight: 'bold'}}>
-              {servicesDetails?.servicesHeaderName}
+              {hoardingsDetails?.hoardingsHeaderName}
             </Text>
           </View>
           <View style={{height: '93%'}}>
@@ -241,7 +241,7 @@ function SpecificServiceList(props) {
   );
 }
 
-export default SpecificServiceList;
+export default SpecificHoardingsList;
 
 const styles = StyleSheet.create({
   mainDiv: {flex: 1, backgroundColor: '#fff'},

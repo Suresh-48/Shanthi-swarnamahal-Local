@@ -288,7 +288,7 @@ function DocumentList(props) {
                         <TouchableOpacity
                           style={styles.cardBtn}
                           onPress={() => {
-                            // props.navigation.navigate('daily_expenses_edit', {
+                            // props.navigation.navigate('expenses_edit', {
                             //   item,
                             // });
                           }}>

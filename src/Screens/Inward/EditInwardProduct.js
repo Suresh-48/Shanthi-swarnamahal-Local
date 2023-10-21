@@ -10,6 +10,7 @@ import {
   KeyboardAvoidingView,
   Modal,
   PermissionsAndroid,
+  ActivityIndicator,
 } from 'react-native';
 import {Formik} from 'formik';
 import * as yup from 'yup';
@@ -30,6 +31,7 @@ export default function EditInwardProduct(props) {
   const [imgData, setImgData] = useState('');
   const [deleteId, setDeleteId] = useState('');
   const [deleteModal, setDeleteModal] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const productInwardEditSchema = yup.object().shape({
     productName: yup.string().required('Product Name is required'),
@@ -148,11 +150,13 @@ export default function EditInwardProduct(props) {
   };
 
   const submit = async values => {
+    setIsLoading(true);
     Api.put(`/api/v1/inward/product/${productId}`, {
       productName: values.productName,
       categoryName: values.categoryName,
       images: data,
     }).then(res => {
+      setIsLoading(false);
       alert(res.data.message);
       props.navigation.navigate('product_inward_list');
     });
@@ -188,29 +192,35 @@ export default function EditInwardProduct(props) {
 
   return (
     <View style={styles.mainView}>
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}>
-        <Formik
-          initialValues={{
-            productName: productName?.productName,
-            categoryName: productName?.categoryName,
-            image: imageUrl ? null : '',
-          }}
-          validationSchema={productInwardEditSchema}
-          onSubmit={(values, {resetForm}) => {
-            submit(values, {resetForm});
-          }}>
-          {({
-            handleChange,
-            handleBlur,
-            handleSubmit,
-            values,
-            errors,
-            touched,
-          }) => (
-            <View>
-              <View>
+      <Formik
+        initialValues={{
+          productName: productName?.productName,
+          categoryName: productName?.categoryName,
+          image: imageUrl ? null : '',
+        }}
+        validationSchema={productInwardEditSchema}
+        onSubmit={(values, {resetForm}) => {
+          submit(values, {resetForm});
+        }}>
+        {({
+          handleChange,
+          handleBlur,
+          handleSubmit,
+          values,
+          errors,
+          touched,
+        }) => (
+          <View
+            style={{
+              flex: 1,
+              justifyContent: 'center',
+            }}>
+            {isLoading ? (
+              <ActivityIndicator size={38} color={'#0D59A9'} />
+            ) : (
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}>
                 <View style={{height: 663}}>
                   <KeyboardAvoidingView enabled>
                     <View style={styles.productSection}>
@@ -359,12 +369,11 @@ export default function EditInwardProduct(props) {
                     </View>
                   </KeyboardAvoidingView>
                 </View>
-              </View>
-            </View>
-          )}
-        </Formik>
-      </ScrollView>
-
+              </ScrollView>
+            )}
+          </View>
+        )}
+      </Formik>
       <Modal
         animationType="slide"
         transparent={true}
@@ -447,6 +456,7 @@ export default function EditInwardProduct(props) {
           </View>
         </View>
       </Modal>
+
       <Modal
         animationType="slide"
         transparent={true}
@@ -498,6 +508,7 @@ const styles = StyleSheet.create({
   mainView: {
     flex: 1,
     backgroundColor: '#fff',
+    justifyContent: 'center',
   },
   label: {
     fontWeight: '500',

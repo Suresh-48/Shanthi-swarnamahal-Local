@@ -1,6 +1,5 @@
 import React, {useEffect, useState} from 'react';
 import {
-  FlatList,
   RefreshControl,
   StyleSheet,
   Text,
@@ -12,17 +11,12 @@ import {
   ScrollView,
 } from 'react-native';
 import IconUser from 'react-native-vector-icons/FontAwesome';
-import moment from 'moment';
-import IconCalendar from 'react-native-vector-icons/FontAwesome';
-import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
-import Api from '../../../Api';
-import Trash from 'react-native-vector-icons/FontAwesome';
-import Edit from 'react-native-vector-icons/FontAwesome5';
 import {useIsFocused} from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Api from '../../Api';
 
-function DailyExpensesList(props) {
+function ExpensesList(props) {
   const [searchValue, setSearchValue] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [data, setData] = useState([]);
@@ -39,8 +33,8 @@ function DailyExpensesList(props) {
 
   const noReportContent = [['No Reports To Display...!']];
 
-  const getDailyExpenseBilldetails = () => {
-    Api.get('/api/v1/daily/expenses/bill').then(res => {
+  const getExpenseBilldetails = () => {
+    Api.get('/api/v1/expenses/bill').then(res => {
       const data = res?.data?.getDetails;
       setData(data);
       setFilterData(data);
@@ -51,7 +45,7 @@ function DailyExpensesList(props) {
 
   const searchFilterFunction = text => {
     const newData = filterData.filter(item => {
-      const itemData = `${item?.dailyExpensesHeaderName.toUpperCase()}`;
+      const itemData = `${item?.expensesHeaderName.toUpperCase()}`;
       const textData = text.toUpperCase();
 
       return itemData.indexOf(textData) > -1;
@@ -61,27 +55,15 @@ function DailyExpensesList(props) {
 
   const deleteBill = () => {
     const id = getDetails?.id;
-    Api.delete(`/api/v1/daily/expenses/bill/${id}`).then(res => {
-      getDailyExpenseBilldetails();
+    Api.delete(`/api/v1/expenses/bill/${id}`).then(res => {
+      getExpenseBilldetails();
       alert('Deleted Successfully');
-    });
-  };
-
-  const getOverallFilterdate = () => {
-    Api.get('/api/v1/daily/expenses/filter', {
-      params: {
-        fromDate: selectedOverallFromDate,
-        toDate: selectedOverallToDate,
-      },
-    }).then(res => {
-      const data = res?.data?.filter;
-      setData(data);
     });
   };
 
   let headerData = data?.map((list, index) => {
     return [
-      list?.dailyExpensesHeaderName,
+      list?.expensesHeaderName,
       list?.totalAmount,
       <View
         style={{
@@ -102,7 +84,6 @@ function DailyExpensesList(props) {
           View
         </Text>
       </View>,
-  
     ];
   });
 
@@ -125,7 +106,7 @@ function DailyExpensesList(props) {
     }
     fetchData();
     if (isFocused) {
-      getDailyExpenseBilldetails();
+      getExpenseBilldetails();
     }
     return () => {
       setIsLoading(true);
@@ -182,7 +163,7 @@ function DailyExpensesList(props) {
                         refreshing={refreshing}
                         onRefresh={() => {
                           setRefreshing(true);
-                          getDailyExpenseBilldetails();
+                          getExpenseBilldetails();
                         }}
                         colors={['#0D59A9']}
                         progressBackgroundColor="#fff"
@@ -274,7 +255,7 @@ function DailyExpensesList(props) {
   );
 }
 
-export default DailyExpensesList;
+export default ExpensesList;
 
 const styles = StyleSheet.create({
   mainDiv: {flex: 1, backgroundColor: '#fff'},

@@ -7,12 +7,10 @@ import {createMaterialTopTabNavigator} from '@react-navigation/material-top-tabs
 
 //ICONS
 import IconUser from 'react-native-vector-icons/FontAwesome5';
-import IconTech from 'react-native-vector-icons/MaterialIcons';
+import Service from 'react-native-vector-icons/MaterialIcons';
 import IconSettings from 'react-native-vector-icons/Ionicons';
 import Document from 'react-native-vector-icons/FontAwesome';
 import NoteBook from 'react-native-vector-icons/MaterialCommunityIcons';
-import IconUsers from 'react-native-vector-icons/FontAwesome';
-import MasterIcon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 //COMPONENTS
 import Login from './Screens/Login/Login';
@@ -68,15 +66,6 @@ import EditOnlinePayment from './Screens/OnlinePaymentRecords/EditOnlinePayment'
 import DocumentCreate from './Screens/DocumentUpload/DocumentCreate';
 import DocumentDetail from './Screens/DocumentUpload/DocumentDetail';
 import DocumentList from './Screens/DocumentUpload/DocumentList';
-import Expenses from './Screens/Expenses/Expenses/Expenses';
-import DailyExpensesCreate from './Screens/Expenses/DailyExpenses/DailyExpensesCreate';
-import DailyExpensesBill from './Screens/Expenses/DailyExpenses/DailyExpensesBill';
-import DailyExpensesList from './Screens/Expenses/DailyExpenses/DailyExpensesList';
-import AMCExpensesCreate from './Screens/Expenses/AMCExpenses/AMCExpensesCreate';
-import AMCExpensesBill from './Screens/Expenses/AMCExpenses/AMCExpensesBill';
-import AMCExpensesList from './Screens/Expenses/AMCExpenses/AMCExpensesList';
-import DailyExpensesEdit from './Screens/Expenses/DailyExpenses/DailyExpensesEdit';
-import AMCExpensesEdit from './Screens/Expenses/AMCExpenses/AMCExpensesEdit';
 import UsersCreate from './Screens/Users/UsersCreate';
 import UsersList from './Screens/Users/UsersList';
 import UsersEdit from './Screens/Users/UsersEdit';
@@ -84,14 +73,32 @@ import Master from './Screens/Master/Master';
 import MasterCreate from './Screens/Master/MasterCreate';
 import EditMaster from './Screens/Master/EditMaster';
 import CreateInwardProductCategory from './Screens/Inward/CreateInwardProductCategory';
-import SpecificExpensesList from './Screens/Expenses/DailyExpenses/SpecificExpensesList';
-import ServiceHeader from './Screens/ServiceScreen/ServiceHeader';
-import ServiceBill from './Screens/ServiceScreen/ServiceBill';
-import ServiceList from './Screens/ServiceScreen/ServiceList';
-import SpecificServiceList from './Screens/ServiceScreen/SpecificServiceList';
-import EditServiceBill from './Screens/ServiceScreen/EditServiceBill';
-import FaceApp from "./Screens/faceApi";
+import HoardingsHeader from './Screens/HoardingsScreen/HoardingsHeader';
+import HoardingsBill from './Screens/HoardingsScreen/HoardingsBill';
+import HoardingsList from './Screens/HoardingsScreen/HoardingsList';
+import SpecificHoardingsList from './Screens/HoardingsScreen/SpecificHoardingsList';
+import EditHoardingsBill from './Screens/HoardingsScreen/EditHoardingsBill';
+import FaceApp from './Screens/faceApi';
 import PaymentReport from './Screens/Inward/PaymentReport';
+import ServicesList from './Screens/Services/ServicesList';
+import CreateServices from './Screens/Services/CreateServices';
+import EditServices from './Screens/Services/EditServices';
+import CreateHallMark from './Screens/HallMark/CreateHallMark';
+import EditHallMark from './Screens/HallMark/EditHallMark';
+import HallMarkList from './Screens/HallMark/HallMarkList';
+import CreateSocialMedia from './Screens/SocialMedia/CreateSocialMedia';
+import EditSocialMedia from './Screens/SocialMedia/EditSocialMedia';
+import SocialMediaList from './Screens/SocialMedia/SocialMediaList';
+import CreateFoodAndSnacks from './Screens/FoodAndSnacks/CreateFoodAndSnacks';
+import FoodList from './Screens/FoodAndSnacks/FoodList';
+import SnacksList from './Screens/FoodAndSnacks/SnacksList';
+import ExpensesCreate from './Screens/Expenses/ExpensesCreate';
+import ExpensesBill from './Screens/Expenses/ExpensesBill';
+import ExpensesList from './Screens/Expenses/ExpensesList';
+import ExpensesEdit from './Screens/Expenses/ExpensesEdit';
+import SpecificExpensesList from './Screens/Expenses/SpecificExpensesList';
+import ServiceDueDate from './Screens/Services/ServiceDueDate';
+import FoodAndSnacksEdit from './Screens/FoodAndSnacks/FoodAndSnacksEdit';
 
 const Drawer = createDrawerNavigator();
 
@@ -99,7 +106,44 @@ const Stack = createNativeStackNavigator();
 
 const Tab = createMaterialTopTabNavigator();
 
-function ServiceScreenTabRoot(props) {
+function FoodAndSnacksTabRoot(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="create_foodandsnacks"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 12, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="create_foodandsnacks"
+        options={{
+          title: 'Count',
+        }}>
+        {() => <CreateFoodAndSnacks {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="food_list"
+        options={{
+          title: 'Food List',
+        }}>
+        {() => <FoodList {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="snacks_list"
+        options={{
+          title: 'Snacks List',
+        }}>
+        {() => <SnacksList {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
+
+function HoardingsScreenTabRoot(props) {
   return (
     <Tab.Navigator
       initialRouteName="status_open"
@@ -112,25 +156,25 @@ function ServiceScreenTabRoot(props) {
         },
       }}>
       <Tab.Screen
-        name="service_headerName"
+        name="hoardings_headerName"
         options={{
           title: 'Header',
         }}>
-        {() => <ServiceHeader {...props} />}
+        {() => <HoardingsHeader {...props} />}
       </Tab.Screen>
       <Tab.Screen
-        name="service_bill"
+        name="hoardings_bill"
         options={{
           title: 'Bill',
         }}>
-        {() => <ServiceBill {...props} />}
+        {() => <HoardingsBill {...props} />}
       </Tab.Screen>
       <Tab.Screen
-        name="service_list"
+        name="hoardings_list"
         options={{
           title: 'List',
         }}>
-        {() => <ServiceList {...props} />}
+        {() => <HoardingsList {...props} />}
       </Tab.Screen>
     </Tab.Navigator>
   );
@@ -400,7 +444,7 @@ function ProductInwardTabRoot(props) {
     </Tab.Navigator>
   );
 }
-function DailyExpensesTabRoot(props) {
+function ExpensesTabRoot(props) {
   return (
     <Tab.Navigator
       initialRouteName="create"
@@ -417,58 +461,21 @@ function DailyExpensesTabRoot(props) {
         options={{
           title: 'Create',
         }}>
-        {() => <DailyExpensesCreate {...props} />}
+        {() => <ExpensesCreate {...props} />}
       </Tab.Screen>
       <Tab.Screen
         name="bill"
         options={{
           title: 'Bill',
         }}>
-        {() => <DailyExpensesBill {...props} />}
+        {() => <ExpensesBill {...props} />}
       </Tab.Screen>
       <Tab.Screen
         name="list"
         options={{
           title: 'List',
         }}>
-        {() => <DailyExpensesList {...props} />}
-      </Tab.Screen>
-    </Tab.Navigator>
-  );
-}
-
-function AMCExpensesTabRoot(props) {
-  return (
-    <Tab.Navigator
-      initialRouteName="expenses_header_create"
-      screenOptions={{
-        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
-        tabBarStyle: {backgroundColor: '#0D59A9'},
-        tabBarActiveTintColor: '#fff',
-        tabBarIndicatorStyle: {
-          backgroundColor: '#fff',
-        },
-      }}>
-      <Tab.Screen
-        name="expenses_header_create"
-        options={{
-          title: 'Create',
-        }}>
-        {() => <AMCExpensesCreate {...props} />}
-      </Tab.Screen>
-      <Tab.Screen
-        name="bill"
-        options={{
-          title: 'Bill',
-        }}>
-        {() => <AMCExpensesBill {...props} />}
-      </Tab.Screen>
-      <Tab.Screen
-        name="list"
-        options={{
-          title: 'List',
-        }}>
-        {() => <AMCExpensesList {...props} />}
+        {() => <ExpensesList {...props} />}
       </Tab.Screen>
     </Tab.Navigator>
   );
@@ -608,7 +615,6 @@ function DrawerRoot(props) {
   const [permissionData, setPermissionData] = useState(
     props?.route?.params?.data ? props?.route?.params?.data : '',
   );
-
   const [userRole, setUserRole] = useState();
   const [dataAccess, setDataAccess] = useState('');
 
@@ -741,7 +747,7 @@ function DrawerRoot(props) {
             drawerLabel: 'Users',
             drawerIcon: ({color}) => (
               <View style={styles.iconWidth}>
-                <IconUsers name="users" size={20} color={color} />
+                <Document name="users" size={20} color={color} />
               </View>
             ),
             headerRight: color => (
@@ -772,7 +778,7 @@ function DrawerRoot(props) {
             drawerLabel: 'Master',
             drawerIcon: ({color}) => (
               <View style={styles.iconWidth}>
-                <MasterIcon name="mastodon" size={25} color={color} />
+                <NoteBook name="mastodon" size={25} color={color} />
               </View>
             ),
             headerRight: color => (
@@ -1027,22 +1033,22 @@ function DrawerRoot(props) {
               </TouchableOpacity>
             ),
           }}
-          component={DailyExpensesTabRoot}
+          component={ExpensesTabRoot}
         />
       ) : null}
 
       {userRole === 'super_admin' ||
-      permissionData[0]?.expensesMain ||
-      dataAccess[0]?.expensesMain ? (
+      permissionData[0]?.hoardingsMain ||
+      dataAccess[0]?.hoardingsMain ? (
         <Drawer.Screen
-          name="service_screen"
+          name="hoardings_screen"
           options={{
-            title: 'Services',
+            title: 'Hoardings',
             headerStyle: {
               backgroundColor: '#0D59A9',
             },
             headerTintColor: '#fff',
-            drawerLabel: 'Services',
+            drawerLabel: 'Hoardings',
             drawerIcon: ({color}) => (
               <View style={styles.iconWidth}>
                 <NoteBook
@@ -1062,7 +1068,131 @@ function DrawerRoot(props) {
               </TouchableOpacity>
             ),
           }}
-          component={ServiceScreenTabRoot}
+          component={HoardingsScreenTabRoot}
+        />
+      ) : null}
+
+      {userRole === 'super_admin' ||
+      permissionData[0]?.servicesMain ||
+      dataAccess[0]?.servicesMain ? (
+        <Drawer.Screen
+          name="services_list"
+          options={{
+            title: 'Services',
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+            drawerLabel: 'Services',
+            drawerIcon: ({color}) => (
+              <View style={styles.iconWidth}>
+                <Service name="home-repair-service" size={25} color={color} />
+              </View>
+            ),
+            headerRight: color => (
+              <TouchableOpacity
+                style={{marginRight: 20}}
+                onPress={() => {
+                  props.navigation.navigate('home_screen');
+                }}>
+                <IconSettings name="home" size={23} color={'#fff'} />
+              </TouchableOpacity>
+            ),
+          }}
+          component={ServicesList}
+        />
+      ) : null}
+
+      {userRole === 'super_admin' ||
+      permissionData[0]?.hallMarkMain ||
+      dataAccess[0]?.hallMarkMain ? (
+        <Drawer.Screen
+          name="hallmark_list"
+          options={{
+            title: 'Hall Mark',
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+            drawerLabel: 'Hall Mark',
+            drawerIcon: ({color}) => (
+              <View style={styles.iconWidth}>
+                <NoteBook name="gold" size={25} color={color} />
+              </View>
+            ),
+            headerRight: color => (
+              <TouchableOpacity
+                style={{marginRight: 20}}
+                onPress={() => {
+                  props.navigation.navigate('home_screen');
+                }}>
+                <IconSettings name="home" size={23} color={'#fff'} />
+              </TouchableOpacity>
+            ),
+          }}
+          component={HallMarkList}
+        />
+      ) : null}
+
+      {userRole === 'super_admin' ||
+      permissionData[0]?.socialMediaMain ||
+      dataAccess[0]?.socialMediaMain ? (
+        <Drawer.Screen
+          name="socialmedia_list"
+          options={{
+            title: 'Social Media Promotion',
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+            drawerLabel: 'Social Media Promotion',
+            drawerIcon: ({color}) => (
+              <View style={styles.iconWidth}>
+                <Document name="youtube-square" size={30} color={color} />
+              </View>
+            ),
+            headerRight: color => (
+              <TouchableOpacity
+                style={{marginRight: 20}}
+                onPress={() => {
+                  props.navigation.navigate('home_screen');
+                }}>
+                <IconSettings name="home" size={23} color={'#fff'} />
+              </TouchableOpacity>
+            ),
+          }}
+          component={SocialMediaList}
+        />
+      ) : null}
+
+      {userRole === 'super_admin' ||
+      permissionData[0]?.foodAndSnacksMain ||
+      dataAccess[0]?.foodAndSnacksMain ? (
+        <Drawer.Screen
+          name="foodandsnacks_tab"
+          options={{
+            title: 'Food and snacks',
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+            drawerLabel: 'Food and snacks',
+            drawerIcon: ({color}) => (
+              <View style={styles.iconWidth}>
+                <IconSettings name="fast-food" size={25} color={color} />
+              </View>
+            ),
+            headerRight: color => (
+              <TouchableOpacity
+                style={{marginRight: 20}}
+                onPress={() => {
+                  props.navigation.navigate('home_screen');
+                }}>
+                <IconSettings name="home" size={23} color={'#fff'} />
+              </TouchableOpacity>
+            ),
+          }}
+          component={FoodAndSnacksTabRoot}
         />
       ) : null}
     </Drawer.Navigator>
@@ -1264,6 +1394,18 @@ function Routes(props) {
           component={CreateAachari}
         />
         <Stack.Screen
+          name="dueDate_screen"
+          options={{
+            title: 'Due Date',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={ServiceDueDate}
+        />
+        <Stack.Screen
           name="aachari_tab_root"
           options={{
             title: 'Aachari Edit Details',
@@ -1336,52 +1478,16 @@ function Routes(props) {
           component={EditOnlinePayment}
         />
         <Stack.Screen
-          name="daily_expenses_tabRoot"
+          name="expenses_edit"
           options={{
-            title: 'Daily Expenses',
+            title: 'Edit Expenses',
             headerShown: true,
             headerStyle: {
               backgroundColor: '#0D59A9',
             },
             headerTintColor: '#fff',
           }}
-          component={DailyExpensesTabRoot}
-        />
-        <Stack.Screen
-          name="amc_expenses_tabRoot"
-          options={{
-            title: 'AMC Expenses',
-            headerShown: true,
-            headerStyle: {
-              backgroundColor: '#0D59A9',
-            },
-            headerTintColor: '#fff',
-          }}
-          component={AMCExpensesTabRoot}
-        />
-        <Stack.Screen
-          name="daily_expenses_edit"
-          options={{
-            title: 'Edit Daily Expenses',
-            headerShown: true,
-            headerStyle: {
-              backgroundColor: '#0D59A9',
-            },
-            headerTintColor: '#fff',
-          }}
-          component={DailyExpensesEdit}
-        />
-        <Stack.Screen
-          name="amc_expenses_edit"
-          options={{
-            title: 'Edit AMC Expenses',
-            headerShown: true,
-            headerStyle: {
-              backgroundColor: '#0D59A9',
-            },
-            headerTintColor: '#fff',
-          }}
-          component={AMCExpensesEdit}
+          component={ExpensesEdit}
         />
         <Stack.Screen
           name="users_create_screen"
@@ -1468,28 +1574,28 @@ function Routes(props) {
           component={SpecificExpensesList}
         />
         <Stack.Screen
-          name="specific_services_bill_screen"
+          name="specific_hoardings_bill_screen"
           options={{
-            title: 'Services',
+            title: 'Hoardings',
             headerShown: true,
             headerStyle: {
               backgroundColor: '#0D59A9',
             },
             headerTintColor: '#fff',
           }}
-          component={SpecificServiceList}
+          component={SpecificHoardingsList}
         />
         <Stack.Screen
-          name="edit_service_bill"
+          name="edit_hoardings_bill"
           options={{
-            title: 'Edit Service',
+            title: 'Edit Hoardings',
             headerShown: true,
             headerStyle: {
               backgroundColor: '#0D59A9',
             },
             headerTintColor: '#fff',
           }}
-          component={EditServiceBill}
+          component={EditHoardingsBill}
         />
         <Stack.Screen
           name="create_inward_product_billing"
@@ -1503,13 +1609,13 @@ function Routes(props) {
           }}
           component={CreateInwardProductBilling}
         />
-         <Stack.Screen
+        <Stack.Screen
           name="face_app"
           options={{
             headerShown: false,
           }}
           component={FaceApp}
-         />
+        />
         <Stack.Screen
           name="payment_report"
           options={{
@@ -1521,6 +1627,90 @@ function Routes(props) {
             headerTintColor: '#fff',
           }}
           component={PaymentReport}
+        />
+        <Stack.Screen
+          name="services_create"
+          options={{
+            title: 'Create Services',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={CreateServices}
+        />
+        <Stack.Screen
+          name="services_edit"
+          options={{
+            title: 'Edit Services',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={EditServices}
+        />
+        <Stack.Screen
+          name="hallmark_create"
+          options={{
+            title: 'Create Hall Mark',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={CreateHallMark}
+        />
+        <Stack.Screen
+          name="hallmark_edit"
+          options={{
+            title: 'Edit Hall Mark',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={EditHallMark}
+        />
+        <Stack.Screen
+          name="socialmedia_create"
+          options={{
+            title: 'Create Social Media Promotion',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={CreateSocialMedia}
+        />
+        <Stack.Screen
+          name="socialmedia_edit"
+          options={{
+            title: 'Edit Social Media Promotion',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={EditSocialMedia}
+        />
+        <Stack.Screen
+          name="fodd_snacks_edit"
+          options={{
+            title: 'Edit',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={FoodAndSnacksEdit}
         />
       </Stack.Navigator>
     </NavigationContainer>

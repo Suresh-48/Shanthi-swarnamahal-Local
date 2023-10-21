@@ -12,14 +12,13 @@ import {
   PermissionsAndroid,
   ActivityIndicator,
 } from 'react-native';
-import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
+import {TextInput as Input, HelperText} from 'react-native-paper';
 import {Formik, Form} from 'formik';
 import * as yup from 'yup';
-import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
+import RNPickerSelect from 'react-native-picker-select';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import Api from '../../../Api';
-import EyeIcon from 'react-native-vector-icons/FontAwesome5';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -27,7 +26,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 export default function EmployeeGeneral(props) {
   const [joiningDate, setJoiningDate] = useState('');
   const [relievingDate, setRelievingDate] = useState('');
-  const [passwordShown, setPasswordShown] = useState(false);
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [employeeDetails, setEmployeeDetails] = useState(
     props?.route?.params?.employeeDetails,
@@ -113,10 +111,6 @@ export default function EmployeeGeneral(props) {
       .required('Amount (Bank Salary) is required'),
     bikeDetails: yup.string().required('Bike Details is required'),
   });
-
-  const passwordVisibility = () => {
-    setPasswordShown(!passwordShown);
-  };
 
   //Date
   const showDatePicker = () => {
@@ -235,18 +229,16 @@ export default function EmployeeGeneral(props) {
         gender: values.gender,
         phone: values.phoneNumber,
         alterNativeNumber: values.alterNativeNumber,
-        // password: values.password,
-        // confirmPassword: values.confirmPassword,
         jobTitle: values.jobTitle,
         department: values.department,
         address: values.address,
         aadharCard: values.aadhar,
         panCard: values.panCard,
         salary: values.salary,
+        pf: values.pf,
         bikeDetails: values.bikeDetails,
         remarks: values.remarks,
         status: values.status,
-        // role: values.role,
         amount: values.amount,
         joiningDate: joiningDate ? joiningDate : employeeDetails.joiningDate,
         relievingDate: relievingDate
@@ -280,8 +272,6 @@ export default function EmployeeGeneral(props) {
           gender: employeeDetails.gender,
           phoneNumber: employeeDetails.phone,
           alterNativeNumber: employeeDetails.alterNativeNumber,
-          // password: employeeDetails.password,
-          // confirmPassword: employeeDetails.confirmPassword,
           jobTitle: employeeDetails.jobTitle,
           department: employeeDetails.department,
           address: employeeDetails.address,
@@ -290,12 +280,12 @@ export default function EmployeeGeneral(props) {
           panCard: employeeDetails.panCard,
           salary: employeeDetails.salaryAmount,
           amount: employeeDetails.cashAmount,
+          pf: employeeDetails.pf,
           bikeDetails: employeeDetails.bikeDetails,
           remarks: employeeDetails.remarks,
           status: employeeDetails.status,
           joiningDate: employeeDetails.joiningDate,
           relievingDate: employeeDetails.relievingDate,
-          // role: employeeDetails.role,
         }}
         validationSchema={errorHandlingSchema}
         onSubmit={values => {
@@ -658,6 +648,25 @@ export default function EmployeeGeneral(props) {
                       {touched.amount && errors.amount}
                     </HelperText>
 
+                    <Text style={styles.label}>PF</Text>
+                    <View style={styles.SectionStyle}>
+                      <TextInput
+                        name="pf"
+                        onChangeText={handleChange('pf')}
+                        onBlur={handleBlur('pf')}
+                        value={values.pf}
+                        style={styles.inputStyle}
+                        placeholder="Enter PF"
+                        maxLength={10}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.pf}
+                      style={styles.errorText}>
+                      {touched.pf && errors.pf}
+                    </HelperText>
+
                     <Text style={styles.label}>Bike Details</Text>
                     <View style={styles.SectionStyle}>
                       <TextInput
@@ -676,41 +685,6 @@ export default function EmployeeGeneral(props) {
                       style={styles.errorText}>
                       {touched.bikeDetails && errors.bikeDetails}
                     </HelperText>
-
-                    {/* <Text style={styles.label}>Role</Text>
-                    <View
-                      style={
-                         styles.pickerSelectView
-                      }>
-                      <RNPickerSelect
-                        placeholder={{
-                          label: 'Select Role',
-                          value: null,
-                        }}
-                        style={{placeholder: {color: 'gray'}}}
-                        items={
-                          userRole === 'admin'
-                            ? [{label: 'Employee', value: 'employee'}]
-                            : [
-                                {label: 'Employee', value: 'employee'},
-                                {label: 'Admin', value: 'admin'},
-                              ]
-                        }
-                        onValueChange={(itemValue, itemIndex) => {
-                          setFieldValue('role', itemValue);
-                        }}
-                        name="role"
-                        value={values.role}
-                        useNativeAndroidPickerStyle={true}
-                        
-                      />
-                    </View>
-                    <HelperText
-                      type="error"
-                      visible={errors.role}
-                      style={styles.errorText}>
-                      {touched.role && errors.role}
-                    </HelperText> */}
 
                     <Text style={styles.label}>Status</Text>
                     <View style={styles.pickerSelectView}>
@@ -949,7 +923,6 @@ const styles = StyleSheet.create({
     color: '#0D59A9',
     marginBottom: -5,
   },
-  passwordText: {width: 280, color: 'black'},
   SectionStyle: {
     width: '100%',
     padding: 20,
@@ -968,15 +941,6 @@ const styles = StyleSheet.create({
     paddingTop: 3,
     paddingBottom: 20,
   },
-  buttonSectionStyle: {
-    width: '100%',
-    borderRadius: 10,
-    padding: 15,
-    paddingTop: 10,
-    justifyContent: 'center',
-    alignSelf: 'center',
-    alignItems: 'center',
-  },
   inputStyle: {
     borderRadius: 5,
     borderWidth: 1,
@@ -993,19 +957,6 @@ const styles = StyleSheet.create({
     height: 45,
     padding: 10,
     flexDirection: 'row',
-  },
-  editButton: {
-    backgroundColor: '#0D59A9',
-    width: '70%',
-    height: 40,
-    borderRadius: 10,
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  textInput: {
-    width: '90%',
-    alignSelf: 'center',
   },
   createButton: {
     backgroundColor: '#0D59A9',
@@ -1081,16 +1032,6 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   alignWidth: {width: '100%'},
-  remarksSectionStyle: {
-    width: '100%',
-    borderRadius: 15,
-    padding: 20,
-    paddingTop: 5,
-    paddingBottom: 0,
-    justifyContent: 'flex-end',
-    alignSelf: 'flex-end',
-    alignItems: 'flex-end',
-  },
   uploadImageStyle: {
     width: '100%',
     height: 200,
@@ -1127,7 +1068,6 @@ const styles = StyleSheet.create({
   },
   modalViewAudio: {
     width: 300,
-    // height: 200,
     backgroundColor: 'white',
     borderRadius: 20,
     alignItems: 'center',
