@@ -308,7 +308,7 @@ const CustomDrawer = props => {
                   userLogout();
                   setOpenLogoutModal(false);
                 }}>
-                <Text style={{color: '#fff', fontWeight: 'bold'}}>ok</Text>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Ok</Text>
               </TouchableOpacity>
             </View>
           </View>
