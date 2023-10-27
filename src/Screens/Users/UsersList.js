@@ -182,7 +182,7 @@ function UsersList({navigation}) {
                                 numberOfLines={1}>
                                 {item?.item?.userId?.phone}
                               </Text>
-                              {item?.item?.userSpecialPermission?.map(item => (
+                              {/* {item?.item?.userSpecialPermission?.map(item => (
                                 <View
                                   style={{
                                     width: '100%',
@@ -199,7 +199,7 @@ function UsersList({navigation}) {
                                     {item?.CRM ? 'Yes' : 'No'}
                                   </Text>
                                 </View>
-                              ))}
+                              ))} */}
                             </View>
                           </TouchableOpacity>
                         </Card>

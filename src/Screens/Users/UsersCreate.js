@@ -97,7 +97,7 @@ function UsersCreate({navigation}) {
   const [foodAndSnacksCreate, setFoodAndSnacksCreate] = useState(false);
   const [foodAndSnacksEdit, setFoodAndSnacksEdit] = useState(false);
   const [foodAndSnacksDelete, setFoodAndSnacksDelete] = useState(false);
-  const [CRM, setCRM] = useState(false);
+  // const [CRM, setCRM] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   const userDetails = data?.map(item => ({
@@ -213,7 +213,7 @@ function UsersCreate({navigation}) {
       foodAndSnacksCreate: foodAndSnacksCreate,
       foodAndSnacksEdit: foodAndSnacksEdit,
       foodAndSnacksDelete: foodAndSnacksDelete,
-      CRM: CRM,
+      // CRM: CRM,
     }).then(res => {
       setIsLoading(false);
       if (res?.status === 200) {
@@ -389,7 +389,7 @@ function UsersCreate({navigation}) {
                   </HelperText>
                 </View>
                 <View>
-                  <View style={styles.checkBoxAlign}>
+                  {/* <View style={styles.checkBoxAlign}>
                     <View
                       style={{
                         paddingBottom: 10,
@@ -407,7 +407,7 @@ function UsersCreate({navigation}) {
                         }}
                       />
                     </View>
-                  </View>
+                  </View> */}
                   
                   <View style={styles.checkBoxAlign}>
                     <View

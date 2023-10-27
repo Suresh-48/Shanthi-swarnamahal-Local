@@ -21,6 +21,7 @@ import Api from '../../Api';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment-timezone';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 function EditSocialMedia(props) {
   const [isId, setId] = useState(props?.route?.params?.id);
@@ -41,6 +42,7 @@ function EditSocialMedia(props) {
   const [deleteId, setDeleteId] = useState();
   const [selectedDate, setSelectedDate] = useState();
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+  const [userRole, setUserRole] = useState('');
 
   //Date
   const showDatePicker = () => {
@@ -229,6 +231,15 @@ function EditSocialMedia(props) {
   };
 
   useEffect(() => {
+    async function fetchData() {
+      try {
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
     getSocialMediaDetails();
   }, []);
 
@@ -361,6 +372,9 @@ function EditSocialMedia(props) {
                           onConfirm={handleDateConfirm}
                           onCancel={hideDatePicker}
                           value={values.selectedDate}
+                          minimumDate={
+                            userRole === 'super_admin' ? null : new Date()
+                          }
                         />
                       </TouchableOpacity>
                     </View>

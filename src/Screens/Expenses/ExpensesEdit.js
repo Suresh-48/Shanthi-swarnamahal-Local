@@ -1,5 +1,5 @@
 import moment from 'moment';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   KeyboardAvoidingView,
   ScrollView,
@@ -15,6 +15,7 @@ import * as yup from 'yup';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import Api from '../../Api';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 function ExpensesEdit(props) {
   const [getDetails, setGetDetails] = useState(props?.route.params);
@@ -22,6 +23,7 @@ function ExpensesEdit(props) {
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [dueDate, setDueDate] = useState('');
   const [isDueDatePickerVisible, setDueDatePickerVisibility] = useState(false);
+  const [userRole, setUserRole] = useState('');
 
   const validation = yup.object().shape({
     name: yup.string().required('Name is required'),
@@ -75,6 +77,18 @@ function ExpensesEdit(props) {
       alert('Update Successfully');
     });
   };
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
+  }, []);
 
   return (
     <View style={styles.mainDiv}>
@@ -141,6 +155,9 @@ function ExpensesEdit(props) {
                         onCancel={hideDatePicker}
                         value={values.date}
                         maximumDate={new Date()}
+                        minimumDate={
+                          userRole === 'super_admin' ? null : new Date()
+                        }
                       />
                     </TouchableOpacity>
                   </View>

@@ -179,7 +179,7 @@ function EditHoardingsBill(props) {
                                       : {
                                           paddingLeft: 10,
                                           color: 'black',
-                                          fontSize: 15,
+                                          fontSize: 12,
                                         }
                                   }>
                                   {` ${
@@ -227,7 +227,7 @@ function EditHoardingsBill(props) {
                                       : {
                                           paddingLeft: 10,
                                           color: 'black',
-                                          fontSize: 15,
+                                          fontSize: 12,
                                         }
                                   }>
                                   {` ${

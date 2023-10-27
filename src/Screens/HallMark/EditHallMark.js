@@ -18,6 +18,7 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import Api from '../../Api';
 import {Dropdown} from 'react-native-element-dropdown';
 import {Modal} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 function EditHallMark(props) {
   const [hallMarkTableId, setHallMarkTableId] = useState(
@@ -30,6 +31,7 @@ function EditHallMark(props) {
   const [hallMarkName, setHallMarkName] = useState();
   const [hallMarkCategoryData, setHallMarkCategoryData] = useState([]);
   const [data, setData] = useState([]);
+  const [userRole, setUserRole] = useState('');
 
   //Date
   const showDatePicker = () => {
@@ -142,9 +144,19 @@ function EditHallMark(props) {
   });
 
   useEffect(() => {
+    async function fetchData() {
+      try {
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
     getHallMarkCategory();
     getSingleHallMark();
   }, []);
+  
   return (
     <View style={styles.mainView}>
       <Formik
@@ -198,6 +210,9 @@ function EditHallMark(props) {
                           onCancel={hideDatePicker}
                           value={(values.date = date)}
                           maximumDate={Date.now()}
+                          minimumDate={
+                            userRole === 'super_admin' ? null : Date.now()
+                          }
                         />
                       </TouchableOpacity>
                     </View>

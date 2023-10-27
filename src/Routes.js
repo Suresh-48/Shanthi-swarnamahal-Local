@@ -1646,7 +1646,7 @@ function Routes(props) {
           }}
           component={AttandanceTabRoot}
         />
-         <Stack.Screen
+        <Stack.Screen
           name="employee_attendance_individual_tabRoot"
           options={{
             title: 'Employee Report',
@@ -1657,6 +1657,18 @@ function Routes(props) {
             headerTintColor: '#fff',
           }}
           component={EmployeeAttandanceTabRoot}
+        />
+        <Stack.Screen
+          name="expenses_edit"
+          options={{
+            title: 'Edit Expenses',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={ExpensesEdit}
         />
         {/* <Stack.Screen
           name="daily_expenses_edit"
@@ -1813,8 +1825,8 @@ function Routes(props) {
             headerTintColor: '#fff',
           }}
           component={FaceApp}
-         />
-          <Stack.Screen
+        />
+        <Stack.Screen
           name="create_face_attendance"
           options={{
             title: 'Employee Registration',
@@ -1825,7 +1837,7 @@ function Routes(props) {
             headerTintColor: '#fff',
           }}
           component={FaceRegistration}
-         />
+        />
         <Stack.Screen
           name="payment_report"
           options={{

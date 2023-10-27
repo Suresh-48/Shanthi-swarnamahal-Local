@@ -239,7 +239,7 @@ function UsersEdit(props) {
   const [foodAndSnacksDelete, setFoodAndSnacksDelete] = useState(
     isUsersDetails.userSpecialPermission[0].foodAndSnacksDelete,
   );
-  const [CRM, setCRM] = useState(isUsersDetails.userSpecialPermission[0].CRM);
+  // const [CRM, setCRM] = useState(isUsersDetails.userSpecialPermission[0].CRM);
   const [isLoading, setIsLoading] = useState(false);
 
   const isFocused = useIsFocused();
@@ -348,7 +348,7 @@ function UsersEdit(props) {
       foodAndSnacksCreate: foodAndSnacksCreate,
       foodAndSnacksEdit: foodAndSnacksEdit,
       foodAndSnacksDelete: foodAndSnacksDelete,
-      CRM: CRM,
+      // CRM: CRM,
     }).then(res => {
       setIsLoading(false);
       alert('Updated');
@@ -514,7 +514,7 @@ function UsersEdit(props) {
                   </HelperText>
                 </View>
                 <View>
-                  <View style={styles.checkBoxAlign}>
+                  {/* <View style={styles.checkBoxAlign}>
                     <View
                       style={{
                         paddingBottom: 10,
@@ -532,7 +532,7 @@ function UsersEdit(props) {
                         }}
                       />
                     </View>
-                  </View>
+                  </View> */}
 
                   <View style={styles.checkBoxAlign}>
                     <View

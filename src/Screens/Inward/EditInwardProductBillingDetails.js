@@ -33,6 +33,7 @@ const EditInwardProductBillingDetails = props => {
   const [rtgsPayment, setrtgsPayment] = useState(false);
   const [cashPayment, setCashPayment] = useState(false);
   const [amountStatus, setAmountStatus] = useState([]);
+  const [userRole, setUserRole] = useState('');
 
   //Date
   const showDatePicker = () => {
@@ -326,6 +327,18 @@ const EditInwardProductBillingDetails = props => {
       getProductCategory();
     }
   }, [isFocused]);
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
+  }, []);
   return (
     <View style={styles.container}>
       <KeyboardAvoidingView enabled>
@@ -480,6 +493,7 @@ const EditInwardProductBillingDetails = props => {
                     onConfirm={handleDateConfirm}
                     onCancel={hideDatePicker}
                     maximumDate={Date.now()}
+                    minimumDate={userRole === 'super_admin' ? null : Date.now()}
                   />
                 </TouchableOpacity>
               </View>

@@ -231,7 +231,6 @@ export default function CreateEmployee(props) {
         image: imageUrl,
         imageType: imageType,
       }).then(res => {
-        setOpenCreateModal(false);
         const data = res?.data;
         if (res?.data?.status == 'Created') {
           resetForm({values: ''});
@@ -249,9 +248,11 @@ export default function CreateEmployee(props) {
       name: userData?.user?.name,
       empData: userData?.user,
     }).then(response => {
+      setOpenCreateModal(false);
+
       if (response.status === 200) {
         alert(response.data.message);
-       props.navigation.navigate('employee_list');
+        props.navigation.navigate('employee_list');
       } else {
         alert(response.data.message);
       }
@@ -341,7 +342,6 @@ export default function CreateEmployee(props) {
                       onBlur={handleBlur('email')}
                       value={values.email}
                     />
-
                     <HelperText
                       type="error"
                       visible={errors.email}
@@ -440,7 +440,7 @@ export default function CreateEmployee(props) {
                   </HelperText>
 
                   <Text style={styles.label}>Department</Text>
-                  <View style={styles.panSectionStyle}>
+                  <View style={styles.panSectionStyle1}>
                     <TextInput
                       style={styles.inputStyle}
                       placeholder="Department"
@@ -913,7 +913,12 @@ const styles = StyleSheet.create({
     width: '100%',
     padding: 20,
     paddingTop: 3,
-    paddingBottom: 20,
+    paddingBottom: 0,
+  },
+  panSectionStyle1: {
+    width: '100%',
+    padding: 20,
+    paddingTop: 3,
   },
   inputStyle: {
     borderRadius: 5,

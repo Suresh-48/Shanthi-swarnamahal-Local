@@ -47,7 +47,7 @@ export default function EmployeeGeneral(props) {
   const [isLoading, setIsLoading] = useState(false);
 
   const emailValidation =
-  /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+    /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
 
   const phoneRegExp =
     /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
@@ -58,12 +58,10 @@ export default function EmployeeGeneral(props) {
     name: yup.string().required('Name is required'),
 
     email: yup
-    .string()
-    .matches(emailValidation, 'E-mail is Not Valid')
-    .typeError('Enter Valid E-mail'),
-    employeeId: yup
-    
-    .string().required('Employee Id is required'),
+      .string()
+      .matches(emailValidation, 'E-mail is Not Valid')
+      .typeError('Enter Valid E-mail'),
+    employeeId: yup.string().required('Employee Id is required'),
     gender: yup
       .string()
       .typeError('Gender is required')
@@ -250,13 +248,11 @@ export default function EmployeeGeneral(props) {
         const data = res.data.editUser;
         updateEmployeeForAttendance(data);
         setIsLoading(false);
-       
-       
       });
     }
   };
 
-  const updateEmployeeForAttendance = (userData) =>{
+  const updateEmployeeForAttendance = userData => {
     Api.put('api/v1/attendance/update/face', {
       image: imageUrl,
       imageType: imageType,
@@ -265,20 +261,23 @@ export default function EmployeeGeneral(props) {
     }).then(response => {
       if (response.status === 200) {
         alert(response?.data?.message);
-     //  props.navigation.navigate('employee_list');
+        //  props.navigation.navigate('employee_list');
       } else {
         alert(response.data.message);
       }
     });
-  }
-
-  const getUserRole = async () => {
-    const userRole = await AsyncStorage.getItem('role');
-    setUserRole(userRole);
   };
 
   useEffect(() => {
-    getUserRole();
+    async function fetchData() {
+      try {
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
   }, []);
 
   return (
@@ -755,6 +754,7 @@ export default function EmployeeGeneral(props) {
                               : 'Select Joining date'
                           }`}
                         </Text>
+                        {console.log('userRole', userRole)}
                         <DateTimePickerModal
                           isVisible={isDatePickerVisible}
                           mode="date"
@@ -762,6 +762,9 @@ export default function EmployeeGeneral(props) {
                           onCancel={hideDatePicker}
                           value={values.joiningDate}
                           maximumDate={new Date()}
+                          minimumDate={
+                            userRole === 'super_admin' ? null : new Date()
+                          }
                         />
                       </TouchableOpacity>
                     </View>
@@ -799,6 +802,9 @@ export default function EmployeeGeneral(props) {
                           onCancel={hideReliveDatePicker}
                           value={values.relievingDate}
                           maximumDate={Date.now()}
+                          minimumDate={
+                            userRole === 'super_admin' ? null : new Date()
+                          }
                         />
                       </TouchableOpacity>
                     </View>

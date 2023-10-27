@@ -21,6 +21,7 @@ import moment from 'moment';
 import {Dropdown} from 'react-native-element-dropdown';
 import Api from '../../Api';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 function EditServices(props) {
   const [serviceTableId, setServiceTableId] = useState(
@@ -44,6 +45,7 @@ function EditServices(props) {
   const [openModal, setOpenModal] = useState(false);
   const [deleteId, setDeleteId] = useState();
   const [deleteModal, setDeleteModal] = useState(false);
+  const [userRole, setUserRole] = useState('');
 
   const validateSchema = yup.object().shape({
     agencyName: yup.string().required('Agency Name is Required'),
@@ -247,6 +249,15 @@ function EditServices(props) {
   };
 
   useEffect(() => {
+    async function fetchData() {
+      try {
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
     getSingleServiceData();
     getAllMasterData();
   }, []);
@@ -309,6 +320,9 @@ function EditServices(props) {
                             servicesDate ? servicesDate : values.servicesDate
                           }
                           maximumDate={Date.now()}
+                          minimumDate={
+                            userRole === 'super_admin' ? null : Date.now()
+                          }
                         />
                       </TouchableOpacity>
                     </View>
@@ -445,6 +459,9 @@ function EditServices(props) {
                             serviceNextDueDate
                               ? serviceNextDueDate
                               : values.nextDueDate
+                          }
+                          minimumDate={
+                            userRole === 'super_admin' ? null : Date.now()
                           }
                         />
                       </TouchableOpacity>

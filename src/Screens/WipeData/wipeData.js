@@ -1,5 +1,13 @@
 import React, {useState} from 'react';
-import {StyleSheet, Text, View, TouchableOpacity,Modal,ScrollView,RefreshControl} from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  View,
+  TouchableOpacity,
+  Modal,
+  ScrollView,
+  RefreshControl,
+} from 'react-native';
 import {Dropdown} from 'react-native-element-dropdown';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
@@ -37,24 +45,42 @@ export default function WipeData() {
     {label: 'OutWard', value: '3'},
   ];
 
-  const attendanceHeader = ['S.No', 'Module Name', 'Emp Id', 'Emp Name', 'Type'];
+  const attendanceHeader = [
+    'S.No',
+    'Module Name',
+    'Emp Id',
+    'Emp Name',
+    'Type',
+  ];
   const expenseHeader = ['S.No', 'Module Name', 'Expenses', 'Date', 'Amount'];
-  const inwardHeader = ['S.No', 'Module Name', 'Product Name', 'Total Qty', 'Total Amt'];
-  const outwardHeader = ['S.No', 'Module Name', 'Category', 'Product Name', 'Date'];
-  
+  const inwardHeader = [
+    'S.No',
+    'Module Name',
+    'Product Name',
+    'Total Qty',
+    'Total Amt',
+  ];
+  const outwardHeader = [
+    'S.No',
+    'Module Name',
+    'Category',
+    'Product Name',
+    'Date',
+  ];
+
   let header;
   if (selectedModule == 0) {
-      header = attendanceHeader;
+    header = attendanceHeader;
   } else if (selectedModule == 1) {
-      header = expenseHeader;
+    header = expenseHeader;
   } else if (selectedModule == 2) {
-      header = inwardHeader;
+    header = inwardHeader;
   } else if (selectedModule == 3) {
-      header = outwardHeader;
+    header = outwardHeader;
   } else {
-      header = attendanceHeader; // Default to attendanceHeader if selectedModule is not 0, 1, 2, or 3
+    header = attendanceHeader; // Default to attendanceHeader if selectedModule is not 0, 1, 2, or 3
   }
-  
+
   const noReportContent = [['No Reports To Display...!']];
 
   const dealerDetails = moduleOptions?.map(item => {
@@ -105,20 +131,20 @@ export default function WipeData() {
 
   const confirmDelete = () => {
     setShowModal(false);
-    Api.delete("/api/v1/module/delete/data",{
-        params: {
+    Api.delete('/api/v1/module/delete/data', {
+      params: {
         moduleName: selectedModule,
         moduleFiled: selectedModuleName,
         fromDate: selectedOverallFromDate,
-        toDate: selectedOverallToDate,  
-        }
-    }).then((res)=>{
-        setSelectedModule(0);
-        setSelectedModuleName("");
-        setSelectedOverallFromDate("");
-       setSelectedOverallToDate("");
-       searchData();
-    })
+        toDate: selectedOverallToDate,
+      },
+    }).then(res => {
+      setSelectedModule(0);
+      setSelectedModuleName('');
+      setSelectedOverallFromDate('');
+      setSelectedOverallToDate('');
+      searchData();
+    });
   };
 
   const cancelDelete = () => {
@@ -127,58 +153,50 @@ export default function WipeData() {
   let mData;
   let attendanceData = moduleData?.map((list, index) => {
     const dateObject = new Date(list.createdAt);
-    const formattedDate = moment(dateObject).format("DD MMM YYYY");
-    return [
-    index + 1,
-    selectedModuleName,
-    list.empId,
-    list.empName,
-    list.type,
-    ];
+    const formattedDate = moment(dateObject).format('DD MMM YYYY');
+    return [index + 1, selectedModuleName, list.empId, list.empName, list.type];
   });
   let expenseData = moduleData?.map((list, index) => {
     const dateObject = new Date(list.createdAt);
 
-    const formattedDate = moment(dateObject).format("DD MMM YYYY");
+    const formattedDate = moment(dateObject).format('DD MMM YYYY');
     return [
-    index + 1,
-    selectedModuleName,
-    list.expensesHeaderName,
-    formattedDate,
-    list.totalAmount,
+      index + 1,
+      selectedModuleName,
+      list.expensesHeaderName,
+      formattedDate,
+      list.totalAmount,
     ];
   });
- 
+
   let outwardData = moduleData?.map((list, index) => {
     const dateObject = new Date(list.createdAt);
-    const formattedDate = moment(dateObject).format("DD MMM YYYY");
+    const formattedDate = moment(dateObject).format('DD MMM YYYY');
     return [
-    index + 1,
-    selectedModuleName,
-    list?.productId?.categoryName,
-    list?.productId?.productName,
-    list?.date,
+      index + 1,
+      selectedModuleName,
+      list?.productId?.categoryName,
+      list?.productId?.productName,
+      list?.date,
     ];
   });
   let inwardData = moduleData?.map((list, index) => {
     const dateObject = new Date(list.createdAt);
     return [
-    index + 1,
-    selectedModuleName,
-    list?.productData[0]?.name ? list?.productData[0]?.name : null,
-    list?.productData[0]?.totalQty ? list?.productData[0]?.totalQty : null,
-    list?.productData[0]?.totalCost ?  list?.productData[0]?.totalCost : null,
+      index + 1,
+      selectedModuleName,
+      list?.productData[0]?.name ? list?.productData[0]?.name : null,
+      list?.productData[0]?.totalQty ? list?.productData[0]?.totalQty : null,
+      list?.productData[0]?.totalCost ? list?.productData[0]?.totalCost : null,
     ];
   });
-  if(selectedModule == 0){
-    mData = attendanceData
-  }else if(selectedModule == 1){
-    mData =expenseData;
-  }
-  else if(selectedModule == 2){
+  if (selectedModule == 0) {
+    mData = attendanceData;
+  } else if (selectedModule == 1) {
+    mData = expenseData;
+  } else if (selectedModule == 2) {
     mData = inwardData;
-  }
-  else if(selectedModule == 3){
+  } else if (selectedModule == 3) {
     mData = outwardData;
   }
 
@@ -353,8 +371,7 @@ export default function WipeData() {
                 <Text style={styles.applyText}>Search</Text>
               </TouchableOpacity>
             </View>
-            <View
-              style={{justifyContent: 'center', padding:10,}}>
+            <View style={{justifyContent: 'center', padding: 10}}>
               {mData?.length > 0 ? (
                 <Text style={{color: 'red', fontSize: 13}}>
                   {responseMessage} : {moduleData.length}
@@ -362,56 +379,54 @@ export default function WipeData() {
               ) : null}
             </View>
             <View style={styles.container}>
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              showsVerticalScrollIndicator={false}
-              refreshControl={
-                <RefreshControl
-                  refreshing={refreshing}
-                  onRefresh={() => {
-                    setRefreshing(true);
-                  }}
-                  colors={['#0D59A9']}
-                  progressBackgroundColor="#fff"
-                />
-              }>
-              <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
-                <Row
-                  data={header}
-                  style={{backgroundColor: '#0D59A9'}}
-                  height={40}
-                  flexArr={[0.5, 1, 1, 1, 0.8]}
-                  textStyle={{
-                    textAlign: 'center',
-                    fontSize: 11,
-                    color: '#fff',
-                    fontWeight: 'bold',
-                  }}
-                />
-                <TableWrapper
-                  style={{
-                    flexDirection: 'row',
-                  }}>
-                  <Rows
-                    data={
-                        mData?.length > 0 ? mData : noReportContent
-                    }
-                    flexArr={mData?.length > 0 ? [0.5, 1, 1, 1, 0.8] : [1]}
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+                refreshControl={
+                  <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={() => {
+                      setRefreshing(true);
+                    }}
+                    colors={['#0D59A9']}
+                    progressBackgroundColor="#fff"
+                  />
+                }>
+                <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
+                  <Row
+                    data={header}
+                    style={{backgroundColor: '#0D59A9'}}
+                    height={40}
+                    flexArr={[0.5, 1, 1, 1, 0.8]}
                     textStyle={{
                       textAlign: 'center',
                       fontSize: 11,
-                      height: 40,
-                      textAlignVertical: 'center',
+                      color: '#fff',
+                      fontWeight: 'bold',
                     }}
-                    style={{height: 30}}
                   />
-                </TableWrapper>
-              </Table>
-            </ScrollView>
-          </View>
+                  <TableWrapper
+                    style={{
+                      flexDirection: 'row',
+                    }}>
+                    <Rows
+                      data={mData?.length > 0 ? mData : noReportContent}
+                      flexArr={mData?.length > 0 ? [0.5, 1, 1, 1, 0.8] : [1]}
+                      textStyle={{
+                        textAlign: 'center',
+                        fontSize: 11,
+                        height: 40,
+                        textAlignVertical: 'center',
+                      }}
+                      style={{height: 30}}
+                    />
+                  </TableWrapper>
+                </Table>
+              </ScrollView>
+            </View>
             <View
               style={{
-                paddingBottom: 10,
+                paddingBottom: 20,
               }}>
               <TouchableOpacity
                 onPress={() => setShowModal(true)}
@@ -436,46 +451,50 @@ export default function WipeData() {
               </TouchableOpacity>
             </View>
             <Modal
-        animationType="slide"
-        transparent={true}
-        visible={showModal}
-        onRequestClose={() => setShowModal(false)}>
-        <View style={styles.centeredViewAudio}>
-          <View style={styles.modalViewAudio}>
-            <Text style={{fontSize: 16, padding: 10}}>
-              Are you sure want to Delete?
-            </Text>
-            <View style={{flexDirection: 'row'}}>
-              <TouchableOpacity
-                style={{
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: 100,
-                  height: 40,
-                  borderRadius: 5,
-                  backgroundColor: 'gray',
-                  margin: 5,
-                }}
-                onPress={cancelDelete}>
-                <Text style={{color: '#fff', fontWeight: 'bold'}}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={{
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: 100,
-                  height: 40,
-                  borderRadius: 5,
-                  backgroundColor: '#D22B2B',
-                  margin: 5,
-                }}
-                onPress={confirmDelete}>
-                <Text style={{color: '#fff', fontWeight: 'bold'}}>Ok</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
+              animationType="slide"
+              transparent={true}
+              visible={showModal}
+              onRequestClose={() => setShowModal(false)}>
+              <View style={styles.centeredViewAudio}>
+                <View style={styles.modalViewAudio}>
+                  <Text style={{fontSize: 16, padding: 10}}>
+                    Are you sure want to Delete?
+                  </Text>
+                  <View style={{flexDirection: 'row'}}>
+                    <TouchableOpacity
+                      style={{
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: 100,
+                        height: 40,
+                        borderRadius: 5,
+                        backgroundColor: 'gray',
+                        margin: 5,
+                      }}
+                      onPress={cancelDelete}>
+                      <Text style={{color: '#fff', fontWeight: 'bold'}}>
+                        Cancel
+                      </Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={{
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: 100,
+                        height: 40,
+                        borderRadius: 5,
+                        backgroundColor: '#D22B2B',
+                        margin: 5,
+                      }}
+                      onPress={confirmDelete}>
+                      <Text style={{color: '#fff', fontWeight: 'bold'}}>
+                        Ok
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </View>
+            </Modal>
           </View>
         )}
       </Formik>
@@ -500,7 +519,8 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
     width: '100%',
-    padding: 8,
+    padding: 20,
+    paddingTop: 0,
   },
   modalViewAudio: {
     width: 300,
@@ -521,14 +541,15 @@ const styles = StyleSheet.create({
     padding: 30,
   },
   button1: {
-    height: 40,
+    height: 45,
     borderRadius: 5,
-    paddingLeft: 5,
+    paddingLeft: 10,
+    paddingRight: 10,
     color: 'black',
-    borderWidth: 0.5,
+    borderWidth: 1,
     borderColor: 'gray',
     fontSize: 1,
-    marginTop: 10,
+    marginTop: 5,
   },
   placeholderStyle1: {
     fontSize: 12,
@@ -553,6 +574,7 @@ const styles = StyleSheet.create({
   filterMain: {
     padding: 20,
     paddingTop: 20,
+    paddingBottom: 0,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
