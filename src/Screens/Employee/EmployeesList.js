@@ -132,9 +132,9 @@ export default function EmployeeList({navigation}) {
     }
     fetchData();
 
-    // if (isFocused) {
+     if (isFocused) {
     getEmployeeData();
-    // }
+     }
     return () => {
       setIsLoading(true);
     };
