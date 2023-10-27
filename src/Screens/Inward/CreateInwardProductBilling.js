@@ -470,7 +470,7 @@ const CreateInwardProductBilling = props => {
               />
             </View>
           </View>
-          <View style={{width: '100%', alignItems: 'center', marginTop: 10}}>
+          <View style={{width: '100%', alignItems: 'center'}}>
             <TouchableOpacity style={styles.createButton} onPress={submitForm}>
               <Text style={styles.createButtonText}>Create</Text>
             </TouchableOpacity>

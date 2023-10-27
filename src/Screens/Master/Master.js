@@ -26,6 +26,7 @@ import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+
 function Master({navigation}) {
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
   const [imageType, setImageType] = useState('');
@@ -41,6 +42,7 @@ function Master({navigation}) {
   const [userRole, setUserRole] = useState('');
   const [dataAccess, setDataAccess] = useState('');
   const [masterLength, setMasterLength] = useState('');
+  
 
   const getAllMasterData = () => {
     Api.get('/api/v1/master/', {
@@ -113,6 +115,7 @@ function Master({navigation}) {
   };
 
   useEffect(() => {
+    if (isFocused) {
     async function fetchData() {
       try {
         const value = await AsyncStorage.getItem('dataAccess');
@@ -136,7 +139,8 @@ function Master({navigation}) {
     return () => {
       setIsLoading(true);
     };
-  }, []);
+  }
+  }, [isFocused]);
 
   return (
     <View style={style.contentMain}>
