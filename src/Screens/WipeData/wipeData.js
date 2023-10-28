@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useState, useEffect} from 'react';
 import {
   StyleSheet,
   Text,
@@ -25,6 +25,7 @@ export default function WipeData() {
   const [overallToDatePicker, setOverallToDatePicker] = useState(false);
   const [selectedOverallToDate, setSelectedOverallToDate] = useState('');
   const [moduleData, setModuleData] = useState([]);
+  const [moduleDataResult, setModuleDataResult] = useState([]);
   const [responseMessage, setResponseMessage] = useState();
   const [selectedModuleName, setSelectedModuleName] = useState('');
   const [showModal, setShowModal] = useState(false);
@@ -67,6 +68,67 @@ export default function WipeData() {
     'Product Name',
     'Date',
   ];
+
+  useEffect(() => {
+    if (selectedModule == 0) {
+      let attendanceData = moduleData?.map((list, index) => {
+        const dateObject = new Date(list?.createdAt);
+        const formattedDate = moment(dateObject).format('DD MMM YYYY');
+        return [
+          index + 1,
+          selectedModuleName,
+          list?.empId,
+          list?.empName,
+          list?.type,
+        ];
+      });
+      setModuleDataResult(attendanceData);
+    } else if (selectedModule == 1) {
+      let expenseData = moduleData?.map((list, index) => {
+        const dateObject = new Date(list?.createdAt);
+        const formattedDate = moment(dateObject).format('DD MMM YYYY');
+        return [
+          index + 1,
+          selectedModuleName,
+          list?.expensesHeaderName,
+          formattedDate,
+          list?.totalAmount,
+        ];
+      });
+      setModuleDataResult(expenseData);
+    } else if (selectedModule == 2) {
+      let inwardData = moduleData?.map((list, index) => {
+        const dateObject = new Date(list?.createdAt);
+        return [
+          index + 1,
+          selectedModuleName,
+          list?.productData && list.productData[0]?.name
+            ? list.productData[0].name
+            : null,
+          list?.productData && list.productData[0]?.totalQty
+            ? list.productData[0].totalQty
+            : null,
+          list?.productData && list.productData[0]?.totalCost
+            ? list.productData[0].totalCost
+            : null,
+        ];
+      });
+      setModuleDataResult(inwardData);
+    } else if (selectedModule == 3) {
+      let outwardData = moduleData?.map((list, index) => {
+        const dateObject = new Date(list?.createdAt);
+        const formattedDate = moment(dateObject).format('DD MMM YYYY');
+        return [
+          index + 1,
+          selectedModuleName,
+          list?.productId?.categoryName,
+          list?.productId?.productName,
+          list?.date,
+        ];
+      });
+      setModuleDataResult(outwardData);
+    }
+  }, [selectedModule, moduleData]);
 
   let header;
   if (selectedModule == 0) {
@@ -150,55 +212,6 @@ export default function WipeData() {
   const cancelDelete = () => {
     setShowModal(false);
   };
-  let mData;
-  let attendanceData = moduleData?.map((list, index) => {
-    const dateObject = new Date(list.createdAt);
-    const formattedDate = moment(dateObject).format('DD MMM YYYY');
-    return [index + 1, selectedModuleName, list.empId, list.empName, list.type];
-  });
-  let expenseData = moduleData?.map((list, index) => {
-    const dateObject = new Date(list.createdAt);
-
-    const formattedDate = moment(dateObject).format('DD MMM YYYY');
-    return [
-      index + 1,
-      selectedModuleName,
-      list.expensesHeaderName,
-      formattedDate,
-      list.totalAmount,
-    ];
-  });
-
-  let outwardData = moduleData?.map((list, index) => {
-    const dateObject = new Date(list.createdAt);
-    const formattedDate = moment(dateObject).format('DD MMM YYYY');
-    return [
-      index + 1,
-      selectedModuleName,
-      list?.productId?.categoryName,
-      list?.productId?.productName,
-      list?.date,
-    ];
-  });
-  let inwardData = moduleData?.map((list, index) => {
-    const dateObject = new Date(list.createdAt);
-    return [
-      index + 1,
-      selectedModuleName,
-      list?.productData[0]?.name ? list?.productData[0]?.name : null,
-      list?.productData[0]?.totalQty ? list?.productData[0]?.totalQty : null,
-      list?.productData[0]?.totalCost ? list?.productData[0]?.totalCost : null,
-    ];
-  });
-  if (selectedModule == 0) {
-    mData = attendanceData;
-  } else if (selectedModule == 1) {
-    mData = expenseData;
-  } else if (selectedModule == 2) {
-    mData = inwardData;
-  } else if (selectedModule == 3) {
-    mData = outwardData;
-  }
 
   return (
     <View style={styles.contentMain}>
@@ -250,6 +263,10 @@ export default function WipeData() {
                   onChange={e => {
                     handleModuleChange(e);
                     setFieldValue('selectedModule', e.value);
+                    setModuleDataResult([]);
+                    setModuleData([]);
+                    setSelectedOverallFromDate('');
+                    setSelectedOverallToDate('');
                   }}
                 />
                 <HelperText
@@ -374,9 +391,9 @@ export default function WipeData() {
               </TouchableOpacity>
             </View>
             <View style={{justifyContent: 'center', padding: 10}}>
-              {mData?.length > 0 ? (
+              {moduleDataResult?.length > 0 ? (
                 <Text style={{color: 'red', fontSize: 13}}>
-                  {responseMessage} : {moduleData.length}
+                  {responseMessage} : {moduleDataResult.length}
                 </Text>
               ) : null}
             </View>
@@ -412,8 +429,14 @@ export default function WipeData() {
                       flexDirection: 'row',
                     }}>
                     <Rows
-                      data={mData?.length > 0 ? mData : noReportContent}
-                      flexArr={mData?.length > 0 ? [0.5, 1, 1, 1, 0.8] : [1]}
+                      data={
+                        moduleDataResult?.length > 0
+                          ? moduleDataResult
+                          : noReportContent
+                      }
+                      flexArr={
+                        moduleDataResult?.length > 0 ? [0.5, 1, 1, 1, 0.8] : [1]
+                      }
                       textStyle={{
                         textAlign: 'center',
                         fontSize: 11,
@@ -436,7 +459,8 @@ export default function WipeData() {
                   marginLeft: 40,
                   height: 40,
                   width: '80%',
-                  backgroundColor: moduleData.length > 0 ? '#0D59A9' : 'gray',
+                  backgroundColor:
+                    moduleDataResult.length > 0 ? '#0D59A9' : 'gray',
                   borderRadius: 5,
                   alignItems: 'center',
                   justifyContent: 'center',
