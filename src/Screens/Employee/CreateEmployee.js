@@ -338,7 +338,11 @@ export default function CreateEmployee(props) {
                       placeholder="Email"
                       name="email"
                       keyboardType="email-address"
-                      onChangeText={handleChange('email')}
+                      onChangeText={text => {
+                        // Convert the input to lowercase and then set it in the state
+                        const lowercaseEmail = text.toLowerCase();
+                        handleChange('email')(lowercaseEmail);
+                      }}
                       onBlur={handleBlur('email')}
                       value={values.email}
                     />

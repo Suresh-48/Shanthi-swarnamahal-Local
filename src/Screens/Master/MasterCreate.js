@@ -37,24 +37,23 @@ function MasterCreate({navigation}) {
   const [categoryName, setCategoryName] = useState('');
   const [data, setData] = useState([]);
 
-
   const emailValidation =
-  /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-const phoneRegExp =
-  /^((\\+[1-9]{1,4})|(\\([0-9]{2,3}\\))|([0-9]{2,4}))*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
+    /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+  const phoneRegExp =
+    /^((\\+[1-9]{1,4})|(\\([0-9]{2,3}\\))|([0-9]{2,4}))*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
   const errorHandlingSchema = yup.object().shape({
     agnecyName: yup.string().required('Agency Name is required'),
     typeOfService: yup.string().required('Type of Service is required'),
     phoneNumber: yup
-    .string()
-    .matches(phoneRegExp, 'Phone Number is not valid')
-    .required('Phone Number is required'),
-   
+      .string()
+      .matches(phoneRegExp, 'Phone Number is not valid')
+      .required('Phone Number is required'),
+
     email: yup
-    .string()
-    .required('E-Mail Address is Required')
-    .matches(emailValidation, 'E-mail is Not Valid')
-    .typeError('Enter Valid E-mail'),
+      .string()
+      .required('E-Mail Address is Required')
+      .matches(emailValidation, 'E-mail is Not Valid')
+      .typeError('Enter Valid E-mail'),
     category: yup
       .string()
       .typeError('Category is required')
@@ -349,7 +348,11 @@ const phoneRegExp =
                         style={styles.inputStyle}
                         placeholder="Email"
                         name="email"
-                        onChangeText={handleChange('email')}
+                        onChangeText={text => {
+                          // Convert the input to lowercase and then set it in the state
+                          const lowercaseEmail = text.toLowerCase();
+                          handleChange('email')(lowercaseEmail);
+                        }}
                         onBlur={handleBlur('email')}
                         value={values.email}
                       />

@@ -237,36 +237,6 @@ export default function EmployeeAttendanceRewards(props) {
       list?.logoutLateCount ? list?.logoutLateCount : 0,
     ];
   });
-  let employeeData = data?.map(list => {
-    return [
-      list?.empId ? list?.empId : list?._id?.empId,
-      <View>
-        <Text
-          style={{color: 'blue'}}
-          onPress={() => {
-            getEmployeeDetails(list);
-            setShowEmpModel(true);
-          }}>
-          {list?.empName ? list?.empName : list?._id?.empName}
-        </Text>
-      </View>,
-      list?.loginGraceTime ? list?.loginGraceTime : 0,
-      workingDays
-        ? workingDays
-        : list.present
-        ? list.present
-        : list.permission
-        ? list.permission
-        : 0,
-      leaveDays ? leaveDays : list.totalLeaveDays ? list.totalLeaveDays : 0,
-      permissionDays
-        ? permissionDays + ' hrs'
-        : list?.permission
-        ? `${list.permission} (${list.totalPermissionHours} hrs)`
-        : 0,
-      absentDays ? absentDays : list?.absent ? list?.absent : 0,
-    ];
-  });
 
   const noReportContent = [['No Reports To Display...!']];
 

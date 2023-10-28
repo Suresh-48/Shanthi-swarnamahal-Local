@@ -84,13 +84,11 @@ function MasterCreate(props) {
     // email: yup.string()
     // .required('Email is required'),
 
-
     email: yup
-    .string()
-    .required('E-Mail Address is Required')
-    .matches(emailValidation, 'E-mail is Not Valid')
-    .typeError('Enter Valid E-mail'),
-
+      .string()
+      .required('E-Mail Address is Required')
+      .matches(emailValidation, 'E-mail is Not Valid')
+      .typeError('Enter Valid E-mail'),
 
     category: yup
       .string()
@@ -359,7 +357,11 @@ function MasterCreate(props) {
                         style={styles.inputStyle}
                         placeholder="Email"
                         name="email"
-                        onChangeText={handleChange('email')}
+                        onChangeText={text => {
+                          // Convert the input to lowercase and then set it in the state
+                          const lowercaseEmail = text.toLowerCase();
+                          handleChange('email')(lowercaseEmail);
+                        }}
                         onBlur={handleBlur('email')}
                         value={values.email}
                       />
