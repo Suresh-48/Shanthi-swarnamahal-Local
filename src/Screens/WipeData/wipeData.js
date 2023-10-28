@@ -267,6 +267,7 @@ export default function WipeData() {
                 justifyContent: 'space-between',
               }}>
               <View style={{width: '48%', paddingLeft: 20}}>
+                <Text style={styles.label}>From Date</Text>
                 <TouchableOpacity
                   style={styles.overallInputStyle}
                   onPress={showOverallFromDate}>
@@ -305,6 +306,7 @@ export default function WipeData() {
                 </HelperText>
               </View>
               <View style={{width: '48%', paddingRight: 20}}>
+                <Text style={styles.label}>To Date</Text>
                 <TouchableOpacity
                   style={styles.overallInputStyle}
                   onPress={showOverallToDate}>
@@ -507,6 +509,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     backgroundColor: '#fff',
+  },
+  label: {
+    fontWeight: '500',
+    fontSize: 15,
+    color: '#0D59A9',
   },
   centeredViewAudio: {
     flex: 1,
