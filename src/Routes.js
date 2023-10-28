@@ -73,8 +73,8 @@ import Master from './Screens/Master/Master';
 import MasterCreate from './Screens/Master/MasterCreate';
 import EditMaster from './Screens/Master/EditMaster';
 import CreateInwardProductCategory from './Screens/Inward/CreateInwardProductCategory';
-import FaceApp from "./Screens/faceApi/Verification";
-import FaceRegistration from "./Screens/faceApi/Registration";
+import FaceApp from './Screens/faceApi/Verification';
+import FaceRegistration from './Screens/faceApi/Registration';
 // import FaceVerification from "./Screens/faceApi/Verification";
 import WipeData from './Screens/WipeData/wipeData';
 import EmployeeIndividualReport from './Screens/AttendanceReports/EmpyIndiualAttanceRprt';
@@ -184,7 +184,6 @@ function HoardingsScreenTabRoot(props) {
     </Tab.Navigator>
   );
 }
-
 
 function JewelStatusTabRoot(props) {
   return (
@@ -534,17 +533,17 @@ function EmployeeAttandanceTabRoot(props) {
           backgroundColor: '#fff',
         },
       }}>
-      <Tab.Screen
+      {/* <Tab.Screen
         name="attendance_Report_header"
         options={{
           title: 'Attendance Report',
         }}>
         {() => <EmployeeIndividualReport {...props} />}
-      </Tab.Screen>
+      </Tab.Screen> */}
       <Tab.Screen
         name="permission"
         options={{
-          title: 'Attendance Rewards',
+          title: 'Employee Rewards',
         }}>
         {() => <EmployeeAttendanceRewards {...props} />}
       </Tab.Screen>
@@ -984,13 +983,14 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-{userRole === 'super_admin' ||
+      {userRole === 'super_admin' ||
       permissionData[0]?.attendanceMain ||
       dataAccess[0]?.attendanceMain ? (
         <Drawer.Screen
           name="employee_attendance_report_tab_root"
           options={{
-            title: 'Employee Individual Report',
+            // title: 'Employee Individual Report',
+            title: 'Employee Rewards',
             headerStyle: {
               backgroundColor: '#0D59A9',
             },
@@ -1011,7 +1011,7 @@ function DrawerRoot(props) {
               </TouchableOpacity>
             ),
           }}
-          component={EmployeeAttandanceTabRoot}
+          component={EmployeeAttendanceRewards}
         />
       ) : null}
 
@@ -1298,35 +1298,35 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-{userRole === 'super_admin' ||
+      {userRole === 'super_admin' ||
       permissionData[0]?.expensesMain ||
       dataAccess[0]?.expensesMain ? (
         <Drawer.Screen
-        name="delete_screen"
-        options={{
-          title: 'Wipe Data',
-          headerStyle: {
-            backgroundColor: '#0D59A9',
-          },
-          headerTintColor: '#fff',
-          drawerLabel: 'WipeData',
-          drawerIcon: ({color}) => (
-            <View style={styles.iconWidth}>
-              <Document name="file-text" size={22} color={color} />
-            </View>
-          ),
-          headerRight: color => (
-            <TouchableOpacity
-              style={{marginRight: 20}}
-              onPress={() => {
-                props.navigation.navigate('home_screen');
-              }}>
-              <IconSettings name="home" size={23} color={'#fff'} />
-            </TouchableOpacity>
-          ),
-        }}
-        component={WipeData}
-      />
+          name="delete_screen"
+          options={{
+            title: 'Wipe Data',
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+            drawerLabel: 'WipeData',
+            drawerIcon: ({color}) => (
+              <View style={styles.iconWidth}>
+                <Document name="file-text" size={22} color={color} />
+              </View>
+            ),
+            headerRight: color => (
+              <TouchableOpacity
+                style={{marginRight: 20}}
+                onPress={() => {
+                  props.navigation.navigate('home_screen');
+                }}>
+                <IconSettings name="home" size={23} color={'#fff'} />
+              </TouchableOpacity>
+            ),
+          }}
+          component={WipeData}
+        />
       ) : null}
     </Drawer.Navigator>
   );

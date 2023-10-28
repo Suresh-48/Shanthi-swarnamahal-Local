@@ -224,10 +224,11 @@ export default function EmployeeAttendanceRewards(props) {
         }}>
         <Text
           style={{color: 'blue', fontSize: 12}}
-          onPress={() => {
-            getEmployeeDetails(list);
-            setShowEmpModel(true);
-          }}>
+          // onPress={() => {
+          //   getEmployeeDetails(list);
+          //   setShowEmpModel(true);
+          // }}
+        >
           {list?.empName ? list?.empName : list?._id?.empName}
         </Text>
       </View>,
@@ -429,7 +430,11 @@ export default function EmployeeAttendanceRewards(props) {
                           ? employeeRewardsDetails
                           : noReportContent
                       }
-                      flexArr={[0.8, 2, 0.5, 0.5, 0.5, 0.5]}
+                      flexArr={
+                        employeeRewardsDetails?.length > 0
+                          ? [0.8, 2, 0.5, 0.5, 0.5, 0.5]
+                          : [1]
+                      }
                       textStyle={{
                         textAlign: 'center',
                         fontSize: 11,
