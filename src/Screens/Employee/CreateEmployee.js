@@ -22,6 +22,7 @@ import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
 
 export default function CreateEmployee(props) {
   const [imageUrl, setImageUrl] = useState('');
@@ -242,21 +243,27 @@ export default function CreateEmployee(props) {
     }
   };
   const createEmployeeForAttendance = userData => {
-    Api.post('api/v1/attendance/create/face', {
-      image: imageUrl,
-      imageType: imageType,
-      name: userData?.user?.name,
-      empData: userData?.user,
-    }).then(response => {
-      setOpenCreateModal(false);
+    //https://whv30s90ib.execute-api.ap-south-1.amazonaws.com/dev/api/v1/user/get/user/face/details
+    axios
+      .post(
+        'https://whv30s90ib.execute-api.ap-south-1.amazonaws.com/dev/api/v1/attendance/create/face',
+        {
+          image: imageUrl,
+          imageType: imageType,
+          name: userData?.user?.name,
+          empData: userData?.user,
+        },
+      )
+      .then(response => {
+        setOpenCreateModal(false);
 
-      if (response.status === 200) {
-        alert(response.data.message);
-        props.navigation.navigate('employee_list');
-      } else {
-        alert(response.data.message);
-      }
-    });
+        if (response.status === 200) {
+          alert(response.data.message);
+          props.navigation.navigate('employee_list');
+        } else {
+          alert(response.data.message);
+        }
+      });
   };
   const getUserRole = async () => {
     const userRole = await AsyncStorage.getItem('role');
@@ -338,11 +345,7 @@ export default function CreateEmployee(props) {
                       placeholder="Email"
                       name="email"
                       keyboardType="email-address"
-                      onChangeText={text => {
-                        // Convert the input to lowercase and then set it in the state
-                        const lowercaseEmail = text.toLowerCase();
-                        handleChange('email')(lowercaseEmail);
-                      }}
+                      onChangeText={handleChange('email')}
                       onBlur={handleBlur('email')}
                       value={values.email}
                     />

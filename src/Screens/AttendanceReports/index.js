@@ -218,11 +218,14 @@ export default function AttendanceReports(props) {
   let employeeData = data?.map(list => {
     return [
       list?.empId ? list?.empId : list?._id?.empId,
-      <View>
+      <View style={{justifyContent: 'center', alignItems: 'center'}}>
         <Text
           style={{color: 'blue'}}
           onPress={() => {
-            props.navigation.navigate('employee_attendance_report_tab_root', list);
+            // props.navigation.navigate(
+            //   'employee_attendance_report_tab_root',
+            //   list,
+            // );
           }}>
           {list?.empName ? list?.empName : list?._id?.empName}
         </Text>
@@ -627,7 +630,6 @@ export default function AttendanceReports(props) {
               )}
             </Formik>
           </Modal>
-       
         </View>
       )}
     </View>

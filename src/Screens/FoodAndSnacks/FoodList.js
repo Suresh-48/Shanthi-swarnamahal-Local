@@ -168,7 +168,7 @@ function FoodList(props) {
     });
   };
 
-  const header = ['Name', 'Count', 'Amount', 'Date', 'Edit', 'Delete'];
+  const header = ['Name', 'Count', 'Amount', 'Date', 'Edit', 'Del'];
 
   const noReportContent = [['No Reports To Display...!']];
 

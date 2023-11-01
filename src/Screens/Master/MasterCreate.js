@@ -348,11 +348,7 @@ function MasterCreate({navigation}) {
                         style={styles.inputStyle}
                         placeholder="Email"
                         name="email"
-                        onChangeText={text => {
-                          // Convert the input to lowercase and then set it in the state
-                          const lowercaseEmail = text.toLowerCase();
-                          handleChange('email')(lowercaseEmail);
-                        }}
+                        onChangeText={handleChange('email')}
                         onBlur={handleBlur('email')}
                         value={values.email}
                       />

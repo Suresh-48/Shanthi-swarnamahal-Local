@@ -35,6 +35,38 @@ function CreateFoodAndSnacks() {
   const snacksFormikRef = useRef(null);
   const foodFormikRef = useRef(null);
 
+  function getMonthName(monthNumber) {
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+    return months[monthNumber - 1];
+  }
+
+  // Function to get the current year and month
+  const getCurrentYearAndMonth = () => {
+    const currentDate = new Date();
+    const currentYear = currentDate.getFullYear();
+    const currentMonthNumber = currentDate.getMonth() + 1; // Adding 1 to get the actual month number (1 to 12)
+    const currentMonthName = getMonthName(currentMonthNumber);
+
+    return {year: currentYear, month: currentMonthName};
+  };
+
+  // Call the getCurrentYearAndMonth function to get the current year and month
+  const {year, month} = getCurrentYearAndMonth();
+  const yearString = year.toString();
+
   const submitFood = async (values, {resetForm}) => {
     setIsLoading(true);
     const userId = await AsyncStorage.getItem('userId');
@@ -43,6 +75,8 @@ function CreateFoodAndSnacks() {
       count: values.foodCount,
       amount: values.foodAmount,
       userId: userId,
+      month: month,
+      year: yearString,
       isFood: true,
     }).then(res => {
       setIsLoading(false);
@@ -62,6 +96,8 @@ function CreateFoodAndSnacks() {
       count: values.snacksCount,
       amount: values.snacksAmount,
       userId: userId,
+      month: month,
+      year: yearString,
       isFood: false,
     }).then(res => {
       setIsLoading(false);

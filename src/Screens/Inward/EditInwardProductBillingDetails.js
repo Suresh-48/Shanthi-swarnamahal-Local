@@ -288,7 +288,7 @@ const EditInwardProductBillingDetails = props => {
           totalAmount: finalAmount,
           updatedBy: userId,
           productData: data,
-          billAmount: billAmt,
+          billAmount: billAmt ? billAmt : '0',
           paymentType: cashPayment === true ? 'cash' : 'rtgs',
           billDate: selectedDate
             ? selectedDate

@@ -22,6 +22,7 @@ import Api from '../../../Api';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
 
 export default function EmployeeGeneral(props) {
   const [joiningDate, setJoiningDate] = useState('');
@@ -253,19 +254,24 @@ export default function EmployeeGeneral(props) {
   };
 
   const updateEmployeeForAttendance = userData => {
-    Api.put('api/v1/attendance/update/face', {
-      image: imageUrl,
-      imageType: imageType,
-      name: userData?.name,
-      empData: userData,
-    }).then(response => {
-      if (response.status === 200) {
-        alert(response?.data?.message);
-        //  props.navigation.navigate('employee_list');
-      } else {
-        alert(response.data.message);
-      }
-    });
+    axios
+      .put(
+        ' https://whv30s90ib.execute-api.ap-south-1.amazonaws.com/dev/api/v1/attendance/update/face',
+        {
+          image: imageUrl,
+          imageType: imageType,
+          name: userData?.name,
+          empData: userData,
+        },
+      )
+      .then(response => {
+        if (response.status === 200) {
+          alert(response?.data?.message);
+          //  props.navigation.navigate('employee_list');
+        } else {
+          alert(response.data.message);
+        }
+      });
   };
 
   useEffect(() => {
@@ -371,11 +377,7 @@ export default function EmployeeGeneral(props) {
                         style={styles.inputStyle}
                         placeholder="Email"
                         name="email"
-                        onChangeText={text => {
-                          // Convert the input to lowercase and then set it in the state
-                          const lowercaseEmail = text.toLowerCase();
-                          handleChange('email')(lowercaseEmail);
-                        }}
+                        onChangeText={handleChange('email')}
                         onBlur={handleBlur('email')}
                         value={values.email}
                       />
@@ -758,7 +760,6 @@ export default function EmployeeGeneral(props) {
                               : 'Select Joining date'
                           }`}
                         </Text>
-                        {console.log('userRole', userRole)}
                         <DateTimePickerModal
                           isVisible={isDatePickerVisible}
                           mode="date"
