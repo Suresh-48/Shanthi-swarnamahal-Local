@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
   FlatList,
   RefreshControl,
+  Modal,
 } from 'react-native';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 import {Card} from 'react-native-paper';
@@ -26,6 +27,8 @@ function UsersList({navigation}) {
   const [limit, setLimit] = useState(10);
   const [userRole, setUserRole] = useState('');
   const [dataAccess, setDataAccess] = useState('');
+  const [openDeleteModal, setOpenDeleteModal] = useState(false);
+  const [deleteId, setDeleteId] = useState('');
 
   const isFocused = useIsFocused();
 
@@ -69,6 +72,16 @@ function UsersList({navigation}) {
       setEmpData(data);
       setIsLoading(false);
       setRefreshing(false);
+    });
+  };
+
+  const deleteUser = () => {
+    setOpenDeleteModal(false);
+    setIsLoading(true);
+    Api.delete(`/api/v1/specialUser/permission/get/${deleteId}`).then(res => {
+      setIsLoading(false);
+      getUsersData();
+      alert('Deleted');
     });
   };
 
@@ -160,6 +173,10 @@ function UsersList({navigation}) {
                                   usersDetails: item?.item,
                                 });
                               }
+                            }}
+                            onLongPress={() => {
+                              setDeleteId(item?.item?.id);
+                              setOpenDeleteModal(true);
                             }}>
                             <View style={styles.imageStyle}>
                               <Image
@@ -212,15 +229,57 @@ function UsersList({navigation}) {
                 />
               ) : (
                 <View style={styles.noContentView}>
-                  <Text style={styles.noCOntentText}>
-                    Users Yet To Be Created...!
-                  </Text>
+                  <Text style={styles.noCOntentText}>No Records Found!</Text>
                 </View>
               )}
             </View>
           ) : null}
         </View>
       )}
+
+      <Modal animationType="fade" transparent={true} visible={openDeleteModal}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <Text style={{color: 'black', fontSize: 18, fontWeight: 'bold'}}>
+              Are you sure want to Delete ?
+            </Text>
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: 'gray',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginRight: 10,
+                }}
+                onPress={() => {
+                  setOpenDeleteModal(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#D22B2B',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginLeft: 10,
+                }}
+                onPress={() => {
+                  deleteUser();
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Delete</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -323,5 +382,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     justifyContent: 'center',
+  },
+  modalViewAudio: {
+    width: 300,
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
   },
 });

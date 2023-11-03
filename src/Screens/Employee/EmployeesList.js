@@ -106,10 +106,12 @@ export default function EmployeeList({navigation}) {
   };
 
   const deleteUser = () => {
+    setOpenDeleteModal(false);
+    setIsLoading(true);
     const id = deleteId?.id;
     Api.delete(`/api/v1/user/${id}`).then(res => {
       getEmployeeData();
-      setOpenDeleteModal(false);
+      setIsLoading(false);
       alert('Deleted');
     });
   };
@@ -132,9 +134,9 @@ export default function EmployeeList({navigation}) {
     }
     fetchData();
 
-     if (isFocused) {
-    getEmployeeData();
-     }
+    if (isFocused) {
+      getEmployeeData();
+    }
     return () => {
       setIsLoading(true);
     };
@@ -242,9 +244,7 @@ export default function EmployeeList({navigation}) {
                 />
               ) : (
                 <View style={styles.noContentView}>
-                  <Text style={styles.noCOntentText}>
-                    Employees Yet To Be Created...!
-                  </Text>
+                  <Text style={styles.noCOntentText}>No Records Found !!</Text>
                 </View>
               )}
             </View>

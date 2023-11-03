@@ -15,7 +15,7 @@ import Icon from 'react-native-vector-icons/FontAwesome';
 import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
 import * as yup from 'yup';
 import Api from '../../Api';
-import { Dropdown } from 'react-native-element-dropdown';
+import {Dropdown} from 'react-native-element-dropdown';
 
 function EditHoardingsBill(props) {
   const [getDetails, setGetDetails] = useState(props?.route?.params);
@@ -28,7 +28,7 @@ function EditHoardingsBill(props) {
   const [toDate, setToDate] = useState(
     moment(props?.route?.params?.toDate).format('DD MMM YYYY'),
   );
-  const [dealerData, setDealerData] = useState([]);
+  // const [dealerData, setDealerData] = useState([]);
 
   const amt = getDetails?.amount?.toString();
 
@@ -96,24 +96,24 @@ function EditHoardingsBill(props) {
     });
   };
 
-  const getAllMasterData = () => {
-    Api.get('/api/v1/master/').then(res => {
-      const data = res?.data?.data;
-      const hoardingDealer = data.filter(
-        item => item.category === 'Hoarding Dealer',
-      );
-      setDealerData(hoardingDealer);
-    });
-  };
+  // const getAllMasterData = () => {
+  //   Api.get('/api/v1/master/').then(res => {
+  //     const data = res?.data?.data;
+  //     const hoardingDealer = data.filter(
+  //       item => item.category === 'Hoarding Dealer',
+  //     );
+  //     setDealerData(hoardingDealer);
+  //   });
+  // };
 
-  const dealearsList = dealerData?.map(item => ({
-    label: item.agencyName,
-    value: item.agencyName,
-  }));
+  // const dealearsList = dealerData?.map(item => ({
+  //   label: item.agencyName,
+  //   value: item.agencyName,
+  // }));
 
-  useEffect(() => {
-    getAllMasterData();
-  }, []);
+  // useEffect(() => {
+  //   getAllMasterData();
+  // }, []);
 
   return (
     <View style={styles.mainDiv}>
@@ -257,7 +257,7 @@ function EditHoardingsBill(props) {
                           </View>
 
                           <Text style={styles.label}>Dealer</Text>
-                          <View style={styles.pickerSelectView}>
+                          {/* <View style={styles.pickerSelectView}>
                             <Dropdown
                               style={styles.button1}
                               dropdownPosition="vertical"
@@ -278,6 +278,17 @@ function EditHoardingsBill(props) {
                               onChange={value => {
                                 setFieldValue('dealer', value.value);
                               }}
+                            />
+                          </View> */}
+                          <View style={styles.SectionStyle}>
+                            <TextInput
+                              style={styles.inputStyleDis}
+                              placeholder="Enter Header Name"
+                              name="dealer"
+                              onChangeText={handleChange('dealer')}
+                              onBlur={handleBlur('dealer')}
+                              value={values.dealer}
+                              editable={false}
                             />
                           </View>
                           <HelperText
@@ -489,7 +500,7 @@ const styles = StyleSheet.create({
     height: 45,
     padding: 10,
     flexDirection: 'row',
-    backgroundColor: 'gray',
+    backgroundColor: '#dddddd',
     color: 'black',
   },
   errorText: {

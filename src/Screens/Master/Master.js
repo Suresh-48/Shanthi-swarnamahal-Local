@@ -26,7 +26,6 @@ import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-
 function Master({navigation}) {
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
   const [imageType, setImageType] = useState('');
@@ -42,7 +41,8 @@ function Master({navigation}) {
   const [userRole, setUserRole] = useState('');
   const [dataAccess, setDataAccess] = useState('');
   const [masterLength, setMasterLength] = useState('');
-  
+  const [openDeleteModal, setOpenDeleteModal] = useState(false);
+  const [deleteId, setDeleteId] = useState();
 
   const getAllMasterData = () => {
     Api.get('/api/v1/master/', {
@@ -114,32 +114,42 @@ function Master({navigation}) {
     setData(newData);
   };
 
+  const deleteUser = () => {
+    setOpenDeleteModal(false);
+    setIsLoading(true);
+    Api.delete(`/api/v1/master/${deleteId}`).then(res => {
+      setIsLoading(false);
+      getAllMasterData();
+      alert('Deleted');
+    });
+  };
+
   useEffect(() => {
     if (isFocused) {
-    async function fetchData() {
-      try {
-        const value = await AsyncStorage.getItem('dataAccess');
-        if (value !== null) {
-          // The value previously saved in AsyncStorage as a string
-          const dataAccess = JSON.parse(value);
-          // Do something with the retrieved dataAccess object
-          setDataAccess(dataAccess);
-        }
+      async function fetchData() {
+        try {
+          const value = await AsyncStorage.getItem('dataAccess');
+          if (value !== null) {
+            // The value previously saved in AsyncStorage as a string
+            const dataAccess = JSON.parse(value);
+            // Do something with the retrieved dataAccess object
+            setDataAccess(dataAccess);
+          }
 
-        const userRole = await AsyncStorage.getItem('role');
-        setUserRole(userRole);
-      } catch (error) {
-        console.error(error);
+          const userRole = await AsyncStorage.getItem('role');
+          setUserRole(userRole);
+        } catch (error) {
+          console.error(error);
+        }
       }
+      fetchData();
+      // if (isFocused) {
+      getAllMasterData();
+      // }
+      return () => {
+        setIsLoading(true);
+      };
     }
-    fetchData();
-    // if (isFocused) {
-    getAllMasterData();
-    // }
-    return () => {
-      setIsLoading(true);
-    };
-  }
   }, [isFocused]);
 
   return (
@@ -210,6 +220,11 @@ function Master({navigation}) {
                                       MasterId: item?.item,
                                     });
                                   }
+                                }}
+                                onLongPress={() => {
+                                  console.log('item.item', item.item);
+                                  setDeleteId(item?.item?.id);
+                                  setOpenDeleteModal(true);
                                 }}>
                                 <View>
                                   <Text style={style.cardLeftText}>
@@ -326,6 +341,49 @@ function Master({navigation}) {
           </Modal>
         </View>
       )}
+      <Modal animationType="fade" transparent={true} visible={openDeleteModal}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <Text style={{color: 'black', fontSize: 18, fontWeight: 'bold'}}>
+              Are you sure want to Delete ?
+            </Text>
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: 'gray',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginRight: 10,
+                }}
+                onPress={() => {
+                  setOpenDeleteModal(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#D22B2B',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginLeft: 10,
+                }}
+                onPress={() => {
+                  deleteUser();
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Delete</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -406,5 +464,30 @@ const style = StyleSheet.create({
     alignItems: 'center',
     paddingLeft: 15,
     margin: 15,
+  },
+  modalViewAudio: {
+    width: 300,
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
   },
 });

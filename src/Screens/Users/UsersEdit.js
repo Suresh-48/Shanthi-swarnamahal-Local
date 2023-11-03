@@ -239,6 +239,9 @@ function UsersEdit(props) {
   const [foodAndSnacksDelete, setFoodAndSnacksDelete] = useState(
     isUsersDetails.userSpecialPermission[0].foodAndSnacksDelete,
   );
+  const [wipeDataPermission, setWipeDataPermission] = useState(
+    isUsersDetails.userSpecialPermission[0].wipeDataPermission,
+  );
   // const [CRM, setCRM] = useState(isUsersDetails.userSpecialPermission[0].CRM);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -348,6 +351,7 @@ function UsersEdit(props) {
       foodAndSnacksCreate: foodAndSnacksCreate,
       foodAndSnacksEdit: foodAndSnacksEdit,
       foodAndSnacksDelete: foodAndSnacksDelete,
+      wipeDataPermission: wipeDataPermission,
       // CRM: CRM,
     }).then(res => {
       setIsLoading(false);
@@ -1573,6 +1577,26 @@ function UsersEdit(props) {
                           }}
                         />
                       </View>
+                    </View>
+                  </View>
+
+                  <View style={styles.checkBoxAlign}>
+                    <View
+                      style={{
+                        paddingBottom: 10,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                      }}>
+                      <Text style={{fontWeight: 'bold', paddingBottom: 5}}>
+                        WipeData Permission
+                      </Text>
+                      <Checkbox
+                        status={wipeDataPermission ? 'checked' : 'unchecked'}
+                        color={'green'}
+                        onPress={() => {
+                          setWipeDataPermission(!wipeDataPermission);
+                        }}
+                      />
                     </View>
                   </View>
                 </View>

@@ -66,7 +66,6 @@ function EditServices(props) {
     setIsLoading(true);
     Api.patch(`/api/v1/services/get/single/${serviceTableId}`, {
       servicesDate: servicesDate ? servicesDate : values.servicesDate,
-      agencyId: agencyId,
       technicianName: values.technicianName,
       services: values.services,
       paidAmount: values.paidAmount,
@@ -268,7 +267,7 @@ function EditServices(props) {
         enableReinitialize={true}
         initialValues={{
           servicesDate: serviceDetails?.servicesDate,
-          agencyName: serviceDetails?.agencyId?.agencyName,
+          agencyName: serviceDetails?.agencyName,
           technicianName: serviceDetails?.technicianName,
           services: serviceDetails?.services,
           paidAmount: serviceDetails?.paidAmount,
@@ -334,7 +333,7 @@ function EditServices(props) {
                     </HelperText>
 
                     <Text style={styles.label}>Agency Name</Text>
-                    <View style={styles.pickerSelectView}>
+                    {/* <View style={styles.pickerSelectView}>
                       <Dropdown
                         style={styles.button1}
                         dropdownPosition="vertical"
@@ -356,6 +355,17 @@ function EditServices(props) {
                           setFieldValue('agencyName', e.label);
                           setAgencyId(e.id);
                         }}
+                      />
+                    </View> */}
+                    <View style={styles.SectionStyle}>
+                      <TextInput
+                        style={styles.inputStyleDis}
+                        placeholder="Enter Agencny Name"
+                        name="agencyName"
+                        onChangeText={handleChange('agencyName')}
+                        onBlur={handleBlur('agencyName')}
+                        value={values.agencyName}
+                        editable={false}
                       />
                     </View>
                     <HelperText
@@ -965,5 +975,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 20,
+  },
+  inputStyleDis: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    flexDirection: 'row',
+    backgroundColor: '#dddddd',
+    color: 'black',
   },
 });

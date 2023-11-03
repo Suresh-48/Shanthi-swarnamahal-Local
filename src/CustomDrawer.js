@@ -129,7 +129,7 @@ const CustomDrawer = props => {
     });
   };
 
-  const userLogout = async navigation => {
+  const userLogout = async () => {
     try {
       const phone = await AsyncStorage.getItem('phone');
       const password = await AsyncStorage.getItem('password');
@@ -138,19 +138,23 @@ const CustomDrawer = props => {
         password: password,
         fcmToken: '',
       }).then(res => {});
+
+      // Clear AsyncStorage
       await AsyncStorage.clear();
 
-      const resetAction = StackActions.reset({
+      // Reset the navigation stack and navigate to the login screen
+      props.navigation.reset({
         index: 0,
-        actions: props.navigation.navigate('login'),
+        routes: [{name: 'login'}], // Replace 'LoginScreen' with your login screen name
       });
 
-      navigation.dispatch(resetAction);
-      navigation.closeDrawer(); // Close the drawer after logging out
+      // Close the app
+      // BackHandler.exitApp();
     } catch (error) {
       console.log('Error while logging out:', error);
     }
   };
+
 
   useEffect(() => {
     async function fetchData() {

@@ -55,8 +55,8 @@ export default function EmployeeLeave(props) {
     reason: yup.string().required('Reason is required'),
     typeOfFloor: yup
       .string()
-      .typeError('Type Of Floor is required')
-      .required('Type Of Floor is required'),
+      .typeError('Type of Floor is required')
+      .required('Type of Floor is required'),
     section: yup.string().required('Section is required'),
     approvedBy: yup
       .string()
@@ -78,7 +78,6 @@ export default function EmployeeLeave(props) {
     hideDatePicker();
   };
 
-
   const getUserEmployee = values => {
     Api.get(`api/v1/user/employee/list`).then(res => {
       const employeeData = res?.data?.userData;
@@ -87,9 +86,8 @@ export default function EmployeeLeave(props) {
   };
 
   const submitLeave = (values, {resetForm}) => {
-
     const empId = userData?.id;
-    const empName = userData?.name
+    const empName = userData?.name;
     const newDate = moment(values.selectedDate).tz('Asia/Kolkata').format('ll');
     Api.post('api/v1/user/leave/create', {
       userId: empId,
@@ -139,12 +137,12 @@ export default function EmployeeLeave(props) {
 
   const noLeaveContent = [['No Leaves To Display...!']];
 
-  const getSingleEmployeeDetails = (userId) =>{
+  const getSingleEmployeeDetails = userId => {
     Api.get(`/api/v1/user/employee/${userId}`).then(res => {
       const data = res?.data?.userData;
-     setUserData(data);
+      setUserData(data);
     });
-  }
+  };
   const getUserRole = async () => {
     const userRole = await AsyncStorage.getItem('role');
     setRole(userRole);
@@ -278,7 +276,7 @@ export default function EmployeeLeave(props) {
                     }}
                   />
                 </View>
-                <View style={{width: '100%'}}>
+                <View style={{width: '100%', paddingTop: 10}}>
                   <Text style={styles.label}>Users</Text>
                   <View style={styles.UserSectionStyle}>
                     <RNPickerSelect
@@ -348,7 +346,7 @@ export default function EmployeeLeave(props) {
                   </HelperText>
                   <Text style={styles.label}>Type Of Leave</Text>
                   <View style={styles.pickerSelectView}>
-                  <TextInput
+                    <TextInput
                       style={styles.inputStyle}
                       placeholder="Type of Leave"
                       name="typeOfLeave"
@@ -609,7 +607,7 @@ const styles = StyleSheet.create({
   modalContent: {
     flexDirection: 'row',
     justifyContent: 'center',
-    paddingBottom: 20,
+    marginTop: 30,
   },
   applyBtn: {
     backgroundColor: '#0D59A9',
@@ -724,7 +722,7 @@ const styles = StyleSheet.create({
   },
   scrollView: {
     width: '90%',
-    maxHeight: '100%',
+    maxHeight: '95%',
     backgroundColor: 'white',
     borderRadius: 10,
     padding: 20,

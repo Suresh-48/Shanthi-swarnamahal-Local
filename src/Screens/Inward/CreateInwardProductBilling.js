@@ -30,6 +30,8 @@ const CreateInwardProductBilling = props => {
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [rtgsPayment, setrtgsPayment] = useState(false);
   const [cashPayment, setCashPayment] = useState(false);
+  const [dealerName, setDealerName] = useState('');
+  console.log('dealerName', dealerName);
 
   const phoneRegExp =
     /^((\\+[1-9]{1,4}[ \\-]*)|(\\([0-9]{2,3}\\)[ \\-]*)|([0-9]{2,4})[ \\-]*)*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
@@ -238,6 +240,7 @@ const CreateInwardProductBilling = props => {
   };
 
   const submitForm = async () => {
+    console.log('data', data);
     if (dealerId === '') {
       alert('Please select Dealer before Create');
     } else if (data.length === 0) {
@@ -254,6 +257,7 @@ const CreateInwardProductBilling = props => {
           createdBy: userId,
           productData: data,
           dealerId: dealerId,
+          dealerName: dealerName,
           paymentType: cashPayment === true ? 'cash' : 'rtgs',
           billAmount: billAmt,
           billDate: billAmt
@@ -320,6 +324,7 @@ const CreateInwardProductBilling = props => {
               searchPlaceholder="Search..."
               value={dealerDropdown}
               onChange={e => {
+                setDealerName(e.value);
                 setDealerId(e.id);
                 setDealerDropdown(e.label);
               }}
@@ -530,7 +535,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 10,
+    marginTop: 25,
     marginBottom: 10,
   },
   createButtonText: {

@@ -95,7 +95,7 @@ function ServiceDueDate() {
                 data={header}
                 style={{backgroundColor: '#0D59A9'}}
                 height={40}
-                flexArr={[1, 1, 1, 1]}
+                flexArr={[1, 1, 1, 0.8]}
                 textStyle={{
                   textAlign: 'center',
                   fontSize: 11,
@@ -115,7 +115,7 @@ function ServiceDueDate() {
                         ? agencyTableData
                         : noReportContent
                     }
-                    flexArr={agencyTableData?.length > 0 ? [1, 1, 1, 1] : [1]}
+                    flexArr={agencyTableData?.length > 0 ? [1, 1, 1, 0.8] : [1]}
                     textStyle={{
                       textAlign: 'center',
                       fontSize: 11,

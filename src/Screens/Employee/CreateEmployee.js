@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import {
   StyleSheet,
   KeyboardAvoidingView,
@@ -13,7 +13,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import {TextInput as Input, HelperText} from 'react-native-paper';
-import {Formik, Form} from 'formik';
+import {Formik} from 'formik';
 import * as yup from 'yup';
 import RNPickerSelect from 'react-native-picker-select';
 import Api from '../../Api';
@@ -21,7 +21,6 @@ import Icon from 'react-native-vector-icons/FontAwesome';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 
 export default function CreateEmployee(props) {
@@ -35,15 +34,12 @@ export default function CreateEmployee(props) {
     useState(false);
   const [alertModalOpen, setAlertModalOpen] = useState(false);
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
-  const [userRole, setUserRole] = useState('');
   const [openCreateModal, setOpenCreateModal] = useState(false);
 
   const emailValidation =
     /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
   const phoneRegExp =
     /^((\\+[1-9]{1,4})|(\\([0-9]{2,3}\\))|([0-9]{2,4}))*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
-  // const email=
-  // /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
 
   const regexPancard = /([A-Z]){5}([0-9]){4}([A-Z]){1}$/;
 
@@ -243,7 +239,6 @@ export default function CreateEmployee(props) {
     }
   };
   const createEmployeeForAttendance = userData => {
-    //https://whv30s90ib.execute-api.ap-south-1.amazonaws.com/dev/api/v1/user/get/user/face/details
     axios
       .post(
         'https://whv30s90ib.execute-api.ap-south-1.amazonaws.com/dev/api/v1/attendance/create/face',
@@ -265,14 +260,6 @@ export default function CreateEmployee(props) {
         }
       });
   };
-  const getUserRole = async () => {
-    const userRole = await AsyncStorage.getItem('role');
-    setUserRole(userRole);
-  };
-
-  useEffect(() => {
-    getUserRole();
-  }, []);
 
   return (
     <View style={styles.mainView}>
@@ -348,6 +335,7 @@ export default function CreateEmployee(props) {
                       onChangeText={handleChange('email')}
                       onBlur={handleBlur('email')}
                       value={values.email}
+                      autoCapitalize="none"
                     />
                     <HelperText
                       type="error"
@@ -750,7 +738,6 @@ export default function CreateEmployee(props) {
                         onConfirm={ReliveDateConfirm}
                         onCancel={hideReliveDatePicker}
                         value={(values.relievingDate = relievingDate)}
-                        maximumDate={Date.now()}
                       />
                     </TouchableOpacity>
                   </View>

@@ -1,23 +1,19 @@
 import {Formik} from 'formik';
 import React, {useEffect, useState} from 'react';
 import {
-  KeyboardAvoidingView,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
   TextInput,
-  Button,
-  Dimensions,
   Modal,
   FlatList,
   Pressable,
 } from 'react-native';
-import {Appbar, TextInput as Input, HelperText, Card} from 'react-native-paper';
+import { TextInput as Input, HelperText, Card} from 'react-native-paper';
 import Api from '../../Api';
 import * as yup from 'yup';
-import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import Triangle from 'react-native-vector-icons/Octicons';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
@@ -94,10 +90,6 @@ export default function CreateAttendance({navigation}) {
   };
 
   const errorHandlingSchema = yup.object().shape({
-    // user: yup
-    //   .string()
-    //   .typeError('User is required')
-    //   .required('User is required'),
     selectedDate: yup.string().required('Date is required'),
     selectedLoginTime: yup.string().required('Login Time is required'),
     selectedLogoutTime: yup.string().required('Logout Time is required'),

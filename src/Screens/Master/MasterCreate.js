@@ -219,7 +219,7 @@ function MasterCreate({navigation}) {
     bold: item.categoryName === 'Create New Category',
   }));
 
-  const renderDropdownItem = (item, index, isSelected) => {
+  const renderDropdownItem = item => {
     return (
       <View
         style={{
@@ -351,6 +351,7 @@ function MasterCreate({navigation}) {
                         onChangeText={handleChange('email')}
                         onBlur={handleBlur('email')}
                         value={values.email}
+                        autoCapitalize="none"
                       />
                     </View>
                     <HelperText

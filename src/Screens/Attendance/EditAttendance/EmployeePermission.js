@@ -9,7 +9,7 @@ import {
   TextInput,
   RefreshControl,
 } from 'react-native';
-import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
+import RNPickerSelect from 'react-native-picker-select';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment-timezone';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
@@ -21,7 +21,6 @@ import Api from '../../../Api';
 import CancelIcon from 'react-native-vector-icons/Feather';
 import {useIsFocused} from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {Dropdown} from 'react-native-element-dropdown';
 
 export default function EditAttendance(props) {
   const [attendanceDetails, setAttendanceDetails] = useState(
@@ -35,19 +34,14 @@ export default function EditAttendance(props) {
   const [selectedDate, setSelectedDate] = useState('');
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [permissionData, setPermissionData] = useState([]);
-  const [employeeData, setEmployeeData] = useState([]);
   const [typeOfPermission, setTypeOfPermission] = useState();
-  const [selectedStatus, setSelectedStatus] = useState();
   const [role, setRole] = useState('');
   const [statusModal, setStatusModal] = useState(false);
   const [statusDetail, setStatusDetail] = useState('');
   const [statusChange, setStatusChange] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [data, setData] = useState([]);
-  const [errUser, setErrUser] = useState(false);
-  const [user, setUser] = useState('');
   const [userData, setUserData] = useState('');
-  const [filterData, setFilterData] = useState([]);
 
   const header = ['Date', 'Name', 'Out Time', 'In Time', 'Types'];
 
@@ -61,14 +55,14 @@ export default function EditAttendance(props) {
     selectedDate: yup.string().required('Date is required'),
     typeOfPermission: yup
       .string()
-      .typeError('Type Of Permission is required')
+      .typeError('Type of Permission is required')
       .required('Type Of Permission is required'),
     reason: yup.string().required('Reason is required'),
     typeOfFloor: yup
       .string()
       .typeError('Floor is required')
       .required('Floor is required'),
-    section:  yup.string().required('Section is required'),
+    section: yup.string().required('Section is required'),
     // selectedOutTime: yup.string().required('Out Time is required'),
     selectedInTime: yup.string().required('In Time is required'),
     approvedBy: yup.string().required('Approved By is required'),
@@ -87,7 +81,6 @@ export default function EditAttendance(props) {
     Api.get(`api/v1/user/employee/list`).then(res => {
       const employeeData = res?.data?.userData;
       setData(employeeData);
-      setFilterData(employeeData);
     });
   };
 
@@ -140,16 +133,16 @@ export default function EditAttendance(props) {
     hideDatePicker();
   };
 
-  const getSingleEmployeeDetails = (userId) =>{
+  const getSingleEmployeeDetails = userId => {
     Api.get(`/api/v1/user/employee/${userId}`).then(res => {
       const data = res?.data?.userData;
-     setUserData(data);
+      setUserData(data);
     });
-  }
+  };
 
   const submit = (values, {resetForm}) => {
     const empId = userData?.id;
-    const empName = userData?.name
+    const empName = userData?.name;
     const newDate = moment(values.selectedDate).tz('Asia/Kolkata').format('ll');
     Api.post('api/v1/user/permission/create/by/admin', {
       userId: empId,
@@ -245,7 +238,6 @@ export default function EditAttendance(props) {
   }, [isFocused]);
 
   return (
-    
     <View style={styles.mainView}>
       <View style={styles.editSectionStyle}>
         <TouchableOpacity
@@ -315,8 +307,8 @@ export default function EditAttendance(props) {
             selectedDate: '',
             typeOfPermission: '',
             reason: '',
-            typeOfFloor:'',
-            section:'',
+            typeOfFloor: '',
+            section: '',
             selectedOutTime: '',
             selectedInTime: '',
             approvedBy: '',
@@ -336,7 +328,7 @@ export default function EditAttendance(props) {
             touched,
           }) => (
             <View style={styles.modalContainer}>
-                <ScrollView style={styles.scrollView}>
+              <ScrollView style={styles.scrollView}>
                 <View style={styles.iconMainStyle}>
                   <View style={styles.filterCenterTextView}>
                     <Text style={styles.filterCenterText}>
@@ -355,39 +347,37 @@ export default function EditAttendance(props) {
                     }}
                   />
                 </View>
-                <View style={{width: '100%'}}>
-                <Text style={styles.label}>Users</Text>
+                <View style={{width: '100%', paddingTop: 10}}>
+                  <Text style={styles.label}>Users</Text>
                   <View style={styles.UserSectionStyle}>
-                  
-                  <RNPickerSelect
-                          placeholder={{
-                            label: 'Select User',
-                            value: null,
-                            color: 'gray',
-                          }}
-                          style={{placeholder: {color: 'gray'}}}
-                        
-                          items={data?.map(list => ({
-                            label: list?.name,
-                            value: list?.id,
-                          }))}
-                          onValueChange={(itemValue) => {
-                            setFieldValue('user', itemValue);
-                            setUserData(itemValue);
-                            getSingleEmployeeDetails(itemValue)
-                          }}
-                          name="user"
-                          useNativeAndroidPickerStyle={true}
-                          value={values.user}
-                        />
+                    <RNPickerSelect
+                      placeholder={{
+                        label: 'Select User',
+                        value: null,
+                        color: 'gray',
+                      }}
+                      style={{placeholder: {color: 'gray'}}}
+                      items={data?.map(list => ({
+                        label: list?.name,
+                        value: list?.id,
+                      }))}
+                      onValueChange={itemValue => {
+                        setFieldValue('user', itemValue);
+                        setUserData(itemValue);
+                        getSingleEmployeeDetails(itemValue);
+                      }}
+                      name="user"
+                      useNativeAndroidPickerStyle={true}
+                      value={values.user}
+                    />
                   </View>
-                   <HelperText
-                        type="error"
-                        visible={errors.user}
-                        style={styles.errorText}>
-                        {touched.user && errors.user}
-                      </HelperText>
-                      <Text style={styles.label}>Date</Text>
+                  <HelperText
+                    type="error"
+                    visible={errors.user}
+                    style={styles.errorText}>
+                    {touched.user && errors.user}
+                  </HelperText>
+                  <Text style={styles.label}>Date</Text>
                   <View style={styles.SectionStyle}>
                     <TouchableOpacity
                       style={styles.inputStyle}
@@ -469,7 +459,7 @@ export default function EditAttendance(props) {
                     visible={errors.typeOfPermission}
                     style={styles.errorText}>
                     {touched.typeOfPermission && errors.typeOfPermission}
-                  </HelperText>  
+                  </HelperText>
                   <Text style={styles.label}>Reason</Text>
                   <View style={styles.SectionStyle}>
                     <TextInput
@@ -516,7 +506,6 @@ export default function EditAttendance(props) {
                       ]}
                       onValueChange={(itemValue, itemIndex) => {
                         setFieldValue('typeOfFloor', itemValue);
-                        
                       }}
                       name="typeOfFloor"
                       useNativeAndroidPickerStyle={true}
@@ -546,92 +535,96 @@ export default function EditAttendance(props) {
                     style={styles.errorText}>
                     {touched.section && errors.section}
                   </HelperText>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                      width: '100%',
-                    }}>
-                  </View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                      width: '100%',
-                    }}>
-                    <View style={styles.timeInputSelectStyle}>
-                    <Text style={styles.label}>Out Time</Text>
-                      <TouchableOpacity
-                        style={styles.timeInputStyle}
-                        onPress={showOutTimePicker}>
-                         <IconCalendar name="clock-o" size={22} color="#0D59A9" />
-                         <Text
-                        style={
-                          selectedOutTime
-                            ? {paddingLeft: 10, color: 'black', fontSize: 15}
-                            : {paddingLeft: 10, color: 'gray', fontSize: 15}
-                        }>
-                        {` ${
-                          selectedOutTime
-                            ? moment(selectedOutTime).format('hh:mm A')
-                            : 'Out Time'
-                        }`}
-                      </Text>
-                        <DateTimePickerModal
-                          isVisible={isOutTimePickerVisible}
-                          mode="time"
-                          onConfirm={handleOutTimeConfirm}
-                          onCancel={hideOutTimePicker}
-                          value={(values.selectedOutTime = selectedOutTime)}
-                        />
-                      </TouchableOpacity>
-                    </View>
 
-                    <View style={styles.timeInputSelectStyle}>
-                    <Text style={styles.label}>In Time</Text>
-                      <TouchableOpacity
-                        style={styles.timeInputStyle}
-                        onPress={showInTimePicker}
-                        disabled={true}>
-                        <IconCalendar
-                          name="clock-o"
-                          size={22}
-                          color="#0D59A9"
-                        />
-                        <Text
-                          style={{paddingLeft: 5, color: 'gray', fontSize: 15}}>
-                          {` ${selectedInTime ? selectedInTime : 'In Time'}`}
-                        </Text>
-                        <DateTimePickerModal
-                          isVisible={isInTimePickerVisible}
-                          mode="time"
-                          onConfirm={handleInTimeConfirm}
-                          onCancel={hideInTimePicker}
-                          value={(values.selectedInTime = selectedInTime)}
-                        />
-                      </TouchableOpacity>
-                    </View>
-                  </View>
                   <View
                     style={{
                       flexDirection: 'row',
                       justifyContent: 'space-between',
-                      width: '95%',
-                      marginLeft: 10,
+                      width: '100%',
                     }}>
-                    <HelperText
-                      type="error"
-                      visible={!selectedOutTime ? errors.selectedOutTime : null}
-                      style={styles.errorText}>
-                      {touched.selectedOutTime && errors.selectedOutTime}
-                    </HelperText>
-                    <HelperText
-                      type="error"
-                      visible={!selectedInTime ? errors.selectedInTime : null}
-                      style={styles.errorText}>
-                      {touched.selectedInTime && errors.selectedInTime}
-                    </HelperText>
+                    <View style={styles.timeInputSelectStyle}>
+                      <View>
+                        <Text style={styles.label}>Out Time</Text>
+                        <TouchableOpacity
+                          style={styles.timeInputStyle}
+                          onPress={showOutTimePicker}>
+                          <IconCalendar
+                            name="clock-o"
+                            size={22}
+                            color="#0D59A9"
+                          />
+                          <Text
+                            style={
+                              selectedOutTime
+                                ? {
+                                    paddingLeft: 10,
+                                    color: 'black',
+                                    fontSize: 15,
+                                  }
+                                : {paddingLeft: 10, color: 'gray', fontSize: 15}
+                            }>
+                            {` ${
+                              selectedOutTime
+                                ? moment(selectedOutTime).format('hh:mm A')
+                                : 'Out Time'
+                            }`}
+                          </Text>
+                          <DateTimePickerModal
+                            isVisible={isOutTimePickerVisible}
+                            mode="time"
+                            onConfirm={handleOutTimeConfirm}
+                            onCancel={hideOutTimePicker}
+                            value={(values.selectedOutTime = selectedOutTime)}
+                          />
+                        </TouchableOpacity>
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={
+                          !selectedOutTime ? errors.selectedOutTime : null
+                        }
+                        style={styles.errorText}>
+                        {touched.selectedOutTime && errors.selectedOutTime}
+                      </HelperText>
+                    </View>
+                    <View style={styles.timeInputSelectStyle}>
+                      <View>
+                        <Text style={styles.label}>In Time</Text>
+                        <TouchableOpacity
+                          style={styles.timeInputStyle}
+                          onPress={showInTimePicker}
+                          disabled={true}>
+                          <IconCalendar
+                            name="clock-o"
+                            size={22}
+                            color="#0D59A9"
+                          />
+                          <Text
+                            style={{
+                              paddingLeft: 5,
+                              color: 'gray',
+                              fontSize: 15,
+                            }}>
+                            {` ${selectedInTime ? selectedInTime : 'In Time'}`}
+                          </Text>
+                          <DateTimePickerModal
+                            isVisible={isInTimePickerVisible}
+                            mode="time"
+                            onConfirm={handleInTimeConfirm}
+                            onCancel={hideInTimePicker}
+                            value={(values.selectedInTime = selectedInTime)}
+                          />
+                        </TouchableOpacity>
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={!selectedInTime ? errors.selectedInTime : null}
+                        style={styles.errorText}>
+                        {touched.selectedInTime && errors.selectedInTime}
+                      </HelperText>
+                    </View>
                   </View>
+
                   <Text style={styles.label}>Approved By</Text>
                   <View style={styles.pickerSelectView}>
                     <RNPickerSelect
@@ -689,8 +682,8 @@ export default function EditAttendance(props) {
                     </TouchableOpacity>
                   </View>
                 </View>
-                </ScrollView>
-              </View>
+              </ScrollView>
+            </View>
           )}
         </Formik>
       </Modal>
@@ -790,7 +783,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
   scrollView: {
-    width: '90%', 
+    width: '90%',
     maxHeight: '100%',
     backgroundColor: 'white',
     borderRadius: 10,
@@ -824,7 +817,7 @@ const styles = StyleSheet.create({
   modalContent: {
     flexDirection: 'row',
     justifyContent: 'center',
-    paddingBottom: 20,
+    marginTop: 20,
   },
   applyBtn: {
     backgroundColor: '#0D59A9',
@@ -833,7 +826,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 5,
-    marginBottom: 10,
   },
   applyText: {color: 'white', fontSize: 15, fontWeight: 'bold'},
   errorText: {

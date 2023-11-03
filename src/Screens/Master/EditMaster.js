@@ -360,6 +360,7 @@ function MasterCreate(props) {
                         onChangeText={handleChange('email')}
                         onBlur={handleBlur('email')}
                         value={values.email}
+                        autoCapitalize="none"
                       />
                     </View>
                     <HelperText

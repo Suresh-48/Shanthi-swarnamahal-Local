@@ -112,7 +112,8 @@ export default function HomeScreen({navigation}) {
           name: 'Social Media',
         }
       : null,
-    userRole === 'super_admin' || dataAccess[0]?.foodAndSnacksMain
+      
+    userRole === 'super_admin'
       ? {
           key: '12',
           src: '',
@@ -157,6 +158,8 @@ export default function HomeScreen({navigation}) {
     }
   }, [index]);
 
+  const filteredDataList = dataList.filter(item => item !== null);
+
   return (
     <View style={styles.mainView}>
       <ScrollView>
@@ -169,7 +172,7 @@ export default function HomeScreen({navigation}) {
                 flexWrap: 'wrap',
                 justifyContent: 'space-evenly',
               }}>
-              {dataList.map(item => (
+              {filteredDataList.map(item => (
                 <TouchableOpacity
                   style={{
                     height: 90,

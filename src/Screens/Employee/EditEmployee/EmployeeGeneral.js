@@ -11,9 +11,10 @@ import {
   Modal,
   PermissionsAndroid,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
 import {TextInput as Input, HelperText} from 'react-native-paper';
-import {Formik, Form} from 'formik';
+import {Formik} from 'formik';
 import * as yup from 'yup';
 import RNPickerSelect from 'react-native-picker-select';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
@@ -23,6 +24,8 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
+import CancelIcon from 'react-native-vector-icons/Feather';
+import RNFetchBlob from 'rn-fetch-blob';
 
 export default function EmployeeGeneral(props) {
   const [joiningDate, setJoiningDate] = useState('');
@@ -46,6 +49,65 @@ export default function EmployeeGeneral(props) {
   const [alertModalOpen, setAlertModalOpen] = useState(false);
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [openModal, setOpenModal] = useState(false);
+  const [downloadImg, setDownloadImg] = useState('');
+
+  const checkPermission = async () => {
+    if (Platform === 'ios') {
+      downloadImage();
+    } else {
+      try {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+          {
+            title: 'Storage Permission Required',
+            message: 'App needs access to your storage to download photos',
+          },
+        );
+        if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+          downloadImage('Storage Permission Not Granted');
+        } else {
+          alert();
+        }
+      } catch (error) {
+        console.warn(error);
+      }
+    }
+  };
+
+  const downloadImage = () => {
+    let date = new Date();
+    let image_URL = downloadImg;
+    let ext = getExtension(image_URL);
+    ext = '.' + ext[0];
+
+    //Get Config and fs from RNFetchBlob
+    const {config, fs} = RNFetchBlob;
+    let PictureDir = fs.dirs.PictureDir;
+    let options = {
+      fileCache: true,
+      addAndroidDownloads: {
+        useDownloadManager: true,
+        notification: true,
+        path:
+          PictureDir +
+          '/image_' +
+          Math.floor(date.getTime() + date.getSeconds() / 2) +
+          ext,
+        description: 'Image',
+      },
+    };
+    config(options)
+      .fetch('GET', image_URL)
+      .then(res => {
+        // Showing alert after successful downloading
+        alert('Image Downloaded Successfully.');
+      });
+  };
+
+  const getExtension = filename => {
+    return /[.]/.exec(filename) ? /[^.]+$/.exec(filename) : undefined;
+  };
 
   const emailValidation =
     /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
@@ -248,7 +310,6 @@ export default function EmployeeGeneral(props) {
       }).then(res => {
         const data = res.data.editUser;
         updateEmployeeForAttendance(data);
-        setIsLoading(false);
       });
     }
   };
@@ -265,6 +326,7 @@ export default function EmployeeGeneral(props) {
         },
       )
       .then(response => {
+        setIsLoading(false);
         if (response.status === 200) {
           alert(response?.data?.message);
           //  props.navigation.navigate('employee_list');
@@ -380,6 +442,7 @@ export default function EmployeeGeneral(props) {
                         onChangeText={handleChange('email')}
                         onBlur={handleBlur('email')}
                         value={values.email}
+                        autoCapitalize="none"
                       />
                     </View>
                     <HelperText
@@ -539,7 +602,11 @@ export default function EmployeeGeneral(props) {
                         </TouchableOpacity>
                       ) : (
                         <View style={styles.alignWidth}>
-                          <TouchableOpacity>
+                          <TouchableOpacity
+                            onPress={() => {
+                              setOpenModal(imagePreview ? false : true);
+                              setDownloadImg(imageUrl);
+                            }}>
                             <Image
                               source={
                                 imagePreview ? imagePreview : {uri: imageUrl}
@@ -806,7 +873,6 @@ export default function EmployeeGeneral(props) {
                           onConfirm={ReliveDateConfirm}
                           onCancel={hideReliveDatePicker}
                           value={values.relievingDate}
-                          maximumDate={Date.now()}
                           minimumDate={
                             userRole === 'super_admin' ? null : new Date()
                           }
@@ -927,6 +993,39 @@ export default function EmployeeGeneral(props) {
                 <Text style={{color: '#fff', fontWeight: 'bold'}}>Gallery</Text>
               </TouchableOpacity>
             </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={openModal}
+        onRequestClose={() => setOpenModal(false)}>
+        <View style={styles.centeredView}>
+          <View
+            style={{
+              width: '100%',
+              alignItems: 'center',
+              padding: 20,
+            }}>
+            <CancelIcon
+              name="x-circle"
+              size={40}
+              style={styles.iconStyle}
+              onPress={() => setOpenModal(false)}
+            />
+          </View>
+          <View style={styles.modalView}>
+            <Image source={{uri: downloadImg}} style={styles.empDoc} />
+          </View>
+          <View style={styles.imgSectionStyle}>
+            <TouchableOpacity
+              style={styles.buttonStyle}
+              activeOpacity={0.5}
+              onPress={checkPermission}>
+              <Text style={styles.buttonTextStyle}>Download</Text>
+            </TouchableOpacity>
           </View>
         </View>
       </Modal>
@@ -1129,5 +1228,61 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: '#dddddd',
     color: 'black',
+  },
+  centeredView: {
+    flex: 1,
+    alignItems: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
+    justifyContent: 'center',
+  },
+  iconStyle: {
+    backgroundColor: 'gray',
+    borderRadius: 100,
+    color: 'black',
+  },
+  modalView: {
+    width: 350,
+    height: 410,
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  empDoc: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 10,
+    // resizeMode: 'contain',
+    // resizeMode:'center',
+    // resizeMode:'cover',
+    resizeMode: 'stretch',
+  },
+  imgSectionStyle: {
+    width: '100%',
+    height: '10%',
+    padding: 30,
+    marginBottom: 30,
+  },
+  buttonStyle: {
+    backgroundColor: '#0D59A9',
+    width: '100%',
+    height: 40,
+    borderRadius: 5,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  buttonTextStyle: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
 });

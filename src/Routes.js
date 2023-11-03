@@ -1299,8 +1299,8 @@ function DrawerRoot(props) {
       ) : null}
 
       {userRole === 'super_admin' ||
-      permissionData[0]?.expensesMain ||
-      dataAccess[0]?.expensesMain ? (
+      permissionData[0]?.wipeDataPermission ||
+      dataAccess[0]?.wipeDataPermission ? (
         <Drawer.Screen
           name="delete_screen"
           options={{
@@ -1312,7 +1312,7 @@ function DrawerRoot(props) {
             drawerLabel: 'WipeData',
             drawerIcon: ({color}) => (
               <View style={styles.iconWidth}>
-                <Document name="file-text" size={22} color={color} />
+                <NoteBook name="delete-empty" size={30} color={color} />
               </View>
             ),
             headerRight: color => (

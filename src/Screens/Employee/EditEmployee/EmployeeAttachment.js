@@ -14,7 +14,6 @@ import {
   RefreshControl,
 } from 'react-native';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from '../../../Api';
 import CancelIcon from 'react-native-vector-icons/Feather';
 import RNFetchBlob from 'rn-fetch-blob';
@@ -30,7 +29,6 @@ export default function EmployeeAttachment(props) {
   const [openModal, setOpenModal] = useState(false);
   const [imagePreview, setImagePreview] = useState();
   const [isLoading, setIsLoading] = useState(true);
-  const [userRole, setUserRole] = useState('');
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [deleteId, setDeleteId] = useState('');
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
@@ -91,11 +89,6 @@ export default function EmployeeAttachment(props) {
 
   const getExtension = filename => {
     return /[.]/.exec(filename) ? /[^.]+$/.exec(filename) : undefined;
-  };
-
-  const getUserRole = async () => {
-    const userRole = await AsyncStorage.getItem('role');
-    setUserRole(userRole);
   };
 
   const getKycDocument = async () => {
@@ -217,7 +210,6 @@ export default function EmployeeAttachment(props) {
 
   useEffect(() => {
     getKycDocument();
-    getUserRole();
   }, []);
 
   return (
@@ -465,13 +457,6 @@ const styles = StyleSheet.create({
     height: 200,
     alignSelf: 'center',
     marginTop: 20,
-  },
-
-  imageNameText: {
-    fontWeight: '500',
-    fontSize: 15,
-    textAlign: 'center',
-    color: '#0D59A9',
   },
   imageNameAndRemoveButton: {
     flexDirection: 'row',

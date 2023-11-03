@@ -229,7 +229,7 @@ function ServicesList(props) {
                               <Text
                                 style={styles.productNameStyle}
                                 numberOfLines={1}>
-                                {item?.item?.agencyId?.agencyName}
+                                {item?.item?.agencyName}
                               </Text>
                             </View>
                             <View style={styles.cardRight}>

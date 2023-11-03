@@ -171,7 +171,7 @@ export default function InwardProductBillingList(props) {
                               </View>
                               <View style={styles.contentBottom}>
                                 <Text style={styles.contentBottomOne}>
-                                  {item?.value?.dealerId?.agencyName}
+                                  {item?.value?.dealerName}
                                 </Text>
                                 <Text style={styles.contentBottomOne}>
                                   {item?.value?.totalAmount === 'NaN'
