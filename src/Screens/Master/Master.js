@@ -222,7 +222,6 @@ function Master({navigation}) {
                                   }
                                 }}
                                 onLongPress={() => {
-                                  console.log('item.item', item.item);
                                   setDeleteId(item?.item?.id);
                                   setOpenDeleteModal(true);
                                 }}>

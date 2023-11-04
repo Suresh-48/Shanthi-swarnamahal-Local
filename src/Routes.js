@@ -104,6 +104,8 @@ import ExpensesEdit from './Screens/Expenses/ExpensesEdit';
 import SpecificExpensesList from './Screens/Expenses/SpecificExpensesList';
 import ServiceDueDate from './Screens/Services/ServiceDueDate';
 import FoodAndSnacksEdit from './Screens/FoodAndSnacks/FoodAndSnacksEdit';
+import TodaySocialMediaList from './Screens/SocialMedia/TodaySocialMediaList';
+import OverallSocialMediaList from './Screens/SocialMedia/OverallSocialMediaList';
 
 const Drawer = createDrawerNavigator();
 
@@ -224,6 +226,36 @@ function JewelStatusTabRoot(props) {
           title: 'Completed',
         }}>
         {() => <StatusCompleted {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
+
+function SocialMediaTabRoot(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="today_social_media_list"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="today_social_media_list"
+        options={{
+          title: 'Today List',
+        }}>
+        {() => <TodaySocialMediaList {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="overall_social_media_list"
+        options={{
+          title: 'Overall List',
+        }}>
+        {() => <OverallSocialMediaList {...props} />}
       </Tab.Screen>
     </Tab.Navigator>
   );
@@ -1263,7 +1295,7 @@ function DrawerRoot(props) {
               </TouchableOpacity>
             ),
           }}
-          component={SocialMediaList}
+          component={SocialMediaTabRoot}
         />
       ) : null}
 

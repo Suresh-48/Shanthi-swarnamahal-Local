@@ -171,13 +171,13 @@ function CreateSocialMedia({navigation}) {
 
   const submit = values => {
     setIsLoading(true);
-
+    const convertDate = moment(selectedDate).format('DD MMM YYYY');
     Api.post('/api/v1/socialmedia/create', {
       fb: isFB,
       insta: isInsta,
       yt: isYouTube,
       gr: isGoogleReview,
-      date: selectedDate,
+      date: convertDate,
       name: values.name,
       Fname_Hname: values.Fname_Hname,
       phoneNumber: values.phoneNumber,

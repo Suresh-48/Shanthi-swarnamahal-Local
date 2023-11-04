@@ -193,12 +193,15 @@ function EditSocialMedia(props) {
 
   const submit = values => {
     setIsLoading(true);
+    const convertDate = moment(
+      selectedDate ? selectedDate : values?.date,
+    ).format('DD MMM YYYY');
     Api.patch(`/api/v1/socialmedia/details/${isId}`, {
       fb: isFB,
       insta: isInsta,
       yt: isYouTube,
       gr: isGoogleReview,
-      date: selectedDate ? selectedDate : values?.date,
+      date: convertDate,
       name: values.name,
       Fname_Hname: values.Fname_Hname,
       phoneNumber: values.phoneNumber,
