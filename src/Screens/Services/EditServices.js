@@ -550,8 +550,13 @@ function EditServices(props) {
                                       setImgData(item);
                                       setOpenModal(true);
                                     }}>
+                                    {console.log('item', item)}
                                     <Image
-                                      source={item?.imagePreview}
+                                      source={
+                                        item?.imagePreview
+                                          ? item?.imagePreview
+                                          : {uri: item}
+                                      }
                                       style={styles.uploadImageStyle}
                                     />
                                   </TouchableOpacity>
