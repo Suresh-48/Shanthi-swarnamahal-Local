@@ -122,61 +122,9 @@ export default function EmployeeAttendanceRewards(props) {
       setRefreshing(false);
     });
   };
-  const getEmployeeDataSearch = values => {
-    const strtDate = moment(values.selectedFromDate)
-      .tz('Asia/Kolkata')
-      .format('ll');
-    const endDate = moment(values.selectedToDate)
-      .tz('Asia/Kolkata')
-      .format('ll');
-    Api.get(`api/v1/attendance/all`, {
-      params: {
-        startDate: strtDate,
-        endDate: endDate,
-        userId: values?.user,
-      },
-    }).then(res => {
-      const data = res?.data?.data?.attendanceData;
-      setOpenModal(false);
-      setData(data);
-      setFilterData(data);
-      setWorkingDays(res?.data?.data?.noOfPresent);
-      setLeaveDays(res?.data?.data?.noOfLeaves);
-      setPermissionDays(res?.data?.data?.noOfPermission);
-      setAbsentDays(res?.data?.data?.noOfAbsent);
-      setSelectedToDate('');
-      setSelectedFromDate('');
-    });
-  };
+ 
 
-  const getOverallFilterdate = () => {
-    const startDates = moment(selectedOverallFromDate)
-      .tz('Asia/Kolkata')
-      .format('ll');
-    const endDates = moment(selectedOverallToDate)
-      .tz('Asia/Kolkata')
-      .format('ll');
-    var startDate = new Date(startDates);
-    var endDate = new Date(endDates);
-    startDate.setDate(startDate.getDate() + 1);
-    endDate.setDate(endDate.getDate() + 1);
-    Api.get('api/v1/attendance/report/date/wise', {
-      params: {
-        startDate: startDate,
-        endDate: endDate,
-        userId: employeeId,
-      },
-    }).then(res => {
-      const data = res.data.attendanceReport;
-
-      setData(data);
-      setFilterData(data);
-      setFilterChange(false);
-      setSelectedFromDate('');
-      setSelectedToDate('');
-      setIsLoading(false);
-    });
-  };
+  
   const getEmployeeFilterData = () => {
     const startDates = moment(selectedOverallFromDate)
       .tz('Asia/Kolkata')
@@ -188,7 +136,7 @@ export default function EmployeeAttendanceRewards(props) {
     var endDate = new Date(endDates);
     startDate.setDate(startDate.getDate() + 1);
     endDate.setDate(endDate.getDate() + 1);
-    Api.get('api/v1/attendance/employee/report/date/wise', {
+    Api.get('api/v1/attendance/employee/rewards/date/wise', {
       params: {
         startDate: startDate,
         endDate: endDate,
@@ -196,24 +144,13 @@ export default function EmployeeAttendanceRewards(props) {
       },
     }).then(res => {
       const data = res.data.attendanceReport;
-
-      setEmployeeDetails(data);
+      setRewardsData(data);
+      setUserValueData(data);
+      setFilterData(data);
       setIsLoading(false);
     });
   };
-  const getEmployeeDetails = values => {
-    const uId = values.userId.userId;
-    setEmployeeId(values.userId.userId);
-    Api.get('/api/v1/attendance/employee/report/', {
-      params: {
-        userId: uId,
-      },
-    }).then(res => {
-      const data = res.data.attendanceReport;
-      setEmployeeDetails(data);
-    });
-  };
-
+  
   let employeeRewardsDetails = rewardsData?.map(list => {
     return [
       list?.empId ? list?.empId : list?._id?.empId,
