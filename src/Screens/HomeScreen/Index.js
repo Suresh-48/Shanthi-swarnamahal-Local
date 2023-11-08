@@ -112,8 +112,8 @@ export default function HomeScreen({navigation}) {
           name: 'Social Media',
         }
       : null,
-      
-    userRole === 'super_admin'
+
+    userRole === 'super_admin' || dataAccess[0]?.foodAndSnacksMain
       ? {
           key: '12',
           src: '',

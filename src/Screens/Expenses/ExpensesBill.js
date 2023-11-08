@@ -390,7 +390,16 @@ function ExpensesBill() {
             </View>
           )}
         </View>
-      ) : null}
+      ) : (
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}>
+          <Text>No Permission!</Text>
+        </View>
+      )}
     </View>
   );
 }

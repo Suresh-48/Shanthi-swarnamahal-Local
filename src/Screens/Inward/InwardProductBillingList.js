@@ -114,7 +114,10 @@ export default function InwardProductBillingList(props) {
               </View>
             ) : null}
           </View>
-          {userRole === 'super_admin' || dataAccess[0]?.inwardView ? (
+          {userRole === 'super_admin' ||
+          dataAccess[0]?.inwardView ||
+          dataAccess[0]?.inwardEdit ||
+          dataAccess[0]?.inwardDelete ? (
             <View style={styles.ContainerExplore}>
               {productBilling?.length > 0 ? (
                 <FlatList
@@ -236,7 +239,16 @@ export default function InwardProductBillingList(props) {
                 </View>
               )}
             </View>
-          ) : null}
+          ) : (
+            <View
+              style={{
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <Text>No Permission!</Text>
+            </View>
+          )}
         </View>
       )}
     </View>

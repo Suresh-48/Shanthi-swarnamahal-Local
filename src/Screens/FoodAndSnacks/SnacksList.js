@@ -255,7 +255,10 @@ function SnacksList(props) {
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
         <View style={{flex: 1}}>
-          {userRole === 'super_admin' || dataAccess[0]?.foodAndSnacksView ? (
+          {userRole === 'super_admin' ||
+          dataAccess[0]?.foodAndSnacksView ||
+          dataAccess[0]?.foodAndSnacksEdit ||
+          dataAccess[0]?.foodAndSnacksDelete ? (
             <View style={{height: '100%'}}>
               <View style={{height: '62%', padding: 20, paddingTop: 10}}>
                 <View>
@@ -586,7 +589,7 @@ function SnacksList(props) {
                 justifyContent: 'center',
                 alignItems: 'center',
               }}>
-              <Text>No Permission</Text>
+              <Text>No Permission!</Text>
             </View>
           )}
         </View>

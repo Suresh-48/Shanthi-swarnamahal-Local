@@ -161,7 +161,8 @@ function TodaySocialMediaList(props) {
 
             {userRole === 'super_admin' ||
             dataAccess[0]?.socialMediaView ||
-            dataAccess[0]?.socialMediaEdit ? (
+            dataAccess[0]?.socialMediaEdit ||
+            dataAccess[0]?.socialMediaDelete ? (
               <View style={styles.topSec}>
                 <IconUser name="search" size={18} color={'#0D59A9'} />
                 <TextInput
@@ -176,52 +177,68 @@ function TodaySocialMediaList(props) {
               </View>
             ) : null}
           </View>
-          <View style={{height: '79%'}}>
-            <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
-              <Row
-                data={header}
-                style={{backgroundColor: '#0D59A9'}}
-                height={40}
-                flexArr={[2, 1, 0.8, 0.8]}
-                textStyle={{
-                  textAlign: 'center',
-                  fontSize: 11,
-                  color: '#fff',
-                  fontWeight: 'bold',
-                }}
-              />
-              <ScrollView
-                refreshControl={
-                  <RefreshControl
-                    refreshing={refreshing}
-                    onRefresh={() => {
-                      setRefreshing(true);
-                      getSociaMediaList();
-                    }}
-                    colors={['#0D59A9']}
-                    progressBackgroundColor="#fff"
-                  />
-                }
-                showsVerticalScrollIndicator={false}>
-                <TableWrapper
-                  borderStyle={{borderWidth: 1}}
-                  style={{
-                    flexDirection: 'row',
-                  }}>
-                  <Rows
-                    data={headerData?.length > 0 ? headerData : noReportContent}
-                    flexArr={headerData?.length > 0 ? [2, 1, 0.8, 0.8] : [1]}
-                    textStyle={{
-                      textAlign: 'center',
-                      fontSize: 11,
-                      height: 25,
-                      textAlignVertical: 'center',
-                    }}
-                  />
-                </TableWrapper>
-              </ScrollView>
-            </Table>
-          </View>
+          {userRole === 'super_admin' ||
+          dataAccess[0]?.socialMediaView ||
+          dataAccess[0]?.socialMediaEdit ||
+          dataAccess[0]?.socialMediaDelete ? (
+            <View style={{height: '79%'}}>
+              <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
+                <Row
+                  data={header}
+                  style={{backgroundColor: '#0D59A9'}}
+                  height={40}
+                  flexArr={[2, 1, 0.8, 0.8]}
+                  textStyle={{
+                    textAlign: 'center',
+                    fontSize: 11,
+                    color: '#fff',
+                    fontWeight: 'bold',
+                  }}
+                />
+                <ScrollView
+                  refreshControl={
+                    <RefreshControl
+                      refreshing={refreshing}
+                      onRefresh={() => {
+                        setRefreshing(true);
+                        getSociaMediaList();
+                      }}
+                      colors={['#0D59A9']}
+                      progressBackgroundColor="#fff"
+                    />
+                  }
+                  showsVerticalScrollIndicator={false}>
+                  <TableWrapper
+                    borderStyle={{borderWidth: 1}}
+                    style={{
+                      flexDirection: 'row',
+                    }}>
+                    <Rows
+                      data={
+                        headerData?.length > 0 ? headerData : noReportContent
+                      }
+                      flexArr={headerData?.length > 0 ? [2, 1, 0.8, 0.8] : [1]}
+                      textStyle={{
+                        textAlign: 'center',
+                        fontSize: 11,
+                        height: 25,
+                        textAlignVertical: 'center',
+                      }}
+                    />
+                  </TableWrapper>
+                </ScrollView>
+              </Table>
+            </View>
+          ) : (
+            <View
+              style={{
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <Text>No Permission!</Text>
+            </View>
+          )}
         </View>
       )}
 

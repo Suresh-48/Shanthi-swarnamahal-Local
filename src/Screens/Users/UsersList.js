@@ -116,32 +116,42 @@ function UsersList({navigation}) {
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
         <View style={styles.bottomStyle}>
-          <View style={styles.topMain}>
-            <View style={styles.editSectionStyle}>
-              {userRole === 'super_admin' || dataAccess[0]?.usersCreate ? (
-                <TouchableOpacity
-                  onPress={() => navigation.navigate('users_create_screen')}
-                  style={styles.editButton}>
-                  <Text style={styles.createButtonText}>Create</Text>
-                </TouchableOpacity>
+          {userRole === 'super_admin' ||
+          dataAccess[0]?.usersCreate ||
+          dataAccess[0]?.usersView ||
+          dataAccess[0]?.usersDelete ? (
+            <View style={styles.topMain}>
+              <View style={styles.editSectionStyle}>
+                {userRole === 'super_admin' || dataAccess[0]?.usersCreate ? (
+                  <TouchableOpacity
+                    onPress={() => navigation.navigate('users_create_screen')}
+                    style={styles.editButton}>
+                    <Text style={styles.createButtonText}>Create</Text>
+                  </TouchableOpacity>
+                ) : null}
+              </View>
+              {userRole === 'super_admin' ||
+              dataAccess[0]?.usersView ||
+              dataAccess[0]?.usersDelete ? (
+                <View style={styles.topSec}>
+                  <IconUser name="search" size={18} color={'#0D59A9'} />
+                  <TextInput
+                    placeholder="Search Users..."
+                    onChangeText={values => {
+                      searchFilterFunction(values);
+                      setSearchValue(values);
+                    }}
+                    value={searchValue}
+                    style={styles.textStyle}
+                  />
+                </View>
               ) : null}
             </View>
-            {userRole === 'super_admin' || dataAccess[0]?.usersView ? (
-              <View style={styles.topSec}>
-                <IconUser name="search" size={18} color={'#0D59A9'} />
-                <TextInput
-                  placeholder="Search Users..."
-                  onChangeText={values => {
-                    searchFilterFunction(values);
-                    setSearchValue(values);
-                  }}
-                  value={searchValue}
-                  style={styles.textStyle}
-                />
-              </View>
-            ) : null}
-          </View>
-          {userRole === 'super_admin' || dataAccess[0]?.usersView ? (
+          ) : null}
+          {userRole === 'super_admin' ||
+          dataAccess[0]?.usersView ||
+          dataAccess[0]?.usersEdit ||
+          dataAccess[0]?.usersDelete ? (
             <View style={styles.containerView}>
               {usersData?.length > 0 ? (
                 <FlatList
@@ -175,8 +185,10 @@ function UsersList({navigation}) {
                               }
                             }}
                             onLongPress={() => {
-                              setDeleteId(item?.item?.id);
-                              setOpenDeleteModal(true);
+                              if (dataAccess[0]?.usersDelete) {
+                                setDeleteId(item?.item?.id);
+                                setOpenDeleteModal(true);
+                              }
                             }}>
                             <View style={styles.imageStyle}>
                               <Image
@@ -233,7 +245,16 @@ function UsersList({navigation}) {
                 </View>
               )}
             </View>
-          ) : null}
+          ) : (
+            <View
+              style={{
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <Text>No Permission!</Text>
+            </View>
+          )}
         </View>
       )}
 

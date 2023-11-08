@@ -148,33 +148,44 @@ export default function EmployeeList({navigation}) {
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
         <View style={styles.bottomStyle}>
-          <View style={styles.topMain}>
-            {userRole === 'super_admin' || dataAccess[0]?.empCreate ? (
-              <View style={styles.editSectionStyle}>
-                <TouchableOpacity
-                  onPress={() => navigation.navigate('create_employee')}
-                  style={styles.editButton}>
-                  <Text style={styles.createButtonText}>Create</Text>
-                </TouchableOpacity>
-              </View>
-            ) : null}
+          {userRole === 'super_admin' ||
+          dataAccess[0]?.empCreate ||
+          dataAccess[0]?.empView ||
+          dataAccess[0].empDelete ? (
+            <View style={styles.topMain}>
+              {userRole === 'super_admin' || dataAccess[0]?.empCreate ? (
+                <View style={styles.editSectionStyle}>
+                  <TouchableOpacity
+                    onPress={() => navigation.navigate('create_employee')}
+                    style={styles.editButton}>
+                    <Text style={styles.createButtonText}>Create</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : null}
 
-            {userRole === 'super_admin' || dataAccess[0]?.empView ? (
-              <View style={styles.topSec}>
-                <IconUser name="search" size={18} color={'#0D59A9'} />
-                <TextInput
-                  placeholder="Search Employee..."
-                  onChangeText={values => {
-                    searchFilterFunction(values);
-                    setSearchValue(values);
-                  }}
-                  value={searchValue}
-                  style={styles.textStyle}
-                />
-              </View>
-            ) : null}
-          </View>
-          {userRole === 'super_admin' || dataAccess[0]?.empView ? (
+              {userRole === 'super_admin' ||
+              dataAccess[0]?.empView ||
+              dataAccess[0].empDelete ? (
+                <View style={styles.topSec}>
+                  <IconUser name="search" size={18} color={'#0D59A9'} />
+                  <TextInput
+                    placeholder="Search Employee..."
+                    onChangeText={values => {
+                      searchFilterFunction(values);
+                      setSearchValue(values);
+                    }}
+                    value={searchValue}
+                    style={styles.textStyle}
+                  />
+                </View>
+              ) : null}
+            </View>
+          ) : null}
+
+          {userRole === 'super_admin' ||
+          dataAccess[0]?.empView ||
+          dataAccess[0]?.empEdit ||
+          dataAccess[0]?.empDelete ? (
             <View style={styles.containerView}>
               {employeeData?.length > 0 ? (
                 <FlatList
@@ -208,8 +219,10 @@ export default function EmployeeList({navigation}) {
                               }
                             }}
                             onLongPress={() => {
-                              setDeleteId(item?.item);
-                              setOpenDeleteModal(true);
+                              if (dataAccess[0]?.empDelete) {
+                                setDeleteId(item?.item);
+                                setOpenDeleteModal(true);
+                              }
                             }}>
                             <View style={styles.imageStyle}>
                               <Image
@@ -248,7 +261,16 @@ export default function EmployeeList({navigation}) {
                 </View>
               )}
             </View>
-          ) : null}
+          ) : (
+            <View
+              style={{
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <Text>No Permission!</Text>
+            </View>
+          )}
         </View>
       )}
       <Modal animationType="fade" transparent={true} visible={openDeleteModal}>

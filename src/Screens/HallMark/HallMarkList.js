@@ -177,7 +177,8 @@ function HallMarkList(props) {
 
             {userRole === 'super_admin' ||
             dataAccess[0]?.hallMarkView ||
-            dataAccess[0]?.hallMarkEdit ? (
+            dataAccess[0]?.hallMarkEdit ||
+            dataAccess[0]?.hallMarkDelete ? (
               <View style={styles.topSec}>
                 <IconUser name="search" size={16} color={'#0D59A9'} />
                 <TextInput
@@ -192,7 +193,10 @@ function HallMarkList(props) {
               </View>
             ) : null}
           </View>
-          {userRole === 'super_admin' || dataAccess[0]?.hallMarkView ? (
+          {userRole === 'super_admin' ||
+          dataAccess[0]?.hallMarkView ||
+          dataAccess[0]?.hallMarkEdit ||
+          dataAccess[0]?.hallMarkDelete ? (
             <View
               style={{
                 justifyContent: 'space-between',
@@ -320,7 +324,10 @@ function HallMarkList(props) {
             </View>
           ) : null}
 
-          {userRole === 'super_admin' || dataAccess[0]?.hallMarkView ? (
+          {userRole === 'super_admin' ||
+          dataAccess[0]?.hallMarkView ||
+          dataAccess[0]?.hallMarkEdit ||
+          dataAccess[0]?.hallMarkDelete ? (
             <View style={styles.containerView}>
               <View style={{height: '97%'}}>
                 <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>

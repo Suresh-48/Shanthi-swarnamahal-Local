@@ -524,7 +524,7 @@ function CreateFoodAndSnacks() {
                 justifyContent: 'center',
                 alignItems: 'center',
               }}>
-              <Text>No Permission</Text>
+              <Text>No Permission!</Text>
             </View>
           )}
         </View>
