@@ -498,7 +498,7 @@ function HoardingsBill() {
         </View>
       ) : (
         <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
-          <Text>No Permission</Text>
+          <Text>No Permission!</Text>
         </View>
       )}
     </View>

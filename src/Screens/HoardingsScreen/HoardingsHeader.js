@@ -185,7 +185,10 @@ function HoardingsHeader() {
           ) : null}
 
           <View style={{height: '82%'}}>
-            {userRole === 'super_admin' || dataAccess[0]?.hoardingsView ? (
+            {userRole === 'super_admin' ||
+            dataAccess[0]?.hoardingsView ||
+            dataAccess[0]?.hoardingsEdit ||
+            dataAccess[0]?.hoardingsDelete ? (
               <Table
                 borderStyle={{
                   borderWidth: 1,
@@ -245,7 +248,7 @@ function HoardingsHeader() {
                   justifyContent: 'center',
                   alignItems: 'center',
                 }}>
-                <Text>No Permission</Text>
+                <Text>No Permission!</Text>
               </View>
             )}
           </View>

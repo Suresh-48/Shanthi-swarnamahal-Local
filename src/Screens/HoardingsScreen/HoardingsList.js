@@ -128,7 +128,10 @@ function HoardingsList(props) {
 
   return (
     <View style={styles.mainDiv}>
-      {userRole === 'super_admin' || dataAccess[0]?.hoardingsView ? (
+      {userRole === 'super_admin' ||
+      dataAccess[0]?.hoardingsView ||
+      dataAccess[0]?.hoardingsEdit ||
+      dataAccess[0]?.hoardingsDelete ? (
         <View style={{flex: 1}}>
           {isLoading ? (
             <View style={{flex: 1, justifyContent: 'center'}}>

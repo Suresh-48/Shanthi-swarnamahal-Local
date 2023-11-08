@@ -158,31 +158,38 @@ function Master({navigation}) {
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
         <View style={style.mainSec}>
-          <View style={styles.topMain}>
-            <View style={styles.editSectionStyle}>
-              {userRole === 'super_admin' || dataAccess[0]?.masterCreate ? (
-                <TouchableOpacity
-                  onPress={() => navigation.navigate('master_create')}
-                  style={styles.editButton}>
-                  <Text style={styles.createButtonText}>Create</Text>
-                </TouchableOpacity>
+          {userRole === 'super_admin' ||
+          dataAccess[0]?.masterCreate ||
+          dataAccess[0]?.masterView ||
+          dataAccess[0].masterDelete ? (
+            <View style={styles.topMain}>
+              <View style={styles.editSectionStyle}>
+                {userRole === 'super_admin' || dataAccess[0]?.masterCreate ? (
+                  <TouchableOpacity
+                    onPress={() => navigation.navigate('master_create')}
+                    style={styles.editButton}>
+                    <Text style={styles.createButtonText}>Create</Text>
+                  </TouchableOpacity>
+                ) : null}
+              </View>
+              {userRole === 'super_admin' ||
+              dataAccess[0]?.masterView ||
+              dataAccess[0].masterDelete ? (
+                <View style={styles.topSec}>
+                  <IconUser name="search" size={18} color={'#0D59A9'} />
+                  <TextInput
+                    placeholder="Search Master..."
+                    onChangeText={values => {
+                      searchFilterFunction(values);
+                      setSearchValue(values);
+                    }}
+                    value={searchValue}
+                    style={style.textStyle}
+                  />
+                </View>
               ) : null}
             </View>
-            {userRole === 'super_admin' || dataAccess[0]?.masterView ? (
-              <View style={styles.topSec}>
-                <IconUser name="search" size={18} color={'#0D59A9'} />
-                <TextInput
-                  placeholder="Search Master..."
-                  onChangeText={values => {
-                    searchFilterFunction(values);
-                    setSearchValue(values);
-                  }}
-                  value={searchValue}
-                  style={style.textStyle}
-                />
-              </View>
-            ) : null}
-          </View>
+          ) : null}
 
           <ScrollView
             showsVerticalScrollIndicator={false}
@@ -196,7 +203,10 @@ function Master({navigation}) {
                 }}
               />
             }>
-            {userRole === 'super_admin' || dataAccess[0]?.masterView ? (
+            {userRole === 'super_admin' ||
+            dataAccess[0]?.masterView ||
+            dataAccess[0]?.masterEdit ||
+            dataAccess[0]?.masterDelete ? (
               <KeyboardAvoidingView enabled>
                 <View style={styles.containerView}>
                   {data?.length > 0 ? (
@@ -222,8 +232,10 @@ function Master({navigation}) {
                                   }
                                 }}
                                 onLongPress={() => {
-                                  setDeleteId(item?.item?.id);
-                                  setOpenDeleteModal(true);
+                                  if (dataAccess[0].masterDelete) {
+                                    setDeleteId(item?.item?.id);
+                                    setOpenDeleteModal(true);
+                                  }
                                 }}>
                                 <View>
                                   <Text style={style.cardLeftText}>
@@ -286,7 +298,16 @@ function Master({navigation}) {
                   )}
                 </View>
               </KeyboardAvoidingView>
-            ) : null}
+            ) : (
+              <View
+                style={{
+                  flex: 1,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}>
+                <Text>No Permission!</Text>
+              </View>
+            )}
           </ScrollView>
 
           <Modal

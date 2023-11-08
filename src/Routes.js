@@ -1016,8 +1016,8 @@ function DrawerRoot(props) {
       ) : null}
 
       {userRole === 'super_admin' ||
-      permissionData[0]?.attendanceMain ||
-      dataAccess[0]?.attendanceMain ? (
+      permissionData[0]?.rewardsPermission ||
+      dataAccess[0]?.rewardsPermission ? (
         <Drawer.Screen
           name="employee_attendance_report_tab_root"
           options={{

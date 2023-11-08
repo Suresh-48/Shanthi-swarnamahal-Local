@@ -121,7 +121,7 @@ export default function AttendanceList({navigation}) {
             </View>
             {userRole === 'super_admin' ||
             dataAccess[0]?.attendanceView ||
-            dataAccess[0]?.attendanceEdit ? (
+            (dataAccess[0]?.attendanceEdit && attendanceData?.length > 0) ? (
               <View style={styles.topSec}>
                 <IconUser name="search" size={18} color={'#0D59A9'} />
                 <TextInput
@@ -177,7 +177,7 @@ export default function AttendanceList({navigation}) {
                               //     );
                               //   }
                               // }}
-                              >
+                            >
                               <View style={styles.mainContent}>
                                 <View style={styles.contentBottom}>
                                   <Text style={styles.contentText}>Name</Text>
@@ -228,7 +228,16 @@ export default function AttendanceList({navigation}) {
                   </View>
                 )}
               </View>
-            ) : null}
+            ) : (
+              <View
+                style={{
+                  flex: 1,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}>
+                <Text>No Permission!</Text>
+              </View>
+            )}
           </View>
         )}
       </View>

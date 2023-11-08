@@ -98,6 +98,7 @@ function UsersCreate({navigation}) {
   const [foodAndSnacksEdit, setFoodAndSnacksEdit] = useState(false);
   const [foodAndSnacksDelete, setFoodAndSnacksDelete] = useState(false);
   const [wipeDataPermission, setWipeDataPermission] = useState(false);
+  const [rewardsPermission, setRewardsPermission] = useState(false);
   // const [CRM, setCRM] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -215,6 +216,7 @@ function UsersCreate({navigation}) {
       foodAndSnacksEdit: foodAndSnacksEdit,
       foodAndSnacksDelete: foodAndSnacksDelete,
       wipeDataPermission: wipeDataPermission,
+      rewardsPermission: rewardsPermission,
       // CRM: CRM,
     }).then(res => {
       setIsLoading(false);
@@ -1472,6 +1474,27 @@ function UsersCreate({navigation}) {
                       />
                     </View>
                   </View>
+
+                  <View style={styles.checkBoxAlign}>
+                    <View
+                      style={{
+                        paddingBottom: 10,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                      }}>
+                      <Text style={{fontWeight: 'bold', paddingBottom: 5}}>
+                        Rewards
+                      </Text>
+                      <Checkbox
+                        status={rewardsPermission ? 'checked' : 'unchecked'}
+                        color={'green'}
+                        onPress={() => {
+                          setRewardsPermission(!rewardsPermission);
+                        }}
+                      />
+                    </View>
+                  </View>
+                  
                 </View>
                 <View style={styles.createSectionStyle}>
                   <TouchableOpacity
