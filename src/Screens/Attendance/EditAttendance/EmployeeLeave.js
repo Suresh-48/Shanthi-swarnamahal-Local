@@ -33,13 +33,14 @@ export default function EmployeeLeave(props) {
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [openModal, setOpenModal] = useState(false);
   const [userLeaveDetails, setUserLeaveDetails] = useState([]);
-  const [role, setRole] = useState('');
   const [statusModal, setStatusModal] = useState(false);
   const [statusDetail, setStatusDetail] = useState('');
   const [statusChange, setStatusChange] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [data, setData] = useState([]);
   const [userData, setUserData] = useState('');
+  const [dataAccess, setDataAccess] = useState('');
+  const [userRole, setUserRole] = useState('');
 
   const header = ['Date', 'Name', 'Type Of Leave', 'Approved By', 'Reason'];
 
@@ -143,10 +144,6 @@ export default function EmployeeLeave(props) {
       setUserData(data);
     });
   };
-  const getUserRole = async () => {
-    const userRole = await AsyncStorage.getItem('role');
-    setRole(userRole);
-  };
 
   const onStatusUpdate = values => {
     const id = statusDetail.id;
@@ -169,68 +166,97 @@ export default function EmployeeLeave(props) {
   };
 
   useEffect(() => {
+    async function fetchData() {
+      try {
+        const value = await AsyncStorage.getItem('dataAccess');
+        if (value !== null) {
+          // The value previously saved in AsyncStorage as a string
+          const dataAccess = JSON.parse(value);
+          // Do something with the retrieved dataAccess object
+          setDataAccess(dataAccess);
+        }
+
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
     if (isFocused) {
       getUserLeveDetails();
       getUserEmployee();
-      getUserRole();
     }
   }, [isFocused]);
 
   return (
     <View style={styles.mainView}>
-      <View style={styles.editSectionStyle}>
-        <TouchableOpacity
-          onPress={() => setLeaveModal(true)}
-          style={styles.editButton}>
-          <Text style={styles.createButtonText}>Create</Text>
-        </TouchableOpacity>
-      </View>
-      <View style={styles.tableViewContent}>
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={() => {
-                setRefreshing(true);
-                getUserLeveDetails();
-              }}
-            />
-          }>
-          <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
-            <Row
-              data={header}
-              style={{backgroundColor: '#0D59A9'}}
-              height={40}
-              flexArr={[1, 1, 1, 1, 1, 1]}
-              textStyle={{
-                textAlign: 'center',
-                fontSize: 12,
-                color: '#fff',
-                fontWeight: 'bold',
-              }}
-            />
-            <TableWrapper
-              style={{
-                flexDirection: 'row',
-              }}>
-              <Rows
-                data={
-                  userLeaveData?.length > 0 ? userLeaveData : noLeaveContent
-                }
+      {userRole === 'super_admin' || dataAccess[0]?.attendanceCreate ? (
+        <View style={styles.editSectionStyle}>
+          <TouchableOpacity
+            onPress={() => setLeaveModal(true)}
+            style={styles.editButton}>
+            <Text style={styles.createButtonText}>Create</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
+      {userRole === 'super_admin' || dataAccess[0]?.attendanceView ? (
+        <View style={styles.tableViewContent}>
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={() => {
+                  setRefreshing(true);
+                  getUserLeveDetails();
+                }}
+              />
+            }>
+            <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
+              <Row
+                data={header}
+                style={{backgroundColor: '#0D59A9'}}
+                height={40}
                 flexArr={[1, 1, 1, 1, 1, 1]}
                 textStyle={{
                   textAlign: 'center',
-                  fontSize: 11,
-                  height: 40,
-                  textAlignVertical: 'center',
+                  fontSize: 12,
+                  color: '#fff',
+                  fontWeight: 'bold',
                 }}
               />
-            </TableWrapper>
-          </Table>
-        </ScrollView>
-      </View>
+              <TableWrapper
+                style={{
+                  flexDirection: 'row',
+                }}>
+                <Rows
+                  data={
+                    userLeaveData?.length > 0 ? userLeaveData : noLeaveContent
+                  }
+                  flexArr={[1, 1, 1, 1, 1, 1]}
+                  textStyle={{
+                    textAlign: 'center',
+                    fontSize: 11,
+                    height: 40,
+                    textAlignVertical: 'center',
+                  }}
+                />
+              </TableWrapper>
+            </Table>
+          </ScrollView>
+        </View>
+      ) : (
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}>
+          <Text>No Permission!</Text>
+        </View>
+      )}
       <Modal
         animationType="fade"
         transparent={true}
@@ -498,7 +524,6 @@ export default function EmployeeLeave(props) {
           )}
         </Formik>
       </Modal>
-
       <Modal
         animationType="slide"
         transparent={true}
@@ -518,7 +543,7 @@ export default function EmployeeLeave(props) {
             </Text>
             <View
               style={
-                role === 'admin'
+                userRole === 'admin'
                   ? styles.adminPickerSelectView
                   : styles.pickerSelectView
               }>
@@ -539,7 +564,7 @@ export default function EmployeeLeave(props) {
                 name="status"
                 value={statusChange ? statusChange : statusDetail.status}
                 useNativeAndroidPickerStyle={true}
-                disabled={role === 'admin' ? true : false}
+                disabled={userRole === 'admin' ? true : false}
               />
             </View>
             <View style={{flexDirection: 'row'}}>

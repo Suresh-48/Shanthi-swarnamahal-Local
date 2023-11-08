@@ -35,13 +35,14 @@ export default function EditAttendance(props) {
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [permissionData, setPermissionData] = useState([]);
   const [typeOfPermission, setTypeOfPermission] = useState();
-  const [role, setRole] = useState('');
   const [statusModal, setStatusModal] = useState(false);
   const [statusDetail, setStatusDetail] = useState('');
   const [statusChange, setStatusChange] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [data, setData] = useState([]);
   const [userData, setUserData] = useState('');
+  const [dataAccess, setDataAccess] = useState('');
+  const [userRole, setUserRole] = useState('');
 
   const header = ['Date', 'Name', 'Out Time', 'In Time', 'Types'];
 
@@ -202,11 +203,6 @@ export default function EditAttendance(props) {
   });
   const noPermissionContent = [['No Permissions To Display...!']];
 
-  const getUserRole = async () => {
-    const userRole = await AsyncStorage.getItem('role');
-    setRole(userRole);
-  };
-
   const onStatusUpdate = values => {
     const userId = statusDetail.userId._id;
     const permissionId = statusDetail.id;
@@ -230,70 +226,99 @@ export default function EditAttendance(props) {
   };
 
   useEffect(() => {
+    async function fetchData() {
+      try {
+        const value = await AsyncStorage.getItem('dataAccess');
+        if (value !== null) {
+          // The value previously saved in AsyncStorage as a string
+          const dataAccess = JSON.parse(value);
+          // Do something with the retrieved dataAccess object
+          setDataAccess(dataAccess);
+        }
+
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
     if (isFocused) {
       getUserPermission();
       getUserEmployee();
-      getUserRole();
     }
   }, [isFocused]);
 
   return (
     <View style={styles.mainView}>
-      <View style={styles.editSectionStyle}>
-        <TouchableOpacity
-          onPress={() => setOpenModal(true)}
-          style={styles.editButton}>
-          <Text style={styles.createButtonText}>Create</Text>
-        </TouchableOpacity>
-      </View>
-      <View style={styles.tableViewContent}>
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={() => {
-                setRefreshing(true);
-                getUserPermission();
-              }}
-            />
-          }>
-          <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
-            <Row
-              data={header}
-              style={{backgroundColor: '#0D59A9'}}
-              height={40}
-              flexArr={[1, 1, 1, 1, 1, 1]}
-              textStyle={{
-                textAlign: 'center',
-                fontSize: 12,
-                color: '#fff',
-                fontWeight: 'bold',
-              }}
-            />
-            <TableWrapper
-              style={{
-                flexDirection: 'row',
-              }}>
-              <Rows
-                data={
-                  permissionDetails?.length > 0
-                    ? permissionDetails
-                    : noPermissionContent
-                }
+      {userRole === 'super_admin' || dataAccess[0]?.attendanceCreate ? (
+        <View style={styles.editSectionStyle}>
+          <TouchableOpacity
+            onPress={() => setOpenModal(true)}
+            style={styles.editButton}>
+            <Text style={styles.createButtonText}>Create</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
+      {userRole === 'super_admin' || dataAccess[0]?.attendanceView ? (
+        <View style={styles.tableViewContent}>
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={() => {
+                  setRefreshing(true);
+                  getUserPermission();
+                }}
+              />
+            }>
+            <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
+              <Row
+                data={header}
+                style={{backgroundColor: '#0D59A9'}}
+                height={40}
                 flexArr={[1, 1, 1, 1, 1, 1]}
                 textStyle={{
                   textAlign: 'center',
-                  fontSize: 11,
-                  height: 40,
-                  textAlignVertical: 'center',
+                  fontSize: 12,
+                  color: '#fff',
+                  fontWeight: 'bold',
                 }}
               />
-            </TableWrapper>
-          </Table>
-        </ScrollView>
-      </View>
+              <TableWrapper
+                style={{
+                  flexDirection: 'row',
+                }}>
+                <Rows
+                  data={
+                    permissionDetails?.length > 0
+                      ? permissionDetails
+                      : noPermissionContent
+                  }
+                  flexArr={[1, 1, 1, 1, 1, 1]}
+                  textStyle={{
+                    textAlign: 'center',
+                    fontSize: 11,
+                    height: 40,
+                    textAlignVertical: 'center',
+                  }}
+                />
+              </TableWrapper>
+            </Table>
+          </ScrollView>
+        </View>
+      ) : (
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}>
+          <Text>No Permission!</Text>
+        </View>
+      )}
       <Modal
         animationType="fade"
         transparent={true}
@@ -707,7 +732,7 @@ export default function EditAttendance(props) {
             </Text>
             <View
               style={
-                role === 'admin'
+                userRole === 'admin'
                   ? styles.adminPickerSelectView
                   : styles.pickerSelectView
               }>
@@ -725,7 +750,7 @@ export default function EditAttendance(props) {
                 name="status"
                 value={statusChange ? statusChange : statusDetail.status}
                 useNativeAndroidPickerStyle={true}
-                disabled={role === 'admin' ? true : false}
+                disabled={userRole === 'admin' ? true : false}
               />
             </View>
             <View style={{flexDirection: 'row'}}>
@@ -761,6 +786,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 5,
     padding: 20,
+    paddingBottom: 10,
   },
   button1: {
     height: 45,
@@ -875,7 +901,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 15,
   },
-  tableViewContent: {padding: 20, paddingTop: 0},
+  tableViewContent: {padding: 20, paddingTop: 10},
   centeredView: {
     flex: 1,
     alignItems: 'center',
