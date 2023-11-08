@@ -90,9 +90,9 @@ export default function WipeData() {
         return [
           index + 1,
           selectedModuleName,
-          list?.expensesHeaderName,
+          list?.headerId?.expensesHeaderName,
           formattedDate,
-          list?.totalAmount,
+          list?.amount,
         ];
       });
       setModuleDataResult(expenseData);
