@@ -1,13 +1,19 @@
 import React, {useEffect, useState} from 'react';
-import {StyleSheet, View, Image, AppState, Alert, Platform} from 'react-native';
+import {
+  StyleSheet,
+  View,
+  Image,
+  AppState,
+  BackHandler,
+  Platform,
+  PermissionsAndroid,
+} from 'react-native';
 import Routes from './src/Routes.js';
 import RemotePushController from './src/NotificationServices/RemotePushController.js';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from './src/Api.js';
 import ssmImg from './src/Images/ssmSplashImage.png';
-import FingerprintScanner from 'react-native-fingerprint-scanner';
 import ReactNativeBiometrics from 'react-native-biometrics';
-import RNExitApp from 'react-native-exit-app';
 
 export default function App(props) {
   const [isVisible, setIsVisible] = useState(true);
@@ -41,13 +47,10 @@ export default function App(props) {
             phone: phone,
             password: password,
             fcmToken: '',
-          }).then(res => {
-            console.log('Logout Successfully');
-          });
+          }).then(res => {});
           await AsyncStorage.clear();
 
-
-          RNExitApp.exitApp();
+          BackHandler.exitApp();
         } else {
           setTimeout(() => {
             setIsVisible(false);
@@ -76,15 +79,12 @@ export default function App(props) {
         fetchData();
       } else {
         console.log('User cancelled biometric prompt');
-        RNExitApp.exitApp();
+        BackHandler.exitApp();
       }
     } catch (error) {
       console.log('Biometrics failed');
     }
   };
-
-
-
 
   useEffect(() => {
     const handleAppStateChange = async nextAppState => {
@@ -118,6 +118,37 @@ export default function App(props) {
       AppState.removeEventListener('change', handleAppStateChange);
     };
   }, []);
+
+  useEffect(() => {
+    async function permissionData() {
+      try {
+        await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.CAMERA,
+          {
+            title: 'App Camera Permission',
+            message: 'App needs access to your camera ',
+            buttonNeutral: 'Ask Me Later',
+            buttonNegative: 'Cancel',
+            buttonPositive: 'OK',
+          },
+        );
+        await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+          {
+            title: 'App Camera Permission',
+            message: 'App needs access to your camera ',
+            buttonNeutral: 'Ask Me Later',
+            buttonNegative: 'Cancel',
+            buttonPositive: 'OK',
+          },
+        );
+      } catch (err) {
+        console.log('err', err);
+      }
+    }
+    permissionData();
+  }, []);
+
   let Splash_Screen = (
     <View style={styles.SplashScreen_RootView}>
       <View style={styles.SplashScreen_ChildView}>

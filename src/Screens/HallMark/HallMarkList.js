@@ -150,9 +150,11 @@ function HallMarkList(props) {
       getAllHallMark();
       setFromDate('');
       setToDate('');
+      setIsLoading(true);
     }
     return () => {
       setIsLoading(true);
+      getAllHallMark();
     };
   }, [isFocused]);
 
@@ -277,7 +279,31 @@ function HallMarkList(props) {
                   </TouchableOpacity>
                 </View>
               </View>
-              <View style={{padding: 10, paddingRight: 0}}>
+              <View
+                style={{
+                  padding: 10,
+                  paddingRight: 0,
+                  flexDirection: 'row',
+                  justifyContent: 'flex-end',
+                }}>
+                <TouchableOpacity
+                  onPress={() => {
+                    setIsLoading(true);
+                    setFromDate('');
+                    setToDate('');
+                    getAllHallMark('isTrue');
+                  }}
+                  style={{
+                    height: 40,
+                    width: 120,
+                    backgroundColor: '#0D59A9',
+                    borderRadius: 5,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    marginRight: 20,
+                  }}>
+                  <Text style={styles.applyText}>Refresh</Text>
+                </TouchableOpacity>
                 <TouchableOpacity
                   style={toDate ? styles.searchButton : styles.searchButtonDis}
                   disabled={toDate ? false : true}
@@ -397,7 +423,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    alignSelf: 'flex-end',
   },
   searchButtonDis: {
     backgroundColor: 'gray',
@@ -407,7 +432,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    alignSelf: 'flex-end',
   },
   createButtonText: {
     color: 'white',
@@ -463,4 +487,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#dddddd',
   },
+  applyText: {color: 'white', fontSize: 15, fontWeight: 'bold'},
 });

@@ -171,7 +171,7 @@ export default function EditInwardProduct(props) {
         Api.patch(`/api/v1/inward/product/remove/image/${productId}`, {
           images: imgData,
         }).then(res => {
-          getProductDetails();
+           setData(prevData => prevData.filter(item => item !== imgData));
           setDeleteModal(false);
         });
       }

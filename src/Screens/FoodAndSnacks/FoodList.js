@@ -361,7 +361,7 @@ function FoodList(props) {
                       data={header}
                       style={{backgroundColor: '#0D59A9'}}
                       height={24}
-                      flexArr={[2, 1, 1, 1, 0.5, 0.5]}
+                      flexArr={[1.5, 0.5, 0.8, 1, 0.5, 0.5]}
                       textStyle={{
                         textAlign: 'center',
                         fontSize: 10,
@@ -393,11 +393,11 @@ function FoodList(props) {
                             foodData?.length > 0 ? foodData : noReportContent
                           }
                           flexArr={
-                            foodData?.length > 0 ? [2, 1, 1, 1, 0.5, 0.5] : [1]
+                            foodData?.length > 0 ? [1.5, 0.5, 0.8, 1, 0.5, 0.5] : [1]
                           }
                           textStyle={{
                             textAlign: 'center',
-                            fontSize: 11,
+                            fontSize: 9,
                             height: 20,
                             textAlignVertical: 'center',
                           }}

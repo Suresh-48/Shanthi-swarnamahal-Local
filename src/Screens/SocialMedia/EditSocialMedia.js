@@ -209,16 +209,28 @@ function EditSocialMedia(props) {
       remarks: values.remarks,
       paidAmount: values.paidAmount,
       imagesUrl: imagesUrlData,
-    }).then(res => {
-      if (res?.status === 201) {
-        alert('Updated');
+    })
+      .then(res => {
+        if (res?.status === 201) {
+          alert('Updated');
+          setIsLoading(false);
+          props?.navigation.goBack();
+        } else {
+          setIsLoading(false);
+          alert('Phone Number alreay exist');
+        }
+      })
+      .catch(error => {
         setIsLoading(false);
-        props?.navigation.goBack();
-      } else {
-        setIsLoading(false);
-        alert('Phone Number alreay exist');
-      }
-    });
+        if (error.response && error.response.status >= 400) {
+          let errorMessage;
+          const errorRequest = error.response.request;
+          if (errorRequest && errorRequest.response) {
+            errorMessage = JSON.parse(errorRequest.response).message;
+          }
+          alert('User Phone Number Already Exist!!');
+        }
+      });
   };
 
   const getSocialMediaDetails = () => {

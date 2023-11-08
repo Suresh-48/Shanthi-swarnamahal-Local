@@ -51,7 +51,7 @@ function ExpensesCreate() {
           if (errorRequest && errorRequest.response) {
             errorMessage = JSON.parse(errorRequest.response).message;
           }
-          alert('Already Exist!!');
+          alert('Name Already Exist!!');
         }
       });
   };
@@ -59,13 +59,24 @@ function ExpensesCreate() {
   const patchHeaderName = values => {
     Api.put(`/api/v1/expenses/update/${headerNameDetails?.id}`, {
       expensesHeaderName: values.headerName,
-    }).then(res => {
-      setUpdateModal(false);
-      getHeaderName();
-      setHeaderName('');
-      setHeaderNameDetails('');
-      alert('Updated Successfully');
-    });
+    })
+      .then(res => {
+        setUpdateModal(false);
+        getHeaderName();
+        setHeaderName('');
+        setHeaderNameDetails('');
+        alert('Updated Successfully');
+      })
+      .catch(error => {
+        if (error.response && error.response.status >= 400) {
+          let errorMessage;
+          const errorRequest = error.response.request;
+          if (errorRequest && errorRequest.response) {
+            errorMessage = JSON.parse(errorRequest.response).message;
+          }
+          alert('Name Already Exist!!');
+        }
+      });
   };
 
   const getHeaderName = () => {

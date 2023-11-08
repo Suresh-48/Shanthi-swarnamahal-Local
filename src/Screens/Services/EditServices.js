@@ -550,7 +550,6 @@ function EditServices(props) {
                                       setImgData(item);
                                       setOpenModal(true);
                                     }}>
-                                    {console.log('item', item)}
                                     <Image
                                       source={
                                         item?.imagePreview

@@ -307,10 +307,22 @@ export default function EmployeeGeneral(props) {
           : employeeDetails.relievingDate,
         image: imageUrl,
         imageType: imageType,
-      }).then(res => {
-        const data = res.data.editUser;
-        updateEmployeeForAttendance(data);
-      });
+      })
+        .then(res => {
+          const data = res.data.editUser;
+          updateEmployeeForAttendance(data);
+        })
+        .catch(error => {
+          setIsLoading(false);
+          if (error.response && error.response.status >= 400) {
+            let errorMessage;
+            const errorRequest = error.response.request;
+            if (errorRequest && errorRequest.response) {
+              errorMessage = JSON.parse(errorRequest.response).message;
+            }
+            alert('User Phone Number Already Exist!!');
+          }
+        });
     }
   };
 

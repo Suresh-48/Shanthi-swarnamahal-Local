@@ -374,7 +374,7 @@ const CreateInwardProductBilling = props => {
         <View style={{height: '38%', backgroundColor: '#dddddd'}}>
           <View
             style={{
-              height: '20%',
+              height: '10%',
               backgroundColor: '#fff',
               flexDirection: 'row',
               alignItems: 'center',
@@ -391,6 +391,7 @@ const CreateInwardProductBilling = props => {
               flexDirection: 'row',
               justifyContent: 'space-around',
               paddingTop: 15,
+              height: '25%',
             }}>
             <View style={{width: '45%'}}>
               <Text style={styles.label}> Bill Amount</Text>
@@ -446,7 +447,8 @@ const CreateInwardProductBilling = props => {
             style={{
               flexDirection: 'row',
               justifyContent: 'space-evenly',
-              paddingTop: 15,
+              paddingTop: 10,
+              height: '25%',
             }}>
             <View style={{flexDirection: 'row', alignItems: 'center'}}>
               <Text>RTGS Payment</Text>
@@ -533,7 +535,7 @@ const styles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 25,
+    marginTop: 10,
     marginBottom: 10,
   },
   createButtonText: {

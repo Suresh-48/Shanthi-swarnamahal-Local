@@ -182,7 +182,7 @@ function MasterCreate({navigation}) {
       setImageUrl('');
       setIsLoading(false);
       alert('Master Created Successfully');
-      navigation.navigate('master');
+      navigation.goBack();
     });
   };
 

@@ -194,7 +194,7 @@ function EditHoardingsBill(props) {
                                   onConfirm={FromDateConfirm}
                                   onCancel={hideFromDatePicker}
                                   value={(values.fromDate = fromDate)}
-                                  maximumDate={Date.now()}
+                                  // maximumDate={Date.now()}
                                 />
                               </TouchableOpacity>
                               <HelperText
@@ -242,7 +242,7 @@ function EditHoardingsBill(props) {
                                   onConfirm={ToDateConfirm}
                                   onCancel={hideToDatePicker}
                                   value={(values.toDate = toDate)}
-                                  maximumDate={Date.now()}
+                                  // maximumDate={Date.now()}
                                 />
                               </TouchableOpacity>
                               <HelperText

@@ -361,7 +361,7 @@ function SnacksList(props) {
                       data={header}
                       style={{backgroundColor: '#0D59A9'}}
                       height={24}
-                      flexArr={[2, 1, 1, 1, 0.5, 0.5]}
+                      flexArr={[1.5, 0.5, 0.8, 1, 0.5, 0.5]}
                       textStyle={{
                         textAlign: 'center',
                         fontSize: 10,
@@ -396,7 +396,7 @@ function SnacksList(props) {
                           }
                           flexArr={
                             snacksData?.length > 0
-                              ? [2, 1, 1, 1, 0.5, 0.5]
+                              ? [1.5, 0.5, 0.8, 1, 0.5, 0.5]
                               : [1]
                           }
                           textStyle={{

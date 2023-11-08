@@ -162,7 +162,11 @@ export default function InwardProductList({navigation}) {
                               }}>
                               <View style={{width: '50%'}}>
                                 <Image
-                                  source={{uri: item?.imageUrl[0]}}
+                                  source={
+                                    item?.imageUrl[0]
+                                      ? {uri: item?.imageUrl[0]}
+                                      : require('../../Images/NoImg.png')
+                                  }
                                   style={styles.imageView}
                                 />
                               </View>

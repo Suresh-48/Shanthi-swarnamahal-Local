@@ -88,7 +88,7 @@ function CreateOutwardProduct({navigation}) {
 
   const noReportContent = [['No Reports To Display...!']];
 
-  const headers = ['Product', 'Quantity', 'Counter', 'Given By', 'Remove'];
+  const headers = ['Product', 'Qty', 'Counter', 'Given By', 'Del'];
 
   const productCategoryDetails = productDetails?.map(item => ({
     label: item.productName,
@@ -159,7 +159,7 @@ function CreateOutwardProduct({navigation}) {
         <Dropdown
           style={styles.button1}
           dropdownPosition="vertical"
-          placeholderStyle={styles.placeholderStyle1}
+          placeholderStyle={styles.placeholderStyle2}
           selectedTextStyle={styles.selectedTextStyle1}
           itemTextStyle={styles.styleText}
           inputSearchStyle={styles.inputSearchStyle}
@@ -393,7 +393,7 @@ function CreateOutwardProduct({navigation}) {
                   data={headers}
                   style={{backgroundColor: '#0D59A9'}}
                   height={40}
-                  flexArr={[1.5, 1, 1, 1, 0.8]}
+                  flexArr={[1.5, 0.7, 0.7, 1.5, 0.6]}
                   textStyle={{
                     textAlign: 'center',
                     fontSize: 11,
@@ -411,7 +411,9 @@ function CreateOutwardProduct({navigation}) {
                         billingData?.length > 0 ? billingData : noReportContent
                       }
                       flexArr={
-                        billingData?.length > 0 ? [1.5, 1, 1, 1, 0.8] : [1]
+                        billingData?.length > 0
+                          ? [1.5, 0.7, 0.7, 1.5, 0.5]
+                          : [1]
                       }
                       textStyle={{
                         textAlign: 'center',
@@ -492,6 +494,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#E5E4E2',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  placeholderStyle2: {
+    fontSize: 8,
+    color: '#A6A6A6',
   },
   placeholderStyle1: {
     fontSize: 12,

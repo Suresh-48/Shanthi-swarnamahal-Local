@@ -192,7 +192,7 @@ function CreateSocialMedia({navigation}) {
         navigation.goBack();
       } else {
         setIsLoading(false);
-        alert('Phone Number alreay exist');
+        alert('Phone Number Already Exist!');
       }
     });
   };
