@@ -26,7 +26,7 @@ function CreateOutwardProduct({navigation}) {
   const [categoryName, setCategoryName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const staticData = [{givenByName: 'Create New Category'}];
+  const staticData = [{givenByName: 'Create New Name'}];
 
   const concatData = staticData.concat(givenByData);
 
@@ -34,7 +34,7 @@ function CreateOutwardProduct({navigation}) {
     label: item?.givenByName,
     value: item?.givenByName,
     item: item,
-    bold: item?.givenByName === 'Create New Category',
+    bold: item?.givenByName === 'Create New Name',
   }));
 
   const renderDropdownItem = item => {
@@ -205,12 +205,12 @@ function CreateOutwardProduct({navigation}) {
           maxHeight={300}
           labelField="label"
           valueField="value"
-          placeholder="Give By"
+          placeholder="Given By"
           searchPlaceholder="Search..."
           value={item.givenBy}
           renderItem={renderDropdownItem}
           onChange={e => {
-            if (e.value === 'Create New Category') {
+            if (e.value === 'Create New Name') {
               setOpenModel(true);
             } else {
               handleGivenBy(e.value, item.id);
@@ -447,7 +447,7 @@ function CreateOutwardProduct({navigation}) {
                 <Text style={styles.txtLabel}>Category</Text>
                 <TextInput
                   style={styles.inputStyleDis}
-                  placeholder="Enter Category Name"
+                  placeholder="Enter New Name"
                   name="createHeader"
                   value={categoryName}
                   onChangeText={e => setCategoryName(e)}

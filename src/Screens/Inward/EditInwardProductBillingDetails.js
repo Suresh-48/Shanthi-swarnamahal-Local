@@ -70,12 +70,10 @@ const EditInwardProductBillingDetails = props => {
 
   //Find Empty Rows
   let findTotalQtyEmpty = '';
-  let findDamageEmpty = '';
   let findNameEmpty = '';
 
   data.find(list => {
     findTotalQtyEmpty = list.totalQty === '';
-    findDamageEmpty = list.damageQty === '';
     findNameEmpty = list.name === '';
   });
 
@@ -324,11 +322,7 @@ const EditInwardProductBillingDetails = props => {
   };
 
   const submitForm = async () => {
-    if (
-      findTotalQtyEmpty === true ||
-      findDamageEmpty === true ||
-      findNameEmpty === true
-    ) {
+    if (findTotalQtyEmpty === true || findNameEmpty === true) {
       alert('Empty Rows are not Creatable in Billing ');
     } else if (data.length === 0) {
       alert('Please Add atleast one product');

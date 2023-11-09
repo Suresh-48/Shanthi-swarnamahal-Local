@@ -85,7 +85,7 @@ export default function WipeData() {
       setModuleDataResult(attendanceData);
     } else if (selectedModule == 1) {
       let expenseData = moduleData?.map((list, index) => {
-        const dateObject = new Date(list?.createdAt);
+        const dateObject = new Date(list?.date);
         const formattedDate = moment(dateObject).format('DD MMM YYYY');
         return [
           index + 1,
@@ -392,7 +392,7 @@ export default function WipeData() {
             </View>
             <View style={{justifyContent: 'center', padding: 10}}>
               {moduleDataResult?.length > 0 ? (
-                <Text style={{color: 'red', fontSize: 13}}>
+                <Text style={{color: 'red', fontSize: 13, paddingLeft: 10}}>
                   {responseMessage} : {moduleDataResult.length}
                 </Text>
               ) : null}

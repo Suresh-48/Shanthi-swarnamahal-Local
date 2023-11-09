@@ -549,7 +549,11 @@ function EditSocialMedia(props) {
                                       setOpenModal(true);
                                     }}>
                                     <Image
-                                      source={item?.imagePreview}
+                                      source={
+                                        item?.imagePreview
+                                          ? item?.imagePreview
+                                          : {uri: item}
+                                      }
                                       style={styles.uploadImageStyle}
                                     />
                                   </TouchableOpacity>

@@ -161,7 +161,7 @@ function Master({navigation}) {
           {userRole === 'super_admin' ||
           dataAccess[0]?.masterCreate ||
           dataAccess[0]?.masterView ||
-          dataAccess[0].masterDelete ? (
+          dataAccess[0]?.masterDelete ? (
             <View style={styles.topMain}>
               <View style={styles.editSectionStyle}>
                 {userRole === 'super_admin' || dataAccess[0]?.masterCreate ? (
@@ -232,7 +232,10 @@ function Master({navigation}) {
                                   }
                                 }}
                                 onLongPress={() => {
-                                  if (dataAccess[0].masterDelete) {
+                                  if (
+                                    userRole === 'super_admin' ||
+                                    dataAccess[0].masterDelete
+                                  ) {
                                     setDeleteId(item?.item?.id);
                                     setOpenDeleteModal(true);
                                   }

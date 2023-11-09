@@ -130,7 +130,7 @@ function CreateServices({navigation}) {
         const imagePreview = {
           uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
         };
-        const nextId = data.length + 1;
+        const nextId = serviceImagesData.length + 1;
         setServiceImagesData(prevData => [
           ...prevData,
           {
@@ -190,7 +190,7 @@ function CreateServices({navigation}) {
             uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
           };
 
-          const nextId = data.length + 1;
+          const nextId = serviceImagesData.length + 1;
           setServiceImagesData(prevData => [
             ...prevData,
             {

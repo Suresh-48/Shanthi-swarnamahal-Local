@@ -329,7 +329,7 @@ export default function EmployeeGeneral(props) {
   const updateEmployeeForAttendance = userData => {
     axios
       .put(
-        ' https://whv30s90ib.execute-api.ap-south-1.amazonaws.com/dev/api/v1/attendance/update/face',
+        'https://n4sx1po7si.execute-api.ap-south-1.amazonaws.com/dev/api/v1/attendance/update/face',
         {
           image: imageUrl,
           imageType: imageType,

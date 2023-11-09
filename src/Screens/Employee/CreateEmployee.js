@@ -241,7 +241,7 @@ export default function CreateEmployee(props) {
   const createEmployeeForAttendance = userData => {
     axios
       .post(
-        'https://whv30s90ib.execute-api.ap-south-1.amazonaws.com/dev/api/v1/attendance/create/face',
+        'https://n4sx1po7si.execute-api.ap-south-1.amazonaws.com/dev/api/v1/attendance/create/face',
         {
           image: imageUrl,
           imageType: imageType,

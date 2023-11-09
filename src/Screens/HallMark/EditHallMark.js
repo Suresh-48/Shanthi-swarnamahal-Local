@@ -36,7 +36,7 @@ function EditHallMark(props) {
   const [openGivenModel, setOpenGivenModel] = useState(false);
   const [givenByName, setGivenByName] = useState('');
 
-  const staticData = [{givenByName: 'Create New Category'}];
+  const staticData = [{givenByName: 'Create New Name'}];
 
   const givenByConcatData = staticData.concat(givenByData);
 
@@ -44,7 +44,7 @@ function EditHallMark(props) {
     label: item?.givenByName,
     value: item?.givenByName,
     item: item,
-    bold: item?.givenByName === 'Create New Category',
+    bold: item?.givenByName === 'Create New Name',
   }));
 
   const givenByRenderDropdownItem = item => {
@@ -407,7 +407,7 @@ function EditHallMark(props) {
                         value={values.givenBy}
                         renderItem={givenByRenderDropdownItem}
                         onChange={e => {
-                          if (e.label === 'Create New Category') {
+                          if (e.label === 'Create New Name') {
                             setOpenGivenModel(true);
                           } else {
                             setFieldValue('givenBy', e.label);
@@ -483,7 +483,7 @@ function EditHallMark(props) {
             <Text style={styles.txtLabel}>Category</Text>
             <TextInput
               style={styles.inputStyleDis}
-              placeholder="Enter Hall Mark Name"
+              placeholder="Enter Name"
               name="createHallMark"
               value={givenByName}
               onChangeText={e => setGivenByName(e)}

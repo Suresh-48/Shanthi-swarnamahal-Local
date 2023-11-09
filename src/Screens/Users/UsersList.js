@@ -185,7 +185,10 @@ function UsersList({navigation}) {
                               }
                             }}
                             onLongPress={() => {
-                              if (dataAccess[0]?.usersDelete) {
+                              if (
+                                userRole === 'super_admin' ||
+                                dataAccess[0]?.usersDelete
+                              ) {
                                 setDeleteId(item?.item?.id);
                                 setOpenDeleteModal(true);
                               }

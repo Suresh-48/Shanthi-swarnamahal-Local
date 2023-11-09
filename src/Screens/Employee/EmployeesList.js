@@ -219,7 +219,10 @@ export default function EmployeeList({navigation}) {
                               }
                             }}
                             onLongPress={() => {
-                              if (dataAccess[0]?.empDelete) {
+                              if (
+                                userRole === 'super_admin' ||
+                                dataAccess[0]?.empDelete
+                              ) {
                                 setDeleteId(item?.item);
                                 setOpenDeleteModal(true);
                               }
