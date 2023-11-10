@@ -192,7 +192,7 @@ export default function EditAttendance(props) {
       moment(list?.date).format('DD MMM YYYY'),
       list?.userId?.name,
       list?.outTime,
-      list?.inTime,
+      list?.inTime ? list?.inTime : '-',
       list?.type === '1'
         ? '1 Hour'
         : list?.type === '2'
