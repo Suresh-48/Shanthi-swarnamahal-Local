@@ -10,7 +10,6 @@ import {
   RefreshControl,
   PermissionsAndroid,
 } from 'react-native';
-import RNPickerSelect from 'react-native-picker-select';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment-timezone';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
@@ -19,18 +18,14 @@ import * as yup from 'yup';
 import {HelperText} from 'react-native-paper';
 import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
 import Api from '../../../Api';
-import CancelIcon from 'react-native-vector-icons/Feather';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {useIsFocused} from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
+import {launchCamera} from 'react-native-image-picker';
 import {Dropdown} from 'react-native-element-dropdown';
 import axios from 'axios';
 
 export default function EditAttendance(props) {
-  const [attendanceDetails, setAttendanceDetails] = useState(
-    props?.route?.params?.attendanceDetails,
-  );
   const [openModal, setOpenModal] = useState(false);
   const [selectedOutTime, setSelectedOutTime] = useState();
   const [isOutTimePickerVisible, setOutTimePickerVisibility] = useState(false);
@@ -40,12 +35,8 @@ export default function EditAttendance(props) {
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [permissionData, setPermissionData] = useState([]);
   const [typeOfPermission, setTypeOfPermission] = useState();
-  const [statusModal, setStatusModal] = useState(false);
-  const [statusDetail, setStatusDetail] = useState('');
-  const [statusChange, setStatusChange] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [data, setData] = useState([]);
-  const [userData, setUserData] = useState('');
   const [dataAccess, setDataAccess] = useState('');
   const [userRole, setUserRole] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -54,8 +45,7 @@ export default function EditAttendance(props) {
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
   const [responseMessage, setResponseMessage] = useState('');
   const [showResponseMessage, setShowResponseMessage] = useState(false);
-  const [imageUrl, setImageUrl] = useState('');
-  const [imagePreview, setImagePreview] = useState('');
+  
 
   const header = ['Date', 'Name', 'Out Time', 'In Time', 'Types'];
 
@@ -142,20 +132,9 @@ export default function EditAttendance(props) {
     setSelectedInTime(date);
   };
 
-  //In Time
-  const showInTimePicker = () => {
-    setInTimePickerVisibility(true);
-  };
-
   const hideInTimePicker = () => {
     setInTimePickerVisibility(false);
   };
-
-  const handleInTimeConfirm = time => {
-    setSelectedInTime(time);
-    hideInTimePicker();
-  };
-
   //Date
   const showDatePicker = () => {
     setDatePickerVisibility(true);
@@ -169,15 +148,6 @@ export default function EditAttendance(props) {
     setSelectedDate(date);
     hideDatePicker();
   };
-
-  const getSingleEmployeeDetails = userId => {
-    Api.get(`/api/v1/user/employee/${userId}`).then(res => {
-      const data = res?.data?.userData;
-      setUserData(data);
-    });
-  };
-
-
 
   const getUserPermission = () => {
     Api.get('api/v1/user/permission/check/today/permission').then(res => {
@@ -213,12 +183,9 @@ export default function EditAttendance(props) {
       try {
         const value = await AsyncStorage.getItem('dataAccess');
         if (value !== null) {
-          // The value previously saved in AsyncStorage as a string
           const dataAccess = JSON.parse(value);
-          // Do something with the retrieved dataAccess object
           setDataAccess(dataAccess);
         }
-
         const userRole = await AsyncStorage.getItem('role');
         setUserRole(userRole);
       } catch (error) {
@@ -261,8 +228,6 @@ export default function EditAttendance(props) {
   const showAlertFor3Seconds = message => {
     setResponseMessage(message);
     setShowResponseMessage(true);
-    setImageUrl('');
-    setImagePreview('');
     setTimeout(() => setShowResponseMessage(false), 2000);
   };
 
@@ -315,7 +280,7 @@ export default function EditAttendance(props) {
               setUserId(data?.employeeId?._id);
               setUserDetails(data);
               if (data) {
-                axios.get('https://n4sx1po7si.execute-api.ap-south-1.amazonaws.com/dev/api/v1/user/permission/check/permission', {
+                Api.get('/api/v1/user/permission/check/permission', {
                   params: {
                     userId: data.employeeId._id,
                   },
@@ -374,8 +339,6 @@ export default function EditAttendance(props) {
       showAlertFor3Seconds(res?.data?.message);
       setShowSuccessMessage(false);
       setOpenModal(false);
-      setImageUrl('');
-      setImagePreview('');
       resetForm({values: ''});
       setSelectedDate('');
       setSelectedOutTime('');
@@ -390,7 +353,6 @@ export default function EditAttendance(props) {
       {userRole === 'super_admin' || dataAccess[0]?.attendanceCreate ? (
         <View style={styles.editSectionStyle}>
           <TouchableOpacity
-            // onPress={() => setOpenModal(true)} 
             onPress={() => employeePermission()}
             style={styles.editButton}>
             <Text style={styles.createButtonText}>Create</Text>
@@ -749,69 +711,6 @@ export default function EditAttendance(props) {
           )}
         </Formik>
       </Modal>
-     
-
-      {/* <Modal
-        animationType="slide"
-        transparent={true}
-        visible={statusModal}
-        onRequestClose={() => setStatusModal(false)}>
-        <View style={styles.centeredViewAudio}>
-          <View style={styles.modalViewAudio}>
-            <Text
-              style={{
-                width: '100%',
-                fontWeight: '500',
-                fontSize: 15,
-                paddingLeft: 15,
-                color: '#0D59A9',
-              }}>
-              Status
-            </Text>
-            <View
-              style={
-                userRole === 'admin'
-                  ? styles.adminPickerSelectView
-                  : styles.pickerSelectView
-              }>
-              <RNPickerSelect
-                placeholder={{label: 'Pending', value: 'Pending'}}
-                style={{placeholder: {color: 'black'}}}
-                items={[
-                  {label: 'Approved', value: 'Approved'},
-                  {label: 'Reject', value: 'Reject'},
-                  {label: 'Cancelled', value: 'Cancelled'},
-                ]}
-                onValueChange={(itemValue, itemIndex) => {
-                  setStatusChange(itemValue);
-                }}
-                name="status"
-                value={statusChange ? statusChange : statusDetail.status}
-                useNativeAndroidPickerStyle={true}
-                disabled={userRole === 'admin' ? true : false}
-              />
-            </View>
-            <View style={{flexDirection: 'row'}}>
-              <TouchableOpacity
-                style={{
-                  width: 80,
-                  height: 40,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: statusChange ? '#0D59A9' : 'gray',
-                  borderRadius: 10,
-                  margin: 30,
-                  marginLeft: 10,
-                  marginBottom: 0,
-                }}
-                onPress={() => onStatusUpdate()}
-                disabled={statusChange ? false : true}>
-                <Text style={{color: '#fff', fontWeight: 'bold'}}>Update</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal> */}
     </View>
   );
 }
@@ -862,16 +761,6 @@ const styles = StyleSheet.create({
     width: '80%',
     height: '30%',
   },
-  userView: {
-    width: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingTop: 0,
-  },
-  timeInputSelectStyle: {
-    width: '48%',
-    marginTop: 3,
-  },
   inputSearchStyle: {
     height: 45,
     fontSize: 16,
@@ -913,17 +802,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     height: 45,
     marginTop: 2,
-  },
-  adminPickerSelectView: {
-    width: '90%',
-    borderRadius: 5,
-    justifyContent: 'center',
-    alignSelf: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    height: 45,
-    marginTop: 2,
-    backgroundColor: '#dddddd',
   },
   editButton: {
     backgroundColor: '#0D59A9',
@@ -999,15 +877,6 @@ const styles = StyleSheet.create({
     paddingTop: 1,
     paddingBottom: 0,
   },
-  UserSectionStyle: {
-    width: '100%',
-    borderRadius: 5,
-    justifyContent: 'center',
-    alignSelf: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    height: 45,
-  },
   inputStyle: {
     borderRadius: 5,
     borderWidth: 1,
@@ -1016,15 +885,6 @@ const styles = StyleSheet.create({
     padding: 10,
     flexDirection: 'row',
   },
-  inTimeInputStyle: {
-    borderRadius: 5,
-    borderWidth: 1,
-    width: '100%',
-    height: 45,
-    padding: 10,
-    flexDirection: 'row',
-    backgroundColor: '#dcdcdc',
-  },
   timeInputStyle: {
     borderRadius: 5,
     borderWidth: 1,
@@ -1032,31 +892,6 @@ const styles = StyleSheet.create({
     height: 45,
     flexDirection: 'row',
     padding: 10,
-  },
-  modalViewAudio: {
-    width: 300,
-    // height: 200,
-    backgroundColor: 'white',
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
-    backgroundColor: '#dfe0e2',
-    padding: 30,
-  },
-  centeredViewAudio: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'gray',
-    opacity: 0.9,
   },
   inputStyleDis: {
     borderRadius: 5,
