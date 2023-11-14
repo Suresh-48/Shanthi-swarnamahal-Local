@@ -16,37 +16,37 @@ import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {Row, Rows, Table, TableWrapper} from 'react-native-table-component';
+import Edit from 'react-native-vector-icons/FontAwesome5';
 
 export default function AttendanceList({navigation}) {
   const [attendanceData, setAttendanceData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [loadMore, setLoadMore] = useState(false);
-  const [limit, setLimit] = useState(10);
   const [searchData, setSearchData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
-  const [role, setRole] = useState();
   const [dataAccess, setDataAccess] = useState('');
   const [userRole, setUserRole] = useState('');
 
   const isFocused = useIsFocused();
 
+  const header = ['Name', 'Date', 'Status', 'Edit'];
+
+  const noReportContent = [['No Records To Display...!']];
+
   const getUserAttendance = async () => {
-    const userRole = await AsyncStorage.getItem('role');
-    setRole(userRole);
-    Api.get('api/v1/attendance/list').then(res => {
-      const data = res?.data?.userData;
-      setAttendanceData(data);
-      setSearchData(data);
+    Api.get('api/v1/attendance/today/employee/report').then(res => {
+      const attendanceData = res?.data?.attendanceData;
+      setAttendanceData(attendanceData);
+      setSearchData(attendanceData);
       setIsLoading(false);
       setRefreshing(false);
-      setLoadMore(false);
     });
   };
 
   const searchFilterFunction = text => {
     const newData = searchData.filter(item => {
-      const itemData = `${item?.name.toUpperCase()}`;
+      const itemData = `${item?.empName.toUpperCase()}`;
 
       const textData = text.toUpperCase();
 
@@ -55,26 +55,45 @@ export default function AttendanceList({navigation}) {
     setAttendanceData(newData);
   };
 
-  //load more
-  const renderLoader = () => {
-    return (
-      <View style={{alignItems: 'center', marginVertical: 15}}>
-        {attendanceData?.length < 10
-          ? null
-          : loadMore === true && (
-              <ActivityIndicator size={38} color={'#0D59A9'} />
-            )}
-      </View>
-    );
-  };
-
-  const getLoader = () => {
-    setLimit(limit + 10);
-    setLoadMore(true);
-    setTimeout(() => {
-      setLoadMore(false);
-    }, 2000);
-  };
+  const headerData = attendanceData?.map(item => {
+    return [
+      item?.empName,
+      item?.date,
+      <View style={{alignItems: 'center', justifyContent: 'center'}}>
+        <Text
+          style={
+            item?.type === 'present'
+              ? styles.textType1
+              : item?.type === 'absent'
+              ? styles.textType2
+              : styles.textType3
+          }>
+          {item?.type === 'present'
+            ? 'Present'
+            : item?.type === 'absent'
+            ? 'Absent'
+            : 'Leave'}
+        </Text>
+      </View>,
+      <View>
+        {userRole === 'super_admin' || dataAccess[0]?.hallMarkEdit ? (
+          <TouchableOpacity
+            onPress={() =>
+              navigation.navigate('user_edit_attendance', {
+                attendanceDetails: item,
+              })
+            }
+            style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Edit name="edit" color={'#0D59A9'} size={14} />
+          </TouchableOpacity>
+        ) : (
+          <View style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Text>-</Text>
+          </View>
+        )}
+      </View>,
+    ];
+  });
 
   useEffect(() => {
     async function fetchData() {
@@ -138,89 +157,139 @@ export default function AttendanceList({navigation}) {
             {userRole === 'super_admin' || dataAccess[0]?.attendanceView ? (
               <View style={styles.containerView}>
                 {attendanceData?.length > 0 ? (
-                  <FlatList
-                    data={attendanceData.slice(0, limit)}
-                    keyExtractor={(item, index) => {
-                      index.toString();
-                    }}
-                    refreshControl={
-                      <RefreshControl
-                        refreshing={refreshing}
-                        onRefresh={() => {
-                          setRefreshing(true);
-                          getUserAttendance();
+                  <View style={{padding: 20, height: '95%'}}>
+                    <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
+                      <Row
+                        data={header}
+                        style={{backgroundColor: '#0D59A9'}}
+                        height={30}
+                        flexArr={[1, 1, 1, 0.5]}
+                        textStyle={{
+                          textAlign: 'center',
+                          fontSize: 10,
+                          color: '#fff',
+                          fontWeight: 'bold',
                         }}
                       />
-                    }
-                    renderItem={item => {
-                      return (
-                        <View style={styles.cardContent}>
-                          <Card style={styles.attendanceAbsentCard}>
-                            <TouchableOpacity
-                              style={
-                                item?.item?.type === 'absent' ||
-                                item?.item?.type === 'leave'
-                                  ? styles.attendanceAbsentCard
-                                  : styles.attendancePresentCard
-                              }
-                              // onPress={() => {
-                              //   if (
-                              //     userRole === 'super_admin' ||
-                              //     dataAccess[0]?.attendanceEdit
-                              //   ) {
-                              //     navigation.navigate(
-                              //       'edit_attendance_tab_root',
-                              //       {
-                              //         attendanceDetails: item?.item,
-                              //         role: role,
-                              //       },
-                              //     );
-                              //   }
-                              // }}
-                            >
-                              <View style={styles.mainContent}>
-                                <View style={styles.contentBottom}>
-                                  <Text style={styles.contentText}>Name</Text>
-                                  <Text style={styles.contentText}>Date</Text>
-                                  {/* <Text style={styles.contentText}>
-                                    Working Time
-                                  </Text> */}
-                                  <Text style={styles.contentText}>Status</Text>
-                                </View>
-                                <View style={{padding: 5}}>
-                                  <Text style={styles.colonStyle}> :</Text>
-                                  <Text style={styles.colonStyle}> :</Text>
-                                  {/* <Text style={styles.colonStyle}> :</Text> */}
-                                  <Text style={styles.colonStyle}> :</Text>
-                                </View>
-                                <View style={styles.contentBottom}>
-                                  <Text style={styles.contentBottomOne}>
-                                    {item?.item?.name}
-                                  </Text>
-                                  <Text style={styles.contentBottomOne}>
-                                    {moment(item?.item?.date).format(
-                                      'DD MMM YYYY',
-                                    )}
-                                  </Text>
-                                  {/* <Text style={styles.contentBottomOne}>
-                                    {item?.item?.loginTime} -{' '}
-                                    {item?.item?.logoutTime}
-                                  </Text> */}
-                                  <Text style={styles.contentBottomOne}>
-                                    Absent
-                                  </Text>
-                                </View>
-                              </View>
-                            </TouchableOpacity>
-                          </Card>
-                        </View>
-                      );
-                    }}
-                    ListFooterComponent={renderLoader}
-                    onEndReached={getLoader}
-                    onEndReachedThreshold={0.5}
-                  />
+                      <ScrollView
+                        refreshControl={
+                          <RefreshControl
+                            refreshing={refreshing}
+                            onRefresh={() => {
+                              setRefreshing(true);
+                              getUserAttendance();
+                            }}
+                          />
+                        }
+                        showsVerticalScrollIndicator={false}>
+                        <TableWrapper
+                          borderStyle={{borderWidth: 1}}
+                          style={{
+                            flexDirection: 'row',
+                          }}>
+                          <Rows
+                            data={
+                              headerData?.length > 0
+                                ? headerData
+                                : noReportContent
+                            }
+                            flexArr={
+                              headerData?.length > 0 ? [1, 1, 1, 0.5] : [1]
+                            }
+                            textStyle={{
+                              textAlign: 'center',
+                              fontSize: 11,
+                              height: 30,
+                              textAlignVertical: 'center',
+                            }}
+                          />
+                        </TableWrapper>
+                      </ScrollView>
+                    </Table>
+                  </View>
                 ) : (
+                  // <FlatList
+                  //   data={attendanceData.slice(0, limit)}
+                  //   keyExtractor={(item, index) => {
+                  //     index.toString();
+                  //   }}
+                  //   refreshControl={
+                  //     <RefreshControl
+                  //       refreshing={refreshing}
+                  //       onRefresh={() => {
+                  //         setRefreshing(true);
+                  //         getUserAttendance();
+                  //       }}
+                  //     />
+                  //   }
+                  //   renderItem={item => {
+                  //     return (
+                  //       <View style={styles.cardContent}>
+                  //         <Card style={styles.attendanceAbsentCard}>
+                  //           <TouchableOpacity
+                  //             style={
+                  //               item?.item?.type === 'absent' ||
+                  //               item?.item?.type === 'leave'
+                  //                 ? styles.attendanceAbsentCard
+                  //                 : styles.attendancePresentCard
+                  //             }
+                  //             // onPress={() => {
+                  //             //   if (
+                  //             //     userRole === 'super_admin' ||
+                  //             //     dataAccess[0]?.attendanceEdit
+                  //             //   ) {
+                  //             //     navigation.navigate(
+                  //             //       'edit_attendance_tab_root',
+                  //             //       {
+                  //             //         attendanceDetails: item?.item,
+                  //             //         role: role,
+                  //             //       },
+                  //             //     );
+                  //             //   }
+                  //             // }}
+                  //           >
+                  //             <View style={styles.mainContent}>
+                  //               <View style={styles.contentBottom}>
+                  //                 <Text style={styles.contentText}>Name</Text>
+                  //                 <Text style={styles.contentText}>Date</Text>
+                  //                 {/* <Text style={styles.contentText}>
+                  //                   Working Time
+                  //                 </Text> */}
+                  //                 <Text style={styles.contentText}>Status</Text>
+                  //               </View>
+                  //               <View style={{padding: 5}}>
+                  //                 <Text style={styles.colonStyle}> :</Text>
+                  //                 <Text style={styles.colonStyle}> :</Text>
+                  //                 {/* <Text style={styles.colonStyle}> :</Text> */}
+                  //                 <Text style={styles.colonStyle}> :</Text>
+                  //               </View>
+                  //               <View style={styles.contentBottom}>
+                  //                 <Text style={styles.contentBottomOne}>
+                  //                   {item?.item?.name}
+                  //                 </Text>
+                  //                 <Text style={styles.contentBottomOne}>
+                  //                   {moment(item?.item?.date).format(
+                  //                     'DD MMM YYYY',
+                  //                   )}
+                  //                 </Text>
+                  //                 {/* <Text style={styles.contentBottomOne}>
+                  //                   {item?.item?.loginTime} -{' '}
+                  //                   {item?.item?.logoutTime}
+                  //                 </Text> */}
+                  //                 <Text style={styles.contentBottomOne}>
+                  //                   Absent
+                  //                 </Text>
+                  //               </View>
+                  //             </View>
+                  //           </TouchableOpacity>
+                  //         </Card>
+                  //       </View>
+                  //     );
+                  //   }}
+                  //   ListFooterComponent={renderLoader}
+                  //   onEndReached={getLoader}
+                  //   onEndReachedThreshold={0.5}
+                  // />
                   <View style={styles.noContentView}>
                     <Text style={styles.noCOntentText}>
                       Today Attendance Yet To Be Created...!
@@ -335,5 +404,17 @@ const styles = StyleSheet.create({
   textStyle: {
     width: '90%',
     paddingLeft: 15,
+  },
+  textType1: {
+    fontWeight: 'bold',
+    color: 'green',
+  },
+  textType2: {
+    fontWeight: 'bold',
+    color: 'red',
+  },
+  textType3: {
+    fontWeight: 'bold',
+    color: 'blue',
   },
 });

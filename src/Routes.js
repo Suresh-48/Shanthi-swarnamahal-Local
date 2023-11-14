@@ -1966,6 +1966,18 @@ function Routes(props) {
           }}
           component={FoodAndSnacksEdit}
         />
+        <Stack.Screen
+          name="user_edit_attendance"
+          options={{
+            title: 'Edit',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={EditAttendance}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

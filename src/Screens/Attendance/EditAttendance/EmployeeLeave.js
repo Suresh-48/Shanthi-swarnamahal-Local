@@ -9,6 +9,7 @@ import {
   TextInput,
   RefreshControl,
   PermissionsAndroid,
+  ActivityIndicator,
 } from 'react-native';
 import RNPickerSelect from 'react-native-picker-select';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
@@ -49,7 +50,7 @@ export default function EmployeeLeave(props) {
   const [showResponseMessage, setShowResponseMessage] = useState(false);
   const [userId, setUserId] = useState();
   const [isFromDatePickerVisible, setFromDatePickerVisibility] =
-  useState(false);
+    useState(false);
   const [selectedFromDate, setSelectedFromDate] = useState('');
   const [selectedToDate, setSelectedToDate] = useState('');
   const [isToDatePickerVisible, setToDatePickerVisibility] = useState(false);
@@ -89,7 +90,7 @@ export default function EmployeeLeave(props) {
     {label: 'MD', value: 'MD'},
     {label: 'Aashish', value: 'Aashish'},
     {label: 'Anand', value: 'Anand'},
-    {label: 'Arinanth', value: 'Arinanth'},
+    {label: 'Arihanth', value: 'Arihanth'},
     {label: 'Sanjay', value: 'Sanjay'},
     {label: 'Others', value: 'Others'},
   ];
@@ -259,7 +260,7 @@ export default function EmployeeLeave(props) {
       const formattedDate = `${year}-${month}-${day}`;
       return formattedDate;
     };
-    setSelectedDate(getCurrentDate());    
+    setSelectedDate(getCurrentDate());
   };
   const showAlertFor3Seconds = message => {
     setResponseMessage(message);
@@ -267,83 +268,88 @@ export default function EmployeeLeave(props) {
     setTimeout(() => setShowResponseMessage(false), 2000);
   };
 
-
-
-const employeeImageLeave = async () =>{
-  const grantedcamera = await PermissionsAndroid.request(
-    PermissionsAndroid.PERMISSIONS.CAMERA,
-    {
-      title: 'App Camera Permission',
-      message: 'App needs access to your camera ',
-      buttonNeutral: 'Ask Me Later',
-      buttonNegative: 'Cancel',
-      buttonPositive: 'OK',
-    },
-  );
-  const grantedstorage = await PermissionsAndroid.request(
-    PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
-    {
-      title: 'App Camera Permission',
-      message: 'App needs access to your camera ',
-      buttonNeutral: 'Ask Me Later',
-      buttonNegative: 'Cancel',
-      buttonPositive: 'OK',
-    },
-  );
-  if (
-    grantedcamera === PermissionsAndroid.RESULTS.GRANTED &&
-    grantedstorage === PermissionsAndroid.RESULTS.GRANTED
-  ) {
-    let options = {
-      storageOptions: {
-        path: 'images',
+  const employeeImageLeave = async () => {
+    const grantedcamera = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.CAMERA,
+      {
+        title: 'App Camera Permission',
+        message: 'App needs access to your camera ',
+        buttonNeutral: 'Ask Me Later',
+        buttonNegative: 'Cancel',
+        buttonPositive: 'OK',
       },
-      maxWidth: 1000,
-      maxHeight: 1000,
-      quality: 0.8,
-      includeBase64: true,
-    };
-    launchCamera(options, response => {
-      if (response.didCancel) {
-        null;
-      } 
-      else {
-        getDateAndTimeVallidations();
-        setIsLoading(true);
-        axios.post('https://n4sx1po7si.execute-api.ap-south-1.amazonaws.com/dev/api/v1/user/get/user/face/details', {
-          image: response.assets[0].base64,
-          imageType: 'image/jpeg',
-        }).then(response => {
-          const data = response.data.userData;
-          setUserId(data?.employeeId?._id);
-          setUserDetails(data);
-          if(data) {
-            setLeaveModal(true);
-          } else {
-            showAlertFor3Seconds(response?.data?.message);
-            setIsLoading(false);
-            setShowSuccessMessage(false);
-          }
-        });
-      }
-      
-    });
-  } else {
-    console.log('Camera permission denied');
-  }
-}
+    );
+    const grantedstorage = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+      {
+        title: 'App Camera Permission',
+        message: 'App needs access to your camera ',
+        buttonNeutral: 'Ask Me Later',
+        buttonNegative: 'Cancel',
+        buttonPositive: 'OK',
+      },
+    );
+    if (
+      grantedcamera === PermissionsAndroid.RESULTS.GRANTED &&
+      grantedstorage === PermissionsAndroid.RESULTS.GRANTED
+    ) {
+      let options = {
+        storageOptions: {
+          path: 'images',
+        },
+        maxWidth: 1000,
+        maxHeight: 1000,
+        quality: 0.8,
+        includeBase64: true,
+      };
+      launchCamera(options, response => {
+        if (response.didCancel) {
+          null;
+        } else {
+          getDateAndTimeVallidations();
+          setIsLoading(true);
+          axios
+            .post(
+              'https://n4sx1po7si.execute-api.ap-south-1.amazonaws.com/dev/api/v1/user/get/user/face/details',
+              {
+                image: response.assets[0].base64,
+                imageType: 'image/jpeg',
+              },
+            )
+            .then(response => {
+              const data = response.data.userData;
+              setUserId(data?.employeeId?._id);
+              setUserDetails(data);
+              if (data) {
+                setLeaveModal(true);
+              } else {
+                showAlertFor3Seconds(response?.data?.message);
+                setIsLoading(false);
+                setShowSuccessMessage(false);
+              }
+            });
+        }
+      });
+    } else {
+      console.log('Camera permission denied');
+    }
+  };
   return (
     <View style={styles.mainView}>
-      {userRole === 'super_admin' || dataAccess[0]?.attendanceCreate ? (
-        <View style={styles.editSectionStyle}>
-          <TouchableOpacity
-            onPress={() => employeeImageLeave()}
-            style={styles.editButton}>
-            <Text style={styles.createButtonText}>Create</Text>
-          </TouchableOpacity>
-        </View>
-      ) : null}
-       {showResponseMessage ? (
+      {isLoading ? (
+        <ActivityIndicator size={38} color={'#0D59A9'} />
+      ) : (
+        <View style={{flex: 1}}>
+          {userRole === 'super_admin' || dataAccess[0]?.attendanceCreate ? (
+            <View style={styles.editSectionStyle}>
+              <TouchableOpacity
+                onPress={() => employeeImageLeave()}
+                style={styles.editButton}>
+                <Text style={styles.createButtonText}>Create</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
+          {showResponseMessage ? (
             <Modal
               animationType="fade"
               transparent={true}
@@ -362,98 +368,9 @@ const employeeImageLeave = async () =>{
               </View>
             </Modal>
           ) : null}
-      {userRole === 'super_admin' || dataAccess[0]?.attendanceView ? (
-        <View style={styles.tableViewContent}>
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-            refreshControl={
-              <RefreshControl
-                refreshing={refreshing}
-                onRefresh={() => {
-                  setRefreshing(true);
-                  getUserLeveDetails();
-                }}
-              />
-            }>
-            <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
-              <Row
-                data={header}
-                style={{backgroundColor: '#0D59A9'}}
-                height={40}
-                flexArr={[1, 1, 1, 1, 1, 1]}
-                textStyle={{
-                  textAlign: 'center',
-                  fontSize: 12,
-                  color: '#fff',
-                  fontWeight: 'bold',
-                }}
-              />
-              <TableWrapper
-                style={{
-                  flexDirection: 'row',
-                }}>
-                <Rows
-                  data={
-                    userLeaveData?.length > 0 ? userLeaveData : noLeaveContent
-                  }
-                  flexArr={[1, 1, 1, 1, 1, 1]}
-                  textStyle={{
-                    textAlign: 'center',
-                    fontSize: 11,
-                    height: 40,
-                    textAlignVertical: 'center',
-                  }}
-                />
-              </TableWrapper>
-            </Table>
-          </ScrollView>
-        </View>
-      ) : (
-        <View
-          style={{
-            flex: 1,
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}>
-          <Text>No Permission!</Text>
-        </View>
-      )}
-      <Modal
-        animationType="fade"
-        transparent={true}
-        visible={leaveModal}
-        onRequestClose={() => setLeaveModal(false)}>
-        <Formik
-          initialValues={{
-            user: userDetails?.employeeId?.name
-              ? userDetails?.employeeId?.name
-              : '',
-            selectedFromDate: '',
-            selectedToDate: '',
-            typeOfLeave: '',
-            reason: '',
-            typeOfFloor: '',
-            section: '',
-            approvedBy: '',
-          }}
-          validationSchema={leaveErrorSchema}
-          onSubmit={(values, {resetForm}) => {
-            submitLeave(values, {resetForm});
-          }}>
-          {({
-            handleChange,
-            handleBlur,
-            handleSubmit,
-            values,
-            errors,
-            isValid,
-            setFieldValue,
-            touched,
-          }) => (
-            <View style={styles.modalContainer}>
+          {userRole === 'super_admin' || dataAccess[0]?.attendanceView ? (
+            <View style={styles.tableViewContent}>
               <ScrollView
-                style={styles.scrollView}
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}
                 refreshControl={
@@ -461,318 +378,421 @@ const employeeImageLeave = async () =>{
                     refreshing={refreshing}
                     onRefresh={() => {
                       setRefreshing(true);
-                      setSelectedFromDate('');
-                      setSelectedToDate('');
+                      getUserLeveDetails();
                     }}
-                    colors={['#0D59A9']}
-                    progressBackgroundColor="#fff"
                   />
                 }>
-                <View style={styles.iconMainStyle}>
-                  <View style={styles.filterCenterTextView}>
-                    <Text style={styles.filterCenterText}>Create Leave</Text>
-                  </View>
-                  <Icon
-                    name="close"
-                    color="#900"
-                    size={30}
-                    style={styles.iconStyle}
-                    onPress={() => {
-                      setLeaveModal(false);
-                      setIsLoading(false);
-                      setSelectedDate('');
+                <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
+                  <Row
+                    data={header}
+                    style={{backgroundColor: '#0D59A9'}}
+                    height={40}
+                    flexArr={[1, 1, 1, 1, 1, 1]}
+                    textStyle={{
+                      textAlign: 'center',
+                      fontSize: 12,
+                      color: '#fff',
+                      fontWeight: 'bold',
                     }}
                   />
-                </View>
-                <View style={{width: '100%', marginTop: 10}}>
-                  <Text style={styles.label}>User</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.inputStyleDis}
-                      placeholder="user"
-                      name="user"
-                      value={values.user}
-                      editable={false}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.user}
-                    style={styles.errorText}>
-                    {touched.user && errors.user}
-                  </HelperText>
-                  <Text style={styles.label}>From Date</Text>
-                  <View style={styles.SectionStyle}>
-                    <TouchableOpacity
-                      style={styles.inputStyle}
-                      onPress={showFromDatePicker}>
-                      <IconCalendar
-                        name="calendar-o"
-                        size={22}
-                        color="#0D59A9"
-                      />
-                      <Text
-                        style={
-                          !selectedFromDate
-                            ? {paddingLeft: 10, color: 'gray', fontSize: 15}
-                            : {
-                                paddingLeft: 10,
-                                color: 'black',
-                                fontSize: 15,
-                              }
-                        }>
-                        {` ${
-                          selectedFromDate
-                            ? moment(selectedFromDate).format('DD MMM YYYY')
-                            : 'Select From date'
-                        }`}
-                      </Text>
-                      <DateTimePickerModal
-                        isVisible={isFromDatePickerVisible}
-                        mode="date"
-                        onConfirm={handleFromDateConfirm}
-                        onCancel={hideFromDatePicker}
-                        value={(values.selectedFromDate = selectedFromDate)}
-                      />
-                    </TouchableOpacity>
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={!selectedFromDate ? errors.selectedFromDate : null}
-                    style={styles.errorText}>
-                    {touched.selectedFromDate && errors.selectedFromDate}
-                  </HelperText>
-
-                  <Text style={styles.label}>To Date</Text>
-                  <View style={styles.SectionStyle}>
-                    <TouchableOpacity
-                      style={styles.inputStyle}
-                      onPress={showToDatePicker}>
-                      <IconCalendar name="calendar" size={22} color="#0D59A9" />
-                      <Text
-                        style={
-                          !selectedToDate
-                            ? {paddingLeft: 10, color: 'gray', fontSize: 15}
-                            : {
-                                paddingLeft: 10,
-                                color: 'black',
-                                fontSize: 15,
-                              }
-                        }>
-                        {` ${
-                          selectedToDate
-                            ? moment(selectedToDate).format('DD MMM YYYY')
-                            : 'Select From date'
-                        }`}
-                      </Text>
-                      <DateTimePickerModal
-                        isVisible={isToDatePickerVisible}
-                        mode="date"
-                        onConfirm={handleToDateConfirm}
-                        onCancel={hideToDatePicker}
-                        value={(values.selectedToDate = selectedToDate)}
-                      />
-                    </TouchableOpacity>
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={!selectedToDate ? errors.selectedToDate : null}
-                    style={styles.errorText}>
-                    {touched.selectedToDate && errors.selectedToDate}
-                  </HelperText>
-
-                  <Text style={styles.label}>Type Of Leave</Text>
-                  <View style={styles.pickerSelectView}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Type of Leave"
-                      name="typeOfLeave"
-                      onChangeText={handleChange('typeOfLeave')}
-                      onBlur={handleBlur('typeOfLeave')}
-                      value={values.typeOfLeave}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.typeOfLeave}
-                    style={styles.errorText}>
-                    {touched.typeOfLeave && errors.typeOfLeave}
-                  </HelperText>
-                  <Text style={styles.label}>Reason</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Reason"
-                      name="reason"
-                      onChangeText={handleChange('reason')}
-                      onBlur={handleBlur('reason')}
-                      value={values.reason}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.reason}
-                    style={styles.errorText}>
-                    {touched.reason && errors.reason}
-                  </HelperText>
-
-                  <Text style={styles.label}>Floor</Text>
-                  <View style={styles.pickerSelectView}>
-                    <Dropdown
-                      style={styles.button1}
-                      dropdownPosition="auto"
-                      placeholderStyle={styles.placeholderStyle1}
-                      selectedTextStyle={styles.selectedTextStyle1}
-                      itemTextStyle={styles.styleText}
-                      inputSearchStyle={styles.inputSearchStyle}
-                      containerStyle={styles.containerStyle}
-                      iconStyle={styles.iconStyle1}
-                      data={floorData}
-                      search
-                      labelField="label"
-                      valueField="value"
-                      maxHeight={300}
-                      placeholder="Select Floor"
-                      searchPlaceholder="Search..."
-                      value={values.typeOfFloor}
-                      onChange={e => {
-                        setFieldValue('typeOfFloor', e.value);
-                        setTypeOfFloor(e.value);
+                  <TableWrapper
+                    style={{
+                      flexDirection: 'row',
+                    }}>
+                    <Rows
+                      data={
+                        userLeaveData?.length > 0
+                          ? userLeaveData
+                          : noLeaveContent
+                      }
+                      flexArr={[1, 1, 1, 1, 1, 1]}
+                      textStyle={{
+                        textAlign: 'center',
+                        fontSize: 11,
+                        height: 40,
+                        textAlignVertical: 'center',
                       }}
                     />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.typeOfFloor}
-                    style={styles.errorText}>
-                    {touched.typeOfFloor && errors.typeOfFloor}
-                  </HelperText>
-
-                  <Text style={styles.label}>Section</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Section"
-                      name="section"
-                      onChangeText={handleChange('section')}
-                      onBlur={handleBlur('section')}
-                      value={values.section}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.section}
-                    style={styles.errorText}>
-                    {touched.section && errors.section}
-                  </HelperText>
-
-                  <Text style={styles.label}>Approved By</Text>
-                  <View style={styles.pickerSelectView}>
-                    <Dropdown
-                      style={styles.button1}
-                      dropdownPosition="auto"
-                      placeholderStyle={styles.placeholderStyle1}
-                      selectedTextStyle={styles.selectedTextStyle1}
-                      itemTextStyle={styles.styleText}
-                      inputSearchStyle={styles.inputSearchStyle}
-                      containerStyle={styles.containerStyle}
-                      iconStyle={styles.iconStyle1}
-                      data={authoritiesData}
-                      search
-                      labelField="label"
-                      valueField="value"
-                      maxHeight={300}
-                      placeholder="Select Approved By"
-                      searchPlaceholder="Search..."
-                      value={values.approvedBy}
-                      onChange={e => {
-                        setFieldValue('approvedBy', e.value);
-                      }}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.approvedBy}
-                    style={styles.errorText}>
-                    {touched.approvedBy && errors.approvedBy}
-                  </HelperText>
-                  <View style={styles.modalContent}>
-                    <TouchableOpacity
-                      style={styles.applyBtn}
-                      onPress={handleSubmit}>
-                      <Text style={styles.applyText}>Create</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
+                  </TableWrapper>
+                </Table>
               </ScrollView>
             </View>
-          )}
-        </Formik>
-      </Modal>
-      <Modal
-        animationType="slide"
-        transparent={true}
-        visible={statusModal}
-        onRequestClose={() => setStatusModal(false)}>
-        <View style={styles.centeredViewAudio}>
-          <View style={styles.modalViewAudio}>
-            <Text
-              style={{
-                width: '100%',
-                fontWeight: '500',
-                fontSize: 15,
-                paddingLeft: 15,
-                color: '#0D59A9',
-              }}>
-              Status
-            </Text>
+          ) : (
             <View
-              style={
-                userRole === 'admin'
-                  ? styles.adminPickerSelectView
-                  : styles.pickerSelectView
-              }>
-              <RNPickerSelect
-                placeholder={{
-                  label: 'Pending',
-                  value: 'Pending',
-                }}
-                style={{placeholder: {color: 'black'}}}
-                items={[
-                  {label: 'Approved', value: 'Approved'},
-                  {label: 'Reject', value: 'Reject'},
-                  {label: 'Cancelled', value: 'Cancelled'},
-                ]}
-                onValueChange={(itemValue, itemIndex) => {
-                  setStatusChange(itemValue);
-                }}
-                name="status"
-                value={statusChange ? statusChange : statusDetail.status}
-                useNativeAndroidPickerStyle={true}
-                disabled={userRole === 'admin' ? true : false}
-              />
+              style={{
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <Text>No Permission!</Text>
             </View>
-            <View style={{flexDirection: 'row'}}>
-              <TouchableOpacity
-                style={{
-                  width: 80,
-                  height: 40,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: statusChange ? '#0D59A9' : 'gray',
-                  borderRadius: 10,
-                  margin: 30,
-                  marginLeft: 10,
-                  marginBottom: 0,
-                }}
-                onPress={() => onStatusUpdate()}
-                disabled={statusChange ? false : true}>
-                <Text style={{color: '#fff', fontWeight: 'bold'}}>Update</Text>
-              </TouchableOpacity>
+          )}
+          <Modal
+            animationType="fade"
+            transparent={true}
+            visible={leaveModal}
+            onRequestClose={() => setLeaveModal(false)}>
+            <Formik
+              initialValues={{
+                user: userDetails?.employeeId?.name
+                  ? userDetails?.employeeId?.name
+                  : '',
+                selectedFromDate: '',
+                selectedToDate: '',
+                typeOfLeave: '',
+                reason: '',
+                typeOfFloor: '',
+                section: '',
+                approvedBy: '',
+              }}
+              validationSchema={leaveErrorSchema}
+              onSubmit={(values, {resetForm}) => {
+                submitLeave(values, {resetForm});
+              }}>
+              {({
+                handleChange,
+                handleBlur,
+                handleSubmit,
+                values,
+                errors,
+                isValid,
+                setFieldValue,
+                touched,
+              }) => (
+                <View style={styles.modalContainer}>
+                  <ScrollView
+                    style={styles.scrollView}
+                    keyboardShouldPersistTaps="handled"
+                    showsVerticalScrollIndicator={false}
+                    refreshControl={
+                      <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={() => {
+                          setRefreshing(true);
+                          setSelectedFromDate('');
+                          setSelectedToDate('');
+                        }}
+                        colors={['#0D59A9']}
+                        progressBackgroundColor="#fff"
+                      />
+                    }>
+                    <View style={styles.iconMainStyle}>
+                      <View style={styles.filterCenterTextView}>
+                        <Text style={styles.filterCenterText}>
+                          Create Leave
+                        </Text>
+                      </View>
+                      <Icon
+                        name="close"
+                        color="#900"
+                        size={30}
+                        style={styles.iconStyle}
+                        onPress={() => {
+                          setLeaveModal(false);
+                          setIsLoading(false);
+                          setSelectedDate('');
+                        }}
+                      />
+                    </View>
+                    <View style={{width: '100%', marginTop: 10}}>
+                      <Text style={styles.label}>User</Text>
+                      <View style={styles.SectionStyle}>
+                        <TextInput
+                          style={styles.inputStyleDis}
+                          placeholder="user"
+                          name="user"
+                          value={values.user}
+                          editable={false}
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.user}
+                        style={styles.errorText}>
+                        {touched.user && errors.user}
+                      </HelperText>
+                      <Text style={styles.label}>From Date</Text>
+                      <View style={styles.SectionStyle}>
+                        <TouchableOpacity
+                          style={styles.inputStyle}
+                          onPress={showFromDatePicker}>
+                          <IconCalendar
+                            name="calendar-o"
+                            size={22}
+                            color="#0D59A9"
+                          />
+                          <Text
+                            style={
+                              !selectedFromDate
+                                ? {paddingLeft: 10, color: 'gray', fontSize: 15}
+                                : {
+                                    paddingLeft: 10,
+                                    color: 'black',
+                                    fontSize: 15,
+                                  }
+                            }>
+                            {` ${
+                              selectedFromDate
+                                ? moment(selectedFromDate).format('DD MMM YYYY')
+                                : 'Select From date'
+                            }`}
+                          </Text>
+                          <DateTimePickerModal
+                            isVisible={isFromDatePickerVisible}
+                            mode="date"
+                            onConfirm={handleFromDateConfirm}
+                            onCancel={hideFromDatePicker}
+                            value={(values.selectedFromDate = selectedFromDate)}
+                          />
+                        </TouchableOpacity>
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={
+                          !selectedFromDate ? errors.selectedFromDate : null
+                        }
+                        style={styles.errorText}>
+                        {touched.selectedFromDate && errors.selectedFromDate}
+                      </HelperText>
+
+                      <Text style={styles.label}>To Date</Text>
+                      <View style={styles.SectionStyle}>
+                        <TouchableOpacity
+                          style={styles.inputStyle}
+                          onPress={showToDatePicker}>
+                          <IconCalendar
+                            name="calendar"
+                            size={22}
+                            color="#0D59A9"
+                          />
+                          <Text
+                            style={
+                              !selectedToDate
+                                ? {paddingLeft: 10, color: 'gray', fontSize: 15}
+                                : {
+                                    paddingLeft: 10,
+                                    color: 'black',
+                                    fontSize: 15,
+                                  }
+                            }>
+                            {` ${
+                              selectedToDate
+                                ? moment(selectedToDate).format('DD MMM YYYY')
+                                : 'Select From date'
+                            }`}
+                          </Text>
+                          <DateTimePickerModal
+                            isVisible={isToDatePickerVisible}
+                            mode="date"
+                            onConfirm={handleToDateConfirm}
+                            onCancel={hideToDatePicker}
+                            value={(values.selectedToDate = selectedToDate)}
+                          />
+                        </TouchableOpacity>
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={!selectedToDate ? errors.selectedToDate : null}
+                        style={styles.errorText}>
+                        {touched.selectedToDate && errors.selectedToDate}
+                      </HelperText>
+
+                      <Text style={styles.label}>Type Of Leave</Text>
+                      <View style={styles.pickerSelectView}>
+                        <TextInput
+                          style={styles.inputStyle}
+                          placeholder="Type of Leave"
+                          name="typeOfLeave"
+                          onChangeText={handleChange('typeOfLeave')}
+                          onBlur={handleBlur('typeOfLeave')}
+                          value={values.typeOfLeave}
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.typeOfLeave}
+                        style={styles.errorText}>
+                        {touched.typeOfLeave && errors.typeOfLeave}
+                      </HelperText>
+                      <Text style={styles.label}>Reason</Text>
+                      <View style={styles.SectionStyle}>
+                        <TextInput
+                          style={styles.inputStyle}
+                          placeholder="Reason"
+                          name="reason"
+                          onChangeText={handleChange('reason')}
+                          onBlur={handleBlur('reason')}
+                          value={values.reason}
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.reason}
+                        style={styles.errorText}>
+                        {touched.reason && errors.reason}
+                      </HelperText>
+
+                      <Text style={styles.label}>Floor</Text>
+                      <View style={styles.pickerSelectView}>
+                        <Dropdown
+                          style={styles.button1}
+                          dropdownPosition="auto"
+                          placeholderStyle={styles.placeholderStyle1}
+                          selectedTextStyle={styles.selectedTextStyle1}
+                          itemTextStyle={styles.styleText}
+                          inputSearchStyle={styles.inputSearchStyle}
+                          containerStyle={styles.containerStyle}
+                          iconStyle={styles.iconStyle1}
+                          data={floorData}
+                          search
+                          labelField="label"
+                          valueField="value"
+                          maxHeight={300}
+                          placeholder="Select Floor"
+                          searchPlaceholder="Search..."
+                          value={values.typeOfFloor}
+                          onChange={e => {
+                            setFieldValue('typeOfFloor', e.value);
+                            setTypeOfFloor(e.value);
+                          }}
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.typeOfFloor}
+                        style={styles.errorText}>
+                        {touched.typeOfFloor && errors.typeOfFloor}
+                      </HelperText>
+
+                      <Text style={styles.label}>Section</Text>
+                      <View style={styles.SectionStyle}>
+                        <TextInput
+                          style={styles.inputStyle}
+                          placeholder="Section"
+                          name="section"
+                          onChangeText={handleChange('section')}
+                          onBlur={handleBlur('section')}
+                          value={values.section}
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.section}
+                        style={styles.errorText}>
+                        {touched.section && errors.section}
+                      </HelperText>
+
+                      <Text style={styles.label}>Approved By</Text>
+                      <View style={styles.pickerSelectView}>
+                        <Dropdown
+                          style={styles.button1}
+                          dropdownPosition="auto"
+                          placeholderStyle={styles.placeholderStyle1}
+                          selectedTextStyle={styles.selectedTextStyle1}
+                          itemTextStyle={styles.styleText}
+                          inputSearchStyle={styles.inputSearchStyle}
+                          containerStyle={styles.containerStyle}
+                          iconStyle={styles.iconStyle1}
+                          data={authoritiesData}
+                          search
+                          labelField="label"
+                          valueField="value"
+                          maxHeight={300}
+                          placeholder="Select Approved By"
+                          searchPlaceholder="Search..."
+                          value={values.approvedBy}
+                          onChange={e => {
+                            setFieldValue('approvedBy', e.value);
+                          }}
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.approvedBy}
+                        style={styles.errorText}>
+                        {touched.approvedBy && errors.approvedBy}
+                      </HelperText>
+                      <View style={styles.modalContent}>
+                        <TouchableOpacity
+                          style={styles.applyBtn}
+                          onPress={handleSubmit}>
+                          <Text style={styles.applyText}>Create</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  </ScrollView>
+                </View>
+              )}
+            </Formik>
+          </Modal>
+          <Modal
+            animationType="slide"
+            transparent={true}
+            visible={statusModal}
+            onRequestClose={() => setStatusModal(false)}>
+            <View style={styles.centeredViewAudio}>
+              <View style={styles.modalViewAudio}>
+                <Text
+                  style={{
+                    width: '100%',
+                    fontWeight: '500',
+                    fontSize: 15,
+                    paddingLeft: 15,
+                    color: '#0D59A9',
+                  }}>
+                  Status
+                </Text>
+                <View
+                  style={
+                    userRole === 'admin'
+                      ? styles.adminPickerSelectView
+                      : styles.pickerSelectView
+                  }>
+                  <RNPickerSelect
+                    placeholder={{
+                      label: 'Pending',
+                      value: 'Pending',
+                    }}
+                    style={{placeholder: {color: 'black'}}}
+                    items={[
+                      {label: 'Approved', value: 'Approved'},
+                      {label: 'Reject', value: 'Reject'},
+                      {label: 'Cancelled', value: 'Cancelled'},
+                    ]}
+                    onValueChange={(itemValue, itemIndex) => {
+                      setStatusChange(itemValue);
+                    }}
+                    name="status"
+                    value={statusChange ? statusChange : statusDetail.status}
+                    useNativeAndroidPickerStyle={true}
+                    disabled={userRole === 'admin' ? true : false}
+                  />
+                </View>
+                <View style={{flexDirection: 'row'}}>
+                  <TouchableOpacity
+                    style={{
+                      width: 80,
+                      height: 40,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: statusChange ? '#0D59A9' : 'gray',
+                      borderRadius: 10,
+                      margin: 30,
+                      marginLeft: 10,
+                      marginBottom: 0,
+                    }}
+                    onPress={() => onStatusUpdate()}
+                    disabled={statusChange ? false : true}>
+                    <Text style={{color: '#fff', fontWeight: 'bold'}}>
+                      Update
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
             </View>
-          </View>
+          </Modal>
         </View>
-      </Modal>
+      )}
     </View>
   );
 }
@@ -780,6 +800,8 @@ const employeeImageLeave = async () =>{
 const styles = StyleSheet.create({
   mainView: {
     flex: 1,
+    justifyContent: 'center',
+    backgroundColor: '#fff',
   },
   editSectionStyle: {
     width: '100%',
@@ -870,7 +892,7 @@ const styles = StyleSheet.create({
     width: '80%',
     height: '30%',
   },
- 
+
   adminPickerSelectView: {
     width: '90%',
     borderRadius: 5,

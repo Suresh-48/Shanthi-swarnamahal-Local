@@ -240,7 +240,13 @@ export default function AttendanceReports(props) {
         : list.permission
         ? list.permission
         : 0,
-      leaveDays ? leaveDays : list.totalLeaveDays ? list.totalLeaveDays : 0,
+      leaveDays
+        ? leaveDays
+        : list.totalLeaveDays
+        ? list.totalLeaveDays
+        : list.leave
+        ? list.leave
+        : 0,
       permissionDays
         ? permissionDays + ' hrs'
         : list?.permission

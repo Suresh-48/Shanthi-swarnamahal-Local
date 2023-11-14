@@ -9,6 +9,7 @@ import {
   TextInput,
   RefreshControl,
   PermissionsAndroid,
+  ActivityIndicator,
 } from 'react-native';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment-timezone';
@@ -45,7 +46,6 @@ export default function EditAttendance(props) {
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
   const [responseMessage, setResponseMessage] = useState('');
   const [showResponseMessage, setShowResponseMessage] = useState(false);
-  
 
   const header = ['Date', 'Name', 'Out Time', 'In Time', 'Types'];
 
@@ -67,7 +67,7 @@ export default function EditAttendance(props) {
     {label: 'MD', value: 'MD'},
     {label: 'Aashish', value: 'Aashish'},
     {label: 'Anand', value: 'Anand'},
-    {label: 'Arinanth', value: 'Arinanth'},
+    {label: 'Arihanth', value: 'Arihanth'},
     {label: 'Sanjay', value: 'Sanjay'},
     {label: 'Others', value: 'Others'},
   ];
@@ -176,8 +176,6 @@ export default function EditAttendance(props) {
   });
   const noPermissionContent = [['No Permissions To Display...!']];
 
-
-
   useEffect(() => {
     async function fetchData() {
       try {
@@ -268,14 +266,18 @@ export default function EditAttendance(props) {
       launchCamera(options, response => {
         if (response.didCancel) {
           null;
-        } 
-        else {
-            getDateAndTimeVallidations();
-            setIsLoading(true);
-            axios.post('https://n4sx1po7si.execute-api.ap-south-1.amazonaws.com/dev/api/v1/user/get/user/face/details', {
-              image: response.assets[0].base64,
-              imageType: 'image/jpeg',
-            }).then(response => {
+        } else {
+          getDateAndTimeVallidations();
+          setIsLoading(true);
+          axios
+            .post(
+              'https://n4sx1po7si.execute-api.ap-south-1.amazonaws.com/dev/api/v1/user/get/user/face/details',
+              {
+                image: response.assets[0].base64,
+                imageType: 'image/jpeg',
+              },
+            )
+            .then(response => {
               const data = response.data.userData;
               setUserId(data?.employeeId?._id);
               setUserDetails(data);
@@ -301,8 +303,7 @@ export default function EditAttendance(props) {
                 setShowSuccessMessage(false);
               }
             });
-          } 
-        
+        }
       });
     } else {
       console.log('Camera permission denied');
@@ -350,16 +351,20 @@ export default function EditAttendance(props) {
 
   return (
     <View style={styles.mainView}>
-      {userRole === 'super_admin' || dataAccess[0]?.attendanceCreate ? (
-        <View style={styles.editSectionStyle}>
-          <TouchableOpacity
-            onPress={() => employeePermission()}
-            style={styles.editButton}>
-            <Text style={styles.createButtonText}>Create</Text>
-          </TouchableOpacity>
-        </View>
-      ) : null}
-        {showResponseMessage ? (
+      {isLoading ? (
+        <ActivityIndicator size={38} color={'#0D59A9'} />
+      ) : (
+        <View style={{flex: 1}}>
+          {userRole === 'super_admin' || dataAccess[0]?.attendanceCreate ? (
+            <View style={styles.editSectionStyle}>
+              <TouchableOpacity
+                onPress={() => employeePermission()}
+                style={styles.editButton}>
+                <Text style={styles.createButtonText}>Create</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
+          {showResponseMessage ? (
             <Modal
               animationType="fade"
               transparent={true}
@@ -378,339 +383,355 @@ export default function EditAttendance(props) {
               </View>
             </Modal>
           ) : null}
-      {userRole === 'super_admin' || dataAccess[0]?.attendanceView ? (
-        <View style={styles.tableViewContent}>
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-            refreshControl={
-              <RefreshControl
-                refreshing={refreshing}
-                onRefresh={() => {
-                  setRefreshing(true);
-                  getUserPermission();
-                }}
-              />
-            }>
-            <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
-              <Row
-                data={header}
-                style={{backgroundColor: '#0D59A9'}}
-                height={40}
-                flexArr={[1, 1, 1, 1, 1, 1]}
-                textStyle={{
-                  textAlign: 'center',
-                  fontSize: 12,
-                  color: '#fff',
-                  fontWeight: 'bold',
-                }}
-              />
-              <TableWrapper
-                style={{
-                  flexDirection: 'row',
-                }}>
-                <Rows
-                  data={
-                    permissionDetails?.length > 0
-                      ? permissionDetails
-                      : noPermissionContent
-                  }
-                  flexArr={[1, 1, 1, 1, 1, 1]}
-                  textStyle={{
-                    textAlign: 'center',
-                    fontSize: 11,
-                    height: 40,
-                    textAlignVertical: 'center',
-                  }}
-                />
-              </TableWrapper>
-            </Table>
-          </ScrollView>
-        </View>
-      ) : (
-        <View
-          style={{
-            flex: 1,
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}>
-          <Text>No Permission!</Text>
-        </View>
-      )}
-        <Modal
-        animationType="fade"
-        transparent={true}
-        visible={openModal}
-        onRequestClose={() => {
-          setOpenModal(false);
-        }}>
-        <Formik
-          initialValues={{
-            user: userDetails?.employeeId?.name
-              ? userDetails?.employeeId?.name
-              : '',
-            selectedDate: '',
-            typeOfPermission: '',
-            reason: '',
-            typeOfFloor: '',
-            section: '',
-            selectedOutTime: '',
-            approvedBy: '',
-          }}
-          validationSchema={permissionErrorSchema}
-          onSubmit={(values, {resetForm}) => {
-            submitPermission(values, {resetForm});
-          }}>
-          {({
-            handleChange,
-            handleBlur,
-            handleSubmit,
-            values,
-            errors,
-            isValid,
-            setFieldValue,
-            touched,
-          }) => (
-            <View style={styles.modalContainer}>
-              <ScrollView style={styles.scrollView}>
-                <View style={styles.iconMainStyle}>
-                  <View style={styles.filterCenterTextView}>
-                    <Text style={styles.filterCenterText}>
-                      Create Permission
-                    </Text>
-                  </View>
-                  <Icon
-                    name="close"
-                    size={30}
-                    style={styles.iconStyle}
-                    onPress={() => {
-                      setOpenModal(false);
-                      setSelectedDate('');
-                      setSelectedInTime('');
-                      setSelectedOutTime('');
+          {userRole === 'super_admin' || dataAccess[0]?.attendanceView ? (
+            <View style={styles.tableViewContent}>
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+                refreshControl={
+                  <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={() => {
+                      setRefreshing(true);
+                      getUserPermission();
                     }}
                   />
-                </View>
-                <View style={{width: '100%', marginTop: 8}}>
-                  <Text style={styles.label}>User</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.inputStyleDis}
-                      placeholder="user"
-                      name="user"
-                      value={values.user}
-                      editable={false}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.user}
-                    style={styles.errorText}>
-                    {touched.user && errors.user}
-                  </HelperText>
-
-                  <Text style={styles.label}>Date</Text>
-                  <View style={styles.SectionStyle}>
-                    <TouchableOpacity
-                      style={styles.inputStyle}
-                      onPress={showDatePicker}>
-                      <IconCalendar name="calendar" size={22} color="#0D59A9" />
-                      <Text
-                        style={
-                          !selectedDate
-                            ? {paddingLeft: 10, color: 'gray', fontSize: 15}
-                            : {
-                                paddingLeft: 10,
-                                color: 'black',
-                                fontSize: 15,
-                              }
-                        }>
-                        {` ${
-                          selectedDate
-                            ? moment(selectedDate).format('DD MMM YYYY')
-                            : 'Select Date'
-                        }`}
-                      </Text>
-                      <DateTimePickerModal
-                        isVisible={isDatePickerVisible}
-                        mode="date"
-                        onConfirm={handleDateConfirm}
-                        onCancel={hideDatePicker}
-                        value={(values.selectedDate = selectedDate)}
-                        minimumDate={Date.now()}
-                      />
-                    </TouchableOpacity>
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={!selectedDate ? errors.selectedDate : null}
-                    style={styles.errorText}>
-                    {touched.selectedDate && errors.selectedDate}
-                  </HelperText>
-
-                  <Text style={styles.label}>Type Of Permission</Text>
-                  <View style={styles.pickerSelectView}>
-                    <Dropdown
-                      style={styles.button1}
-                      dropdownPosition="auto"
-                      placeholderStyle={styles.placeholderStyle1}
-                      selectedTextStyle={styles.selectedTextStyle1}
-                      itemTextStyle={styles.styleText}
-                      inputSearchStyle={styles.inputSearchStyle}
-                      containerStyle={styles.containerStyle}
-                      iconStyle={styles.iconStyle1}
-                      data={permissionHrsData}
-                      search
-                      labelField="label"
-                      valueField="value"
-                      maxHeight={300}
-                      placeholder="Select Permission.."
-                      searchPlaceholder="Search..."
-                      value={values.typeOfPermission}
-                      onChange={e => {
-                        setFieldValue('typeOfPermission', e.value);
+                }>
+                <Table borderStyle={{borderWidth: 1, borderColor: 'black'}}>
+                  <Row
+                    data={header}
+                    style={{backgroundColor: '#0D59A9'}}
+                    height={40}
+                    flexArr={[1, 1, 1, 1, 1, 1]}
+                    textStyle={{
+                      textAlign: 'center',
+                      fontSize: 12,
+                      color: '#fff',
+                      fontWeight: 'bold',
+                    }}
+                  />
+                  <TableWrapper
+                    style={{
+                      flexDirection: 'row',
+                    }}>
+                    <Rows
+                      data={
+                        permissionDetails?.length > 0
+                          ? permissionDetails
+                          : noPermissionContent
+                      }
+                      flexArr={[1, 1, 1, 1, 1, 1]}
+                      textStyle={{
+                        textAlign: 'center',
+                        fontSize: 11,
+                        height: 40,
+                        textAlignVertical: 'center',
                       }}
                     />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.typeOfPermission}
-                    style={styles.errorText}>
-                    {touched.typeOfPermission && errors.typeOfPermission}
-                  </HelperText>
-                  <Text style={styles.label}>Reason</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Reason"
-                      name="reason"
-                      onChangeText={handleChange('reason')}
-                      onBlur={handleBlur('reason')}
-                      value={values.reason}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.reason}
-                    style={styles.errorText}>
-                    {touched.reason && errors.reason}
-                  </HelperText>
-                  <Text style={styles.label}>Floor</Text>
-                  <View style={styles.pickerSelectView}>
-                    <Dropdown
-                      style={styles.button1}
-                      dropdownPosition="auto"
-                      placeholderStyle={styles.placeholderStyle1}
-                      selectedTextStyle={styles.selectedTextStyle1}
-                      itemTextStyle={styles.styleText}
-                      inputSearchStyle={styles.inputSearchStyle}
-                      containerStyle={styles.containerStyle}
-                      iconStyle={styles.iconStyle1}
-                      data={floorData}
-                      search
-                      labelField="label"
-                      valueField="value"
-                      maxHeight={300}
-                      placeholder="Select Floor.."
-                      searchPlaceholder="Search..."
-                      value={values.typeOfFloor}
-                      onChange={e => {
-                        setFieldValue('typeOfFloor', e.value);
-                      }}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.typeOfFloor}
-                    style={styles.errorText}>
-                    {touched.typeOfFloor && errors.typeOfFloor}
-                  </HelperText>
-                  <Text style={styles.label}>Section</Text>
-                  <View style={styles.SectionStyle}>
-                    <TextInput
-                      style={styles.inputStyle}
-                      placeholder="Section"
-                      name="section"
-                      onChangeText={handleChange('section')}
-                      onBlur={handleBlur('section')}
-                      value={values.section}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.section}
-                    style={styles.errorText}>
-                    {touched.section && errors.section}
-                  </HelperText>
-                  <Text style={styles.label}>Out Time</Text>
-                  <View style={styles.SectionStyle}>
-                    <TouchableOpacity
-                      style={styles.timeInputStyle}
-                      disabled
-                      onPress={showOutTimePicker}>
-                      <IconCalendar name="clock-o" size={22} color="#0D59A9" />
-                      <Text
-                        style={{paddingLeft: 5, color: 'gray', fontSize: 15}}>
-                        {selectedOutTime ? selectedOutTime : 'Out Time'}
-                      </Text>
-                      <DateTimePickerModal
-                        isVisible={isOutTimePickerVisible}
-                        mode="time"
-                        onConfirm={handleOutTimeConfirm}
-                        onCancel={hideOutTimePicker}
-                        value={(values.selectedOutTime = new Date())}
-                      />
-                    </TouchableOpacity>
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={!selectedOutTime ? errors.selectedOutTime : null}
-                    style={styles.errorText}>
-                    {touched.selectedOutTime && errors.selectedOutTime}
-                  </HelperText>
-                  <Text style={styles.label}>Approved By</Text>
-                  <View style={styles.pickerSelectView}>
-                    <Dropdown
-                      style={styles.button1}
-                      dropdownPosition="auto"
-                      placeholderStyle={styles.placeholderStyle1}
-                      selectedTextStyle={styles.selectedTextStyle1}
-                      itemTextStyle={styles.styleText}
-                      inputSearchStyle={styles.inputSearchStyle}
-                      containerStyle={styles.containerStyle}
-                      iconStyle={styles.iconStyle1}
-                      data={authoritiesData}
-                      search
-                      labelField="label"
-                      valueField="value"
-                      maxHeight={300}
-                      placeholder="Select Approved By.."
-                      searchPlaceholder="Search..."
-                      value={values.approvedBy}
-                      onChange={e => {
-                        setFieldValue('approvedBy', e.value);
-                      }}
-                    />
-                  </View>
-                  <HelperText
-                    type="error"
-                    visible={errors.approvedBy}
-                    style={styles.errorText}>
-                    {touched.approvedBy && errors.approvedBy}
-                  </HelperText>
-                  <View style={styles.modalContent}>
-                    <TouchableOpacity
-                      style={styles.applyBtn}
-                      onPress={handleSubmit}>
-                      <Text style={styles.applyText}>Create</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
+                  </TableWrapper>
+                </Table>
               </ScrollView>
             </View>
+          ) : (
+            <View
+              style={{
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <Text>No Permission!</Text>
+            </View>
           )}
-        </Formik>
-      </Modal>
+          <Modal
+            animationType="fade"
+            transparent={true}
+            visible={openModal}
+            onRequestClose={() => {
+              setOpenModal(false);
+            }}>
+            <Formik
+              initialValues={{
+                user: userDetails?.employeeId?.name
+                  ? userDetails?.employeeId?.name
+                  : '',
+                selectedDate: '',
+                typeOfPermission: '',
+                reason: '',
+                typeOfFloor: '',
+                section: '',
+                selectedOutTime: '',
+                approvedBy: '',
+              }}
+              validationSchema={permissionErrorSchema}
+              onSubmit={(values, {resetForm}) => {
+                submitPermission(values, {resetForm});
+              }}>
+              {({
+                handleChange,
+                handleBlur,
+                handleSubmit,
+                values,
+                errors,
+                isValid,
+                setFieldValue,
+                touched,
+              }) => (
+                <View style={styles.modalContainer}>
+                  <ScrollView style={styles.scrollView}>
+                    <View style={styles.iconMainStyle}>
+                      <View style={styles.filterCenterTextView}>
+                        <Text style={styles.filterCenterText}>
+                          Create Permission
+                        </Text>
+                      </View>
+                      <Icon
+                        name="close"
+                        size={30}
+                        style={styles.iconStyle}
+                        onPress={() => {
+                          setOpenModal(false);
+                          setSelectedDate('');
+                          setSelectedInTime('');
+                          setSelectedOutTime('');
+                        }}
+                      />
+                    </View>
+                    <View style={{width: '100%', marginTop: 8}}>
+                      <Text style={styles.label}>User</Text>
+                      <View style={styles.SectionStyle}>
+                        <TextInput
+                          style={styles.inputStyleDis}
+                          placeholder="user"
+                          name="user"
+                          value={values.user}
+                          editable={false}
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.user}
+                        style={styles.errorText}>
+                        {touched.user && errors.user}
+                      </HelperText>
+
+                      <Text style={styles.label}>Date</Text>
+                      <View style={styles.SectionStyle}>
+                        <TouchableOpacity
+                          style={styles.inputStyle}
+                          onPress={showDatePicker}>
+                          <IconCalendar
+                            name="calendar"
+                            size={22}
+                            color="#0D59A9"
+                          />
+                          <Text
+                            style={
+                              !selectedDate
+                                ? {paddingLeft: 10, color: 'gray', fontSize: 15}
+                                : {
+                                    paddingLeft: 10,
+                                    color: 'black',
+                                    fontSize: 15,
+                                  }
+                            }>
+                            {` ${
+                              selectedDate
+                                ? moment(selectedDate).format('DD MMM YYYY')
+                                : 'Select Date'
+                            }`}
+                          </Text>
+                          <DateTimePickerModal
+                            isVisible={isDatePickerVisible}
+                            mode="date"
+                            onConfirm={handleDateConfirm}
+                            onCancel={hideDatePicker}
+                            value={(values.selectedDate = selectedDate)}
+                            minimumDate={Date.now()}
+                          />
+                        </TouchableOpacity>
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={!selectedDate ? errors.selectedDate : null}
+                        style={styles.errorText}>
+                        {touched.selectedDate && errors.selectedDate}
+                      </HelperText>
+
+                      <Text style={styles.label}>Type Of Permission</Text>
+                      <View style={styles.pickerSelectView}>
+                        <Dropdown
+                          style={styles.button1}
+                          dropdownPosition="auto"
+                          placeholderStyle={styles.placeholderStyle1}
+                          selectedTextStyle={styles.selectedTextStyle1}
+                          itemTextStyle={styles.styleText}
+                          inputSearchStyle={styles.inputSearchStyle}
+                          containerStyle={styles.containerStyle}
+                          iconStyle={styles.iconStyle1}
+                          data={permissionHrsData}
+                          search
+                          labelField="label"
+                          valueField="value"
+                          maxHeight={300}
+                          placeholder="Select Permission.."
+                          searchPlaceholder="Search..."
+                          value={values.typeOfPermission}
+                          onChange={e => {
+                            setFieldValue('typeOfPermission', e.value);
+                          }}
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.typeOfPermission}
+                        style={styles.errorText}>
+                        {touched.typeOfPermission && errors.typeOfPermission}
+                      </HelperText>
+                      <Text style={styles.label}>Reason</Text>
+                      <View style={styles.SectionStyle}>
+                        <TextInput
+                          style={styles.inputStyle}
+                          placeholder="Reason"
+                          name="reason"
+                          onChangeText={handleChange('reason')}
+                          onBlur={handleBlur('reason')}
+                          value={values.reason}
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.reason}
+                        style={styles.errorText}>
+                        {touched.reason && errors.reason}
+                      </HelperText>
+                      <Text style={styles.label}>Floor</Text>
+                      <View style={styles.pickerSelectView}>
+                        <Dropdown
+                          style={styles.button1}
+                          dropdownPosition="auto"
+                          placeholderStyle={styles.placeholderStyle1}
+                          selectedTextStyle={styles.selectedTextStyle1}
+                          itemTextStyle={styles.styleText}
+                          inputSearchStyle={styles.inputSearchStyle}
+                          containerStyle={styles.containerStyle}
+                          iconStyle={styles.iconStyle1}
+                          data={floorData}
+                          search
+                          labelField="label"
+                          valueField="value"
+                          maxHeight={300}
+                          placeholder="Select Floor.."
+                          searchPlaceholder="Search..."
+                          value={values.typeOfFloor}
+                          onChange={e => {
+                            setFieldValue('typeOfFloor', e.value);
+                          }}
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.typeOfFloor}
+                        style={styles.errorText}>
+                        {touched.typeOfFloor && errors.typeOfFloor}
+                      </HelperText>
+                      <Text style={styles.label}>Section</Text>
+                      <View style={styles.SectionStyle}>
+                        <TextInput
+                          style={styles.inputStyle}
+                          placeholder="Section"
+                          name="section"
+                          onChangeText={handleChange('section')}
+                          onBlur={handleBlur('section')}
+                          value={values.section}
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.section}
+                        style={styles.errorText}>
+                        {touched.section && errors.section}
+                      </HelperText>
+                      <Text style={styles.label}>Out Time</Text>
+                      <View style={styles.SectionStyle}>
+                        <TouchableOpacity
+                          style={styles.timeInputStyle}
+                          disabled
+                          onPress={showOutTimePicker}>
+                          <IconCalendar
+                            name="clock-o"
+                            size={22}
+                            color="#0D59A9"
+                          />
+                          <Text
+                            style={{
+                              paddingLeft: 5,
+                              color: 'gray',
+                              fontSize: 15,
+                            }}>
+                            {selectedOutTime ? selectedOutTime : 'Out Time'}
+                          </Text>
+                          <DateTimePickerModal
+                            isVisible={isOutTimePickerVisible}
+                            mode="time"
+                            onConfirm={handleOutTimeConfirm}
+                            onCancel={hideOutTimePicker}
+                            value={(values.selectedOutTime = new Date())}
+                          />
+                        </TouchableOpacity>
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={
+                          !selectedOutTime ? errors.selectedOutTime : null
+                        }
+                        style={styles.errorText}>
+                        {touched.selectedOutTime && errors.selectedOutTime}
+                      </HelperText>
+                      <Text style={styles.label}>Approved By</Text>
+                      <View style={styles.pickerSelectView}>
+                        <Dropdown
+                          style={styles.button1}
+                          dropdownPosition="auto"
+                          placeholderStyle={styles.placeholderStyle1}
+                          selectedTextStyle={styles.selectedTextStyle1}
+                          itemTextStyle={styles.styleText}
+                          inputSearchStyle={styles.inputSearchStyle}
+                          containerStyle={styles.containerStyle}
+                          iconStyle={styles.iconStyle1}
+                          data={authoritiesData}
+                          search
+                          labelField="label"
+                          valueField="value"
+                          maxHeight={300}
+                          placeholder="Select Approved By.."
+                          searchPlaceholder="Search..."
+                          value={values.approvedBy}
+                          onChange={e => {
+                            setFieldValue('approvedBy', e.value);
+                          }}
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.approvedBy}
+                        style={styles.errorText}>
+                        {touched.approvedBy && errors.approvedBy}
+                      </HelperText>
+                      <View style={styles.modalContent}>
+                        <TouchableOpacity
+                          style={styles.applyBtn}
+                          onPress={handleSubmit}>
+                          <Text style={styles.applyText}>Create</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  </ScrollView>
+                </View>
+              )}
+            </Formik>
+          </Modal>
+        </View>
+      )}
     </View>
   );
 }
@@ -718,6 +739,8 @@ export default function EditAttendance(props) {
 const styles = StyleSheet.create({
   mainView: {
     flex: 1,
+    justifyContent: 'center',
+    backgroundColor: '#fff',
   },
   editSectionStyle: {
     width: '100%',
