@@ -106,6 +106,7 @@ import ServiceDueDate from './Screens/Services/ServiceDueDate';
 import FoodAndSnacksEdit from './Screens/FoodAndSnacks/FoodAndSnacksEdit';
 import TodaySocialMediaList from './Screens/SocialMedia/TodaySocialMediaList';
 import OverallSocialMediaList from './Screens/SocialMedia/OverallSocialMediaList';
+import AdminEdit from './Screens/Admin/AdminEdit.js';
 
 const Drawer = createDrawerNavigator();
 
@@ -1977,6 +1978,18 @@ function Routes(props) {
             headerTintColor: '#fff',
           }}
           component={EditAttendance}
+        />
+        <Stack.Screen
+          name="admin_edit"
+          options={{
+            title: 'Admin Edit',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={AdminEdit}
         />
       </Stack.Navigator>
     </NavigationContainer>

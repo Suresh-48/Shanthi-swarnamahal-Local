@@ -1,10 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {
-  BackHandler,
-  Image,
-  ImageBackground,
+  ActivityIndicator,
   Modal,
-  PermissionsAndroid,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -16,116 +13,25 @@ import {
 } from '@react-navigation/drawer';
 import EditIcon from 'react-native-vector-icons/MaterialCommunityIcons';
 import LogoutIcon from 'react-native-vector-icons/FontAwesome';
-import CancelIcon from 'react-native-vector-icons/Feather';
 import {Avatar} from 'react-native-paper';
-import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from './Api';
-import {StackActions, NavigationActions} from 'react-navigation';
+import {useIsFocused} from '@react-navigation/native';
 
 const CustomDrawer = props => {
   const [imageUrl, setImageUrl] = useState('');
   const [userName, setUserName] = useState('');
-  const [imageType, setImageType] = useState('');
-  const [userId, setUserId] = useState('');
-  const [imagePreview, setImagePreview] = useState('');
   const [openLogoutModal, setOpenLogoutModal] = useState(false);
-  const [launchModalOpen, setLaunchModalOpen] = useState(false);
-  const [userImage, setUserImage] = useState('');
-
-  const openGallery = () => {
-    let options = {
-      storageOptions: {
-        path: 'images',
-      },
-      maxWidth: 1000,
-      maxHeight: 1000,
-      quality: 0.8,
-      includeBase64: true,
-    };
-    launchImageLibrary(options, response => {
-      if (response.didCancel) {
-        null;
-      } else {
-        const source = response.assets[0].base64;
-        const imagePreview = {
-          uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
-        };
-        setImagePreview(imagePreview);
-        setImageUrl(source);
-        setImageType(response.assets[0].type);
-
-        Api.put(`/api/v1/user/${userId}`, {
-          image: source,
-          imageType: response.assets[0].type,
-        }).then(res => {});
-      }
-    });
-  };
-
-  const openCamera = async () => {
-    const grantedcamera = await PermissionsAndroid.request(
-      PermissionsAndroid.PERMISSIONS.CAMERA,
-      {
-        title: 'App Camera Permission',
-        message: 'App needs access to your camera ',
-        buttonNeutral: 'Ask Me Later',
-        buttonNegative: 'Cancel',
-        buttonPositive: 'OK',
-      },
-    );
-    const grantedstorage = await PermissionsAndroid.request(
-      PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
-      {
-        title: 'App Camera Permission',
-        message: 'App needs access to your camera ',
-        buttonNeutral: 'Ask Me Later',
-        buttonNegative: 'Cancel',
-        buttonPositive: 'OK',
-      },
-    );
-    if (
-      grantedcamera === PermissionsAndroid.RESULTS.GRANTED &&
-      grantedstorage === PermissionsAndroid.RESULTS.GRANTED
-    ) {
-      let options = {
-        storageOptions: {
-          path: 'images',
-        },
-        maxWidth: 500,
-        maxHeight: 500,
-        quality: 1.5,
-        includeBase64: true,
-      };
-      launchCamera(options, response => {
-        if (response.didCancel) {
-          null;
-        } else {
-          const source = response.assets[0].base64;
-          const imagePreview = {
-            uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
-          };
-          setImagePreview(imagePreview);
-          setImageUrl(source);
-          setImageType(response.assets[0].type);
-
-          Api.put(`/api/v1/user/${userId}`, {
-            image: source,
-            imageType: response.assets[0].type,
-          }).then(res => {});
-        }
-      });
-    } else {
-      console.log('Camera permission denied');
-    }
-  };
+  const [data, setData] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
 
   const getUserData = async () => {
     const userId = await AsyncStorage.getItem('userId');
-    setUserId(userId);
     Api.get(`api/v1/user/${userId}`).then(res => {
       setImageUrl(res.data.userData.imageUrl);
       setUserName(res.data.userData.name);
+      setData(res?.data?.userData);
+      setIsLoading(false);
     });
   };
 
@@ -155,122 +61,77 @@ const CustomDrawer = props => {
     }
   };
 
+  const isFocused = useIsFocused();
 
   useEffect(() => {
-    async function fetchData() {
-      try {
-        const imageUrl = await AsyncStorage.getItem('imageUrl');
-        setUserImage(imageUrl);
-      } catch (error) {
-        console.error(error);
-      }
+    if (isFocused) {
+      getUserData();
     }
-    fetchData();
-
-    getUserData();
-  }, []);
+    return () => {
+      setIsLoading(true);
+    };
+  }, [isFocused]);
 
   return (
-    <View style={{flex: 1, backgroundColor: '#c8c9ca'}}>
-      <View style={styles.imageContent}>
-        <View style={styles.viewSec}>
-          {imageUrl === '' || imageUrl === undefined ? (
-            <Avatar.Text
-              size={126}
-              label={userName.toUpperCase().substring(0, 2)}
-              style={styles.avatarImage}
-            />
-          ) : (
-            <Avatar.Image
-              source={
-                imagePreview
-                  ? imagePreview
-                  : imageUrl
-                  ? {uri: imageUrl}
-                  : {uri: userImage}
-              }
-              size={126}
-              style={styles.avatarImage}
-            />
-          )}
-          <View style={styles.iconContent}>
-            <EditIcon
-              name="pencil-circle"
-              size={30}
-              style={styles.iconAlign}
-              color="black"
-              onPress={() => {
-                setLaunchModalOpen(true);
-              }}
-            />
+    <View
+      style={{flex: 1, backgroundColor: '#c8c9ca', justifyContent: 'center'}}>
+      {isLoading ? (
+        <ActivityIndicator size={38} color={'#0D59A9'} />
+      ) : (
+        <View style={{flex: 1}}>
+          <View style={styles.imageContent}>
+            <View style={styles.viewSec}>
+              {imageUrl === '' || imageUrl === undefined ? (
+                <Avatar.Text
+                  size={126}
+                  label={userName.toUpperCase().substring(0, 2)}
+                  style={styles.avatarImage}
+                />
+              ) : (
+                <Avatar.Image
+                  source={{uri: imageUrl}}
+                  size={126}
+                  style={styles.avatarImage}
+                />
+              )}
+              <View style={styles.iconContent}>
+                <EditIcon
+                  name="pencil-circle"
+                  size={30}
+                  style={styles.iconAlign}
+                  color="black"
+                  onPress={() => {
+                    props.navigation.navigate('admin_edit', {
+                      adminDetails: data,
+                    });
+                    // setLaunchModalOpen(true);
+                  }}
+                />
+              </View>
+              <Text style={styles.iconText}>{userName}</Text>
+            </View>
           </View>
-          <Text style={styles.iconText}>{userName}</Text>
-        </View>
-      </View>
-      <DrawerContentScrollView
-        {...props}
-        contentContainerStyle={{backgroundColor: '#c8c9ca'}}>
-        <View style={styles.drawerItemStyle}>
-          <DrawerItemList {...props} />
-        </View>
-      </DrawerContentScrollView>
-      <View style={styles.logoutContent}>
-        <View style={styles.logOutStyle}>
-          <TouchableOpacity
-            style={styles.logOutButton}
-            onPress={() => {
-              setOpenLogoutModal(true);
-            }}>
-            <LogoutIcon name="power-off" size={22} color="black" />
-            <Text style={styles.logoutText}>Log Out</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-      <Modal
-        animationType="slide"
-        transparent={true}
-        visible={launchModalOpen}
-        onRequestClose={() => setLaunchModalOpen(false)}>
-        <View style={styles.centeredViewAudio}>
-          <View style={styles.modalViewAudio}>
-            <View style={{alignItems: 'center'}}>
+          <DrawerContentScrollView
+            {...props}
+            contentContainerStyle={{backgroundColor: '#c8c9ca'}}>
+            <View style={styles.drawerItemStyle}>
+              <DrawerItemList {...props} />
+            </View>
+          </DrawerContentScrollView>
+          <View style={styles.logoutContent}>
+            <View style={styles.logOutStyle}>
               <TouchableOpacity
-                style={{
-                  width: 80,
-                  height: 40,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: 'gray',
-                  borderRadius: 10,
-                  margin: 10,
-                }}
+                style={styles.logOutButton}
                 onPress={() => {
-                  openCamera();
-                  setLaunchModalOpen(false);
+                  setOpenLogoutModal(true);
                 }}>
-                <Text style={{color: '#fff', fontWeight: 'bold'}}>Camera</Text>
-              </TouchableOpacity>
-              <Text style={{fontWeight: 'bold'}}>OR</Text>
-              <TouchableOpacity
-                style={{
-                  width: 80,
-                  height: 40,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: '#0D59A9',
-                  borderRadius: 10,
-                  margin: 10,
-                }}
-                onPress={() => {
-                  openGallery();
-                  setLaunchModalOpen(false);
-                }}>
-                <Text style={{color: '#fff', fontWeight: 'bold'}}>Gallery</Text>
+                <LogoutIcon name="power-off" size={22} color="black" />
+                <Text style={styles.logoutText}>Log Out</Text>
               </TouchableOpacity>
             </View>
           </View>
         </View>
-      </Modal>
+      )}
 
       <Modal animationType="slide" transparent={true} visible={openLogoutModal}>
         <View style={styles.centeredViewAudio}>
