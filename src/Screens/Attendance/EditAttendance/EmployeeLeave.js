@@ -320,6 +320,7 @@ export default function EmployeeLeave(props) {
               const data = response.data.userData;
               setUserId(data?.employeeId?._id);
               setUserDetails(data);
+              setIsLoading(false);
               if (data) {
                 setLeaveModal(true);
               } else {
@@ -724,72 +725,6 @@ export default function EmployeeLeave(props) {
                 </View>
               )}
             </Formik>
-          </Modal>
-          <Modal
-            animationType="slide"
-            transparent={true}
-            visible={statusModal}
-            onRequestClose={() => setStatusModal(false)}>
-            <View style={styles.centeredViewAudio}>
-              <View style={styles.modalViewAudio}>
-                <Text
-                  style={{
-                    width: '100%',
-                    fontWeight: '500',
-                    fontSize: 15,
-                    paddingLeft: 15,
-                    color: '#0D59A9',
-                  }}>
-                  Status
-                </Text>
-                <View
-                  style={
-                    userRole === 'admin'
-                      ? styles.adminPickerSelectView
-                      : styles.pickerSelectView
-                  }>
-                  <RNPickerSelect
-                    placeholder={{
-                      label: 'Pending',
-                      value: 'Pending',
-                    }}
-                    style={{placeholder: {color: 'black'}}}
-                    items={[
-                      {label: 'Approved', value: 'Approved'},
-                      {label: 'Reject', value: 'Reject'},
-                      {label: 'Cancelled', value: 'Cancelled'},
-                    ]}
-                    onValueChange={(itemValue, itemIndex) => {
-                      setStatusChange(itemValue);
-                    }}
-                    name="status"
-                    value={statusChange ? statusChange : statusDetail.status}
-                    useNativeAndroidPickerStyle={true}
-                    disabled={userRole === 'admin' ? true : false}
-                  />
-                </View>
-                <View style={{flexDirection: 'row'}}>
-                  <TouchableOpacity
-                    style={{
-                      width: 80,
-                      height: 40,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      backgroundColor: statusChange ? '#0D59A9' : 'gray',
-                      borderRadius: 10,
-                      margin: 30,
-                      marginLeft: 10,
-                      marginBottom: 0,
-                    }}
-                    onPress={() => onStatusUpdate()}
-                    disabled={statusChange ? false : true}>
-                    <Text style={{color: '#fff', fontWeight: 'bold'}}>
-                      Update
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </View>
           </Modal>
         </View>
       )}
