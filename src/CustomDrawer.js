@@ -75,11 +75,13 @@ const CustomDrawer = props => {
   return (
     <View
       style={{flex: 1, backgroundColor: '#c8c9ca', justifyContent: 'center'}}>
-      {isLoading ? (
-        <ActivityIndicator size={38} color={'#0D59A9'} />
-      ) : (
-        <View style={{flex: 1}}>
-          <View style={styles.imageContent}>
+      <View style={{flex: 1}}>
+        <View style={styles.imageContent}>
+          {isLoading ? (
+            <View style={{height: '20%'}}>
+              <ActivityIndicator size={38} color={'#0D59A9'} />
+            </View>
+          ) : (
             <View style={styles.viewSec}>
               {imageUrl === '' || imageUrl === undefined ? (
                 <Avatar.Text
@@ -110,28 +112,28 @@ const CustomDrawer = props => {
               </View>
               <Text style={styles.iconText}>{userName}</Text>
             </View>
+          )}
+        </View>
+        <DrawerContentScrollView
+          {...props}
+          contentContainerStyle={{backgroundColor: '#c8c9ca'}}>
+          <View style={styles.drawerItemStyle}>
+            <DrawerItemList {...props} />
           </View>
-          <DrawerContentScrollView
-            {...props}
-            contentContainerStyle={{backgroundColor: '#c8c9ca'}}>
-            <View style={styles.drawerItemStyle}>
-              <DrawerItemList {...props} />
-            </View>
-          </DrawerContentScrollView>
-          <View style={styles.logoutContent}>
-            <View style={styles.logOutStyle}>
-              <TouchableOpacity
-                style={styles.logOutButton}
-                onPress={() => {
-                  setOpenLogoutModal(true);
-                }}>
-                <LogoutIcon name="power-off" size={22} color="black" />
-                <Text style={styles.logoutText}>Log Out</Text>
-              </TouchableOpacity>
-            </View>
+        </DrawerContentScrollView>
+        <View style={styles.logoutContent}>
+          <View style={styles.logOutStyle}>
+            <TouchableOpacity
+              style={styles.logOutButton}
+              onPress={() => {
+                setOpenLogoutModal(true);
+              }}>
+              <LogoutIcon name="power-off" size={22} color="black" />
+              <Text style={styles.logoutText}>Log Out</Text>
+            </TouchableOpacity>
           </View>
         </View>
-      )}
+      </View>
 
       <Modal animationType="slide" transparent={true} visible={openLogoutModal}>
         <View style={styles.centeredViewAudio}>
