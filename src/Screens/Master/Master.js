@@ -106,7 +106,7 @@ function Master({navigation}) {
 
   const searchFilterFunction = text => {
     const newData = searchData?.filter(item => {
-      const itemData = `${item.agencyName.toUpperCase()} ${item.phoneNum.toUpperCase()} ${item.typeOfServices.toUpperCase()} ${item.email.toUpperCase()} ${item.category.toUpperCase()} ${item.jobTitle.toUpperCase()}`;
+      const itemData = `${item.agencyName.toUpperCase()} ${item.phoneNum.toUpperCase()}`;
       const textData = text.toUpperCase();
 
       return itemData.indexOf(textData) > -1;
@@ -244,20 +244,12 @@ function Master({navigation}) {
                                   <Text style={style.cardLeftText}>
                                     Agency Name
                                   </Text>
-                                  <Text style={style.cardLeftText}>
-                                    Category
-                                  </Text>
 
                                   <Text style={style.cardLeftText}>
                                     Phone Number
                                   </Text>
-                                  <Text style={style.cardLeftText}>
-                                    Type Of Services
-                                  </Text>
                                 </View>
                                 <View>
-                                  <Text style={style.colonStyle}> :</Text>
-                                  <Text style={style.colonStyle}> :</Text>
                                   <Text style={style.colonStyle}> :</Text>
                                   <Text style={style.colonStyle}> :</Text>
                                 </View>
@@ -270,17 +262,7 @@ function Master({navigation}) {
                                   <Text
                                     style={style.cardRightText}
                                     numberOfLines={1}>
-                                    {item?.item?.category}
-                                  </Text>
-                                  <Text
-                                    style={style.cardRightText}
-                                    numberOfLines={1}>
                                     {item?.item?.phoneNum}
-                                  </Text>
-                                  <Text
-                                    style={style.cardRightText}
-                                    numberOfLines={1}>
-                                    {item?.item?.typeOfServices}
                                   </Text>
                                 </View>
                               </TouchableOpacity>

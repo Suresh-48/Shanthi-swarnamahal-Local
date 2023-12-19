@@ -158,7 +158,7 @@ export default function EmployeeList({navigation}) {
                   <TouchableOpacity
                     onPress={() => navigation.navigate('create_employee')}
                     style={styles.editButton}>
-                    <Text style={styles.createButtonText}>Create</Text>
+                    <Text style={styles.createButtonText}>Createzz</Text>
                   </TouchableOpacity>
                 </View>
               ) : null}
@@ -237,6 +237,7 @@ export default function EmployeeList({navigation}) {
                                 }
                               />
                             </View>
+
                             <View style={styles.cardRight}>
                               <Text
                                 style={styles.technicianDetails}
@@ -351,7 +352,7 @@ const styles = StyleSheet.create({
   },
   technicianCard: {
     width: '90%',
-    height: 70,
+    height: 80,
     borderRadius: 10,
     margin: 5,
     marginLeft: 0,
@@ -363,9 +364,10 @@ const styles = StyleSheet.create({
   },
   technicianCardTouchable: {flex: 1, flexDirection: 'row', borderRadius: 10},
   cardImage: {
-    width: '97%',
-    height: '97%',
+    width: '50%',
+    height: '92%',
     borderRadius: 10,
+    marginHorizontal: 5,
   },
   cardRight: {
     paddingLeft: 25,
@@ -384,7 +386,7 @@ const styles = StyleSheet.create({
   },
   imageStyle: {
     width: '40%',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'center',
     alignSelf: 'center',
   },
