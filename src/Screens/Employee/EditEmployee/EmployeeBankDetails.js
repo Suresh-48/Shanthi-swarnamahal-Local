@@ -8,21 +8,21 @@ import {
   TextInput,
   TouchableOpacity,
   RefreshControl,
+  ActivityIndicator,
 } from 'react-native';
 import {TextInput as Input, HelperText} from 'react-native-paper';
 import {Formik} from 'formik';
 import * as yup from 'yup';
 import Api from '../../../Api';
-import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import RNPickerSelect from 'react-native-picker-select';
 
 export default function EmployeeBankDetails(props) {
   const [employeeId, setEmployeeId] = useState(
     props?.route?.params?.employeeDetails?.id,
   );
-  const [userRole, setUserRole] = useState('');
   const [userBankDetails, setUserBankDetails] = useState();
   const [refreshing, setRefreshing] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const reg = /[A-Z|a-z]{4}[0][a-zA-Z0-9]{6}$/;
 
@@ -53,6 +53,7 @@ export default function EmployeeBankDetails(props) {
   };
 
   const submitUserBankDetails = values => {
+    setIsLoading(true);
     Api.post('api/v1/employee/bank/create', {
       bankName: values.bankName,
       accountName: values.accountName,
@@ -63,12 +64,14 @@ export default function EmployeeBankDetails(props) {
       userId: employeeId,
     }).then(res => {
       getUserBankDetails();
+      setIsLoading(false);
       alert(res?.data?.message);
     });
   };
 
   const updateUserBankDetails = values => {
     const userBankDetailId = userBankDetails._id;
+    setIsLoading(true);
 
     Api.put(`api/v1/employee/bank/${userBankDetailId}`, {
       bankName: values.bankName,
@@ -79,218 +82,219 @@ export default function EmployeeBankDetails(props) {
       branchName: values.branchName,
     }).then(res => {
       getUserBankDetails();
+      setIsLoading(false);
       alert(res?.data?.message);
     });
   };
 
-  const getUserRole = async () => {
-    const userRole = await AsyncStorage.getItem('role');
-    setUserRole(userRole);
-  };
-
   useEffect(() => {
     getUserBankDetails();
-    getUserRole();
   }, []);
 
   return (
     <View style={styles.mainView}>
-      <Formik
-        enableReinitialize={true}
-        initialValues={{
-          bankName: userBankDetails?.bankName ? userBankDetails?.bankName : '',
-          accountName: userBankDetails?.accountName
-            ? userBankDetails?.accountName
-            : '',
-          accountNumber: userBankDetails?.accountNumber
-            ? userBankDetails?.accountNumber
-            : '',
-          accountType: userBankDetails?.accountType
-            ? userBankDetails?.accountType
-            : '',
-          ifsc: userBankDetails?.ifscCode ? userBankDetails?.ifscCode : '',
-          branchName: userBankDetails?.branchName
-            ? userBankDetails?.branchName
-            : '',
-        }}
-        validationSchema={errorHandlingSchema}
-        onSubmit={values => {
-          userBankDetails?._id === undefined || null
-            ? submitUserBankDetails(values)
-            : updateUserBankDetails(values);
-        }}>
-        {({
-          handleChange,
-          handleBlur,
-          handleSubmit,
-          values,
-          errors,
-          isValid,
-          setFieldValue,
-          touched,
-        }) => (
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-            refreshControl={
-              <RefreshControl
-                refreshing={refreshing}
-                onRefresh={() => {
-                  setRefreshing(true);
-                  getUserBankDetails();
-                }}
-              />
-            }>
-            <View style={styles.topView}>
-              <KeyboardAvoidingView enabled>
-                <Text style={styles.label}>Bank Name</Text>
-                <View style={styles.sectionStyle}>
-                  <TextInput
-                    style={styles.inputStyle}
-                    placeholder="Bank Name"
-                    name="bankName"
-                    onChangeText={handleChange('bankName')}
-                    onBlur={handleBlur('bankName')}
-                    value={values.bankName}
-                    autoCapitalize={'characters'}
-                  />
-                </View>
-                <HelperText
-                  type="error"
-                  visible={errors.bankName}
-                  style={styles.errorText}>
-                  {touched.bankName && errors.bankName}
-                </HelperText>
+      {isLoading ? (
+        <ActivityIndicator size={38} color={'#0D59A9'} />
+      ) : (
+        <Formik
+          enableReinitialize={true}
+          initialValues={{
+            bankName: userBankDetails?.bankName
+              ? userBankDetails?.bankName
+              : '',
+            accountName: userBankDetails?.accountName
+              ? userBankDetails?.accountName
+              : '',
+            accountNumber: userBankDetails?.accountNumber
+              ? userBankDetails?.accountNumber
+              : '',
+            accountType: userBankDetails?.accountType
+              ? userBankDetails?.accountType
+              : '',
+            ifsc: userBankDetails?.ifscCode ? userBankDetails?.ifscCode : '',
+            branchName: userBankDetails?.branchName
+              ? userBankDetails?.branchName
+              : '',
+          }}
+          validationSchema={errorHandlingSchema}
+          onSubmit={values => {
+            userBankDetails?._id === undefined || null
+              ? submitUserBankDetails(values)
+              : updateUserBankDetails(values);
+          }}>
+          {({
+            handleChange,
+            handleBlur,
+            handleSubmit,
+            values,
+            errors,
+            isValid,
+            setFieldValue,
+            touched,
+          }) => (
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+              refreshControl={
+                <RefreshControl
+                  refreshing={refreshing}
+                  onRefresh={() => {
+                    setRefreshing(true);
+                    getUserBankDetails();
+                  }}
+                />
+              }>
+              <View style={styles.topView}>
+                <KeyboardAvoidingView enabled>
+                  <Text style={styles.label}>Bank Name</Text>
+                  <View style={styles.sectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Bank Name"
+                      name="bankName"
+                      onChangeText={handleChange('bankName')}
+                      onBlur={handleBlur('bankName')}
+                      value={values.bankName}
+                      autoCapitalize={'characters'}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.bankName}
+                    style={styles.errorText}>
+                    {touched.bankName && errors.bankName}
+                  </HelperText>
 
-                <Text style={styles.label}>Account Holder Name</Text>
-                <View style={styles.sectionStyle}>
-                  <TextInput
-                    style={styles.inputStyle}
-                    placeholder="Account Holder Name"
-                    name="accountName"
-                    onChangeText={handleChange('accountName')}
-                    onBlur={handleBlur('accountName')}
-                    value={values.accountName}
-                    autoCapitalize={'characters'}
-                  />
-                </View>
-                <HelperText
-                  type="error"
-                  visible={errors.accountName}
-                  style={styles.errorText}>
-                  {touched.accountName && errors.accountName}
-                </HelperText>
+                  <Text style={styles.label}>Account Holder Name</Text>
+                  <View style={styles.sectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Account Holder Name"
+                      name="accountName"
+                      onChangeText={handleChange('accountName')}
+                      onBlur={handleBlur('accountName')}
+                      value={values.accountName}
+                      autoCapitalize={'characters'}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.accountName}
+                    style={styles.errorText}>
+                    {touched.accountName && errors.accountName}
+                  </HelperText>
 
-                <Text style={styles.label}>Account Number</Text>
-                <View style={styles.sectionStyle}>
-                  <TextInput
-                    style={styles.inputStyle}
-                    placeholder="Account Number"
-                    name="accountNumber"
-                    onChangeText={text => {
-                      // Remove commas and dots from the input
-                      const cleanedText = text.replace(/[,\.]/g, '');
-                      handleChange('accountNumber')(cleanedText);
-                    }}
-                    onBlur={handleBlur('accountNumber')}
-                    value={values.accountNumber}
-                    keyboardType="numeric"
-                  />
-                </View>
-                <HelperText
-                  type="error"
-                  visible={errors.accountNumber}
-                  style={styles.errorText}>
-                  {touched.accountNumber && errors.accountNumber}
-                </HelperText>
+                  <Text style={styles.label}>Account Number</Text>
+                  <View style={styles.sectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Account Number"
+                      name="accountNumber"
+                      onChangeText={text => {
+                        // Remove commas and dots from the input
+                        const cleanedText = text.replace(/[,\.]/g, '');
+                        handleChange('accountNumber')(cleanedText);
+                      }}
+                      onBlur={handleBlur('accountNumber')}
+                      value={values.accountNumber}
+                      keyboardType="numeric"
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.accountNumber}
+                    style={styles.errorText}>
+                    {touched.accountNumber && errors.accountNumber}
+                  </HelperText>
 
-                <Text style={styles.label}>Account Type</Text>
-                <View style={styles.pickerSelectView}>
-                  <RNPickerSelect
-                    placeholder={{
-                      label: 'Select Account Type...',
-                      value: null,
-                    }}
-                    style={{placeholder: {color: 'gray'}}}
-                    items={[
-                      {label: 'SAVINGS', value: 'SAVINGS'},
-                      {label: 'CURRENT', value: 'CURRENT'},
-                    ]}
-                    onValueChange={(itemValue, itemIndex) => {
-                      setFieldValue('accountType', itemValue);
-                    }}
-                    name="accountType"
-                    value={values.accountType}
-                    useNativeAndroidPickerStyle={true}
-                  />
-                </View>
-                <HelperText
-                  type="error"
-                  visible={errors.accountType}
-                  style={styles.errorText}>
-                  {touched.accountType && errors.accountType}
-                </HelperText>
+                  <Text style={styles.label}>Account Type</Text>
+                  <View style={styles.pickerSelectView}>
+                    <RNPickerSelect
+                      placeholder={{
+                        label: 'Select Account Type...',
+                        value: null,
+                      }}
+                      style={{placeholder: {color: 'gray'}}}
+                      items={[
+                        {label: 'SAVINGS', value: 'SAVINGS'},
+                        {label: 'CURRENT', value: 'CURRENT'},
+                      ]}
+                      onValueChange={(itemValue, itemIndex) => {
+                        setFieldValue('accountType', itemValue);
+                      }}
+                      name="accountType"
+                      value={values.accountType}
+                      useNativeAndroidPickerStyle={true}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.accountType}
+                    style={styles.errorText}>
+                    {touched.accountType && errors.accountType}
+                  </HelperText>
 
-                <Text style={styles.label}>IFSC</Text>
-                <View style={styles.sectionStyle}>
-                  <TextInput
-                    style={styles.inputStyle}
-                    placeholder="IFSC"
-                    name="ifsc"
-                    onChangeText={handleChange('ifsc')}
-                    onBlur={handleBlur('ifsc')}
-                    value={values.ifsc}
-                    autoCapitalize={'characters'}
-                  />
-                </View>
-                <HelperText
-                  type="error"
-                  visible={errors.ifsc}
-                  style={styles.errorText}>
-                  {touched.ifsc && errors.ifsc}
-                </HelperText>
+                  <Text style={styles.label}>IFSC</Text>
+                  <View style={styles.sectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="IFSC"
+                      name="ifsc"
+                      onChangeText={handleChange('ifsc')}
+                      onBlur={handleBlur('ifsc')}
+                      value={values.ifsc}
+                      autoCapitalize={'characters'}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.ifsc}
+                    style={styles.errorText}>
+                    {touched.ifsc && errors.ifsc}
+                  </HelperText>
 
-                <Text style={styles.label}>Branch Name</Text>
-                <View style={styles.sectionStyle}>
-                  <TextInput
-                    style={styles.inputStyle}
-                    placeholder="Branch Name"
-                    name="branchName"
-                    onChangeText={handleChange('branchName')}
-                    onBlur={handleBlur('branchName')}
-                    value={values.branchName}
-                    autoCapitalize={'characters'}
-                  />
-                </View>
-                <HelperText
-                  type="error"
-                  visible={errors.branchName}
-                  style={styles.errorText}>
-                  {touched.branchName && errors.branchName}
-                </HelperText>
+                  <Text style={styles.label}>Branch Name</Text>
+                  <View style={styles.sectionStyle}>
+                    <TextInput
+                      style={styles.inputStyle}
+                      placeholder="Branch Name"
+                      name="branchName"
+                      onChangeText={handleChange('branchName')}
+                      onBlur={handleBlur('branchName')}
+                      value={values.branchName}
+                      autoCapitalize={'characters'}
+                    />
+                  </View>
+                  <HelperText
+                    type="error"
+                    visible={errors.branchName}
+                    style={styles.errorText}>
+                    {touched.branchName && errors.branchName}
+                  </HelperText>
 
-                <View style={styles.createSectionStyle}>
-                  <TouchableOpacity
-                    style={styles.createButton}
-                    onPress={handleSubmit}>
-                    <Text style={styles.createButtonText}>
-                      {userBankDetails?._id === undefined || null
-                        ? 'Create'
-                        : 'Save Changes'}
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              </KeyboardAvoidingView>
-            </View>
-          </ScrollView>
-        )}
-      </Formik>
+                  <View style={styles.createSectionStyle}>
+                    <TouchableOpacity
+                      style={styles.createButton}
+                      onPress={handleSubmit}>
+                      <Text style={styles.createButtonText}>
+                        {userBankDetails?._id === undefined || null
+                          ? 'Create'
+                          : 'Save Changes'}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                </KeyboardAvoidingView>
+              </View>
+            </ScrollView>
+          )}
+        </Formik>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  mainView: {flex: 1, backgroundColor: '#fff'},
+  mainView: {flex: 1, backgroundColor: '#fff',justifyContent:'center'},
   label: {
     fontWeight: '500',
     fontSize: 15,

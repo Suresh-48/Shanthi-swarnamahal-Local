@@ -9,10 +9,9 @@ import {
   View,
   TextInput,
 } from 'react-native';
-import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
 import Api from '../../../Api';
 import * as yup from 'yup';
-import RNPickerSelect, {defaultStyles} from 'react-native-picker-select';
+import RNPickerSelect from 'react-native-picker-select';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment-timezone';
@@ -29,8 +28,6 @@ export default function EditAttendance(props) {
   const [selectedLogoutTime, setSelectedLogoutTime] = useState();
   const [isLogoutTimePickerVisible, setLogoutTimePickerVisibility] =
     useState(false);
-  const [employeeData, setEmployeeData] = useState([]);
-  const [role, setRole] = useState(props?.route?.params?.role);
   const [userRole, setUserRole] = useState('');
 
   //Date
@@ -91,6 +88,7 @@ export default function EditAttendance(props) {
       userId: userId,
     }).then(res => {
       alert(res?.data?.message);
+      props.navigation.goBack();
     });
   };
 
@@ -151,7 +149,8 @@ export default function EditAttendance(props) {
                   <Text style={styles.label}>Date</Text>
                   <View style={styles.SectionStyle}>
                     <TouchableOpacity
-                      style={styles.inputStyle}
+                      disabled={true}
+                      style={styles.inputStyleDis}
                       onPress={showDatePicker}>
                       <IconCalendar name="calendar" size={22} color="#0D59A9" />
                       <Text
@@ -171,7 +170,7 @@ export default function EditAttendance(props) {
                       <DateTimePickerModal
                         isVisible={isDatePickerVisible}
                         mode="date"
-                        minimumDate={role === 'admin' ? Date.now() : null}
+                        minimumDate={userRole === 'admin' ? Date.now() : null}
                         maximumDate={new Date()}
                         onConfirm={handleDateConfirm}
                         onCancel={hideDatePicker}
@@ -190,6 +189,7 @@ export default function EditAttendance(props) {
                       items={[
                         {label: 'Present', value: 'present'},
                         {label: 'Absent', value: 'absent'},
+                        {label: 'Leave', value: 'leave'},
                       ]}
                       onValueChange={(itemValue, itemIndex) => {
                         setFieldValue('type', itemValue);

@@ -73,7 +73,7 @@ function PaymentReport(props) {
               }}>
               <Text>Dealer : </Text>
               <Text style={{paddingLeft: 10, fontWeight: 'bold'}}>
-                {paymentDetails?.dealerId?.agencyName}
+                {paymentDetails?.dealerName}
               </Text>
             </View>
             <View
@@ -82,7 +82,9 @@ function PaymentReport(props) {
               }}>
               <Text>Total Amount : </Text>
               <Text style={{paddingLeft: 10, fontWeight: 'bold'}}>
-                {paymentDetails?.totalAmount}
+                {paymentDetails?.totalAmount === 'NaN'
+                  ? '-'
+                  : paymentDetails?.totalAmount}
               </Text>
             </View>
           </View>

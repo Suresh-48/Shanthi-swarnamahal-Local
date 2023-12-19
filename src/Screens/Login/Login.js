@@ -92,8 +92,6 @@ export default function Login({navigation}) {
             const imageUrl = ['imageUrl', userData?.user?.imageUrl];
             await AsyncStorage.multiSet([imageUrl]);
           }
-        
-         
 
           await AsyncStorage.multiSet([
             userId,
@@ -151,7 +149,7 @@ export default function Login({navigation}) {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.scrollStyle}>
         <Formik
-          validateOnChange={false}
+          // validateOnChange={false}
           validateOnBlur={false}
           initialValues={{
             phone: '',

@@ -38,6 +38,7 @@ function CreateServices({navigation}) {
   const [openModal, setOpenModal] = useState(false);
   const [agencyId, setAgencyId] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [agencyName, setAgencyName] = useState('');
 
   //Date
   const showDatePicker = () => {
@@ -87,6 +88,7 @@ function CreateServices({navigation}) {
     Api.post('/api/v1/services/create', {
       servicesDate: values.servicesDate,
       agencyId: agencyId,
+      agencyName: agencyName,
       technicianName: values.technicianName,
       services: values.services,
       paidAmount: values.paidAmount,
@@ -128,7 +130,7 @@ function CreateServices({navigation}) {
         const imagePreview = {
           uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
         };
-        const nextId = data.length + 1;
+        const nextId = serviceImagesData.length + 1;
         setServiceImagesData(prevData => [
           ...prevData,
           {
@@ -188,7 +190,7 @@ function CreateServices({navigation}) {
             uri: 'data:image/jpeg;base64,' + response.assets[0].base64,
           };
 
-          const nextId = data.length + 1;
+          const nextId = serviceImagesData.length + 1;
           setServiceImagesData(prevData => [
             ...prevData,
             {
@@ -303,6 +305,7 @@ function CreateServices({navigation}) {
                         onChange={e => {
                           setFieldValue('agencyName', e.label);
                           setAgencyId(e.id);
+                          setAgencyName(e.label);
                         }}
                       />
                     </View>

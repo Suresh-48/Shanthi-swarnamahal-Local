@@ -88,7 +88,7 @@ export default function FaceApp() {
       .required('User is required'),
     typeOfLeave: yup.string().required('Type of leave is required'),
     selectedFromDate: yup.string().required('Date is required'),
-     selectedToDate: yup.string().required('Date is required'),
+    selectedToDate: yup.string().required('Date is required'),
     reason: yup.string().required('Reason is required'),
     typeOfFloor: yup
       .string()
@@ -463,16 +463,16 @@ export default function FaceApp() {
     setSelectedFromDate(date);
     hideFromDatePicker();
   };
-  const handleToDateConfirm = date =>{
-setSelectedToDate(date);
-hideToDatePicker();
-  }
+  const handleToDateConfirm = date => {
+    setSelectedToDate(date);
+    hideToDatePicker();
+  };
   const showFromDatePicker = () => {
     setFromDatePickerVisibility(true);
   };
-  const showToDatePicker =  () =>{
+  const showToDatePicker = () => {
     setToDatePickerVisibility(true);
-  }
+  };
 
   const handleDateConfirm = date => {
     setSelectedDate(date);
@@ -555,9 +555,8 @@ hideToDatePicker();
       setImagePreview('');
       resetForm({values: ''});
       setSelectedDate('');
-      setSelectedFromDate('')
+      setSelectedFromDate('');
       setSelectedToDate('');
-
     });
   };
   return (
@@ -965,8 +964,8 @@ hideToDatePicker();
                           value: 'Anand',
                         },
                         {
-                          label: 'Arinanth',
-                          value: 'Arinanth',
+                          label: 'Arihanth',
+                          value: 'Arihanth',
                         },
                         {
                           label: 'Sanjay',
@@ -1153,7 +1152,6 @@ hideToDatePicker();
                         onConfirm={handleToDateConfirm}
                         onCancel={hideToDatePicker}
                         value={(values.selectedToDate = selectedToDate)}
-                       
                       />
                     </TouchableOpacity>
                   </View>
@@ -1283,8 +1281,8 @@ hideToDatePicker();
                           value: 'Anand',
                         },
                         {
-                          label: 'Arinanth',
-                          value: 'Arinanth',
+                          label: 'Arihanth',
+                          value: 'Arihanth',
                         },
                         {
                           label: 'Sanjay',

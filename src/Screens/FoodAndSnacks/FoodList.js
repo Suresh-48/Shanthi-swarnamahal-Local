@@ -168,7 +168,7 @@ function FoodList(props) {
     });
   };
 
-  const header = ['Name', 'Count', 'Amount', 'Date', 'Edit', 'Delete'];
+  const header = ['Name', 'Count', 'Amount', 'Date', 'Edit', 'Del'];
 
   const noReportContent = [['No Reports To Display...!']];
 
@@ -177,7 +177,7 @@ function FoodList(props) {
       list?.name,
       list?.count,
       list?.amount,
-      moment(list?.createdAt).format('DD MMM YYYY'),
+      moment(list?.date).format('DD MMM YYYY'),
       <View>
         {userRole === 'super_admin' || dataAccess[0]?.foodAndSnacksEdit ? (
           <TouchableOpacity
@@ -255,7 +255,10 @@ function FoodList(props) {
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
         <View style={{flex: 1}}>
-          {userRole === 'super_admin' || dataAccess[0]?.foodAndSnacksView ? (
+          {userRole === 'super_admin' ||
+          dataAccess[0]?.foodAndSnacksView ||
+          dataAccess[0]?.foodAndSnacksEdit ||
+          dataAccess[0]?.foodAndSnacksDelete ? (
             <View style={{height: '100%'}}>
               <View style={{height: '62%', padding: 20, paddingTop: 10}}>
                 <View>
@@ -361,7 +364,7 @@ function FoodList(props) {
                       data={header}
                       style={{backgroundColor: '#0D59A9'}}
                       height={24}
-                      flexArr={[2, 1, 1, 1, 0.5, 0.5]}
+                      flexArr={[1.5, 0.5, 0.8, 1, 0.5, 0.5]}
                       textStyle={{
                         textAlign: 'center',
                         fontSize: 10,
@@ -393,11 +396,13 @@ function FoodList(props) {
                             foodData?.length > 0 ? foodData : noReportContent
                           }
                           flexArr={
-                            foodData?.length > 0 ? [2, 1, 1, 1, 0.5, 0.5] : [1]
+                            foodData?.length > 0
+                              ? [1.5, 0.5, 0.8, 1, 0.5, 0.5]
+                              : [1]
                           }
                           textStyle={{
                             textAlign: 'center',
-                            fontSize: 11,
+                            fontSize: 9,
                             height: 20,
                             textAlignVertical: 'center',
                           }}
@@ -582,7 +587,7 @@ function FoodList(props) {
                 justifyContent: 'center',
                 alignItems: 'center',
               }}>
-              <Text>No Permission</Text>
+              <Text>No Permission!</Text>
             </View>
           )}
         </View>

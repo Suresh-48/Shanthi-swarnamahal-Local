@@ -60,13 +60,24 @@ function HoardingsHeader() {
   const patchHeaderName = values => {
     Api.put(`/api/v1/hoardings/update/${headerNameDetails?.id}`, {
       hoardingsHeaderName: values.headerName,
-    }).then(res => {
-      setUpdateModal(false);
-      getHeaderName();
-      setHeaderName('');
-      setHeaderNameDetails('');
-      alert('Updated Successfully');
-    });
+    })
+      .then(res => {
+        setUpdateModal(false);
+        getHeaderName();
+        setHeaderName('');
+        setHeaderNameDetails('');
+        alert('Updated Successfully');
+      })
+      .catch(error => {
+        if (error.response && error.response.status >= 400) {
+          let errorMessage;
+          const errorRequest = error.response.request;
+          if (errorRequest && errorRequest.response) {
+            errorMessage = JSON.parse(errorRequest.response).message;
+          }
+          alert('Name Already Exist!!');
+        }
+      });
   };
 
   const getHeaderName = () => {
@@ -174,7 +185,10 @@ function HoardingsHeader() {
           ) : null}
 
           <View style={{height: '82%'}}>
-            {userRole === 'super_admin' || dataAccess[0]?.hoardingsView ? (
+            {userRole === 'super_admin' ||
+            dataAccess[0]?.hoardingsView ||
+            dataAccess[0]?.hoardingsEdit ||
+            dataAccess[0]?.hoardingsDelete ? (
               <Table
                 borderStyle={{
                   borderWidth: 1,
@@ -234,7 +248,7 @@ function HoardingsHeader() {
                   justifyContent: 'center',
                   alignItems: 'center',
                 }}>
-                <Text>No Permission</Text>
+                <Text>No Permission!</Text>
               </View>
             )}
           </View>

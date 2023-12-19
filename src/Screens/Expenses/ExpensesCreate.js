@@ -51,7 +51,7 @@ function ExpensesCreate() {
           if (errorRequest && errorRequest.response) {
             errorMessage = JSON.parse(errorRequest.response).message;
           }
-          alert('Already Exist!!');
+          alert('Name Already Exist!!');
         }
       });
   };
@@ -59,13 +59,24 @@ function ExpensesCreate() {
   const patchHeaderName = values => {
     Api.put(`/api/v1/expenses/update/${headerNameDetails?.id}`, {
       expensesHeaderName: values.headerName,
-    }).then(res => {
-      setUpdateModal(false);
-      getHeaderName();
-      setHeaderName('');
-      setHeaderNameDetails('');
-      alert('Updated Successfully');
-    });
+    })
+      .then(res => {
+        setUpdateModal(false);
+        getHeaderName();
+        setHeaderName('');
+        setHeaderNameDetails('');
+        alert('Updated Successfully');
+      })
+      .catch(error => {
+        if (error.response && error.response.status >= 400) {
+          let errorMessage;
+          const errorRequest = error.response.request;
+          if (errorRequest && errorRequest.response) {
+            errorMessage = JSON.parse(errorRequest.response).message;
+          }
+          alert('Name Already Exist!!');
+        }
+      });
   };
 
   const getHeaderName = () => {
@@ -159,72 +170,84 @@ function ExpensesCreate() {
       {isLoading ? (
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
-        <View style={styles.secDiv}>
-          {userRole === 'super_admin' || dataAccess[0]?.expensesCreate ? (
-            <View style={styles.editSectionStyle}>
-              <TouchableOpacity
-                onPress={() => setOpenModal(true)}
-                style={styles.editButton}>
-                <Text style={styles.createButtonText}>Create</Text>
-              </TouchableOpacity>
-            </View>
-          ) : null}
-          <View style={{height: '82%'}}>
-            {userRole === 'super_admin' || dataAccess[0]?.expensesView ? (
-              <Table
-                borderStyle={{
-                  borderWidth: 1,
-                  borderColor: 'black',
-                }}>
-                <Row
-                  data={header}
-                  style={{backgroundColor: '#0D59A9'}}
-                  height={40}
-                  flexArr={[0.6, 1.4, 0.8, 0.8]}
-                  textStyle={{
-                    textAlign: 'center',
-                    fontSize: 11,
-                    color: '#fff',
-                    fontWeight: 'bold',
-                  }}
-                />
-                <ScrollView
-                  refreshControl={
-                    <RefreshControl
-                      refreshing={refreshing}
-                      onRefresh={() => {
-                        setRefreshing(true);
-                        getHeaderName();
-                      }}
-                      colors={['#0D59A9']}
-                      progressBackgroundColor="#fff"
-                    />
-                  }
-                  showsVerticalScrollIndicator={false}>
-                  <TableWrapper
-                    borderStyle={{borderWidth: 1}}
-                    style={{
-                      flexDirection: 'row',
+        <View style={{flex: 1}}>
+          {userRole === 'super_admin' ||
+          dataAccess[0]?.expensesCreate ||
+          dataAccess[0]?.expensesEdit ||
+          dataAccess[0]?.expensesDelete ? (
+            <View style={styles.secDiv}>
+              {userRole === 'super_admin' || dataAccess[0]?.expensesCreate ? (
+                <View style={styles.editSectionStyle}>
+                  <TouchableOpacity
+                    onPress={() => setOpenModal(true)}
+                    style={styles.editButton}>
+                    <Text style={styles.createButtonText}>Create</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : null}
+              <View style={{height: '82%'}}>
+                {userRole === 'super_admin' ||
+                dataAccess[0]?.expensesCreate ||
+                dataAccess[0]?.expensesEdit ||
+                dataAccess[0]?.expensesDelete ? (
+                  <Table
+                    borderStyle={{
+                      borderWidth: 1,
+                      borderColor: 'black',
                     }}>
-                    <Rows
-                      data={
-                        headerData?.length > 0 ? headerData : noReportContent
-                      }
-                      flexArr={
-                        headerData?.length > 0 ? [0.6, 1.4, 0.8, 0.8] : [1]
-                      }
+                    <Row
+                      data={header}
+                      style={{backgroundColor: '#0D59A9'}}
+                      height={40}
+                      flexArr={[0.6, 1.4, 0.8, 0.8]}
                       textStyle={{
                         textAlign: 'center',
                         fontSize: 11,
-                        height: 30,
-                        textAlignVertical: 'center',
+                        color: '#fff',
+                        fontWeight: 'bold',
                       }}
                     />
-                  </TableWrapper>
-                </ScrollView>
-              </Table>
-            ) : null}
-          </View>
+                    <ScrollView
+                      refreshControl={
+                        <RefreshControl
+                          refreshing={refreshing}
+                          onRefresh={() => {
+                            setRefreshing(true);
+                            getHeaderName();
+                          }}
+                          colors={['#0D59A9']}
+                          progressBackgroundColor="#fff"
+                        />
+                      }
+                      showsVerticalScrollIndicator={false}>
+                      <TableWrapper
+                        borderStyle={{borderWidth: 1}}
+                        style={{
+                          flexDirection: 'row',
+                        }}>
+                        <Rows
+                          data={
+                            headerData?.length > 0
+                              ? headerData
+                              : noReportContent
+                          }
+                          flexArr={
+                            headerData?.length > 0 ? [0.6, 1.4, 0.8, 0.8] : [1]
+                          }
+                          textStyle={{
+                            textAlign: 'center',
+                            fontSize: 11,
+                            height: 30,
+                            textAlignVertical: 'center',
+                          }}
+                        />
+                      </TableWrapper>
+                    </ScrollView>
+                  </Table>
+                ) : null}
+              </View>
+            </View>
+          ) : null}
         </View>
       )}
 

@@ -10,16 +10,96 @@ import {
   TextInput,
   TouchableOpacity,
   ActivityIndicator,
-  Keyboard,
+  Modal,
 } from 'react-native';
 import * as yup from 'yup';
 import Api from '../../Api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {Dropdown} from 'react-native-element-dropdown';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import moment from 'moment';
+import Icon from 'react-native-vector-icons/FontAwesome';
 
 export default function FoodAndSnacksEdit(props) {
   const [isLoading, setIsLoading] = useState(false);
   const [data, setData] = useState(props?.route?.params?.data);
   const [isType, setIsType] = useState(props?.route?.params?.type);
+  const [openModel, setOpenModel] = useState(false);
+  const [categoryName, setCategoryName] = useState('');
+  const [categoryNameData, setCategoryNameData] = useState([]);
+  const [userRole, setUserRole] = useState('');
+  const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+  const [date, setDate] = useState();
+
+  //Date
+
+  const showDatePicker = () => {
+    setDatePickerVisibility(true);
+  };
+
+  const hideDatePicker = () => {
+    setDatePickerVisibility(false);
+  };
+
+  const handleDateConfirm = date => {
+    setDate(date);
+    hideDatePicker();
+  };
+
+  const staticData = [{categoryName: 'Create New Category'}];
+
+  const concatData = staticData.concat(categoryNameData);
+
+  const foodCategoryData = concatData
+    .filter(item => item.isFood === true)
+    .map(item => ({
+      label: item?.categoryName,
+      value: item?.categoryName,
+      item: item,
+    }));
+
+  const snacksCategoryData = concatData
+    .filter(item => item.isFood === false)
+    .map(item => ({
+      label: item?.categoryName,
+      value: item?.categoryName,
+      item: item,
+    }));
+
+  foodCategoryData.unshift({
+    label: 'Create New Category',
+    value: 'Create New Category',
+    item: null,
+    bold: true,
+  });
+
+  snacksCategoryData.unshift({
+    label: 'Create New Category',
+    value: 'Create New Category',
+    item: null,
+    bold: true,
+  });
+
+  const renderDropdownItem = item => {
+    return (
+      <View
+        style={{
+          backgroundColor: item.bold ? '#dddddd' : '#fff',
+          justifyContent: item.bold ? 'center' : 'flex-start',
+          alignItems: item.bold ? 'center' : 'flex-start',
+        }}>
+        <Text
+          style={{
+            fontWeight: item.bold ? 'bold' : 'normal',
+            padding: item.bold ? 15 : 20,
+            paddingBottom: 10,
+            fontSize: 14,
+          }}>
+          {item.label}
+        </Text>
+      </View>
+    );
+  };
 
   function getMonthName(monthNumber) {
     const months = [
@@ -57,7 +137,7 @@ export default function FoodAndSnacksEdit(props) {
   const isFocused = useIsFocused();
 
   const foodValidate = yup.object().shape({
-    name: yup.string().required('Required'),
+    categoryName: yup.string().required('Required'),
     count: yup.string().required('Required'),
     amount: yup.string().required('Required'),
   });
@@ -68,9 +148,10 @@ export default function FoodAndSnacksEdit(props) {
     Api.put(`/api/v1/foodandsnacks/${data?.id}`, {
       month: month,
       userId: userId,
-      name: values?.name,
+      name: values?.categoryName,
       count: values?.count,
-      amount: values?.amount,
+      amountPerProduct: values?.amount,
+      date: date ? date : data?.date,
     }).then(res => {
       setIsLoading(false);
       alert('Updated Successfully!!');
@@ -78,7 +159,38 @@ export default function FoodAndSnacksEdit(props) {
     });
   };
 
+  const submitFoodAndSnacksCategory = () => {
+    Api.post('/api/v1/foodandsnacks/category/name', {
+      categoryName: categoryName,
+      isFood: isType === 'food' ? true : false,
+    }).then(res => {
+      getFoodAndSnacksCategoryName();
+      alert(res?.data?.message);
+      setOpenModel(false);
+    });
+  };
+
+  const getFoodAndSnacksCategoryName = () => {
+    Api.get('/api/v1/foodandsnacks/category/name').then(res => {
+      const data = res?.data?.data?.data || [];
+      setCategoryNameData(data);
+      setCategoryName('');
+    });
+  };
+
   useEffect(() => {
+    async function fetchData() {
+      try {
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
+    if (isFocused) {
+      getFoodAndSnacksCategoryName();
+    }
     return () => {
       foodFormikRef.current.resetForm();
     };
@@ -98,9 +210,10 @@ export default function FoodAndSnacksEdit(props) {
                 validateOnBlur={false}
                 innerRef={foodFormikRef}
                 initialValues={{
-                  name: data?.name,
+                  categoryName: data?.name,
                   count: data?.count,
-                  amount: data?.amount,
+                  date: data?.date,
+                  amount: data?.amountPerProduct,
                 }}
                 onSubmit={(values, {resetForm}) =>
                   foodAndSnacksUpdate(values, {resetForm})
@@ -124,6 +237,47 @@ export default function FoodAndSnacksEdit(props) {
                             {isType === 'food' ? 'Food' : 'Snacks'}
                           </Text>
                         </View>
+                        <Text style={styles.label}>Date</Text>
+                        <View style={styles.panSectionStyle}>
+                          <TouchableOpacity
+                            style={styles.dateInputStyle}
+                            onPress={showDatePicker}>
+                            <Icon name="calendar" size={22} color="#0D59A9" />
+                            <Text
+                              style={
+                                !date
+                                  ? {
+                                      paddingLeft: 10,
+                                      color: 'black',
+                                      fontSize: 15,
+                                    }
+                                  : {
+                                      paddingLeft: 10,
+                                      color: 'black',
+                                      fontSize: 15,
+                                    }
+                              }>
+                              {` ${
+                                date
+                                  ? moment(date).format('DD MMM YYYY')
+                                  : data.date
+                                  ? moment(data.date).format('DD MMM YYYY')
+                                  : 'Select Joining date'
+                              }`}
+                            </Text>
+                            <DateTimePickerModal
+                              isVisible={isDatePickerVisible}
+                              mode="date"
+                              onConfirm={handleDateConfirm}
+                              onCancel={hideDatePicker}
+                              value={values.date}
+                              maximumDate={new Date()}
+                              minimumDate={
+                                userRole === 'super_admin' ? null : new Date()
+                              }
+                            />
+                          </TouchableOpacity>
+                        </View>
                         <View
                           style={{
                             flexDirection: 'row',
@@ -133,7 +287,7 @@ export default function FoodAndSnacksEdit(props) {
                             <Text style={styles.label}>
                               {isType === 'food' ? 'Food Name' : 'Snacks Name'}
                             </Text>
-                            <View style={styles.SectionStyle}>
+                            {/* <View style={styles.SectionStyle}>
                               <TextInput
                                 name="name"
                                 onChangeText={handleChange('name')}
@@ -141,6 +295,38 @@ export default function FoodAndSnacksEdit(props) {
                                 value={values.name}
                                 style={styles.nameInputStyle}
                                 placeholder="Name"
+                              />
+                            </View> */}
+                            <View style={styles.pickerSelectView}>
+                              <Dropdown
+                                style={styles.button1}
+                                dropdownPosition="vertical"
+                                placeholderStyle={styles.placeholderStyle1}
+                                selectedTextStyle={styles.selectedTextStyle1}
+                                itemTextStyle={styles.styleText}
+                                inputSearchStyle={styles.inputSearchStyle}
+                                containerStyle={styles.containerStyle}
+                                iconStyle={styles.iconStyle1}
+                                data={
+                                  isType === 'food'
+                                    ? foodCategoryData
+                                    : snacksCategoryData
+                                }
+                                search
+                                maxHeight={500}
+                                labelField="label"
+                                valueField="value"
+                                placeholder="Select Category"
+                                searchPlaceholder="Search..."
+                                value={values.categoryName}
+                                renderItem={renderDropdownItem}
+                                onChange={e => {
+                                  if (e.value === 'Create New Category') {
+                                    setOpenModel(true);
+                                  } else {
+                                    setFieldValue('categoryName', e.label);
+                                  }
+                                }}
                               />
                             </View>
                             <Text
@@ -218,6 +404,42 @@ export default function FoodAndSnacksEdit(props) {
           </ScrollView>
         </View>
       )}
+
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={openModel}
+        onRequestClose={() => {
+          setOpenModel(false);
+        }}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <Text style={styles.txtLabel}>Category</Text>
+            <TextInput
+              style={styles.inputStyleDis}
+              placeholder="Enter Category Name"
+              name="createHeader"
+              value={categoryName}
+              onChangeText={e => setCategoryName(e)}
+            />
+            <View style={styles.modView}>
+              <TouchableOpacity
+                style={styles.modBtn1}
+                onPress={() => {
+                  setOpenModel(false);
+                  setCategoryName('');
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.modBtn2}
+                onPress={() => submitFoodAndSnacksCategory()}>
+                <Text style={styles.modTxt}>Create</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -236,7 +458,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     fontSize: 15,
     color: '#0D59A9',
-    paddingTop: 10,
+    paddingTop: 20,
   },
   headLabel: {
     backgroundColor: '#0D59A9',
@@ -301,5 +523,126 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     justifyContent: 'center',
     alignItems: 'flex-end',
+  },
+  pickerSelectView: {
+    width: '90%',
+    borderRadius: 5,
+    borderWidth: 1,
+    height: 45,
+  },
+  button1: {
+    borderRadius: 5,
+    paddingLeft: 10,
+    color: 'black',
+    width: '100%',
+    height: '100%',
+  },
+  placeholderStyle1: {
+    fontSize: 14,
+    color: 'gray',
+  },
+  selectedTextStyle1: {
+    fontSize: 14,
+    color: 'black',
+  },
+  iconStyle1: {
+    width: 20,
+    height: 20,
+    marginRight: 15,
+  },
+  containerStyle: {
+    borderWidth: 0.5,
+    borderColor: 'black',
+    borderRadius: 5,
+    width: 250,
+  },
+  styleText: {fontSize: 15},
+  inputSearchStyle: {
+    height: 45,
+    fontSize: 14,
+    backgroundColor: '#fff',
+  },
+  modalViewAudio: {
+    width: 300,
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
+  },
+  txtLabel: {
+    width: '100%',
+    fontWeight: '500',
+    fontSize: 15,
+    paddingBottom: 5,
+    color: '#0D59A9',
+  },
+  inputStyleDis: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    flexDirection: 'row',
+    backgroundColor: '#dddddd',
+    color: 'black',
+  },
+  modView: {
+    width: '100%',
+    height: 40,
+    marginTop: 20,
+    alignItems: 'flex-end',
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+  },
+  modBtn1: {
+    width: 100,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    borderRadius: 5,
+    marginRight: 10,
+  },
+  modBtn2: {
+    width: 100,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#0D59A9',
+    borderRadius: 5,
+  },
+  modTxt: {
+    color: '#fff',
+    fontWeight: 'bold',
+  },
+  panSectionStyle: {
+    width: '100%',
+    paddingBottom: 10,
+  },
+  dateInputStyle: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    flexDirection: 'row',
   },
 });

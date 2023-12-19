@@ -110,7 +110,10 @@ export default function InwardProductList({navigation}) {
               </View>
             ) : null}
           </View>
-          {userRole === 'super_admin' || dataAccess[0]?.inwardView ? (
+          {userRole === 'super_admin' ||
+          dataAccess[0]?.inwardView ||
+          dataAccess[0]?.inwardEdit ||
+          dataAccess[0]?.inwardDelete ? (
             <ScrollView
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
@@ -162,7 +165,11 @@ export default function InwardProductList({navigation}) {
                               }}>
                               <View style={{width: '50%'}}>
                                 <Image
-                                  source={{uri: item?.imageUrl[0]}}
+                                  source={
+                                    item?.imageUrl[0]
+                                      ? {uri: item?.imageUrl[0]}
+                                      : require('../../Images/NoImg.png')
+                                  }
                                   style={styles.imageView}
                                 />
                               </View>
@@ -205,7 +212,16 @@ export default function InwardProductList({navigation}) {
                 </KeyboardAvoidingView>
               </View>
             </ScrollView>
-          ) : null}
+          ) : (
+            <View
+              style={{
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <Text>No Permission!</Text>
+            </View>
+          )}
         </View>
       )}
     </View>

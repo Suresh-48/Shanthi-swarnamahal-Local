@@ -135,7 +135,8 @@ function ProductOutwardList({navigation}) {
 
             {userRole === 'super_admin' ||
             dataAccess[0]?.outwardView ||
-            dataAccess[0]?.outwardEdit ? (
+            dataAccess[0]?.outwardEdit ||
+            dataAccess[0]?.outwardDelete ? (
               <View style={styles.topSec}>
                 <IconUser name="search" size={18} color={'#0D59A9'} />
                 <TextInput
@@ -150,7 +151,11 @@ function ProductOutwardList({navigation}) {
               </View>
             ) : null}
           </View>
-          {userRole === 'super_admin' || dataAccess[0]?.outwardView ? (
+          {userRole === 'super_admin' ||
+          userRole === 'super_admin' ||
+          dataAccess[0]?.outwardView ||
+          dataAccess[0]?.outwardEdit ||
+          dataAccess[0]?.outwardDelete ? (
             <View style={styles.containerView}>
               {employeeData?.length > 0 ? (
                 <FlatList
@@ -174,15 +179,10 @@ function ProductOutwardList({navigation}) {
                           <TouchableOpacity
                             style={styles.technicianCardTouchable}
                             onPress={() => {
-                              if (
-                                userRole === 'super_admin' ||
-                                dataAccess[0]?.outwardEdit
-                              ) {
-                                navigation.navigate('outward_product_report', {
-                                  state: item?.item,
-                                  quantity: item?.item,
-                                });
-                              }
+                              navigation.navigate('outward_product_report', {
+                                state: item?.item,
+                                quantity: item?.item,
+                              });
                             }}>
                             <View style={styles.cardRight}>
                               <Text
@@ -246,7 +246,16 @@ function ProductOutwardList({navigation}) {
                 </View>
               )}
             </View>
-          ) : null}
+          ) : (
+            <View
+              style={{
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <Text>No Permission!</Text>
+            </View>
+          )}
         </View>
       )}
     </View>

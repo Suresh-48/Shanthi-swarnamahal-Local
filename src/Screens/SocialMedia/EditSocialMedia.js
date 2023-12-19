@@ -21,6 +21,7 @@ import Api from '../../Api';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment-timezone';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 function EditSocialMedia(props) {
   const [isId, setId] = useState(props?.route?.params?.id);
@@ -41,6 +42,7 @@ function EditSocialMedia(props) {
   const [deleteId, setDeleteId] = useState();
   const [selectedDate, setSelectedDate] = useState();
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+  const [userRole, setUserRole] = useState('');
 
   //Date
   const showDatePicker = () => {
@@ -191,12 +193,15 @@ function EditSocialMedia(props) {
 
   const submit = values => {
     setIsLoading(true);
+    const convertDate = moment(
+      selectedDate ? selectedDate : values?.date,
+    ).format('DD MMM YYYY');
     Api.patch(`/api/v1/socialmedia/details/${isId}`, {
       fb: isFB,
       insta: isInsta,
       yt: isYouTube,
       gr: isGoogleReview,
-      date: selectedDate ? selectedDate : values?.date,
+      date: convertDate,
       name: values.name,
       Fname_Hname: values.Fname_Hname,
       phoneNumber: values.phoneNumber,
@@ -204,16 +209,28 @@ function EditSocialMedia(props) {
       remarks: values.remarks,
       paidAmount: values.paidAmount,
       imagesUrl: imagesUrlData,
-    }).then(res => {
-      if (res?.status === 201) {
-        alert('Updated');
+    })
+      .then(res => {
+        if (res?.status === 201) {
+          alert('Updated');
+          setIsLoading(false);
+          props?.navigation.goBack();
+        } else {
+          setIsLoading(false);
+          alert('Phone Number alreay exist');
+        }
+      })
+      .catch(error => {
         setIsLoading(false);
-        props?.navigation.goBack();
-      } else {
-        setIsLoading(false);
-        alert('Phone Number alreay exist');
-      }
-    });
+        if (error.response && error.response.status >= 400) {
+          let errorMessage;
+          const errorRequest = error.response.request;
+          if (errorRequest && errorRequest.response) {
+            errorMessage = JSON.parse(errorRequest.response).message;
+          }
+          alert('User Phone Number Already Exist!!');
+        }
+      });
   };
 
   const getSocialMediaDetails = () => {
@@ -229,6 +246,15 @@ function EditSocialMedia(props) {
   };
 
   useEffect(() => {
+    async function fetchData() {
+      try {
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
     getSocialMediaDetails();
   }, []);
 
@@ -361,6 +387,9 @@ function EditSocialMedia(props) {
                           onConfirm={handleDateConfirm}
                           onCancel={hideDatePicker}
                           value={values.selectedDate}
+                          minimumDate={
+                            userRole === 'super_admin' ? null : new Date()
+                          }
                         />
                       </TouchableOpacity>
                     </View>
@@ -520,7 +549,11 @@ function EditSocialMedia(props) {
                                       setOpenModal(true);
                                     }}>
                                     <Image
-                                      source={item?.imagePreview}
+                                      source={
+                                        item?.imagePreview
+                                          ? item?.imagePreview
+                                          : {uri: item}
+                                      }
                                       style={styles.uploadImageStyle}
                                     />
                                   </TouchableOpacity>

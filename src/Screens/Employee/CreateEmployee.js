@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import {
   StyleSheet,
   KeyboardAvoidingView,
@@ -13,7 +13,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import {TextInput as Input, HelperText} from 'react-native-paper';
-import {Formik, Form} from 'formik';
+import {Formik} from 'formik';
 import * as yup from 'yup';
 import RNPickerSelect from 'react-native-picker-select';
 import Api from '../../Api';
@@ -21,7 +21,7 @@ import Icon from 'react-native-vector-icons/FontAwesome';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
 
 export default function CreateEmployee(props) {
   const [imageUrl, setImageUrl] = useState('');
@@ -34,15 +34,12 @@ export default function CreateEmployee(props) {
     useState(false);
   const [alertModalOpen, setAlertModalOpen] = useState(false);
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
-  const [userRole, setUserRole] = useState('');
   const [openCreateModal, setOpenCreateModal] = useState(false);
 
   const emailValidation =
     /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
   const phoneRegExp =
     /^((\\+[1-9]{1,4})|(\\([0-9]{2,3}\\))|([0-9]{2,4}))*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
-  // const email=
-  // /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
 
   const regexPancard = /([A-Z]){5}([0-9]){4}([A-Z]){1}$/;
 
@@ -231,7 +228,6 @@ export default function CreateEmployee(props) {
         image: imageUrl,
         imageType: imageType,
       }).then(res => {
-        setOpenCreateModal(false);
         const data = res?.data;
         if (res?.data?.status == 'Created') {
           resetForm({values: ''});
@@ -243,28 +239,27 @@ export default function CreateEmployee(props) {
     }
   };
   const createEmployeeForAttendance = userData => {
-    Api.post('api/v1/attendance/create/face', {
-      image: imageUrl,
-      imageType: imageType,
-      name: userData?.user?.name,
-      empData: userData?.user,
-    }).then(response => {
-      if (response.status === 200) {
-        alert(response.data.message);
-       props.navigation.navigate('employee_list');
-      } else {
-        alert(response.data.message);
-      }
-    });
-  };
-  const getUserRole = async () => {
-    const userRole = await AsyncStorage.getItem('role');
-    setUserRole(userRole);
-  };
+    axios
+      .post(
+        'https://n4sx1po7si.execute-api.ap-south-1.amazonaws.com/dev/api/v1/attendance/create/face',
+        {
+          image: imageUrl,
+          imageType: imageType,
+          name: userData?.user?.name,
+          empData: userData?.user,
+        },
+      )
+      .then(response => {
+        setOpenCreateModal(false);
 
-  useEffect(() => {
-    getUserRole();
-  }, []);
+        if (response.status === 200) {
+          alert(response.data.message);
+          props.navigation.navigate('employee_list');
+        } else {
+          alert(response.data.message);
+        }
+      });
+  };
 
   return (
     <View style={styles.mainView}>
@@ -340,8 +335,8 @@ export default function CreateEmployee(props) {
                       onChangeText={handleChange('email')}
                       onBlur={handleBlur('email')}
                       value={values.email}
+                      autoCapitalize="none"
                     />
-
                     <HelperText
                       type="error"
                       visible={errors.email}
@@ -440,7 +435,7 @@ export default function CreateEmployee(props) {
                   </HelperText>
 
                   <Text style={styles.label}>Department</Text>
-                  <View style={styles.panSectionStyle}>
+                  <View style={styles.panSectionStyle1}>
                     <TextInput
                       style={styles.inputStyle}
                       placeholder="Department"
@@ -743,7 +738,6 @@ export default function CreateEmployee(props) {
                         onConfirm={ReliveDateConfirm}
                         onCancel={hideReliveDatePicker}
                         value={(values.relievingDate = relievingDate)}
-                        maximumDate={Date.now()}
                       />
                     </TouchableOpacity>
                   </View>
@@ -913,7 +907,12 @@ const styles = StyleSheet.create({
     width: '100%',
     padding: 20,
     paddingTop: 3,
-    paddingBottom: 20,
+    paddingBottom: 0,
+  },
+  panSectionStyle1: {
+    width: '100%',
+    padding: 20,
+    paddingTop: 3,
   },
   inputStyle: {
     borderRadius: 5,

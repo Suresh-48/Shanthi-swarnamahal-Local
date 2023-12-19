@@ -139,33 +139,44 @@ function ServicesList(props) {
       ) : (
         <View style={styles.bottomStyle}>
           <View style={styles.topMain}>
-            {userRole === 'super_admin' || dataAccess[0]?.servicesCreate ? (
+            {userRole === 'super_admin' ||
+            dataAccess[0]?.servicesView ||
+            dataAccess.servicesCreate ? (
               <View
                 style={{
                   flexDirection: 'row',
                   width: '100%',
                   justifyContent: 'space-between',
                 }}>
-                <View style={styles.editSectionStyle}>
-                  <TouchableOpacity
-                    onPress={() => props.navigation.navigate('dueDate_screen')}
-                    style={styles.editButton}>
-                    <Text style={styles.createButtonText}>Due Date</Text>
-                  </TouchableOpacity>
-                </View>
-                <View style={styles.editSectionStyle}>
-                  <TouchableOpacity
-                    onPress={() => props.navigation.navigate('services_create')}
-                    style={styles.editButton}>
-                    <Text style={styles.createButtonText}>Create</Text>
-                  </TouchableOpacity>
-                </View>
+                {userRole === 'super_admin' || dataAccess[0]?.servicesView ? (
+                  <View style={styles.editSectionStyle}>
+                    <TouchableOpacity
+                      onPress={() =>
+                        props.navigation.navigate('dueDate_screen')
+                      }
+                      style={styles.editButton}>
+                      <Text style={styles.createButtonText}>Due Date</Text>
+                    </TouchableOpacity>
+                  </View>
+                ) : null}
+                {userRole === 'super_admin' || dataAccess[0]?.servicesCreate ? (
+                  <View style={styles.editSectionStyle}>
+                    <TouchableOpacity
+                      onPress={() =>
+                        props.navigation.navigate('services_create')
+                      }
+                      style={styles.editButton}>
+                      <Text style={styles.createButtonText}>Create</Text>
+                    </TouchableOpacity>
+                  </View>
+                ) : null}
               </View>
             ) : null}
 
             {userRole === 'super_admin' ||
             dataAccess[0]?.servicesView ||
-            dataAccess[0]?.servicesEdit ? (
+            dataAccess[0]?.servicesEdit ||
+            dataAccess.servicesDelete ? (
               <View style={styles.topSec}>
                 <IconUser name="search" size={18} color={'#0D59A9'} />
                 <TextInput
@@ -180,7 +191,10 @@ function ServicesList(props) {
               </View>
             ) : null}
           </View>
-          {userRole === 'super_admin' || dataAccess[0]?.servicesView ? (
+          {userRole === 'super_admin' ||
+          dataAccess[0]?.servicesView ||
+          dataAccess[0]?.servicesEdit ||
+          dataAccess[0]?.servicesDelete ? (
             <View style={styles.containerView}>
               {serviceData?.length > 0 ? (
                 <FlatList
@@ -214,8 +228,13 @@ function ServicesList(props) {
                               }
                             }}
                             onLongPress={() => {
-                              setDeleteId(item?.item);
-                              setOpenDeleteModal(true);
+                              if (
+                                userRole === 'super_admin' ||
+                                dataAccess[0]?.servicesDelete
+                              ) {
+                                setDeleteId(item?.item);
+                                setOpenDeleteModal(true);
+                              }
                             }}>
                             <View style={styles.cardRight}>
                               <Text
@@ -229,7 +248,7 @@ function ServicesList(props) {
                               <Text
                                 style={styles.productNameStyle}
                                 numberOfLines={1}>
-                                {item?.item?.agencyId?.agencyName}
+                                {item?.item?.agencyName}
                               </Text>
                             </View>
                             <View style={styles.cardRight}>

@@ -41,6 +41,8 @@ function Master({navigation}) {
   const [userRole, setUserRole] = useState('');
   const [dataAccess, setDataAccess] = useState('');
   const [masterLength, setMasterLength] = useState('');
+  const [openDeleteModal, setOpenDeleteModal] = useState(false);
+  const [deleteId, setDeleteId] = useState();
 
   const getAllMasterData = () => {
     Api.get('/api/v1/master/', {
@@ -104,7 +106,7 @@ function Master({navigation}) {
 
   const searchFilterFunction = text => {
     const newData = searchData?.filter(item => {
-      const itemData = `${item.agencyName.toUpperCase()} ${item.phoneNum.toUpperCase()} ${item.typeOfServices.toUpperCase()} ${item.email.toUpperCase()} ${item.category.toUpperCase()} ${item.jobTitle.toUpperCase()}`;
+      const itemData = `${item.agencyName.toUpperCase()} ${item.phoneNum.toUpperCase()}`;
       const textData = text.toUpperCase();
 
       return itemData.indexOf(textData) > -1;
@@ -112,31 +114,43 @@ function Master({navigation}) {
     setData(newData);
   };
 
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const value = await AsyncStorage.getItem('dataAccess');
-        if (value !== null) {
-          // The value previously saved in AsyncStorage as a string
-          const dataAccess = JSON.parse(value);
-          // Do something with the retrieved dataAccess object
-          setDataAccess(dataAccess);
-        }
+  const deleteUser = () => {
+    setOpenDeleteModal(false);
+    setIsLoading(true);
+    Api.delete(`/api/v1/master/${deleteId}`).then(res => {
+      setIsLoading(false);
+      getAllMasterData();
+      alert('Deleted');
+    });
+  };
 
-        const userRole = await AsyncStorage.getItem('role');
-        setUserRole(userRole);
-      } catch (error) {
-        console.error(error);
+  useEffect(() => {
+    if (isFocused) {
+      async function fetchData() {
+        try {
+          const value = await AsyncStorage.getItem('dataAccess');
+          if (value !== null) {
+            // The value previously saved in AsyncStorage as a string
+            const dataAccess = JSON.parse(value);
+            // Do something with the retrieved dataAccess object
+            setDataAccess(dataAccess);
+          }
+
+          const userRole = await AsyncStorage.getItem('role');
+          setUserRole(userRole);
+        } catch (error) {
+          console.error(error);
+        }
       }
+      fetchData();
+      // if (isFocused) {
+      getAllMasterData();
+      // }
+      return () => {
+        setIsLoading(true);
+      };
     }
-    fetchData();
-    // if (isFocused) {
-    getAllMasterData();
-    // }
-    return () => {
-      setIsLoading(true);
-    };
-  }, []);
+  }, [isFocused]);
 
   return (
     <View style={style.contentMain}>
@@ -144,31 +158,38 @@ function Master({navigation}) {
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
         <View style={style.mainSec}>
-          <View style={styles.topMain}>
-            <View style={styles.editSectionStyle}>
-              {userRole === 'super_admin' || dataAccess[0]?.masterCreate ? (
-                <TouchableOpacity
-                  onPress={() => navigation.navigate('master_create')}
-                  style={styles.editButton}>
-                  <Text style={styles.createButtonText}>Create</Text>
-                </TouchableOpacity>
+          {userRole === 'super_admin' ||
+          dataAccess[0]?.masterCreate ||
+          dataAccess[0]?.masterView ||
+          dataAccess[0]?.masterDelete ? (
+            <View style={styles.topMain}>
+              <View style={styles.editSectionStyle}>
+                {userRole === 'super_admin' || dataAccess[0]?.masterCreate ? (
+                  <TouchableOpacity
+                    onPress={() => navigation.navigate('master_create')}
+                    style={styles.editButton}>
+                    <Text style={styles.createButtonText}>Create</Text>
+                  </TouchableOpacity>
+                ) : null}
+              </View>
+              {userRole === 'super_admin' ||
+              dataAccess[0]?.masterView ||
+              dataAccess[0].masterDelete ? (
+                <View style={styles.topSec}>
+                  <IconUser name="search" size={18} color={'#0D59A9'} />
+                  <TextInput
+                    placeholder="Search Master..."
+                    onChangeText={values => {
+                      searchFilterFunction(values);
+                      setSearchValue(values);
+                    }}
+                    value={searchValue}
+                    style={style.textStyle}
+                  />
+                </View>
               ) : null}
             </View>
-            {userRole === 'super_admin' || dataAccess[0]?.masterView ? (
-              <View style={styles.topSec}>
-                <IconUser name="search" size={18} color={'#0D59A9'} />
-                <TextInput
-                  placeholder="Search Master..."
-                  onChangeText={values => {
-                    searchFilterFunction(values);
-                    setSearchValue(values);
-                  }}
-                  value={searchValue}
-                  style={style.textStyle}
-                />
-              </View>
-            ) : null}
-          </View>
+          ) : null}
 
           <ScrollView
             showsVerticalScrollIndicator={false}
@@ -182,7 +203,10 @@ function Master({navigation}) {
                 }}
               />
             }>
-            {userRole === 'super_admin' || dataAccess[0]?.masterView ? (
+            {userRole === 'super_admin' ||
+            dataAccess[0]?.masterView ||
+            dataAccess[0]?.masterEdit ||
+            dataAccess[0]?.masterDelete ? (
               <KeyboardAvoidingView enabled>
                 <View style={styles.containerView}>
                   {data?.length > 0 ? (
@@ -206,25 +230,26 @@ function Master({navigation}) {
                                       MasterId: item?.item,
                                     });
                                   }
+                                }}
+                                onLongPress={() => {
+                                  if (
+                                    userRole === 'super_admin' ||
+                                    dataAccess[0].masterDelete
+                                  ) {
+                                    setDeleteId(item?.item?.id);
+                                    setOpenDeleteModal(true);
+                                  }
                                 }}>
                                 <View>
                                   <Text style={style.cardLeftText}>
                                     Agency Name
                                   </Text>
-                                  <Text style={style.cardLeftText}>
-                                    Category
-                                  </Text>
 
                                   <Text style={style.cardLeftText}>
                                     Phone Number
                                   </Text>
-                                  <Text style={style.cardLeftText}>
-                                    Type Of Services
-                                  </Text>
                                 </View>
                                 <View>
-                                  <Text style={style.colonStyle}> :</Text>
-                                  <Text style={style.colonStyle}> :</Text>
                                   <Text style={style.colonStyle}> :</Text>
                                   <Text style={style.colonStyle}> :</Text>
                                 </View>
@@ -237,17 +262,7 @@ function Master({navigation}) {
                                   <Text
                                     style={style.cardRightText}
                                     numberOfLines={1}>
-                                    {item?.item?.category}
-                                  </Text>
-                                  <Text
-                                    style={style.cardRightText}
-                                    numberOfLines={1}>
                                     {item?.item?.phoneNum}
-                                  </Text>
-                                  <Text
-                                    style={style.cardRightText}
-                                    numberOfLines={1}>
-                                    {item?.item?.typeOfServices}
                                   </Text>
                                 </View>
                               </TouchableOpacity>
@@ -268,7 +283,16 @@ function Master({navigation}) {
                   )}
                 </View>
               </KeyboardAvoidingView>
-            ) : null}
+            ) : (
+              <View
+                style={{
+                  flex: 1,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}>
+                <Text>No Permission!</Text>
+              </View>
+            )}
           </ScrollView>
 
           <Modal
@@ -322,6 +346,49 @@ function Master({navigation}) {
           </Modal>
         </View>
       )}
+      <Modal animationType="fade" transparent={true} visible={openDeleteModal}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <Text style={{color: 'black', fontSize: 18, fontWeight: 'bold'}}>
+              Are you sure want to Delete ?
+            </Text>
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: 'gray',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginRight: 10,
+                }}
+                onPress={() => {
+                  setOpenDeleteModal(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#D22B2B',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginLeft: 10,
+                }}
+                onPress={() => {
+                  deleteUser();
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Delete</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -402,5 +469,30 @@ const style = StyleSheet.create({
     alignItems: 'center',
     paddingLeft: 15,
     margin: 15,
+  },
+  modalViewAudio: {
+    width: 300,
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
   },
 });

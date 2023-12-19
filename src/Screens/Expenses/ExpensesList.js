@@ -115,14 +115,17 @@ function ExpensesList(props) {
 
   return (
     <View style={styles.mainDiv}>
-      {userRole === 'super_admin' || dataAccess[0]?.expensesView ? (
-        <View style={{flex: 1}}>
-          {isLoading ? (
-            <View style={{flex: 1, justifyContent: 'center'}}>
-              <ActivityIndicator size={38} color={'#0D59A9'} />
-            </View>
-          ) : (
-            <View style={styles.secDiv}>
+      <View style={{flex: 1}}>
+        {isLoading ? (
+          <View style={{flex: 1, justifyContent: 'center'}}>
+            <ActivityIndicator size={38} color={'#0D59A9'} />
+          </View>
+        ) : (
+          <View style={styles.secDiv}>
+            {userRole === 'super_admin' ||
+            dataAccess[0]?.expensesView ||
+            dataAccess[0]?.expensesEdit ||
+            dataAccess[0]?.expensesDelete ? (
               <View style={{padding: 20, paddingBottom: 20}}>
                 <View style={styles.topSec}>
                   <IconUser name="search" size={18} color={'#0D59A9'} />
@@ -137,7 +140,11 @@ function ExpensesList(props) {
                   />
                 </View>
               </View>
-
+            ) : null}
+            {userRole === 'super_admin' ||
+            dataAccess[0]?.expensesView ||
+            dataAccess[0]?.expensesEdit ||
+            dataAccess[0]?.expensesDelete ? (
               <View style={styles.containerView}>
                 <Table
                   borderStyle={{
@@ -195,62 +202,70 @@ function ExpensesList(props) {
                   </ScrollView>
                 </Table>
               </View>
-            </View>
-          )}
-          <Modal
-            animationType="slide"
-            transparent={true}
-            visible={openDeleteModal}>
-            <View style={styles.centeredViewAudio}>
-              <View style={styles.modalViewAudio}>
-                <Text
-                  style={{color: 'black', fontSize: 18, fontWeight: 'bold'}}>
-                  Are you sure want to Delete ?
-                </Text>
-                <View style={{flexDirection: 'row'}}>
-                  <TouchableOpacity
-                    style={{
-                      width: 80,
-                      height: 40,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      backgroundColor: 'gray',
-                      borderRadius: 10,
-                      margin: 30,
-                      marginRight: 10,
-                    }}
-                    onPress={() => {
-                      setOpenDeleteModal(false);
-                    }}>
-                    <Text style={{color: '#fff', fontWeight: 'bold'}}>
-                      Cancel
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={{
-                      width: 80,
-                      height: 40,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      backgroundColor: '#D22B2B',
-                      borderRadius: 10,
-                      margin: 30,
-                      marginLeft: 10,
-                    }}
-                    onPress={() => {
-                      setOpenDeleteModal(false);
-                      deleteBill();
-                    }}>
-                    <Text style={{color: '#fff', fontWeight: 'bold'}}>
-                      Delete
-                    </Text>
-                  </TouchableOpacity>
-                </View>
+            ) : (
+              <View
+                style={{
+                  flex: 1,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}>
+                <Text>No Permission!</Text>
+              </View>
+            )}
+          </View>
+        )}
+        <Modal
+          animationType="slide"
+          transparent={true}
+          visible={openDeleteModal}>
+          <View style={styles.centeredViewAudio}>
+            <View style={styles.modalViewAudio}>
+              <Text style={{color: 'black', fontSize: 18, fontWeight: 'bold'}}>
+                Are you sure want to Delete ?
+              </Text>
+              <View style={{flexDirection: 'row'}}>
+                <TouchableOpacity
+                  style={{
+                    width: 80,
+                    height: 40,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: 'gray',
+                    borderRadius: 10,
+                    margin: 30,
+                    marginRight: 10,
+                  }}
+                  onPress={() => {
+                    setOpenDeleteModal(false);
+                  }}>
+                  <Text style={{color: '#fff', fontWeight: 'bold'}}>
+                    Cancel
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={{
+                    width: 80,
+                    height: 40,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: '#D22B2B',
+                    borderRadius: 10,
+                    margin: 30,
+                    marginLeft: 10,
+                  }}
+                  onPress={() => {
+                    setOpenDeleteModal(false);
+                    deleteBill();
+                  }}>
+                  <Text style={{color: '#fff', fontWeight: 'bold'}}>
+                    Delete
+                  </Text>
+                </TouchableOpacity>
               </View>
             </View>
-          </Modal>
-        </View>
-      ) : null}
+          </View>
+        </Modal>
+      </View>
     </View>
   );
 }

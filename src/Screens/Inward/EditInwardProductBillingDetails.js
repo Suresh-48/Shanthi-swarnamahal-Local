@@ -7,11 +7,11 @@ import {
   ScrollView,
   TouchableOpacity,
   KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
 import Api from '../../Api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import Trash from 'react-native-vector-icons/FontAwesome';
 import {Checkbox} from 'react-native-paper';
 import {Dropdown} from 'react-native-element-dropdown';
 import {useIsFocused} from '@react-navigation/native';
@@ -33,6 +33,9 @@ const EditInwardProductBillingDetails = props => {
   const [rtgsPayment, setrtgsPayment] = useState(false);
   const [cashPayment, setCashPayment] = useState(false);
   const [amountStatus, setAmountStatus] = useState([]);
+  const [userRole, setUserRole] = useState('');
+  const [updatedData, setUpdatedData] = useState([]);
+  const [btnDisable, setBtnDisable] = useState(false);
 
   //Date
   const showDatePicker = () => {
@@ -60,10 +63,19 @@ const EditInwardProductBillingDetails = props => {
   let valueOfTotalAmount = 0;
 
   data.map(list => {
-    valueOfTotalAmount = valueOfTotalAmount + parseInt(list?.totalCost);
+    valueOfTotalAmount =
+      valueOfTotalAmount + parseInt(list?.totalCost ? list?.totalCost : '0');
   });
-
   let finalAmount = valueOfTotalAmount.toString();
+
+  //Find Empty Rows
+  let findTotalQtyEmpty = '';
+  let findNameEmpty = '';
+
+  data.find(list => {
+    findTotalQtyEmpty = list.totalQty === '';
+    findNameEmpty = list.name === '';
+  });
 
   const noReportContent = [['No Reports To Display...!']];
 
@@ -209,6 +221,20 @@ const EditInwardProductBillingDetails = props => {
   };
 
   const handleTotalQty = (text, id, index) => {
+    const isItemData = updatedData.find(item => item.id === id);
+    const isGetData = data.find(item => item.id === id);
+    const convertNumber = isItemData?.totalQty ? isItemData?.totalQty : '0';
+    const convertNull = text ? parseInt(text) : 0;
+
+    setBtnDisable(
+      parseInt(convertNumber) !== convertNull ||
+        parseInt(isItemData?.damageQty) !== parseInt(isGetData?.damageQty) ||
+        parseInt(isItemData?.productCost ? isItemData?.productCost : '0') !==
+          parseInt(isGetData?.productCost ? isItemData?.productCost : '0')
+        ? true
+        : false,
+    );
+
     setData(prevData =>
       prevData.map(item =>
         item.id === id
@@ -226,6 +252,20 @@ const EditInwardProductBillingDetails = props => {
     );
   };
   const handleDamageQty = (text, id) => {
+    const isItemData = updatedData.find(item => item.id === id);
+    const isGetData = data.find(item => item.id === id);
+    const convertNumber = isItemData?.damageQty ? isItemData?.damageQty : '0';
+    const convertNull = text ? parseInt(text) : 0;
+
+    setBtnDisable(
+      parseInt(convertNumber) !== convertNull ||
+        parseInt(isItemData?.totalQty) !== parseInt(isGetData?.totalQty) ||
+        parseInt(isItemData?.productCost ? isItemData?.productCost : '0') !==
+          parseInt(isGetData?.productCost ? isItemData?.productCost : '0')
+        ? true
+        : false,
+    );
+
     setData(prevData =>
       prevData.map(item =>
         item.id === id
@@ -241,6 +281,20 @@ const EditInwardProductBillingDetails = props => {
     );
   };
   const handleProductCost = (text, id) => {
+    const isItemData = updatedData.find(item => item.id === id);
+    const isGetData = data.find(item => item.id === id);
+    const convertNumber = isItemData?.productCost
+      ? isItemData?.productCost
+      : '0';
+    const convertNull = text ? parseInt(text) : 0;
+
+    setBtnDisable(
+      parseInt(convertNumber) !== convertNull ||
+        parseInt(isItemData?.totalQty) !== parseInt(isGetData?.totalQty) ||
+        parseInt(isItemData?.damageQty) !== parseInt(isGetData?.damageQty)
+        ? true
+        : false,
+    );
     setData(prevData =>
       prevData.map(item =>
         item.id === id
@@ -268,7 +322,7 @@ const EditInwardProductBillingDetails = props => {
   };
 
   const submitForm = async () => {
-    if (finalAmount === 'NaN') {
+    if (findTotalQtyEmpty === true || findNameEmpty === true) {
       alert('Empty Rows are not Creatable in Billing ');
     } else if (data.length === 0) {
       alert('Please Add atleast one product');
@@ -287,7 +341,8 @@ const EditInwardProductBillingDetails = props => {
           totalAmount: finalAmount,
           updatedBy: userId,
           productData: data,
-          billAmount: billAmt,
+          dealerName: dealerName,
+          billAmount: billAmt ? billAmt : '0',
           paymentType: cashPayment === true ? 'cash' : 'rtgs',
           billDate: selectedDate
             ? selectedDate
@@ -308,8 +363,9 @@ const EditInwardProductBillingDetails = props => {
     Api.get(`/api/v1/inward/product/billing/${billingTableId}`).then(res => {
       setAmountStatus(res?.data?.data);
       setData(res?.data?.data?.productData);
+      setUpdatedData(res?.data?.data?.productData);
       setBillStatus(res?.data?.data?.isPaid);
-      setDealerName(res?.data?.data?.dealerId?.agencyName);
+      setDealerName(res?.data?.data?.dealerName);
     });
   };
 
@@ -326,6 +382,19 @@ const EditInwardProductBillingDetails = props => {
       getProductCategory();
     }
   }, [isFocused]);
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
+  }, []);
+
   return (
     <View style={styles.container}>
       <KeyboardAvoidingView enabled>
@@ -451,8 +520,6 @@ const EditInwardProductBillingDetails = props => {
                 }}
                 value={billAmt}
                 keyboardType="numeric"
-                Save
-                Changes
               />
             </View>
             <View>
@@ -480,6 +547,7 @@ const EditInwardProductBillingDetails = props => {
                     onConfirm={handleDateConfirm}
                     onCancel={hideDatePicker}
                     maximumDate={Date.now()}
+                    minimumDate={userRole === 'super_admin' ? null : Date.now()}
                   />
                 </TouchableOpacity>
               </View>
@@ -517,51 +585,18 @@ const EditInwardProductBillingDetails = props => {
             </View>
           </View>
           <View style={{width: '100%', alignItems: 'center', marginTop: 10}}>
-            <TouchableOpacity style={styles.createButton} onPress={submitForm}>
+            <TouchableOpacity
+              style={
+                billAmt || btnDisable
+                  ? styles.createButton
+                  : styles.createButton1
+              }
+              onPress={submitForm}
+              disabled={billAmt || btnDisable ? false : true}>
               <Text style={styles.createButtonText}>Save Changes</Text>
             </TouchableOpacity>
           </View>
         </View>
-        {/* <View
-          style={{
-            height: '25%',
-            backgroundColor: '#E5E4E2',
-          }}>
-          <View style={styles.sectionStyle}>
-            <View>
-              <Text style={styles.label}>Total Amount</Text>
-              <TextInput
-                style={styles.textInputBoxStyleDis}
-                placeholder="Enter Amount"
-                name="productName"
-                value={finalAmount === 'NaN' ? '-' : finalAmount}
-                editable={false}
-              />
-            </View>
-            <View style={{marginRight: 30}}>
-              <Text style={styles.label}>Bill Status</Text>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                }}>
-                <Checkbox
-                  status={billStatus ? 'checked' : 'unchecked'}
-                  color={'green'}
-                  onPress={() => {
-                    setBillStatus(!billStatus);
-                  }}
-                />
-                <Text>Paid</Text>
-              </View>
-            </View>
-          </View>
-          <View style={{width: '100%', alignItems: 'center', marginTop: 30}}>
-            <TouchableOpacity style={styles.createButton} onPress={submitForm}>
-              <Text style={styles.createButtonText}>Save Changes</Text>
-            </TouchableOpacity>
-          </View>
-        </View> */}
       </KeyboardAvoidingView>
     </View>
   );
@@ -574,16 +609,11 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
   },
-  header: {
-    flexDirection: 'row',
-    marginBottom: 8,
-  },
   label: {
     fontWeight: 'bold',
     marginBottom: 5,
     marginTop: 10,
   },
-
   editSectionStyle: {
     flexDirection: 'row',
     width: '100%',
@@ -610,15 +640,6 @@ const styles = StyleSheet.create({
     color: 'black',
     fontSize: 12,
   },
-  input1: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    height: 40,
-    width: 85,
-    borderRadius: 5,
-    color: 'black',
-    fontSize: 12,
-  },
   createButton: {
     backgroundColor: '#0D59A9',
     width: '80%',
@@ -627,7 +648,17 @@ const styles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    // marginTop: 10,
+    marginTop: 10,
+  },
+  createButton1: {
+    backgroundColor: 'gray',
+    width: '80%',
+    height: 40,
+    borderRadius: 5,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 10,
   },
   createButtonText: {
     color: 'white',

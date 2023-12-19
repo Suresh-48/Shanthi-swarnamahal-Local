@@ -18,6 +18,7 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import Api from '../../Api';
 import {Dropdown} from 'react-native-element-dropdown';
 import {Modal} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 function EditHallMark(props) {
   const [hallMarkTableId, setHallMarkTableId] = useState(
@@ -30,6 +31,42 @@ function EditHallMark(props) {
   const [hallMarkName, setHallMarkName] = useState();
   const [hallMarkCategoryData, setHallMarkCategoryData] = useState([]);
   const [data, setData] = useState([]);
+  const [userRole, setUserRole] = useState('');
+  const [givenByData, setGivenByData] = useState([]);
+  const [openGivenModel, setOpenGivenModel] = useState(false);
+  const [givenByName, setGivenByName] = useState('');
+
+  const staticData = [{givenByName: 'Create New Name'}];
+
+  const givenByConcatData = staticData.concat(givenByData);
+
+  const givenByCategoryData = givenByConcatData?.map(item => ({
+    label: item?.givenByName,
+    value: item?.givenByName,
+    item: item,
+    bold: item?.givenByName === 'Create New Name',
+  }));
+
+  const givenByRenderDropdownItem = item => {
+    return (
+      <View
+        style={{
+          backgroundColor: item.bold ? '#dddddd' : '#fff',
+          justifyContent: item.bold ? 'center' : 'flex-start',
+          alignItems: item.bold ? 'center' : 'flex-start',
+        }}>
+        <Text
+          style={{
+            fontWeight: item.bold ? 'bold' : 'normal',
+            padding: item.bold ? 15 : 20,
+            paddingBottom: 10,
+            fontSize: 14,
+          }}>
+          {item.label}
+        </Text>
+      </View>
+    );
+  };
 
   //Date
   const showDatePicker = () => {
@@ -141,10 +178,39 @@ function EditHallMark(props) {
     type: yup.string().required('Type is Required'),
   });
 
+  const createGivenByName = () => {
+    Api.post('/api/v1/hallmark/given/by/name', {
+      givenByName: givenByName,
+    }).then(res => {
+      setOpenGivenModel(false);
+      alert(res?.data?.message);
+      setGivenByName('');
+      getAllGivenByNameData();
+    });
+  };
+
+  const getAllGivenByNameData = () => {
+    Api.get('/api/v1/hallmark/given/by/name').then(res => {
+      const data = res?.data?.data?.data || [];
+      setGivenByData(data);
+    });
+  };
+
   useEffect(() => {
+    async function fetchData() {
+      try {
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
     getHallMarkCategory();
     getSingleHallMark();
+    getAllGivenByNameData();
   }, []);
+
   return (
     <View style={styles.mainView}>
       <Formik
@@ -189,7 +255,9 @@ function EditHallMark(props) {
                             color: 'black',
                             fontSize: 15,
                           }}>
-                          {moment(date).format('DD MMM YYYY')}
+                          {moment(date ? date : values.date).format(
+                            'DD MMM YYYY',
+                          )}
                         </Text>
                         <DateTimePickerModal
                           isVisible={isDatePickerVisible}
@@ -198,6 +266,9 @@ function EditHallMark(props) {
                           onCancel={hideDatePicker}
                           value={(values.date = date)}
                           maximumDate={Date.now()}
+                          minimumDate={
+                            userRole === 'super_admin' ? null : Date.now()
+                          }
                         />
                       </TouchableOpacity>
                     </View>
@@ -316,14 +387,32 @@ function EditHallMark(props) {
                     </HelperText>
 
                     <Text style={styles.label}>Given By</Text>
-                    <View style={styles.SectionStyle}>
-                      <TextInput
-                        style={styles.inputStyle}
-                        placeholder="Given By"
-                        name="givenBy"
-                        onChangeText={handleChange('givenBy')}
-                        onBlur={handleBlur('givenBy')}
+                    <View style={styles.pickerSelectView}>
+                      <Dropdown
+                        style={styles.button1}
+                        dropdownPosition="vertical"
+                        placeholderStyle={styles.placeholderStyle1}
+                        selectedTextStyle={styles.selectedTextStyle1}
+                        itemTextStyle={styles.styleText}
+                        inputSearchStyle={styles.inputSearchStyle}
+                        containerStyle={styles.containerStyle}
+                        iconStyle={styles.iconStyle1}
+                        data={givenByCategoryData ? givenByCategoryData : null}
+                        search
+                        maxHeight={300}
+                        labelField="label"
+                        valueField="value"
+                        placeholder="Select... "
+                        searchPlaceholder="Search..."
                         value={values.givenBy}
+                        renderItem={givenByRenderDropdownItem}
+                        onChange={e => {
+                          if (e.label === 'Create New Name') {
+                            setOpenGivenModel(true);
+                          } else {
+                            setFieldValue('givenBy', e.label);
+                          }
+                        }}
                       />
                     </View>
                     <HelperText
@@ -375,6 +464,42 @@ function EditHallMark(props) {
               <TouchableOpacity
                 style={styles.modBtn2}
                 onPress={() => createHallMarkCategory()}>
+                <Text style={styles.modTxt}>Create</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={openGivenModel}
+        onRequestClose={() => {
+          setOpenGivenModel(false);
+        }}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <Text style={styles.txtLabel}>Category</Text>
+            <TextInput
+              style={styles.inputStyleDis}
+              placeholder="Enter Name"
+              name="createHallMark"
+              value={givenByName}
+              onChangeText={e => setGivenByName(e)}
+            />
+            <View style={styles.modView}>
+              <TouchableOpacity
+                style={styles.modBtn1}
+                onPress={() => {
+                  setOpenGivenModel(false);
+                  setGivenByName('');
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.modBtn2}
+                onPress={() => createGivenByName()}>
                 <Text style={styles.modTxt}>Create</Text>
               </TouchableOpacity>
             </View>

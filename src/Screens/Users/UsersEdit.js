@@ -239,7 +239,13 @@ function UsersEdit(props) {
   const [foodAndSnacksDelete, setFoodAndSnacksDelete] = useState(
     isUsersDetails.userSpecialPermission[0].foodAndSnacksDelete,
   );
-  const [CRM, setCRM] = useState(isUsersDetails.userSpecialPermission[0].CRM);
+  const [wipeDataPermission, setWipeDataPermission] = useState(
+    isUsersDetails.userSpecialPermission[0].wipeDataPermission,
+  );
+  const [rewardsPermission, setRewardsPermission] = useState(
+    isUsersDetails.userSpecialPermission[0].rewardsPermission,
+  );
+  // const [CRM, setCRM] = useState(isUsersDetails.userSpecialPermission[0].CRM);
   const [isLoading, setIsLoading] = useState(false);
 
   const isFocused = useIsFocused();
@@ -348,7 +354,9 @@ function UsersEdit(props) {
       foodAndSnacksCreate: foodAndSnacksCreate,
       foodAndSnacksEdit: foodAndSnacksEdit,
       foodAndSnacksDelete: foodAndSnacksDelete,
-      CRM: CRM,
+      wipeDataPermission: wipeDataPermission,
+      rewardsPermission: rewardsPermission,
+      // CRM: CRM,
     }).then(res => {
       setIsLoading(false);
       alert('Updated');
@@ -514,7 +522,7 @@ function UsersEdit(props) {
                   </HelperText>
                 </View>
                 <View>
-                  <View style={styles.checkBoxAlign}>
+                  {/* <View style={styles.checkBoxAlign}>
                     <View
                       style={{
                         paddingBottom: 10,
@@ -532,7 +540,7 @@ function UsersEdit(props) {
                         }}
                       />
                     </View>
-                  </View>
+                  </View> */}
 
                   <View style={styles.checkBoxAlign}>
                     <View
@@ -1573,6 +1581,46 @@ function UsersEdit(props) {
                           }}
                         />
                       </View>
+                    </View>
+                  </View>
+
+                  <View style={styles.checkBoxAlign}>
+                    <View
+                      style={{
+                        paddingBottom: 10,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                      }}>
+                      <Text style={{fontWeight: 'bold', paddingBottom: 5}}>
+                        WipeData Permission
+                      </Text>
+                      <Checkbox
+                        status={wipeDataPermission ? 'checked' : 'unchecked'}
+                        color={'green'}
+                        onPress={() => {
+                          setWipeDataPermission(!wipeDataPermission);
+                        }}
+                      />
+                    </View>
+                  </View>
+
+                  <View style={styles.checkBoxAlign}>
+                    <View
+                      style={{
+                        paddingBottom: 10,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                      }}>
+                      <Text style={{fontWeight: 'bold', paddingBottom: 5}}>
+                        Rewards
+                      </Text>
+                      <Checkbox
+                        status={rewardsPermission ? 'checked' : 'unchecked'}
+                        color={'green'}
+                        onPress={() => {
+                          setRewardsPermission(!rewardsPermission);
+                        }}
+                      />
                     </View>
                   </View>
                 </View>

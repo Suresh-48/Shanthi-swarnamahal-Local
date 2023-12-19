@@ -37,24 +37,23 @@ function MasterCreate({navigation}) {
   const [categoryName, setCategoryName] = useState('');
   const [data, setData] = useState([]);
 
-
   const emailValidation =
-  /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-const phoneRegExp =
-  /^((\\+[1-9]{1,4})|(\\([0-9]{2,3}\\))|([0-9]{2,4}))*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
+    /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+  const phoneRegExp =
+    /^((\\+[1-9]{1,4})|(\\([0-9]{2,3}\\))|([0-9]{2,4}))*?[0-9]{3,4}?[ \\-]*[0-9]{3,4}?$/;
   const errorHandlingSchema = yup.object().shape({
     agnecyName: yup.string().required('Agency Name is required'),
     typeOfService: yup.string().required('Type of Service is required'),
     phoneNumber: yup
-    .string()
-    .matches(phoneRegExp, 'Phone Number is not valid')
-    .required('Phone Number is required'),
-   
+      .string()
+      .matches(phoneRegExp, 'Phone Number is not valid')
+      .required('Phone Number is required'),
+
     email: yup
-    .string()
-    .required('E-Mail Address is Required')
-    .matches(emailValidation, 'E-mail is Not Valid')
-    .typeError('Enter Valid E-mail'),
+      .string()
+      .required('E-Mail Address is Required')
+      .matches(emailValidation, 'E-mail is Not Valid')
+      .typeError('Enter Valid E-mail'),
     category: yup
       .string()
       .typeError('Category is required')
@@ -183,7 +182,7 @@ const phoneRegExp =
       setImageUrl('');
       setIsLoading(false);
       alert('Master Created Successfully');
-      navigation.navigate('master');
+      navigation.goBack();
     });
   };
 
@@ -220,7 +219,7 @@ const phoneRegExp =
     bold: item.categoryName === 'Create New Category',
   }));
 
-  const renderDropdownItem = (item, index, isSelected) => {
+  const renderDropdownItem = item => {
     return (
       <View
         style={{
@@ -352,6 +351,7 @@ const phoneRegExp =
                         onChangeText={handleChange('email')}
                         onBlur={handleBlur('email')}
                         value={values.email}
+                        autoCapitalize="none"
                       />
                     </View>
                     <HelperText

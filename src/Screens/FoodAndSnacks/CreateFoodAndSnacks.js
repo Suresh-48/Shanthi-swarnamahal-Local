@@ -11,15 +11,76 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Keyboard,
+  Modal,
 } from 'react-native';
 import * as yup from 'yup';
 import Api from '../../Api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {Dropdown} from 'react-native-element-dropdown';
 
 function CreateFoodAndSnacks() {
   const [isLoading, setIsLoading] = useState(false);
   const [dataAccess, setDataAccess] = useState('');
   const [userRole, setUserRole] = useState('');
+  const [openModel, setOpenModel] = useState(false);
+  const [categoryName, setCategoryName] = useState('');
+  const [categoryNameData, setCategoryNameData] = useState([]);
+  const [isFood, setIsFood] = useState();
+
+  const staticData = [{categoryName: 'Create New Category'}];
+
+  const concatData = staticData.concat(categoryNameData);
+
+  const foodCategoryData = concatData
+    .filter(item => item.isFood === true)
+    .map(item => ({
+      label: item?.categoryName,
+      value: item?.categoryName,
+      item: item,
+    }));
+
+  const snacksCategoryData = concatData
+    .filter(item => item.isFood === false)
+    .map(item => ({
+      label: item?.categoryName,
+      value: item?.categoryName,
+      item: item,
+    }));
+
+  foodCategoryData.unshift({
+    label: 'Create New Category',
+    value: 'Create New Category',
+    item: null,
+    bold: true,
+  });
+
+  snacksCategoryData.unshift({
+    label: 'Create New Category',
+    value: 'Create New Category',
+    item: null,
+    bold: true,
+  });
+
+  const renderDropdownItem = item => {
+    return (
+      <View
+        style={{
+          backgroundColor: item.bold ? '#dddddd' : '#fff',
+          justifyContent: item.bold ? 'center' : 'flex-start',
+          alignItems: item.bold ? 'center' : 'flex-start',
+        }}>
+        <Text
+          style={{
+            fontWeight: item.bold ? 'bold' : 'normal',
+            padding: item.bold ? 15 : 20,
+            paddingBottom: 10,
+            fontSize: 14,
+          }}>
+          {item.label}
+        </Text>
+      </View>
+    );
+  };
 
   const snacksValidate = yup.object().shape({
     snacksName: yup.string().required('Required'),
@@ -35,14 +96,48 @@ function CreateFoodAndSnacks() {
   const snacksFormikRef = useRef(null);
   const foodFormikRef = useRef(null);
 
+  function getMonthName(monthNumber) {
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+    return months[monthNumber - 1];
+  }
+
+  // Function to get the current year and month
+  const getCurrentYearAndMonth = () => {
+    const currentDate = new Date();
+    const currentYear = currentDate.getFullYear();
+    const currentMonthNumber = currentDate.getMonth() + 1; // Adding 1 to get the actual month number (1 to 12)
+    const currentMonthName = getMonthName(currentMonthNumber);
+
+    return {year: currentYear, month: currentMonthName};
+  };
+
+  // Call the getCurrentYearAndMonth function to get the current year and month
+  const {year, month} = getCurrentYearAndMonth();
+  const yearString = year.toString();
+
   const submitFood = async (values, {resetForm}) => {
     setIsLoading(true);
     const userId = await AsyncStorage.getItem('userId');
     Api.post('/api/v1/foodandsnacks/create', {
       name: values.foodName,
       count: values.foodCount,
-      amount: values.foodAmount,
+      amountPerProduct: values.foodAmount,
       userId: userId,
+      month: month,
+      year: yearString,
       isFood: true,
     }).then(res => {
       setIsLoading(false);
@@ -60,8 +155,10 @@ function CreateFoodAndSnacks() {
     Api.post('/api/v1/foodandsnacks/create', {
       name: values.snacksName,
       count: values.snacksCount,
-      amount: values.snacksAmount,
+      amountPerProduct: values.snacksAmount,
       userId: userId,
+      month: month,
+      year: yearString,
       isFood: false,
     }).then(res => {
       setIsLoading(false);
@@ -75,7 +172,29 @@ function CreateFoodAndSnacks() {
 
   const isFocused = useIsFocused();
 
+  const submitFoodAndSnacksCategory = () => {
+    Api.post('/api/v1/foodandsnacks/category/name', {
+      categoryName: categoryName,
+      isFood: isFood,
+    }).then(res => {
+      getFoodAndSnacksCategoryName();
+      alert(res?.data?.message);
+      setOpenModel(false);
+    });
+  };
+
+  const getFoodAndSnacksCategoryName = () => {
+    Api.get('/api/v1/foodandsnacks/category/name').then(res => {
+      const data = res?.data?.data?.data || [];
+      setCategoryNameData(data);
+      setCategoryName('');
+    });
+  };
+
   useEffect(() => {
+    if (isFocused) {
+      getFoodAndSnacksCategoryName();
+    }
     return () => {
       if (userRole === 'super_admin' || dataAccess[0]?.foodAndSnacksCreate) {
         snacksFormikRef.current.resetForm();
@@ -150,14 +269,36 @@ function CreateFoodAndSnacks() {
                             }}>
                             <View style={{width: '50%'}}>
                               <Text style={styles.label}>Food Name</Text>
-                              <View style={styles.SectionStyle}>
-                                <TextInput
-                                  name="foodName"
-                                  onChangeText={handleChange('foodName')}
-                                  onBlur={handleBlur('foodName')}
+                              <View style={styles.pickerSelectView}>
+                                <Dropdown
+                                  style={styles.button1}
+                                  dropdownPosition="vertical"
+                                  placeholderStyle={styles.placeholderStyle1}
+                                  selectedTextStyle={styles.selectedTextStyle1}
+                                  itemTextStyle={styles.styleText}
+                                  inputSearchStyle={styles.inputSearchStyle}
+                                  containerStyle={styles.containerStyle}
+                                  iconStyle={styles.iconStyle1}
+                                  data={
+                                    foodCategoryData ? foodCategoryData : null
+                                  }
+                                  search
+                                  maxHeight={500}
+                                  labelField="label"
+                                  valueField="value"
+                                  placeholder="Select Food"
+                                  searchPlaceholder="Search..."
                                   value={values.foodName}
-                                  style={styles.nameInputStyle}
-                                  placeholder="Name"
+                                  renderItem={renderDropdownItem}
+                                  onChange={e => {
+                                    if (e.value === 'Create New Category') {
+                                      setOpenModel(true);
+                                      setIsFood(true);
+                                    } else {
+                                      setFieldValue('foodName', e.label);
+                                      setIsFood(true);
+                                    }
+                                  }}
                                 />
                               </View>
                               <Text
@@ -269,14 +410,38 @@ function CreateFoodAndSnacks() {
                             }}>
                             <View style={{width: '50%'}}>
                               <Text style={styles.label}>Snacks Name</Text>
-                              <View style={styles.SectionStyle}>
-                                <TextInput
-                                  name="snacksName"
-                                  onChangeText={handleChange('snacksName')}
-                                  onBlur={handleBlur('snacksName')}
+                              <View style={styles.pickerSelectView}>
+                                <Dropdown
+                                  style={styles.button1}
+                                  dropdownPosition="vertical"
+                                  placeholderStyle={styles.placeholderStyle1}
+                                  selectedTextStyle={styles.selectedTextStyle1}
+                                  itemTextStyle={styles.styleText}
+                                  inputSearchStyle={styles.inputSearchStyle}
+                                  containerStyle={styles.containerStyle}
+                                  iconStyle={styles.iconStyle1}
+                                  data={
+                                    snacksCategoryData
+                                      ? snacksCategoryData
+                                      : null
+                                  }
+                                  search
+                                  maxHeight={500}
+                                  labelField="label"
+                                  valueField="value"
+                                  placeholder="Select Snacks"
+                                  searchPlaceholder="Search..."
                                   value={values.snacksName}
-                                  style={styles.nameInputStyle}
-                                  placeholder="Name"
+                                  renderItem={renderDropdownItem}
+                                  onChange={e => {
+                                    if (e.value === 'Create New Category') {
+                                      setOpenModel(true);
+                                      setIsFood(false);
+                                    } else {
+                                      setFieldValue('snacksName', e.label);
+                                      setIsFood(false);
+                                    }
+                                  }}
                                 />
                               </View>
                               <Text
@@ -359,11 +524,47 @@ function CreateFoodAndSnacks() {
                 justifyContent: 'center',
                 alignItems: 'center',
               }}>
-              <Text>No Permission</Text>
+              <Text>No Permission!</Text>
             </View>
           )}
         </View>
       )}
+
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={openModel}
+        onRequestClose={() => {
+          setOpenModel(false);
+        }}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <Text style={styles.txtLabel}>Category</Text>
+            <TextInput
+              style={styles.inputStyleDis}
+              placeholder="Enter Category Name"
+              name="createHeader"
+              value={categoryName}
+              onChangeText={e => setCategoryName(e)}
+            />
+            <View style={styles.modView}>
+              <TouchableOpacity
+                style={styles.modBtn1}
+                onPress={() => {
+                  setOpenModel(false);
+                  setCategoryName('');
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.modBtn2}
+                onPress={() => submitFoodAndSnacksCategory()}>
+                <Text style={styles.modTxt}>Create</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -449,5 +650,114 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     justifyContent: 'center',
     alignItems: 'flex-end',
+  },
+  pickerSelectView: {
+    width: '90%',
+    borderRadius: 5,
+    borderWidth: 1,
+    height: 45,
+  },
+  button1: {
+    borderRadius: 5,
+    paddingLeft: 10,
+    color: 'black',
+    width: '100%',
+    height: '100%',
+  },
+  placeholderStyle1: {
+    fontSize: 14,
+    color: 'gray',
+  },
+  selectedTextStyle1: {
+    fontSize: 14,
+    color: 'black',
+  },
+  iconStyle1: {
+    width: 20,
+    height: 20,
+    marginRight: 15,
+  },
+  containerStyle: {
+    borderWidth: 0.5,
+    borderColor: 'black',
+    borderRadius: 5,
+    width: 250,
+  },
+  styleText: {fontSize: 15},
+  inputSearchStyle: {
+    height: 45,
+    fontSize: 14,
+    backgroundColor: '#fff',
+  },
+  modalViewAudio: {
+    width: 300,
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
+  },
+  txtLabel: {
+    width: '100%',
+    fontWeight: '500',
+    fontSize: 15,
+    paddingBottom: 5,
+    color: '#0D59A9',
+  },
+  inputStyleDis: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    flexDirection: 'row',
+    backgroundColor: '#dddddd',
+    color: 'black',
+  },
+  modView: {
+    width: '100%',
+    height: 40,
+    marginTop: 20,
+    alignItems: 'flex-end',
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+  },
+  modBtn1: {
+    width: 100,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    borderRadius: 5,
+    marginRight: 10,
+  },
+  modBtn2: {
+    width: 100,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#0D59A9',
+    borderRadius: 5,
+  },
+  modTxt: {
+    color: '#fff',
+    fontWeight: 'bold',
   },
 });

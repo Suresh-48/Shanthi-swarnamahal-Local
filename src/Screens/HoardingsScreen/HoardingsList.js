@@ -128,7 +128,10 @@ function HoardingsList(props) {
 
   return (
     <View style={styles.mainDiv}>
-      {userRole === 'super_admin' || dataAccess[0]?.hoardingsView ? (
+      {userRole === 'super_admin' ||
+      dataAccess[0]?.hoardingsView ||
+      dataAccess[0]?.hoardingsEdit ||
+      dataAccess[0]?.hoardingsDelete ? (
         <View style={{flex: 1}}>
           {isLoading ? (
             <View style={{flex: 1, justifyContent: 'center'}}>
@@ -161,7 +164,7 @@ function HoardingsList(props) {
                     data={header}
                     style={{backgroundColor: '#0D59A9'}}
                     height={40}
-                    flexArr={[1, 1.5, 0.7, 1, 0.5, 0.6]}
+                    flexArr={[2.5, 1, 1]}
                     textStyle={{
                       textAlign: 'center',
                       fontSize: 11,
@@ -192,11 +195,7 @@ function HoardingsList(props) {
                         data={
                           headerData?.length > 0 ? headerData : noReportContent
                         }
-                        flexArr={
-                          headerData?.length > 0
-                            ? [1, 1.5, 0.7, 1, 0.5, 0.6]
-                            : [1]
-                        }
+                        flexArr={headerData?.length > 0 ? [2.5, 1, 1] : [1]}
                         textStyle={{
                           textAlign: 'center',
                           fontSize: 11,

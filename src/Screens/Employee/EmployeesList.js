@@ -106,10 +106,12 @@ export default function EmployeeList({navigation}) {
   };
 
   const deleteUser = () => {
+    setOpenDeleteModal(false);
+    setIsLoading(true);
     const id = deleteId?.id;
     Api.delete(`/api/v1/user/${id}`).then(res => {
       getEmployeeData();
-      setOpenDeleteModal(false);
+      setIsLoading(false);
       alert('Deleted');
     });
   };
@@ -132,9 +134,9 @@ export default function EmployeeList({navigation}) {
     }
     fetchData();
 
-    // if (isFocused) {
-    getEmployeeData();
-    // }
+    if (isFocused) {
+      getEmployeeData();
+    }
     return () => {
       setIsLoading(true);
     };
@@ -146,33 +148,44 @@ export default function EmployeeList({navigation}) {
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
         <View style={styles.bottomStyle}>
-          <View style={styles.topMain}>
-            {userRole === 'super_admin' || dataAccess[0]?.empCreate ? (
-              <View style={styles.editSectionStyle}>
-                <TouchableOpacity
-                  onPress={() => navigation.navigate('create_employee')}
-                  style={styles.editButton}>
-                  <Text style={styles.createButtonText}>Create</Text>
-                </TouchableOpacity>
-              </View>
-            ) : null}
+          {userRole === 'super_admin' ||
+          dataAccess[0]?.empCreate ||
+          dataAccess[0]?.empView ||
+          dataAccess[0].empDelete ? (
+            <View style={styles.topMain}>
+              {userRole === 'super_admin' || dataAccess[0]?.empCreate ? (
+                <View style={styles.editSectionStyle}>
+                  <TouchableOpacity
+                    onPress={() => navigation.navigate('create_employee')}
+                    style={styles.editButton}>
+                    <Text style={styles.createButtonText}>Createzz</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : null}
 
-            {userRole === 'super_admin' || dataAccess[0]?.empView ? (
-              <View style={styles.topSec}>
-                <IconUser name="search" size={18} color={'#0D59A9'} />
-                <TextInput
-                  placeholder="Search Employee..."
-                  onChangeText={values => {
-                    searchFilterFunction(values);
-                    setSearchValue(values);
-                  }}
-                  value={searchValue}
-                  style={styles.textStyle}
-                />
-              </View>
-            ) : null}
-          </View>
-          {userRole === 'super_admin' || dataAccess[0]?.empView ? (
+              {userRole === 'super_admin' ||
+              dataAccess[0]?.empView ||
+              dataAccess[0].empDelete ? (
+                <View style={styles.topSec}>
+                  <IconUser name="search" size={18} color={'#0D59A9'} />
+                  <TextInput
+                    placeholder="Search Employee..."
+                    onChangeText={values => {
+                      searchFilterFunction(values);
+                      setSearchValue(values);
+                    }}
+                    value={searchValue}
+                    style={styles.textStyle}
+                  />
+                </View>
+              ) : null}
+            </View>
+          ) : null}
+
+          {userRole === 'super_admin' ||
+          dataAccess[0]?.empView ||
+          dataAccess[0]?.empEdit ||
+          dataAccess[0]?.empDelete ? (
             <View style={styles.containerView}>
               {employeeData?.length > 0 ? (
                 <FlatList
@@ -206,8 +219,13 @@ export default function EmployeeList({navigation}) {
                               }
                             }}
                             onLongPress={() => {
-                              setDeleteId(item?.item);
-                              setOpenDeleteModal(true);
+                              if (
+                                userRole === 'super_admin' ||
+                                dataAccess[0]?.empDelete
+                              ) {
+                                setDeleteId(item?.item);
+                                setOpenDeleteModal(true);
+                              }
                             }}>
                             <View style={styles.imageStyle}>
                               <Image
@@ -219,6 +237,7 @@ export default function EmployeeList({navigation}) {
                                 }
                               />
                             </View>
+
                             <View style={styles.cardRight}>
                               <Text
                                 style={styles.technicianDetails}
@@ -242,13 +261,20 @@ export default function EmployeeList({navigation}) {
                 />
               ) : (
                 <View style={styles.noContentView}>
-                  <Text style={styles.noCOntentText}>
-                    Employees Yet To Be Created...!
-                  </Text>
+                  <Text style={styles.noCOntentText}>No Records Found !!</Text>
                 </View>
               )}
             </View>
-          ) : null}
+          ) : (
+            <View
+              style={{
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <Text>No Permission!</Text>
+            </View>
+          )}
         </View>
       )}
       <Modal animationType="fade" transparent={true} visible={openDeleteModal}>
@@ -326,7 +352,7 @@ const styles = StyleSheet.create({
   },
   technicianCard: {
     width: '90%',
-    height: 70,
+    height: 80,
     borderRadius: 10,
     margin: 5,
     marginLeft: 0,
@@ -338,9 +364,10 @@ const styles = StyleSheet.create({
   },
   technicianCardTouchable: {flex: 1, flexDirection: 'row', borderRadius: 10},
   cardImage: {
-    width: '97%',
-    height: '97%',
+    width: '50%',
+    height: '92%',
     borderRadius: 10,
+    marginHorizontal: 5,
   },
   cardRight: {
     paddingLeft: 25,
@@ -359,7 +386,7 @@ const styles = StyleSheet.create({
   },
   imageStyle: {
     width: '40%',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'center',
     alignSelf: 'center',
   },

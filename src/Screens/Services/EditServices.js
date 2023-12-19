@@ -21,6 +21,7 @@ import moment from 'moment';
 import {Dropdown} from 'react-native-element-dropdown';
 import Api from '../../Api';
 import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 function EditServices(props) {
   const [serviceTableId, setServiceTableId] = useState(
@@ -44,6 +45,7 @@ function EditServices(props) {
   const [openModal, setOpenModal] = useState(false);
   const [deleteId, setDeleteId] = useState();
   const [deleteModal, setDeleteModal] = useState(false);
+  const [userRole, setUserRole] = useState('');
 
   const validateSchema = yup.object().shape({
     agencyName: yup.string().required('Agency Name is Required'),
@@ -64,7 +66,6 @@ function EditServices(props) {
     setIsLoading(true);
     Api.patch(`/api/v1/services/get/single/${serviceTableId}`, {
       servicesDate: servicesDate ? servicesDate : values.servicesDate,
-      agencyId: agencyId,
       technicianName: values.technicianName,
       services: values.services,
       paidAmount: values.paidAmount,
@@ -247,6 +248,15 @@ function EditServices(props) {
   };
 
   useEffect(() => {
+    async function fetchData() {
+      try {
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
     getSingleServiceData();
     getAllMasterData();
   }, []);
@@ -257,7 +267,7 @@ function EditServices(props) {
         enableReinitialize={true}
         initialValues={{
           servicesDate: serviceDetails?.servicesDate,
-          agencyName: serviceDetails?.agencyId?.agencyName,
+          agencyName: serviceDetails?.agencyName,
           technicianName: serviceDetails?.technicianName,
           services: serviceDetails?.services,
           paidAmount: serviceDetails?.paidAmount,
@@ -309,6 +319,9 @@ function EditServices(props) {
                             servicesDate ? servicesDate : values.servicesDate
                           }
                           maximumDate={Date.now()}
+                          minimumDate={
+                            userRole === 'super_admin' ? null : Date.now()
+                          }
                         />
                       </TouchableOpacity>
                     </View>
@@ -320,7 +333,7 @@ function EditServices(props) {
                     </HelperText>
 
                     <Text style={styles.label}>Agency Name</Text>
-                    <View style={styles.pickerSelectView}>
+                    {/* <View style={styles.pickerSelectView}>
                       <Dropdown
                         style={styles.button1}
                         dropdownPosition="vertical"
@@ -342,6 +355,17 @@ function EditServices(props) {
                           setFieldValue('agencyName', e.label);
                           setAgencyId(e.id);
                         }}
+                      />
+                    </View> */}
+                    <View style={styles.SectionStyle}>
+                      <TextInput
+                        style={styles.inputStyleDis}
+                        placeholder="Enter Agencny Name"
+                        name="agencyName"
+                        onChangeText={handleChange('agencyName')}
+                        onBlur={handleBlur('agencyName')}
+                        value={values.agencyName}
+                        editable={false}
                       />
                     </View>
                     <HelperText
@@ -446,6 +470,9 @@ function EditServices(props) {
                               ? serviceNextDueDate
                               : values.nextDueDate
                           }
+                          minimumDate={
+                            userRole === 'super_admin' ? null : Date.now()
+                          }
                         />
                       </TouchableOpacity>
                     </View>
@@ -524,7 +551,11 @@ function EditServices(props) {
                                       setOpenModal(true);
                                     }}>
                                     <Image
-                                      source={item?.imagePreview}
+                                      source={
+                                        item?.imagePreview
+                                          ? item?.imagePreview
+                                          : {uri: item}
+                                      }
                                       style={styles.uploadImageStyle}
                                     />
                                   </TouchableOpacity>
@@ -948,5 +979,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 20,
+  },
+  inputStyleDis: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    flexDirection: 'row',
+    backgroundColor: '#dddddd',
+    color: 'black',
   },
 });

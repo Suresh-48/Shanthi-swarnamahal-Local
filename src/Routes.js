@@ -73,8 +73,8 @@ import Master from './Screens/Master/Master';
 import MasterCreate from './Screens/Master/MasterCreate';
 import EditMaster from './Screens/Master/EditMaster';
 import CreateInwardProductCategory from './Screens/Inward/CreateInwardProductCategory';
-import FaceApp from "./Screens/faceApi/Verification";
-import FaceRegistration from "./Screens/faceApi/Registration";
+import FaceApp from './Screens/faceApi/Verification';
+import FaceRegistration from './Screens/faceApi/Registration';
 // import FaceVerification from "./Screens/faceApi/Verification";
 import WipeData from './Screens/WipeData/wipeData';
 import EmployeeIndividualReport from './Screens/AttendanceReports/EmpyIndiualAttanceRprt';
@@ -104,6 +104,9 @@ import ExpensesEdit from './Screens/Expenses/ExpensesEdit';
 import SpecificExpensesList from './Screens/Expenses/SpecificExpensesList';
 import ServiceDueDate from './Screens/Services/ServiceDueDate';
 import FoodAndSnacksEdit from './Screens/FoodAndSnacks/FoodAndSnacksEdit';
+import TodaySocialMediaList from './Screens/SocialMedia/TodaySocialMediaList';
+import OverallSocialMediaList from './Screens/SocialMedia/OverallSocialMediaList';
+import AdminEdit from './Screens/Admin/AdminEdit.js';
 
 const Drawer = createDrawerNavigator();
 
@@ -185,7 +188,6 @@ function HoardingsScreenTabRoot(props) {
   );
 }
 
-
 function JewelStatusTabRoot(props) {
   return (
     <Tab.Navigator
@@ -225,6 +227,36 @@ function JewelStatusTabRoot(props) {
           title: 'Completed',
         }}>
         {() => <StatusCompleted {...props} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
+
+function SocialMediaTabRoot(props) {
+  return (
+    <Tab.Navigator
+      initialRouteName="today_social_media_list"
+      screenOptions={{
+        tabBarLabelStyle: {fontSize: 14, fontWeight: 'bold'},
+        tabBarStyle: {backgroundColor: '#0D59A9'},
+        tabBarActiveTintColor: '#fff',
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+        },
+      }}>
+      <Tab.Screen
+        name="today_social_media_list"
+        options={{
+          title: 'Today List',
+        }}>
+        {() => <TodaySocialMediaList {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="overall_social_media_list"
+        options={{
+          title: 'Overall List',
+        }}>
+        {() => <OverallSocialMediaList {...props} />}
       </Tab.Screen>
     </Tab.Navigator>
   );
@@ -534,17 +566,17 @@ function EmployeeAttandanceTabRoot(props) {
           backgroundColor: '#fff',
         },
       }}>
-      <Tab.Screen
+      {/* <Tab.Screen
         name="attendance_Report_header"
         options={{
           title: 'Attendance Report',
         }}>
         {() => <EmployeeIndividualReport {...props} />}
-      </Tab.Screen>
+      </Tab.Screen> */}
       <Tab.Screen
         name="permission"
         options={{
-          title: 'Attendance Rewards',
+          title: 'Employee Rewards',
         }}>
         {() => <EmployeeAttendanceRewards {...props} />}
       </Tab.Screen>
@@ -984,13 +1016,14 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-{userRole === 'super_admin' ||
-      permissionData[0]?.attendanceMain ||
-      dataAccess[0]?.attendanceMain ? (
+      {userRole === 'super_admin' ||
+      permissionData[0]?.rewardsPermission ||
+      dataAccess[0]?.rewardsPermission ? (
         <Drawer.Screen
           name="employee_attendance_report_tab_root"
           options={{
-            title: 'Employee Individual Report',
+            // title: 'Employee Individual Report',
+            title: 'Employee Rewards',
             headerStyle: {
               backgroundColor: '#0D59A9',
             },
@@ -1011,7 +1044,7 @@ function DrawerRoot(props) {
               </TouchableOpacity>
             ),
           }}
-          component={EmployeeAttandanceTabRoot}
+          component={EmployeeAttendanceRewards}
         />
       ) : null}
 
@@ -1263,7 +1296,7 @@ function DrawerRoot(props) {
               </TouchableOpacity>
             ),
           }}
-          component={SocialMediaList}
+          component={SocialMediaTabRoot}
         />
       ) : null}
 
@@ -1298,35 +1331,35 @@ function DrawerRoot(props) {
         />
       ) : null}
 
-{userRole === 'super_admin' ||
-      permissionData[0]?.expensesMain ||
-      dataAccess[0]?.expensesMain ? (
+      {userRole === 'super_admin' ||
+      permissionData[0]?.wipeDataPermission ||
+      dataAccess[0]?.wipeDataPermission ? (
         <Drawer.Screen
-        name="delete_screen"
-        options={{
-          title: 'Wipe Data',
-          headerStyle: {
-            backgroundColor: '#0D59A9',
-          },
-          headerTintColor: '#fff',
-          drawerLabel: 'WipeData',
-          drawerIcon: ({color}) => (
-            <View style={styles.iconWidth}>
-              <Document name="file-text" size={22} color={color} />
-            </View>
-          ),
-          headerRight: color => (
-            <TouchableOpacity
-              style={{marginRight: 20}}
-              onPress={() => {
-                props.navigation.navigate('home_screen');
-              }}>
-              <IconSettings name="home" size={23} color={'#fff'} />
-            </TouchableOpacity>
-          ),
-        }}
-        component={WipeData}
-      />
+          name="delete_screen"
+          options={{
+            title: 'Wipe Data',
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+            drawerLabel: 'WipeData',
+            drawerIcon: ({color}) => (
+              <View style={styles.iconWidth}>
+                <NoteBook name="delete-empty" size={30} color={color} />
+              </View>
+            ),
+            headerRight: color => (
+              <TouchableOpacity
+                style={{marginRight: 20}}
+                onPress={() => {
+                  props.navigation.navigate('home_screen');
+                }}>
+                <IconSettings name="home" size={23} color={'#fff'} />
+              </TouchableOpacity>
+            ),
+          }}
+          component={WipeData}
+        />
       ) : null}
     </Drawer.Navigator>
   );
@@ -1646,7 +1679,7 @@ function Routes(props) {
           }}
           component={AttandanceTabRoot}
         />
-         <Stack.Screen
+        <Stack.Screen
           name="employee_attendance_individual_tabRoot"
           options={{
             title: 'Employee Report',
@@ -1657,6 +1690,18 @@ function Routes(props) {
             headerTintColor: '#fff',
           }}
           component={EmployeeAttandanceTabRoot}
+        />
+        <Stack.Screen
+          name="expenses_edit"
+          options={{
+            title: 'Edit Expenses',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={ExpensesEdit}
         />
         {/* <Stack.Screen
           name="daily_expenses_edit"
@@ -1813,8 +1858,8 @@ function Routes(props) {
             headerTintColor: '#fff',
           }}
           component={FaceApp}
-         />
-          <Stack.Screen
+        />
+        <Stack.Screen
           name="create_face_attendance"
           options={{
             title: 'Employee Registration',
@@ -1825,7 +1870,7 @@ function Routes(props) {
             headerTintColor: '#fff',
           }}
           component={FaceRegistration}
-         />
+        />
         <Stack.Screen
           name="payment_report"
           options={{
@@ -1921,6 +1966,30 @@ function Routes(props) {
             headerTintColor: '#fff',
           }}
           component={FoodAndSnacksEdit}
+        />
+        <Stack.Screen
+          name="user_edit_attendance"
+          options={{
+            title: 'Edit',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={EditAttendance}
+        />
+        <Stack.Screen
+          name="admin_edit"
+          options={{
+            title: 'Admin Edit',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={AdminEdit}
         />
       </Stack.Navigator>
     </NavigationContainer>

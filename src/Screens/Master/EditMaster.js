@@ -84,13 +84,11 @@ function MasterCreate(props) {
     // email: yup.string()
     // .required('Email is required'),
 
-
     email: yup
-    .string()
-    .required('E-Mail Address is Required')
-    .matches(emailValidation, 'E-mail is Not Valid')
-    .typeError('Enter Valid E-mail'),
-
+      .string()
+      .required('E-Mail Address is Required')
+      .matches(emailValidation, 'E-mail is Not Valid')
+      .typeError('Enter Valid E-mail'),
 
     category: yup
       .string()
@@ -362,6 +360,7 @@ function MasterCreate(props) {
                         onChangeText={handleChange('email')}
                         onBlur={handleBlur('email')}
                         value={values.email}
+                        autoCapitalize="none"
                       />
                     </View>
                     <HelperText

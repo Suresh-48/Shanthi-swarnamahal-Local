@@ -97,7 +97,9 @@ function UsersCreate({navigation}) {
   const [foodAndSnacksCreate, setFoodAndSnacksCreate] = useState(false);
   const [foodAndSnacksEdit, setFoodAndSnacksEdit] = useState(false);
   const [foodAndSnacksDelete, setFoodAndSnacksDelete] = useState(false);
-  const [CRM, setCRM] = useState(false);
+  const [wipeDataPermission, setWipeDataPermission] = useState(false);
+  const [rewardsPermission, setRewardsPermission] = useState(false);
+  // const [CRM, setCRM] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   const userDetails = data?.map(item => ({
@@ -213,7 +215,9 @@ function UsersCreate({navigation}) {
       foodAndSnacksCreate: foodAndSnacksCreate,
       foodAndSnacksEdit: foodAndSnacksEdit,
       foodAndSnacksDelete: foodAndSnacksDelete,
-      CRM: CRM,
+      wipeDataPermission: wipeDataPermission,
+      rewardsPermission: rewardsPermission,
+      // CRM: CRM,
     }).then(res => {
       setIsLoading(false);
       if (res?.status === 200) {
@@ -389,7 +393,7 @@ function UsersCreate({navigation}) {
                   </HelperText>
                 </View>
                 <View>
-                  <View style={styles.checkBoxAlign}>
+                  {/* <View style={styles.checkBoxAlign}>
                     <View
                       style={{
                         paddingBottom: 10,
@@ -407,8 +411,8 @@ function UsersCreate({navigation}) {
                         }}
                       />
                     </View>
-                  </View>
-                  
+                  </View> */}
+
                   <View style={styles.checkBoxAlign}>
                     <View
                       style={{
@@ -1385,7 +1389,7 @@ function UsersCreate({navigation}) {
                         alignItems: 'center',
                       }}>
                       <Text style={{fontWeight: 'bold', paddingBottom: 5}}>
-                       Food And Snacks
+                        Food And Snacks
                       </Text>
                       <Checkbox
                         status={foodAndSnacksMain ? 'checked' : 'unchecked'}
@@ -1450,6 +1454,47 @@ function UsersCreate({navigation}) {
                       </View>
                     </View>
                   </View>
+
+                  <View style={styles.checkBoxAlign}>
+                    <View
+                      style={{
+                        paddingBottom: 10,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                      }}>
+                      <Text style={{fontWeight: 'bold', paddingBottom: 5}}>
+                        WipeData Permission
+                      </Text>
+                      <Checkbox
+                        status={wipeDataPermission ? 'checked' : 'unchecked'}
+                        color={'green'}
+                        onPress={() => {
+                          setWipeDataPermission(!wipeDataPermission);
+                        }}
+                      />
+                    </View>
+                  </View>
+
+                  <View style={styles.checkBoxAlign}>
+                    <View
+                      style={{
+                        paddingBottom: 10,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                      }}>
+                      <Text style={{fontWeight: 'bold', paddingBottom: 5}}>
+                        Rewards
+                      </Text>
+                      <Checkbox
+                        status={rewardsPermission ? 'checked' : 'unchecked'}
+                        color={'green'}
+                        onPress={() => {
+                          setRewardsPermission(!rewardsPermission);
+                        }}
+                      />
+                    </View>
+                  </View>
+                  
                 </View>
                 <View style={styles.createSectionStyle}>
                   <TouchableOpacity

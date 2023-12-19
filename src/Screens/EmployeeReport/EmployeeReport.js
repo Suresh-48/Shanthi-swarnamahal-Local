@@ -14,15 +14,14 @@ import {
 } from 'react-native';
 import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
 import Api from '../../Api';
-import RNHTMLtoPDF from 'react-native-html-to-pdf';
 import FileViewer from 'react-native-file-viewer';
 import {useIsFocused} from '@react-navigation/native';
 import XLSX from 'xlsx';
 import RNFetchBlob from 'rn-fetch-blob';
 import {styles} from '../../CascadingStyleSheet/commonStyles';
-import {Formik, Form} from 'formik';
+import {Formik} from 'formik';
 import * as yup from 'yup';
-import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
+import {HelperText} from 'react-native-paper';
 import IconCalendar from 'react-native-vector-icons/FontAwesome';
 import ArrowIcon from 'react-native-vector-icons/AntDesign';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
@@ -347,7 +346,7 @@ export default function EmployeeReport() {
                     <Text
                       style={
                         fromDate
-                          ? {paddingLeft: 10, color: 'black', fontSize: 15}
+                          ? {paddingLeft: 10, color: 'black', fontSize: 13}
                           : {paddingLeft: 10, color: 'gray', fontSize: 13}
                       }>
                       {` ${
@@ -380,7 +379,7 @@ export default function EmployeeReport() {
                     <Text
                       style={
                         toDate
-                          ? {paddingLeft: 10, color: 'black', fontSize: 15}
+                          ? {paddingLeft: 10, color: 'black', fontSize: 13}
                           : {paddingLeft: 10, color: 'gray', fontSize: 13}
                       }>
                       {` ${
@@ -586,13 +585,6 @@ const style = StyleSheet.create({
     backgroundColor: 'gray',
     opacity: 0.9,
   },
-  label: {
-    fontWeight: '500',
-    fontSize: 15,
-    paddingLeft: 0,
-    color: '#0D59A9',
-    marginBottom: 5,
-  },
   amount: {
     width: '90%',
     height: 30,
@@ -658,21 +650,6 @@ const style = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 12,
     textDecorationLine: 'underline',
-  },
-  topSec: {
-    backgroundColor: 'white',
-    width: '100%',
-    height: 45,
-    borderRadius: 5,
-    elevation: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingLeft: 15,
-    marginBottom: 15,
-  },
-  textStyle: {
-    width: '90%',
-    paddingLeft: 15,
   },
   center: {
     flexDirection: 'row',
