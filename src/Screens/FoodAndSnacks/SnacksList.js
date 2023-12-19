@@ -177,7 +177,7 @@ function SnacksList(props) {
       list?.name,
       list?.count,
       list?.amount,
-      moment(list?.createdAt).format('DD MMM YYYY'),
+      moment(list?.date).format('DD MMM YYYY'),
       <View>
         {userRole === 'super_admin' || dataAccess[0]?.foodAndSnacksEdit ? (
           <TouchableOpacity

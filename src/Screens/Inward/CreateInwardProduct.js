@@ -139,6 +139,7 @@ export default function CreateInwardProduct({navigation}) {
     Api.post('api/v1/inward/product/create', {
       productName: values.productName,
       categoryName: values.categoryName,
+      productOpeningBalance: values.productOpeningBalance,
       images: data,
     }).then(res => {
       setOpenCreateModal(false);
@@ -165,6 +166,7 @@ export default function CreateInwardProduct({navigation}) {
         initialValues={{
           productName: '',
           categoryName: '',
+          productOpeningBalance: '',
           image: imageUrl ? null : '',
         }}
         validationSchema={productInwardSchema}
@@ -222,6 +224,28 @@ export default function CreateInwardProduct({navigation}) {
                       style={styles.errorText}
                       visible={errors.categoryName}>
                       {touched.categoryName && errors.categoryName}
+                    </Text>
+                  </View>
+
+                  <View style={styles.productSection}>
+                    <Text style={styles.label}>Product Opening Balance</Text>
+                    <View style={styles.SectionStyle}>
+                      <TextInput
+                        style={styles.textInputBoxStyle}
+                        placeholder="Product Opening Balance"
+                        name="productOpeningBalance"
+                        value={values.productOpeningBalance}
+                        onChangeText={handleChange('productOpeningBalance')}
+                        onBlur={handleBlur('productOpeningBalance')}
+                        keyboardType="numeric"
+                      />
+                    </View>
+                    <Text
+                      type="error"
+                      style={styles.errorText}
+                      visible={errors.productOpeningBalance}>
+                      {touched.productOpeningBalance &&
+                        errors.productOpeningBalance}
                     </Text>
                   </View>
 
