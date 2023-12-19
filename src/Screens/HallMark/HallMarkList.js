@@ -4,10 +4,11 @@ import {
   Text,
   View,
   TouchableOpacity,
-  TextInput, 
+  TextInput,
   ActivityIndicator,
   RefreshControl,
   ScrollView,
+  Modal,
 } from 'react-native';
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
@@ -32,10 +33,12 @@ function HallMarkList(props) {
   const [fromDate, setFromDate] = useState('');
   const [toDatePickerVisibility, setToDatePickerVisibility] = useState(false);
   const [toDate, setToDate] = useState('');
+  const [isDeleteId, setIsDeleteId] = useState();
+  const [deleteModal, setDeleteModal] = useState(false);
 
   const isFocused = useIsFocused();
 
-  const header = ['Hall Mark Center', 'Item', 'Type', 'Edit'];
+  const header = ['Hall Mark Center', 'Item', 'Type', 'Edit', 'Del'];
 
   const noReportContent = [['No Records To Display...!']];
 
@@ -97,6 +100,22 @@ function HallMarkList(props) {
           </View>
         )}
       </View>,
+      <View>
+        {userRole === 'super_admin' || dataAccess[0]?.hallMarkDelete ? (
+          <TouchableOpacity
+            onPress={() => {
+              setDeleteModal(true);
+              setIsDeleteId(item?.id);
+            }}
+            style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Icon name="trash" color={'#D22B2B'} size={15} />
+          </TouchableOpacity>
+        ) : (
+          <View style={{alignItems: 'center', justifyContent: 'center'}}>
+            <Text>-</Text>
+          </View>
+        )}
+      </View>,
     ];
   });
 
@@ -124,6 +143,16 @@ function HallMarkList(props) {
       setHallMarkSearchData(data);
       setIsLoading(false);
       setRefreshing(false);
+    });
+  };
+
+  const handleDelete = () => {
+    setIsLoading(true);
+    Api.delete(`/api/v1/hallmark/data/${isDeleteId}`).then(res => {
+      setIsLoading(false);
+      setDeleteModal(false);
+      alert('Deleted Successfully!!');
+      getAllHallMark();
     });
   };
 
@@ -335,7 +364,7 @@ function HallMarkList(props) {
                     data={header}
                     style={{backgroundColor: '#0D59A9'}}
                     height={30}
-                    flexArr={[2, 1, 0.8, 0.5]}
+                    flexArr={[2, 1, 0.8, 0.5, 0.5]}
                     textStyle={{
                       textAlign: 'center',
                       fontSize: 10,
@@ -368,7 +397,7 @@ function HallMarkList(props) {
                           headerData?.length > 0 ? headerData : noReportContent
                         }
                         flexArr={
-                          headerData?.length > 0 ? [2, 1, 0.8, 0.5] : [1]
+                          headerData?.length > 0 ? [2, 1, 0.8, 0.5, 0.5] : [1]
                         }
                         textStyle={{
                           textAlign: 'center',
@@ -394,6 +423,49 @@ function HallMarkList(props) {
           )}
         </View>
       )}
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={deleteModal}
+        onRequestClose={() => setDeleteModal(false)}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio1}>
+            <Text style={{fontSize: 16, padding: 10}}>
+              Are you sure want to Delete?
+            </Text>
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                style={{
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: 100,
+                  height: 40,
+                  borderRadius: 5,
+                  backgroundColor: 'gray',
+                  margin: 5,
+                }}
+                onPress={() => {
+                  setDeleteModal(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: 100,
+                  height: 40,
+                  borderRadius: 5,
+                  backgroundColor: '#D22B2B',
+                  margin: 5,
+                }}
+                onPress={() => handleDelete()}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Ok</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -495,4 +567,28 @@ const styles = StyleSheet.create({
     backgroundColor: '#dddddd',
   },
   applyText: {color: 'white', fontSize: 15, fontWeight: 'bold'},
+  modalViewAudio1: {
+    width: 300,
+    backgroundColor: 'white',
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
+  },
 });

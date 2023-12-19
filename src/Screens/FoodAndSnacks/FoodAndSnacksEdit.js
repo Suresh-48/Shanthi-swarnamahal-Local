@@ -10,13 +10,15 @@ import {
   TextInput,
   TouchableOpacity,
   ActivityIndicator,
-  Keyboard,
   Modal,
 } from 'react-native';
 import * as yup from 'yup';
 import Api from '../../Api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Dropdown} from 'react-native-element-dropdown';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import moment from 'moment';
+import Icon from 'react-native-vector-icons/FontAwesome';
 
 export default function FoodAndSnacksEdit(props) {
   const [isLoading, setIsLoading] = useState(false);
@@ -25,6 +27,24 @@ export default function FoodAndSnacksEdit(props) {
   const [openModel, setOpenModel] = useState(false);
   const [categoryName, setCategoryName] = useState('');
   const [categoryNameData, setCategoryNameData] = useState([]);
+  const [userRole, setUserRole] = useState('');
+  const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+  const [date, setDate] = useState();
+
+  //Date
+
+  const showDatePicker = () => {
+    setDatePickerVisibility(true);
+  };
+
+  const hideDatePicker = () => {
+    setDatePickerVisibility(false);
+  };
+
+  const handleDateConfirm = date => {
+    setDate(date);
+    hideDatePicker();
+  };
 
   const staticData = [{categoryName: 'Create New Category'}];
 
@@ -131,6 +151,7 @@ export default function FoodAndSnacksEdit(props) {
       name: values?.categoryName,
       count: values?.count,
       amountPerProduct: values?.amount,
+      date: date ? date : data?.date,
     }).then(res => {
       setIsLoading(false);
       alert('Updated Successfully!!');
@@ -158,6 +179,15 @@ export default function FoodAndSnacksEdit(props) {
   };
 
   useEffect(() => {
+    async function fetchData() {
+      try {
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
     if (isFocused) {
       getFoodAndSnacksCategoryName();
     }
@@ -182,6 +212,7 @@ export default function FoodAndSnacksEdit(props) {
                 initialValues={{
                   categoryName: data?.name,
                   count: data?.count,
+                  date: data?.date,
                   amount: data?.amountPerProduct,
                 }}
                 onSubmit={(values, {resetForm}) =>
@@ -205,6 +236,47 @@ export default function FoodAndSnacksEdit(props) {
                           <Text style={styles.headText}>
                             {isType === 'food' ? 'Food' : 'Snacks'}
                           </Text>
+                        </View>
+                        <Text style={styles.label}>Date</Text>
+                        <View style={styles.panSectionStyle}>
+                          <TouchableOpacity
+                            style={styles.dateInputStyle}
+                            onPress={showDatePicker}>
+                            <Icon name="calendar" size={22} color="#0D59A9" />
+                            <Text
+                              style={
+                                !date
+                                  ? {
+                                      paddingLeft: 10,
+                                      color: 'black',
+                                      fontSize: 15,
+                                    }
+                                  : {
+                                      paddingLeft: 10,
+                                      color: 'black',
+                                      fontSize: 15,
+                                    }
+                              }>
+                              {` ${
+                                date
+                                  ? moment(date).format('DD MMM YYYY')
+                                  : data.date
+                                  ? moment(data.date).format('DD MMM YYYY')
+                                  : 'Select Joining date'
+                              }`}
+                            </Text>
+                            <DateTimePickerModal
+                              isVisible={isDatePickerVisible}
+                              mode="date"
+                              onConfirm={handleDateConfirm}
+                              onCancel={hideDatePicker}
+                              value={values.date}
+                              maximumDate={new Date()}
+                              minimumDate={
+                                userRole === 'super_admin' ? null : new Date()
+                              }
+                            />
+                          </TouchableOpacity>
                         </View>
                         <View
                           style={{
@@ -386,7 +458,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     fontSize: 15,
     color: '#0D59A9',
-    paddingTop: 10,
+    paddingTop: 20,
   },
   headLabel: {
     backgroundColor: '#0D59A9',
@@ -560,5 +632,17 @@ const styles = StyleSheet.create({
   modTxt: {
     color: '#fff',
     fontWeight: 'bold',
+  },
+  panSectionStyle: {
+    width: '100%',
+    paddingBottom: 10,
+  },
+  dateInputStyle: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '100%',
+    height: 45,
+    padding: 10,
+    flexDirection: 'row',
   },
 });

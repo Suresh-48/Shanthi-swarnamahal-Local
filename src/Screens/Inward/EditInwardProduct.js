@@ -154,6 +154,7 @@ export default function EditInwardProduct(props) {
     Api.put(`/api/v1/inward/product/${productId}`, {
       productName: values.productName,
       categoryName: values.categoryName,
+      productOpeningBalance: values.productOpeningBalance,
       images: data,
     }).then(res => {
       setIsLoading(false);
@@ -171,7 +172,7 @@ export default function EditInwardProduct(props) {
         Api.patch(`/api/v1/inward/product/remove/image/${productId}`, {
           images: imgData,
         }).then(res => {
-           setData(prevData => prevData.filter(item => item !== imgData));
+          setData(prevData => prevData.filter(item => item !== imgData));
           setDeleteModal(false);
         });
       }
@@ -196,6 +197,7 @@ export default function EditInwardProduct(props) {
         initialValues={{
           productName: productName?.productName,
           categoryName: productName?.categoryName,
+          productOpeningBalance: productName?.productOpeningBalance,
           image: imageUrl ? null : '',
         }}
         validationSchema={productInwardEditSchema}
@@ -259,6 +261,28 @@ export default function EditInwardProduct(props) {
                         style={styles.errorText}
                         visible={errors.categoryName}>
                         {touched.categoryName && errors.categoryName}
+                      </Text>
+                    </View>
+
+                    <View style={styles.productSectionSec}>
+                      <Text style={styles.label}>Product Opening Balance</Text>
+                      <View style={styles.SectionStyle}>
+                        <TextInput
+                          style={styles.textInputBoxStyle}
+                          placeholder="Product Opening Balance"
+                          name="productOpeningBalance"
+                          value={values.productOpeningBalance}
+                          onChangeText={handleChange('productOpeningBalance')}
+                          onBlur={handleBlur('productOpeningBalance')}
+                          keyboardType="numeric"
+                        />
+                      </View>
+                      <Text
+                        type="error"
+                        style={styles.errorText}
+                        visible={errors.productOpeningBalance}>
+                        {touched.productOpeningBalance &&
+                          errors.productOpeningBalance}
                       </Text>
                     </View>
 
