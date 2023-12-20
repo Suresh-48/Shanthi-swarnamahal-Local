@@ -223,7 +223,7 @@ export default function EditInwardProduct(props) {
               <ScrollView
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}>
-                <View style={{height: 663}}>
+                <View>
                   <KeyboardAvoidingView enabled>
                     <View style={styles.productSection}>
                       <Text style={styles.label}>Product Name</Text>
@@ -265,13 +265,14 @@ export default function EditInwardProduct(props) {
                     </View>
 
                     <View style={styles.productSectionSec}>
+                      {console.log('values', values)}
                       <Text style={styles.label}>Product Opening Balance</Text>
                       <View style={styles.SectionStyle}>
                         <TextInput
                           style={styles.textInputBoxStyle}
                           placeholder="Product Opening Balance"
                           name="productOpeningBalance"
-                          value={values.productOpeningBalance}
+                          value={values?.productOpeningBalance?.toString()} // Convert number to string
                           onChangeText={handleChange('productOpeningBalance')}
                           onBlur={handleBlur('productOpeningBalance')}
                           keyboardType="numeric"

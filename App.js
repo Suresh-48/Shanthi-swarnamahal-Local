@@ -13,7 +13,7 @@ import RemotePushController from './src/NotificationServices/RemotePushControlle
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from './src/Api.js';
 import ssmImg from './src/Images/ssmSplashImage.png';
-// import ReactNativeBiometrics from 'react-native-biometrics';
+import ReactNativeBiometrics from 'react-native-biometrics';
 
 export default function App(props) {
   const [isVisible, setIsVisible] = useState(true);
@@ -68,56 +68,56 @@ export default function App(props) {
     }
   };
 
-  // const authenticateWithFingerprint = async () => {
-  //   try {
-  //     const rnBiometrics = new ReactNativeBiometrics();
-  //     const resultObject = await rnBiometrics.simplePrompt({
-  //       promptMessage: 'Confirm fingerprint',
-  //     });
-  //     const {success} = resultObject;
-  //     if (success) {
-  //       fetchData();
-  //     } else {
-  //       console.log('User cancelled biometric prompt');
-  //       BackHandler.exitApp();
-  //     }
-  //   } catch (error) {
-  //     console.log('Biometrics failed');
-  //   }
-  // };
+  const authenticateWithFingerprint = async () => {
+    try {
+      const rnBiometrics = new ReactNativeBiometrics();
+      const resultObject = await rnBiometrics.simplePrompt({
+        promptMessage: 'Confirm fingerprint',
+      });
+      const {success} = resultObject;
+      if (success) {
+        fetchData();
+      } else {
+        console.log('User cancelled biometric prompt');
+        BackHandler.exitApp();
+      }
+    } catch (error) {
+      console.log('Biometrics failed');
+    }
+  };
 
-  // useEffect(() => {
-  //   const handleAppStateChange = async nextAppState => {
-  //     if (nextAppState === 'active') {
-  //       const userId = await AsyncStorage.getItem('userId');
-  //       if (userId) {
-  //         const isFingerprintEnabled = await AsyncStorage.getItem(
-  //           'fingerprintEnabled',
-  //         );
+  useEffect(() => {
+    const handleAppStateChange = async nextAppState => {
+      if (nextAppState === 'active') {
+        const userId = await AsyncStorage.getItem('userId');
+        if (userId) {
+          const isFingerprintEnabled = await AsyncStorage.getItem(
+            'fingerprintEnabled',
+          );
 
-  //         if (isFingerprintEnabled === 'true') {
-  //           await authenticateWithFingerprint();
-  //         } else {
-  //           await authenticateWithFingerprint();
-  //         }
-  //       } else {
-  //         setTimeout(() => {
-  //           setIsVisible(false);
-  //         }, 3000);
-  //       }
-  //     } else {
-  //       const currentTime = new Date();
-  //       lastActiveTime = currentTime;
-  //       console.log('App Running Backgroud...');
-  //     }
-  //   };
+          if (isFingerprintEnabled === 'true') {
+            await authenticateWithFingerprint();
+          } else {
+            await authenticateWithFingerprint();
+          }
+        } else {
+          setTimeout(() => {
+            setIsVisible(false);
+          }, 3000);
+        }
+      } else {
+        const currentTime = new Date();
+        lastActiveTime = currentTime;
+        console.log('App Running Backgroud...');
+      }
+    };
 
-  //   AppState.addEventListener('change', handleAppStateChange);
+    AppState.addEventListener('change', handleAppStateChange);
 
-  //   return () => {
-  //     AppState.removeEventListener('change', handleAppStateChange);
-  //   };
-  // }, []);
+    return () => {
+      AppState.removeEventListener('change', handleAppStateChange);
+    };
+  }, []);
 
   useEffect(() => {
     async function permissionData() {
@@ -147,7 +147,7 @@ export default function App(props) {
       }
     }
     permissionData();
-    fetchData();
+    // fetchData();
   }, []);
 
   let Splash_Screen = (
@@ -160,7 +160,7 @@ export default function App(props) {
 
   return (
     <View style={{flex: 1, paddingTop: Platform.OS === 'ios' ? 20 : 0}}>
-      {console.log("sessionId.....",sessionId)}
+      {console.log('sessionId.....', sessionId)}
       {isVisible === true ? Splash_Screen : <Routes data={sessionId} />}
       <RemotePushController />
     </View>
