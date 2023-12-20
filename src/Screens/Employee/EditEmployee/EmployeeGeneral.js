@@ -170,7 +170,7 @@ export default function EmployeeGeneral(props) {
       .number()
       .typeError('Enter Numbers Only')
       .required('Amount (Bank Salary) is required'),
-    bikeDetails: yup.string().required('Bike Details is required'),
+    // bikeDetails: yup.string().required('Bike Details is required'),
   });
 
   //Date
