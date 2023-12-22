@@ -79,7 +79,6 @@ function DocumentList(props) {
        ${item.billId.toUpperCase()}
        `;
       const textData = text.toUpperCase();
-
       return itemData.indexOf(textData) > -1;
     });
     setData(newData);

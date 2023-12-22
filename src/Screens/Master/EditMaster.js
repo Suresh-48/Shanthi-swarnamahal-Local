@@ -80,10 +80,20 @@ function MasterCreate(props) {
   const errorHandlingSchema = yup.object().shape({
     agnecyName: yup.string().required('Agnecy Name is required'),
     typeOfService: yup.string().required('Type of Service is required'),
-    phoneNumber: yup.string().required('Phone Number is required'),
+    phoneNumber: yup.string()
+    .required('Phone Number is required')
+    .min(10, 'Enter Valid Phone Number')
+    .max(10, 'Enter Valid Phone Number'),
     // email: yup.string()
     // .required('Email is required'),
-
+    AlternativeNumber:
+    yup.string()
+    .min(10, 'Enter Valid Phone Number')
+    .max(10, 'Enter Valid Phone Number'),
+    alterNativePhoneNum:
+    yup.string()
+    .min(10, 'Enter Valid Phone Number')
+    .max(10, 'Enter Valid Phone Number'),
     email: yup
       .string()
       .required('E-Mail Address is Required')
@@ -96,7 +106,9 @@ function MasterCreate(props) {
       .required('Category is required'),
     alterNativePhoneNum: yup
       .string()
-      .nullable('Enter Valid Alternative Phone Number'),
+      .nullable('Enter Valid Alternative Phone Number')
+      .min(10, 'Enter Valid Phone Number')
+    .max(10, 'Enter Valid Phone Number'),
     address: yup.string(),
     remarks: yup.string(),
     aadharNum: yup.string().nullable(),
