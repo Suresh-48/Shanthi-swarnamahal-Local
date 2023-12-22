@@ -47,8 +47,13 @@ function MasterCreate({navigation}) {
     phoneNumber: yup
       .string()
       .matches(phoneRegExp, 'Phone Number is not valid')
-      .required('Phone Number is required'),
-
+      .required('Phone Number is required')
+      .min(10, 'Enter Valid Phone Number')
+      .max(10, 'Enter Valid Phone Number'),
+      alterNativePhoneNum:
+      yup.string()
+      .min(10, 'Enter Valid Phone Number')
+      .max(10, 'Enter Valid Phone Number'),
     email: yup
       .string()
       .required('E-Mail Address is Required')
@@ -60,7 +65,9 @@ function MasterCreate({navigation}) {
       .required('Category is required'),
     alterNativePhoneNum: yup
       .string()
-      .nullable('Enter Valid Alternative Phone Number'),
+      .nullable('Enter Valid Alternative Phone Number')
+      .min(10, 'Enter Valid Phone Number')
+      .max(10, 'Enter Valid Phone Number'),
     address: yup.string(),
     remarks: yup.string(),
     aadharNum: yup

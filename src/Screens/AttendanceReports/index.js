@@ -293,10 +293,12 @@ export default function AttendanceReports(props) {
 
   const searchFilterFunction = text => {
     const newData = filterData.filter(item => {
-      const itemData = `${item?._id?.empName.toUpperCase()} ${item?._id?.empId.toUpperCase()}`;
-      const textData = text.toUpperCase();
-      return itemData.indexOf(textData) > -1;
-    });
+     const itemData = `${item?.empName.toUpperCase()}`;
+    const textData = text.toUpperCase();
+    return itemData.indexOf(textData) > -1;
+
+     });
+    
     setData(newData);
   };
 
