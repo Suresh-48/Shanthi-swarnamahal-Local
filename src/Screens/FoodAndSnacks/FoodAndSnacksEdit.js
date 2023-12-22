@@ -122,8 +122,9 @@ export default function FoodAndSnacksEdit(props) {
   // Function to get the current year and month
   const getCurrentYearAndMonth = () => {
     const currentDate = new Date();
-    const currentYear = currentDate.getFullYear();
-    const currentMonthNumber = currentDate.getMonth() + 1; // Adding 1 to get the actual month number (1 to 12)
+    const getDate = date ? date : currentDate;
+    const currentYear = getDate.getFullYear();
+    const currentMonthNumber = getDate.getMonth() + 1; // Adding 1 to get the actual month number (1 to 12)
     const currentMonthName = getMonthName(currentMonthNumber);
 
     return {year: currentYear, month: currentMonthName};
@@ -147,6 +148,7 @@ export default function FoodAndSnacksEdit(props) {
     const userId = await AsyncStorage.getItem('userId');
     Api.put(`/api/v1/foodandsnacks/${data?.id}`, {
       month: month,
+      year: year,
       userId: userId,
       name: values?.categoryName,
       count: values?.count,
