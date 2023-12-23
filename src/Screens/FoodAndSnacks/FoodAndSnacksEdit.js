@@ -264,7 +264,7 @@ export default function FoodAndSnacksEdit(props) {
                                   ? moment(date).format('DD MMM YYYY')
                                   : data.date
                                   ? moment(data.date).format('DD MMM YYYY')
-                                  : 'Select Joining date'
+                                  : 'Date'
                               }`}
                             </Text>
                             <DateTimePickerModal
