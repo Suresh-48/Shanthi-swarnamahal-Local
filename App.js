@@ -108,7 +108,6 @@ export default function App(props) {
       } else {
         const currentTime = new Date();
         lastActiveTime = currentTime;
-        console.log('App Running Backgroud...');
       }
     };
 
@@ -160,7 +159,6 @@ export default function App(props) {
 
   return (
     <View style={{flex: 1, paddingTop: Platform.OS === 'ios' ? 20 : 0}}>
-      {console.log('sessionId.....', sessionId)}
       {isVisible === true ? Splash_Screen : <Routes data={sessionId} />}
       <RemotePushController />
     </View>
