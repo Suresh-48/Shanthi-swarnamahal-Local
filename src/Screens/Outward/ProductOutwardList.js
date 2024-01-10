@@ -116,6 +116,12 @@ function ProductOutwardList({navigation}) {
       setIsLoading(true);
     };
   }, [isFocused]);
+
+  useEffect(() => {
+    if (isFocused) {
+      getInwardProductData();
+    }
+  }, [isFocused]);
   return (
     <View style={styles.mainView}>
       {isLoading ? (
@@ -219,7 +225,7 @@ function ProductOutwardList({navigation}) {
                                       }}>
                                       Opening
                                     </Text>
-                                    <Text style={{}}>500</Text>
+                                    <Text style={{}}>{item?.item?.dayOpeningBalance ? item?.item?.dayOpeningBalance : "-"}</Text>
                                   </View>
                                   <View style={styles.verticleLine}></View>
 
@@ -230,9 +236,9 @@ function ProductOutwardList({navigation}) {
                                         fontWeight: 'bold',
                                         paddingBottom: 5,
                                       }}>
-                                      Out
+                                      Out 
                                     </Text>
-                                    <Text style={{}}>50</Text>
+                                    <Text style={{}}>{item?.item?.dayOutProduct ? item?.item?.dayOutProduct : "-"}</Text>
                                   </View>
 
                                   <View style={styles.verticleLine}></View>
@@ -246,7 +252,9 @@ function ProductOutwardList({navigation}) {
                                       }}>
                                       Closing
                                     </Text>
-                                    <Text style={{}}>450</Text>
+                                    <Text style={{}}>{item.item.dayClosingBalance ? 
+                                    item.item.dayClosingBalance : 
+                                    item?.item?.dayOpeningBalance ? item?.item?.dayOpeningBalance :"-" }</Text>
                                   </View>
                                 </View>
                               </View>
