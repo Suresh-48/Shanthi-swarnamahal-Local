@@ -17,7 +17,7 @@ import {useIsFocused} from '@react-navigation/native';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-function ProductOutwardList({navigation}) {
+function ProductOutwardList(props) {
   const [employeeData, setEmployeeData] = useState([]);
   const [empData, setEmpData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
@@ -117,11 +117,6 @@ function ProductOutwardList({navigation}) {
     };
   }, [isFocused]);
 
-  useEffect(() => {
-    if (isFocused) {
-      getInwardProductData();
-    }
-  }, [isFocused]);
   return (
     <View style={styles.mainView}>
       {isLoading ? (
@@ -132,7 +127,7 @@ function ProductOutwardList({navigation}) {
             {userRole === 'super_admin' || dataAccess[0]?.outwardCreate ? (
               <View style={styles.editSectionStyle}>
                 <TouchableOpacity
-                  onPress={() => navigation.navigate('create_outward_product')}
+                  onPress={() => props.navigation.navigate('create_outward_product')}
                   style={styles.editButton}>
                   <Text style={styles.createButtonText}>Create</Text>
                 </TouchableOpacity>
@@ -185,7 +180,7 @@ function ProductOutwardList({navigation}) {
                           <TouchableOpacity
                             style={styles.technicianCardTouchable}
                             onPress={() => {
-                              navigation.navigate('outward_product_report', {
+                              props.navigation.navigate('outward_product_report', {
                                 state: item?.item,
                                 quantity: item?.item,
                               });
@@ -201,7 +196,7 @@ function ProductOutwardList({navigation}) {
                                   }
                                 />
                               </View>
-                              <View style={{width: '70%'}}>
+                              <View style={{width: '65%'}}>
                                 <View style={styles.cardTextContent}>
                                   <Text
                                     style={styles.productNameStyle}
@@ -386,7 +381,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   imageStyle: {
-    width: '30%',
+    width: '35%',
     alignItems: 'flex-start',
     justifyContent: 'center',
     alignSelf: 'center',
