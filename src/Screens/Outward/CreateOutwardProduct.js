@@ -17,7 +17,7 @@ import Trash from 'react-native-vector-icons/FontAwesome';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import moment from 'moment';
 
-function CreateOutwardProduct({navigation}) {
+function CreateOutwardProduct(props) {
   const [data, setData] = useState([]);
   const [userId, setUserId] = useState('');
   const [productDetails, setProductDetails] = useState([]);
@@ -25,6 +25,7 @@ function CreateOutwardProduct({navigation}) {
   const [openModel, setOpenModel] = useState(false);
   const [categoryName, setCategoryName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [employeeData, setEmployeeData] = useState([]);
 
   const staticData = [{givenByName: 'Create New Name'}];
 
@@ -336,7 +337,14 @@ function CreateOutwardProduct({navigation}) {
         } else {
           setIsLoading(false);
           alert('Created');
-          navigation.navigate('product_outward_list');
+          Api.get('/api/v1/outward/product/list', {
+            params: {
+              limit: 10,
+            },
+          }).then(res => {
+            props.navigation.navigate('product_outward_list');
+          });
+         
         }
       });
     }
@@ -374,9 +382,20 @@ function CreateOutwardProduct({navigation}) {
     if (isFocused) {
       getProductDetails();
       getAllGivenByName();
+      getInwardProductData();
     }
   }, [isFocused]);
 
+  const getInwardProductData = () => {
+    Api.get('/api/v1/outward/product/list', {
+      params: {
+        limit: 10,
+      },
+    }).then(res => {
+      const employeeData = res?.data?.data;
+      setEmployeeData(employeeData);
+    });
+  };
   return (
     <View style={styles.container}>
       {isLoading ? (
