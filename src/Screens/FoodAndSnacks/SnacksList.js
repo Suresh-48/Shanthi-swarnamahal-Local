@@ -68,10 +68,14 @@ function SnacksList(props) {
   ];
 
   const getYear = new Date().getFullYear();
-  const yearsData = Array.from(new Array(20), (val, index) => ({
-    label: (getYear + index).toString(),
-    value: (getYear + index).toString(),
-  }));
+  const pastYearsCount = 20;
+  const yearsData = Array.from(
+    new Array(20 + pastYearsCount),
+    (val, index) => ({
+      label: (getYear - pastYearsCount + index).toString(),
+      value: (getYear - pastYearsCount + index).toString(),
+    }),
+  );
 
   function getMonthName(monthNumber) {
     const months = [
