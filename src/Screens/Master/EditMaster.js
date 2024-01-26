@@ -80,20 +80,21 @@ function MasterCreate(props) {
   const errorHandlingSchema = yup.object().shape({
     agnecyName: yup.string().required('Agnecy Name is required'),
     typeOfService: yup.string().required('Type of Service is required'),
-    phoneNumber: yup.string()
-    .required('Phone Number is required')
-    .min(10, 'Enter Valid Phone Number')
-    .max(10, 'Enter Valid Phone Number'),
+    phoneNumber: yup
+      .string()
+      .required('Phone Number is required')
+      .min(10, 'Enter Valid Phone Number')
+      .max(10, 'Enter Valid Phone Number'),
     // email: yup.string()
     // .required('Email is required'),
-    AlternativeNumber:
-    yup.string()
-    .min(10, 'Enter Valid Phone Number')
-    .max(10, 'Enter Valid Phone Number'),
-    alterNativePhoneNum:
-    yup.string()
-    .min(10, 'Enter Valid Phone Number')
-    .max(10, 'Enter Valid Phone Number'),
+    AlternativeNumber: yup
+      .string()
+      .min(10, 'Enter Valid Phone Number')
+      .max(10, 'Enter Valid Phone Number'),
+    alterNativePhoneNum: yup
+      .string()
+      .min(10, 'Enter Valid Phone Number')
+      .max(10, 'Enter Valid Phone Number'),
     email: yup
       .string()
       .required('E-Mail Address is Required')
@@ -108,7 +109,7 @@ function MasterCreate(props) {
       .string()
       .nullable('Enter Valid Alternative Phone Number')
       .min(10, 'Enter Valid Phone Number')
-    .max(10, 'Enter Valid Phone Number'),
+      .max(10, 'Enter Valid Phone Number'),
     address: yup.string(),
     remarks: yup.string(),
     aadharNum: yup.string().nullable(),
@@ -202,30 +203,34 @@ function MasterCreate(props) {
   };
 
   const submit = (values, {resetForm}) => {
-    setIsLoading(true);
-    Api.patch(`/api/v1/master/${masterId}`, {
-      agencyName: values.agnecyName,
-      email: values.email,
-      alterNativePhoneNum: values.alterNativePhoneNum,
-      phoneNum: values.phoneNumber,
-      address: values.address,
-      remarks: values.remarks,
-      aadharNum: values.aadhar,
-      panCard: values.panCard,
-      tancardNum: values.tanCard,
-      gst: values.gstNum,
-      seal: values.seal,
-      jobTitle: values.jobTitle,
-      typeOfServices: values.typeOfService,
-      image: imageUrl,
-      category: values.category,
-      imageType: imageType,
-    }).then(res => {
-      resetForm({values: ''});
-      setIsLoading(false);
-      alert('Master Updated Successfully');
-      props?.navigation.navigate('master');
-    });
+    if (values.phoneNumber === values.alterNativePhoneNum) {
+      alert('Phone Number and Alternative Phone Number should not be same!');
+    } else {
+      setIsLoading(true);
+      Api.patch(`/api/v1/master/${masterId}`, {
+        agencyName: values.agnecyName,
+        email: values.email,
+        alterNativePhoneNum: values.alterNativePhoneNum,
+        phoneNum: values.phoneNumber,
+        address: values.address,
+        remarks: values.remarks,
+        aadharNum: values.aadhar,
+        panCard: values.panCard,
+        tancardNum: values.tanCard,
+        gst: values.gstNum,
+        seal: values.seal,
+        jobTitle: values.jobTitle,
+        typeOfServices: values.typeOfService,
+        image: imageUrl,
+        category: values.category,
+        imageType: imageType,
+      }).then(res => {
+        resetForm({values: ''});
+        setIsLoading(false);
+        alert('Master Updated Successfully');
+        props?.navigation.navigate('master');
+      });
+    }
   };
 
   const staticData = [

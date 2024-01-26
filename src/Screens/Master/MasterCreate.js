@@ -50,8 +50,8 @@ function MasterCreate({navigation}) {
       .required('Phone Number is required')
       .min(10, 'Enter Valid Phone Number')
       .max(10, 'Enter Valid Phone Number'),
-      alterNativePhoneNum:
-      yup.string()
+    alterNativePhoneNum: yup
+      .string()
       .min(10, 'Enter Valid Phone Number')
       .max(10, 'Enter Valid Phone Number'),
     email: yup
@@ -164,33 +164,37 @@ function MasterCreate({navigation}) {
   };
 
   const submit = (values, {resetForm}) => {
-    setIsLoading(true);
-    Api.post('/api/v1/master/', {
-      agencyName: values.agnecyName,
-      email: values.email,
-      alterNativePhoneNum: values.alterNativePhoneNum,
-      phoneNum: values.phoneNumber,
-      address: values.address,
-      remarks: values.remarks,
-      aadharNum: values.aadhar,
-      panCard: values.panCard,
-      tancardNum: values.tanCard,
-      gst: values.gstNum,
-      seal: values.seal,
-      jobTitle: values.jobTitle,
-      typeOfServices: values.typeOfService,
-      image: imageUrl,
-      category: values.category,
-      imageType: imageType,
-    }).then(res => {
-      resetForm({values: ''});
-      setImagePreview('');
-      setImageType('');
-      setImageUrl('');
-      setIsLoading(false);
-      alert('Master Created Successfully');
-      navigation.goBack();
-    });
+    if (values.phoneNumber === values.alterNativePhoneNum) {
+      alert('Phone Number and Alternative Phone Number should not be same!');
+    } else {
+      setIsLoading(true);
+      Api.post('/api/v1/master/', {
+        agencyName: values.agnecyName,
+        email: values.email,
+        alterNativePhoneNum: values.alterNativePhoneNum,
+        phoneNum: values.phoneNumber,
+        address: values.address,
+        remarks: values.remarks,
+        aadharNum: values.aadhar,
+        panCard: values.panCard,
+        tancardNum: values.tanCard,
+        gst: values.gstNum,
+        seal: values.seal,
+        jobTitle: values.jobTitle,
+        typeOfServices: values.typeOfService,
+        image: imageUrl,
+        category: values.category,
+        imageType: imageType,
+      }).then(res => {
+        resetForm({values: ''});
+        setImagePreview('');
+        setImageType('');
+        setImageUrl('');
+        setIsLoading(false);
+        alert('Master Created Successfully');
+        navigation.goBack();
+      });
+    }
   };
 
   const createMasterCategory = () => {

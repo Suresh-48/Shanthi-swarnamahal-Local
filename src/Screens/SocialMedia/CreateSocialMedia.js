@@ -170,31 +170,35 @@ function CreateSocialMedia({navigation}) {
   };
 
   const submit = values => {
-    setIsLoading(true);
-    const convertDate = moment(selectedDate).format('DD MMM YYYY');
-    Api.post('/api/v1/socialmedia/create', {
-      fb: isFB,
-      insta: isInsta,
-      yt: isYouTube,
-      gr: isGoogleReview,
-      date: convertDate,
-      name: values.name,
-      Fname_Hname: values.Fname_Hname,
-      phoneNumber: values.phoneNumber,
-      alternatePhoneNumber: values.alternatePhoneNumber,
-      remarks: values.remarks,
-      paidAmount: values.paidAmount,
-      imagesUrl: imagesUrlData,
-    }).then(res => {
-      if (res?.status === 201) {
-        alert('Created');
-        setIsLoading(false);
-        navigation.goBack();
-      } else {
-        setIsLoading(false);
-        alert('Phone Number Already Exist!');
-      }
-    });
+    if (values.phoneNumber === values.alternatePhoneNumber) {
+      alert('Phone Number and Alternate Phone Number should not be same!')
+    } else {
+      setIsLoading(true);
+      const convertDate = moment(selectedDate).format('DD MMM YYYY');
+      Api.post('/api/v1/socialmedia/create', {
+        fb: isFB,
+        insta: isInsta,
+        yt: isYouTube,
+        gr: isGoogleReview,
+        date: convertDate,
+        name: values.name,
+        Fname_Hname: values.Fname_Hname,
+        phoneNumber: values.phoneNumber,
+        alternatePhoneNumber: values.alternatePhoneNumber,
+        remarks: values.remarks,
+        paidAmount: values.paidAmount,
+        imagesUrl: imagesUrlData,
+      }).then(res => {
+        if (res?.status === 201) {
+          alert('Created');
+          setIsLoading(false);
+          navigation.goBack();
+        } else {
+          setIsLoading(false);
+          alert('Phone Number Already Exist!');
+        }
+      });
+    }
   };
 
   return (

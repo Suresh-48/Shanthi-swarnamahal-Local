@@ -37,7 +37,6 @@ export default function AttendanceList({navigation}) {
   const getUserAttendance = async () => {
     Api.get('api/v1/attendance/today/employee/report').then(res => {
       const attendanceData = res?.data?.attendanceData;
-      console.log('attendanceData', attendanceData)
       setAttendanceData(attendanceData);
       setSearchData(attendanceData);
       setIsLoading(false);

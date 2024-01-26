@@ -293,7 +293,7 @@ export default function EmployeeGeneral(props) {
         jobTitle: values.jobTitle,
         department: values.department,
         address: values.address,
-        aadharCard: values.aadhar,
+        aadhar: values.aadhar,
         panCard: values.panCard,
         salary: values.salary,
         pf: values.pf,
@@ -311,6 +311,8 @@ export default function EmployeeGeneral(props) {
         .then(res => {
           const data = res.data.editUser;
           updateEmployeeForAttendance(data);
+          setIsLoading(false);
+          alert('Updated Successfully!!');
         })
         .catch(error => {
           setIsLoading(false);

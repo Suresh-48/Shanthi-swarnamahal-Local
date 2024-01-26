@@ -169,7 +169,7 @@ function EditHallMark(props) {
     {label: 'Laser', value: 'Laser'},
     {label: 'HM', value: 'HM'},
     {label: 'OM', value: 'OM'},
-    {label: 'HVID', value: 'HVID'},
+    {label: 'HUID', value: 'HUID'},
   ];
 
   const validateSchema = yup.object().shape({
