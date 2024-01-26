@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   Image,
   StyleSheet,
@@ -9,6 +9,7 @@ import {
   BackHandler,
   Modal,
   ScrollView,
+  Animated,
 } from 'react-native';
 import Box from 'react-native-vector-icons/FontAwesome5';
 import FoodAndSnacks from 'react-native-vector-icons/Ionicons';
@@ -160,110 +161,134 @@ export default function HomeScreen({navigation}) {
 
   const filteredDataList = dataList.filter(item => item !== null);
 
+  const logoOpacity = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    // Animate the logo from bottom to top
+    Animated.timing(logoOpacity, {
+      toValue: 1,
+      duration: 1000, // Adjust the duration as needed
+      useNativeDriver: false, // Set to true if using native driver is required
+    }).start();
+  }, []);
+
   return (
     <View style={styles.mainView}>
-      <ScrollView>
-        <View style={{paddingTop: 10}}>
-          <View style={{height: '100%'}}>
-            <View
-              style={{
-                width: '100%',
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                justifyContent: 'space-evenly',
-              }}>
-              {filteredDataList.map(item => (
-                <TouchableOpacity
-                  style={{
-                    height: 90,
-                    width: '40%',
-                    backgroundColor: '#fff',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    elevation: 2,
-                    borderRadius: 10,
-                    marginBottom: 20,
-                  }}
-                  onPress={() =>
-                    item?.key === '1'
-                      ? navigation.navigate('employee_list')
-                      : item?.key === '2'
-                      ? navigation.navigate('attendance')
-                      : item?.key === '3'
-                      ? navigation.navigate('inward_tab_root')
-                      : item?.key === '4'
-                      ? navigation.navigate('product_outward_list')
-                      : item?.key === '5'
-                      ? navigation.navigate('master')
-                      : item?.key === '6'
-                      ? navigation.navigate('expenses')
-                      : item?.key === '7'
-                      ? navigation.navigate('users_list')
-                      : item?.key === '8'
-                      ? navigation.navigate('hoardings_screen')
-                      : item?.key === '9'
-                      ? navigation.navigate('services_list')
-                      : item?.key === '10'
-                      ? navigation.navigate('hallmark_list')
-                      : item?.key === '11'
-                      ? navigation.navigate('socialmedia_list')
-                      : item?.key === '12'
-                      ? navigation.navigate('foodandsnacks_tab')
-                      : null
-                  }>
-                  <View
+      <Animated.View
+        style={{
+          opacity: logoOpacity,
+          transform: [
+            {
+              translateY: logoOpacity.interpolate({
+                inputRange: [0, 1],
+                outputRange: [50, 0], // Adjust the initial and final positions as needed
+              }),
+            },
+          ],
+        }}>
+        <ScrollView>
+          <View style={{paddingTop: 10}}>
+            <View style={{height: '100%'}}>
+              <View
+                style={{
+                  width: '100%',
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  justifyContent: 'space-evenly',
+                }}>
+                {filteredDataList.map(item => (
+                  <TouchableOpacity
                     style={{
-                      justifyContent: 'space-evenly',
+                      height: 90,
+                      width: '40%',
+                      backgroundColor: '#fff',
+                      justifyContent: 'center',
                       alignItems: 'center',
-                      height: '100%',
-                    }}>
-                    <Text style={{fontWeight: 'bold'}}>{item?.name}</Text>
+                      elevation: 2,
+                      borderRadius: 10,
+                      marginBottom: 20,
+                    }}
+                    onPress={() =>
+                      item?.key === '1'
+                        ? navigation.navigate('employee_list')
+                        : item?.key === '2'
+                        ? navigation.navigate('attendance')
+                        : item?.key === '3'
+                        ? navigation.navigate('inward_tab_root')
+                        : item?.key === '4'
+                        ? navigation.navigate('product_outward_list')
+                        : item?.key === '5'
+                        ? navigation.navigate('master')
+                        : item?.key === '6'
+                        ? navigation.navigate('expenses')
+                        : item?.key === '7'
+                        ? navigation.navigate('users_list')
+                        : item?.key === '8'
+                        ? navigation.navigate('hoardings_screen')
+                        : item?.key === '9'
+                        ? navigation.navigate('services_list')
+                        : item?.key === '10'
+                        ? navigation.navigate('hallmark_list')
+                        : item?.key === '11'
+                        ? navigation.navigate('socialmedia_list')
+                        : item?.key === '12'
+                        ? navigation.navigate('foodandsnacks_tab')
+                        : null
+                    }>
+                    <View
+                      style={{
+                        justifyContent: 'space-evenly',
+                        alignItems: 'center',
+                        height: '100%',
+                      }}>
+                      <Text style={{fontWeight: 'bold'}}>{item?.name}</Text>
 
-                    {item?.key === '2' ? (
-                      <Box name="clipboard-list" size={30} />
-                    ) : item?.key === '3' ? (
-                      <Box name="box" size={30} />
-                    ) : item?.key === '4' ? (
-                      <Box name="box-open" size={30} />
-                    ) : item?.key === '5' ? (
-                      <NoteBook name="mastodon" size={30} />
-                    ) : item?.key === '6' ? (
-                      <NoteBook name="notebook-edit" size={30} />
-                    ) : item?.key === '7' ? (
-                      <Document name="users" size={30} />
-                    ) : item?.key === '8' ? (
-                      <NoteBook name="human-male-board-poll" size={30} />
-                    ) : item?.key === '9' ? (
-                      <Service name="home-repair-service" size={35} />
-                    ) : item?.key === '12' ? (
-                      <FoodAndSnacks name="fast-food" size={35} />
-                    ) : (
-                      <Image
-                        style={
-                          item?.key === '1'
-                            ? styles.imageStyleOne
-                            : item?.key === '10'
-                            ? styles.imageStyleTwo
-                            : item?.key === '11'
-                            ? styles.socialStyle
-                            : null
-                        }
-                        source={
-                          item?.key === '1'
-                            ? item?.key === '1' && item?.src
-                            : item?.key === '10'
-                            ? item?.key === '10' && item?.src
-                            : item?.key === '11' && item?.src
-                        }
-                      />
-                    )}
-                  </View>
-                </TouchableOpacity>
-              ))}
+                      {item?.key === '2' ? (
+                        <Box name="clipboard-list" size={30} />
+                      ) : item?.key === '3' ? (
+                        <Box name="box" size={30} />
+                      ) : item?.key === '4' ? (
+                        <Box name="box-open" size={30} />
+                      ) : item?.key === '5' ? (
+                        <NoteBook name="mastodon" size={30} />
+                      ) : item?.key === '6' ? (
+                        <NoteBook name="notebook-edit" size={30} />
+                      ) : item?.key === '7' ? (
+                        <Document name="users" size={30} />
+                      ) : item?.key === '8' ? (
+                        <NoteBook name="human-male-board-poll" size={30} />
+                      ) : item?.key === '9' ? (
+                        <Service name="home-repair-service" size={35} />
+                      ) : item?.key === '12' ? (
+                        <FoodAndSnacks name="fast-food" size={35} />
+                      ) : (
+                        <Image
+                          style={
+                            item?.key === '1'
+                              ? styles.imageStyleOne
+                              : item?.key === '10'
+                              ? styles.imageStyleTwo
+                              : item?.key === '11'
+                              ? styles.socialStyle
+                              : null
+                          }
+                          source={
+                            item?.key === '1'
+                              ? item?.key === '1' && item?.src
+                              : item?.key === '10'
+                              ? item?.key === '10' && item?.src
+                              : item?.key === '11' && item?.src
+                          }
+                        />
+                      )}
+                    </View>
+                  </TouchableOpacity>
+                ))}
+              </View>
             </View>
           </View>
-        </View>
-      </ScrollView>
+        </ScrollView>
+      </Animated.View>
       <Modal animationType="fade" transparent={true} visible={openLogoutModal}>
         <View style={styles.centeredViewAudio}>
           <View style={styles.modalViewAudio}>

@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   StyleSheet,
   View,
@@ -7,6 +7,7 @@ import {
   BackHandler,
   Platform,
   PermissionsAndroid,
+  Animated,
 } from 'react-native';
 import Routes from './src/Routes.js';
 import RemotePushController from './src/NotificationServices/RemotePushController.js';
@@ -210,10 +211,34 @@ export default function App(props) {
     });
   };
 
+  const logoOpacity = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    // Animate the logo from bottom to top
+    Animated.timing(logoOpacity, {
+      toValue: 1,
+      duration: 2000, // Adjust the duration as needed
+      useNativeDriver: false, // Set to true if using native driver is required
+    }).start();
+  }, []);
+
   let Splash_Screen = (
     <View style={styles.SplashScreen_RootView}>
       <View style={styles.SplashScreen_ChildView}>
-        <Image source={ssmImg} style={styles.imageStyle} />
+        <Animated.View
+          style={{
+            opacity: logoOpacity,
+            transform: [
+              {
+                translateY: logoOpacity.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [50, 0], // Adjust the initial and final positions as needed
+                }),
+              },
+            ],
+          }}>
+          <Image source={ssmImg} style={styles.imageStyle} />
+        </Animated.View>
       </View>
     </View>
   );
