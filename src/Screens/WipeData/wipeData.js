@@ -42,8 +42,8 @@ export default function WipeData() {
   const moduleOptions = [
     {label: 'Attendance', value: '0'},
     {label: 'Expenses', value: '1'},
-    {label: 'Inward', value: '2'},
-    {label: 'OutWard', value: '3'},
+    // {label: 'Inward', value: '2'},
+    // {label: 'OutWard', value: '3'},
   ];
 
   const attendanceHeader = [
@@ -54,20 +54,20 @@ export default function WipeData() {
     'Type',
   ];
   const expenseHeader = ['S.No', 'Module Name', 'Expenses', 'Date', 'Amount'];
-  const inwardHeader = [
-    'S.No',
-    'Module Name',
-    'Product Name',
-    'Total Qty',
-    'Total Amt',
-  ];
-  const outwardHeader = [
-    'S.No',
-    'Module Name',
-    'Category',
-    'Product Name',
-    'Date',
-  ];
+  // const inwardHeader = [
+  //   'S.No',
+  //   'Module Name',
+  //   'Product Name',
+  //   'Total Qty',
+  //   'Total Amt',
+  // ];
+  // const outwardHeader = [
+  //   'S.No',
+  //   'Module Name',
+  //   'Category',
+  //   'Product Name',
+  //   'Date',
+  // ];
 
   useEffect(() => {
     if (selectedModule == 0) {
@@ -96,38 +96,39 @@ export default function WipeData() {
         ];
       });
       setModuleDataResult(expenseData);
-    } else if (selectedModule == 2) {
-      let inwardData = moduleData?.map((list, index) => {
-        const dateObject = new Date(list?.createdAt);
-        return [
-          index + 1,
-          selectedModuleName,
-          list?.productData && list.productData[0]?.name
-            ? list.productData[0].name
-            : null,
-          list?.productData && list.productData[0]?.totalQty
-            ? list.productData[0].totalQty
-            : null,
-          list?.productData && list.productData[0]?.totalCost
-            ? list.productData[0].totalCost
-            : null,
-        ];
-      });
-      setModuleDataResult(inwardData);
-    } else if (selectedModule == 3) {
-      let outwardData = moduleData?.map((list, index) => {
-        const dateObject = new Date(list?.createdAt);
-        const formattedDate = moment(dateObject).format('DD MMM YYYY');
-        return [
-          index + 1,
-          selectedModuleName,
-          list?.productId?.categoryName,
-          list?.productId?.productName,
-          list?.date,
-        ];
-      });
-      setModuleDataResult(outwardData);
-    }
+    } 
+    // else if (selectedModule == 2) {
+    //   let inwardData = moduleData?.map((list, index) => {
+    //     const dateObject = new Date(list?.createdAt);
+    //     return [
+    //       index + 1,
+    //       selectedModuleName,
+    //       list?.productData && list.productData[0]?.name
+    //         ? list.productData[0].name
+    //         : null,
+    //       list?.productData && list.productData[0]?.totalQty
+    //         ? list.productData[0].totalQty
+    //         : null,
+    //       list?.productData && list.productData[0]?.totalCost
+    //         ? list.productData[0].totalCost
+    //         : null,
+    //     ];
+    //   });
+    //   setModuleDataResult(inwardData);
+    // } else if (selectedModule == 3) {
+    //   let outwardData = moduleData?.map((list, index) => {
+    //     const dateObject = new Date(list?.createdAt);
+    //     const formattedDate = moment(dateObject).format('DD MMM YYYY');
+    //     return [
+    //       index + 1,
+    //       selectedModuleName,
+    //       list?.productId?.categoryName,
+    //       list?.productId?.productName,
+    //       list?.date,
+    //     ];
+    //   });
+    //   setModuleDataResult(outwardData);
+    // }
   }, [selectedModule, moduleData]);
 
   let header;
@@ -135,11 +136,13 @@ export default function WipeData() {
     header = attendanceHeader;
   } else if (selectedModule == 1) {
     header = expenseHeader;
-  } else if (selectedModule == 2) {
-    header = inwardHeader;
-  } else if (selectedModule == 3) {
-    header = outwardHeader;
-  } else {
+  }
+  //  else if (selectedModule == 2) {
+  //   header = inwardHeader;
+  // } else if (selectedModule == 3) {
+  //   header = outwardHeader;
+  // } 
+  else {
     header = attendanceHeader; // Default to attendanceHeader if selectedModule is not 0, 1, 2, or 3
   }
 
