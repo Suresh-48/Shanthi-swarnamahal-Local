@@ -265,7 +265,6 @@ export default function EditInwardProduct(props) {
                     </View>
 
                     <View style={styles.productSectionSec}>
-                      {console.log('values', values)}
                       <Text style={styles.label}>Product Opening Balance</Text>
                       <View style={styles.SectionStyle}>
                         <TextInput
