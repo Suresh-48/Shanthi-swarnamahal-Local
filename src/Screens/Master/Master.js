@@ -1,4 +1,3 @@
-import {Formik} from 'formik';
 import React, {useEffect, useState} from 'react';
 import {
   StyleSheet,
@@ -9,18 +8,12 @@ import {
   ScrollView,
   TouchableOpacity,
   KeyboardAvoidingView,
-  Image,
   Modal,
   RefreshControl,
   ActivityIndicator,
 } from 'react-native';
-import {Card, Title} from 'react-native-paper';
-import Trash from 'react-native-vector-icons/FontAwesome';
-import {TextInput as Input, HelperText} from 'react-native-paper';
-import moment from 'moment';
-import Icon from 'react-native-vector-icons/FontAwesome';
+import {Card} from 'react-native-paper';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
-import * as yup from 'yup';
 import {styles} from '../../CascadingStyleSheet/commonStyles';
 import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
@@ -75,8 +68,8 @@ function Master({navigation}) {
         })
           .then(res => {
             const data = res?.data?.data;
-            const getLength = res?.data?.data?.masterLength;
-            setMasterLength(getLength);
+            // const getLength = res?.data?.data?.masterLength;
+            // setMasterLength(getLength);
             setData(data);
             setSearchData(data);
             setIsLoading(false);

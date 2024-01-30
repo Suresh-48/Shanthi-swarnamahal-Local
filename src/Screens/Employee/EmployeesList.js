@@ -158,7 +158,7 @@ export default function EmployeeList({navigation}) {
                   <TouchableOpacity
                     onPress={() => navigation.navigate('create_employee')}
                     style={styles.editButton}>
-                    <Text style={styles.createButtonText}>Createzz</Text>
+                    <Text style={styles.createButtonText}>Create</Text>
                   </TouchableOpacity>
                 </View>
               ) : null}

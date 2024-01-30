@@ -168,16 +168,16 @@ function UsersEdit(props) {
     isUsersDetails.userSpecialPermission[0].hoardingsMain,
   );
   const [servicesMain, setServicesMain] = useState(
-    isUsersDetails.userSpecialPermission[0].hoardingsMain,
+    isUsersDetails.userSpecialPermission[0].servicesMain,
   );
   const [hallMarkMain, setHallMarkMain] = useState(
-    isUsersDetails.userSpecialPermission[0].hoardingsMain,
+    isUsersDetails.userSpecialPermission[0].hallMarkMain,
   );
   const [socialMediaMain, setSocialMediaMain] = useState(
-    isUsersDetails.userSpecialPermission[0].hoardingsMain,
+    isUsersDetails.userSpecialPermission[0].socialMediaMain,
   );
   const [foodAndSnacksMain, setFoodAndSnacksMain] = useState(
-    isUsersDetails.userSpecialPermission[0].hoardingsMain,
+    isUsersDetails.userSpecialPermission[0].foodAndSnacksMain,
   );
   const [hoardingsView, setHoardingsView] = useState(
     isUsersDetails.userSpecialPermission[0].hoardingsView,

@@ -17,7 +17,7 @@ import {useIsFocused} from '@react-navigation/native';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-function ProductOutwardList({navigation}) {
+function ProductOutwardList(props) {
   const [employeeData, setEmployeeData] = useState([]);
   const [empData, setEmpData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
@@ -116,6 +116,7 @@ function ProductOutwardList({navigation}) {
       setIsLoading(true);
     };
   }, [isFocused]);
+
   return (
     <View style={styles.mainView}>
       {isLoading ? (
@@ -126,7 +127,7 @@ function ProductOutwardList({navigation}) {
             {userRole === 'super_admin' || dataAccess[0]?.outwardCreate ? (
               <View style={styles.editSectionStyle}>
                 <TouchableOpacity
-                  onPress={() => navigation.navigate('create_outward_product')}
+                  onPress={() => props.navigation.navigate('create_outward_product')}
                   style={styles.editButton}>
                   <Text style={styles.createButtonText}>Create</Text>
                 </TouchableOpacity>
@@ -179,55 +180,79 @@ function ProductOutwardList({navigation}) {
                           <TouchableOpacity
                             style={styles.technicianCardTouchable}
                             onPress={() => {
-                              navigation.navigate('outward_product_report', {
+                              props.navigation.navigate('outward_product_report', {
                                 state: item?.item,
                                 quantity: item?.item,
                               });
                             }}>
                             <View style={styles.cardRight}>
-                              <Text
-                                style={styles.productStyle}
-                                numberOfLines={1}>
-                                Product
-                              </Text>
-                              <Text style={styles.colonStyle} numberOfLines={1}>
-                                :
-                              </Text>
-                              <Text
-                                style={styles.productNameStyle}
-                                numberOfLines={1}>
-                                {item?.item?.productName}
-                              </Text>
-                            </View>
-                            <View style={styles.cardRight}>
-                              <Text
-                                style={styles.productStyle}
-                                numberOfLines={1}>
-                                Total Quantity
-                              </Text>
-                              <Text style={styles.colonStyle} numberOfLines={1}>
-                                :
-                              </Text>
-                              <Text
-                                style={styles.productNameStyle}
-                                numberOfLines={1}>
-                                {item?.item?.totalQty}
-                              </Text>
-                            </View>
-                            <View style={styles.cardRight}>
-                              <Text
-                                style={styles.productStyle}
-                                numberOfLines={1}>
-                                Available Quantity
-                              </Text>
-                              <Text style={styles.colonStyle} numberOfLines={1}>
-                                :
-                              </Text>
-                              <Text
-                                style={styles.productNameStyle}
-                                numberOfLines={1}>
-                                {item?.item?.availableQty}
-                              </Text>
+                              <View style={styles.imageStyle}>
+                                <Image
+                                  style={styles.cardImage}
+                                  source={
+                                    item?.item?.imageUrl
+                                      ? {uri: item?.item?.imageUrl[0]}
+                                      : require('../../Images/NoImg.png')
+                                  }
+                                />
+                              </View>
+                              <View style={{width: '65%'}}>
+                                <View style={styles.cardTextContent}>
+                                  <Text
+                                    style={styles.productNameStyle}
+                                    numberOfLines={1}>
+                                    {item?.item?.productName}
+                                  </Text>
+                                </View>
+                                <View style={styles.horizontalLine}></View>
+                                <View
+                                  style={{
+                                    flexDirection: 'row',
+                                    width: '100%',
+                                    justifyContent: 'center',
+                                  }}>
+                                  <View style={styles.cardTextContent}>
+                                    <Text
+                                      style={{
+                                        textAlign: 'left',
+                                        fontWeight: 'bold',
+                                        paddingBottom: 5,
+                                      }}>
+                                      Opening
+                                    </Text>
+                                    <Text style={{}}>{item?.item?.dayOpeningBalance ? item?.item?.dayOpeningBalance : "-"}</Text>
+                                  </View>
+                                  <View style={styles.verticleLine}></View>
+
+                                  <View style={styles.cardTextContent}>
+                                    <Text
+                                      style={{
+                                        textAlign: 'left',
+                                        fontWeight: 'bold',
+                                        paddingBottom: 5,
+                                      }}>
+                                      Out 
+                                    </Text>
+                                    <Text style={{}}>{item?.item?.dayOutProduct ? item?.item?.dayOutProduct : "-"}</Text>
+                                  </View>
+
+                                  <View style={styles.verticleLine}></View>
+
+                                  <View style={styles.cardTextContent}>
+                                    <Text
+                                      style={{
+                                        textAlign: 'left',
+                                        fontWeight: 'bold',
+                                        paddingBottom: 5,
+                                      }}>
+                                      Closing
+                                    </Text>
+                                    <Text style={{}}>{item.item.dayClosingBalance ? 
+                                    item.item.dayClosingBalance : 
+                                    item?.item?.dayOpeningBalance ? item?.item?.dayOpeningBalance :"-" }</Text>
+                                  </View>
+                                </View>
+                              </View>
                             </View>
                           </TouchableOpacity>
                         </Card>
@@ -296,28 +321,31 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginLeft: 0,
     marginRight: 0,
-    marginTop: 5,
+    marginTop: 15,
   },
   cardContent: {
     width: '100%',
     alignItems: 'center',
   },
-  productStyle: {
-    width: '41%',
-  },
   colonStyle: {width: '9%', fontWeight: 'bold'},
   productNameStyle: {
     fontWeight: 'bold',
-    width: '50%',
+    width: '100%',
+    textAlign: 'center',
   },
   technicianCardTouchable: {flex: 1, borderRadius: 10},
   cardRight: {
     flexDirection: 'row',
-    padding: 20,
+    paddingLeft: 0,
     paddingRight: 10,
     paddingBottom: 5,
     paddingTop: 5,
     width: '100%',
+    overflow: 'hidden',
+    alignItems: 'center',
+  },
+  cardTextContent: {
+    paddingBottom: 5,
     overflow: 'hidden',
     alignItems: 'center',
   },
@@ -351,5 +379,32 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     justifyContent: 'center',
+  },
+  imageStyle: {
+    width: '35%',
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+    alignSelf: 'center',
+  },
+  cardImage: {
+    width: 100,
+    height: 80,
+    borderRadius: 10,
+    marginHorizontal: 5,
+  },
+  verticleLine: {
+    height: '100%',
+    width: 1,
+    backgroundColor: '#909090',
+    marginLeft: 20,
+    marginRight: 20,
+  },
+  horizontalLine: {
+    height: 1,
+    width: '90%',
+    backgroundColor: '#909090',
+    marginLeft: 15,
+    marginRight: 15,
+    marginBottom: 5,
   },
 });

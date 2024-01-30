@@ -122,9 +122,7 @@ export default function EmployeeAttendanceRewards(props) {
       setRefreshing(false);
     });
   };
- 
 
-  
   const getEmployeeFilterData = () => {
     const startDates = moment(selectedOverallFromDate)
       .tz('Asia/Kolkata')
@@ -136,6 +134,7 @@ export default function EmployeeAttendanceRewards(props) {
     var endDate = new Date(endDates);
     startDate.setDate(startDate.getDate() + 1);
     endDate.setDate(endDate.getDate() + 1);
+    setIsLoading(true);
     Api.get('api/v1/attendance/employee/rewards/date/wise', {
       params: {
         startDate: startDate,
@@ -150,7 +149,7 @@ export default function EmployeeAttendanceRewards(props) {
       setIsLoading(false);
     });
   };
-  
+
   let employeeRewardsDetails = rewardsData?.map(list => {
     return [
       list?.empId ? list?.empId : list?._id?.empId,

@@ -85,7 +85,7 @@ export default function CreateEmployee(props) {
       .number()
       .typeError('Enter Numbers Only')
       .required('Amount (Bank Salary) is required'),
-    bikeDetails: yup.string().required('Bike Details is required'),
+    // bikeDetails: yup.string().required('Bike Details is required'),
     image: imageUrl ? null : yup.string().required('Image is required'),
 
     joiningDate: yup.string().required('Joining Date is required'),
