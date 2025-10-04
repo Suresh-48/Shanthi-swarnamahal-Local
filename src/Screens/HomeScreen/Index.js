@@ -122,6 +122,15 @@ export default function HomeScreen({navigation}) {
           name: 'Food and Snacks',
         }
       : null,
+
+    userRole === 'super_admin' || dataAccess[0]?.OGcalcMain
+      ? {
+          key: '13',
+          src: '',
+          iconName: '',
+          name: 'OG Calculator',
+        }
+      : null,
   ];
 
   //index to get index of home screen when index == 0 in navigation stack
@@ -233,6 +242,8 @@ export default function HomeScreen({navigation}) {
                         ? navigation.navigate('socialmedia_list')
                         : item?.key === '12'
                         ? navigation.navigate('foodandsnacks_tab')
+                        : item?.key === '13'
+                        ? navigation.navigate('og_calculator')
                         : null
                     }>
                     <View
@@ -261,6 +272,8 @@ export default function HomeScreen({navigation}) {
                         <Service name="home-repair-service" size={35} />
                       ) : item?.key === '12' ? (
                         <FoodAndSnacks name="fast-food" size={35} />
+                      ) : item?.key === '13' ? (
+                        <FoodAndSnacks name="calculator" size={35} />
                       ) : (
                         <Image
                           style={

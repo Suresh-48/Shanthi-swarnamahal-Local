@@ -113,7 +113,7 @@ function SnacksList(props) {
     setIsLoading(true);
     Api.get('/api/v1/foodandsnacks/list', {
       params: {
-        isFood: false,
+        isTitle: 'snacks',
         month: selectedMonth ? selectedMonth : month,
         year: selectedYear ? selectedYear : yearString,
       },
@@ -133,7 +133,7 @@ function SnacksList(props) {
       totalAmount: valueOfTotal,
       payingAmount: payingAmount,
       remarks: selectedRemarks ? selectedRemarks : amountDetails?.remarks,
-      isFood: false,
+      isTitle: 'snacks',
       month: selectedMonth ? selectedMonth : month,
       year: selectedYear ? selectedYear : yearString,
     }).then(res => {
@@ -153,7 +153,7 @@ function SnacksList(props) {
     setIsLoading(true);
     Api.get('/api/v1/foodandsnacks/get/amount', {
       params: {
-        isFood: false,
+        isTitle: 'snacks',
         month: selectedMonth ? selectedMonth : month,
         year: selectedYear ? selectedYear : year,
       },
@@ -172,16 +172,29 @@ function SnacksList(props) {
     });
   };
 
-  const header = ['Name', 'Count', 'Amount', 'Date', 'Edit', 'Del'];
+  const header = [
+    'Snacks Name',
+    'Dealer',
+    'Count',
+    'Amt',
+    'Date',
+    'Edit',
+    'Del',
+  ];
 
   const noReportContent = [['No Reports To Display...!']];
 
   let snacksData = data?.map(list => {
     return [
       list?.name,
+      list?.isDealer,
       list?.count,
       list?.amount,
-      moment(list?.date).format('DD MMM YYYY'),
+      <View style={{alignItems: 'center', justifyContent: 'center'}}>
+        <Text style={{fontSize: 9}}>
+          {moment(list?.date).format('DD MMM YYYY')}
+        </Text>
+      </View>,
       <View>
         {userRole === 'super_admin' || dataAccess[0]?.foodAndSnacksEdit ? (
           <TouchableOpacity
@@ -368,7 +381,7 @@ function SnacksList(props) {
                       data={header}
                       style={{backgroundColor: '#0D59A9'}}
                       height={24}
-                      flexArr={[1.5, 0.5, 0.8, 1, 0.5, 0.5]}
+                      flexArr={[1.3, 1.3, 0.5, 0.5, 0.8, 0.5, 0.5]}
                       textStyle={{
                         textAlign: 'center',
                         fontSize: 10,
@@ -403,7 +416,7 @@ function SnacksList(props) {
                           }
                           flexArr={
                             snacksData?.length > 0
-                              ? [1.5, 0.5, 0.8, 1, 0.5, 0.5]
+                              ? [1.3, 1.3, 0.5, 0.5, 0.8, 0.5, 0.5]
                               : [1]
                           }
                           textStyle={{

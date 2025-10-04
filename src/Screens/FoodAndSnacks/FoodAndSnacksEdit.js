@@ -24,6 +24,9 @@ export default function FoodAndSnacksEdit(props) {
   const [isLoading, setIsLoading] = useState(false);
   const [data, setData] = useState(props?.route?.params?.data);
   const [isType, setIsType] = useState(props?.route?.params?.type);
+  const [isDealerName, setIsDealerName] = useState(
+    props?.route?.params?.dealerName,
+  );
   const [openModel, setOpenModel] = useState(false);
   const [categoryName, setCategoryName] = useState('');
   const [categoryNameData, setCategoryNameData] = useState([]);
@@ -50,16 +53,24 @@ export default function FoodAndSnacksEdit(props) {
 
   const concatData = staticData.concat(categoryNameData);
 
-  const foodCategoryData = concatData
-    .filter(item => item.isFood === true)
+  // Food datas
+  const foodDealerCategoryData = concatData
+    .filter(item => item.isDealer === 'foodDealer')
     .map(item => ({
       label: item?.categoryName,
       value: item?.categoryName,
       item: item,
     }));
 
-  const snacksCategoryData = concatData
-    .filter(item => item.isFood === false)
+  foodDealerCategoryData.unshift({
+    label: 'Create New Dealer',
+    value: 'Create New Dealer',
+    item: null,
+    bold: true,
+  });
+
+  const foodCategoryData = concatData
+    .filter(item => item.isTitle === 'food')
     .map(item => ({
       label: item?.categoryName,
       value: item?.categoryName,
@@ -67,15 +78,70 @@ export default function FoodAndSnacksEdit(props) {
     }));
 
   foodCategoryData.unshift({
-    label: 'Create New Category',
-    value: 'Create New Category',
+    label: 'Create New Food Name',
+    value: 'Create New Food Name',
     item: null,
     bold: true,
   });
 
+  // Snacks Datas
+  const snacksDealerCategoryData = concatData
+    .filter(item => item.isDealer === 'snacksDealer')
+    .map(item => ({
+      label: item?.categoryName,
+      value: item?.categoryName,
+      item: item,
+    }));
+
+  snacksDealerCategoryData.unshift({
+    label: 'Create New Dealer',
+    value: 'Create New Dealer',
+    item: null,
+    bold: true,
+  });
+
+  const snacksCategoryData = concatData
+    .filter(item => item.isTitle === 'snacks')
+    .map(item => ({
+      label: item?.categoryName,
+      value: item?.categoryName,
+      item: item,
+    }));
+
   snacksCategoryData.unshift({
-    label: 'Create New Category',
-    value: 'Create New Category',
+    label: 'Create New Snacks Name',
+    value: 'Create New Snacks Name',
+    item: null,
+    bold: true,
+  });
+
+  // Tea Datas
+  const teaDealerCategoryData = concatData
+    .filter(item => item.isDealer === 'teaDealer')
+    .map(item => ({
+      label: item?.categoryName,
+      value: item?.categoryName,
+      item: item,
+    }));
+
+  teaDealerCategoryData.unshift({
+    label: 'Create New dealer',
+    value: 'Create New dealer',
+    item: null,
+    bold: true,
+  });
+
+  const teaCategoryData = concatData
+    .filter(item => item.isTitle === 'tea')
+    .map(item => ({
+      label: item?.categoryName,
+      value: item?.categoryName,
+      item: item,
+    }));
+
+  teaCategoryData.unshift({
+    label: 'Create New Name',
+    value: 'Create New Name',
     item: null,
     bold: true,
   });
@@ -164,7 +230,14 @@ export default function FoodAndSnacksEdit(props) {
   const submitFoodAndSnacksCategory = () => {
     Api.post('/api/v1/foodandsnacks/category/name', {
       categoryName: categoryName,
-      isFood: isType === 'food' ? true : false,
+      isTitle:
+        isType === 'food'
+          ? 'food'
+          : isType === 'snacks'
+          ? 'snacks'
+          : isType === 'tea'
+          ? 'tea'
+          : '',
     }).then(res => {
       getFoodAndSnacksCategoryName();
       alert(res?.data?.message);
@@ -216,6 +289,7 @@ export default function FoodAndSnacksEdit(props) {
                   count: data?.count,
                   date: data?.date,
                   amount: data?.amountPerProduct,
+                  dealerName: isDealerName,
                 }}
                 onSubmit={(values, {resetForm}) =>
                   foodAndSnacksUpdate(values, {resetForm})
@@ -236,9 +310,66 @@ export default function FoodAndSnacksEdit(props) {
                       <View>
                         <View style={styles.headLabel}>
                           <Text style={styles.headText}>
-                            {isType === 'food' ? 'Food' : 'Snacks'}
+                            {isType === 'food'
+                              ? 'Food'
+                              : isType === 'snacks'
+                              ? 'Snacks'
+                              : isType === 'tea'
+                              ? 'Tea'
+                              : ''}
                           </Text>
                         </View>
+
+                        <Text style={[styles.label, {paddingTop: 10}]}>
+                          Dealer
+                        </Text>
+                        <View
+                          style={[styles.pickerSelectView, {width: '100%'}]}>
+                          <Dropdown
+                            disable={true}
+                            style={[
+                              styles.button1,
+                              {backgroundColor: '#dddddd'},
+                            ]}
+                            dropdownPosition="vertical"
+                            placeholderStyle={styles.placeholderStyle1}
+                            selectedTextStyle={styles.selectedTextStyle1}
+                            itemTextStyle={styles.styleText}
+                            inputSearchStyle={styles.inputSearchStyle}
+                            containerStyle={styles.containerStyle}
+                            iconStyle={styles.iconStyle1}
+                            data={
+                              teaDealerCategoryData
+                                ? teaDealerCategoryData
+                                : null
+                            }
+                            search
+                            maxHeight={500}
+                            labelField="label"
+                            valueField="value"
+                            placeholder="Select Dealer"
+                            searchPlaceholder="Search..."
+                            value={values.dealerName}
+                            renderItem={renderDropdownItem}
+                            onChange={e => {
+                              setIsTitle();
+                              if (e.value === 'Create New dealer') {
+                                setOpenModel(true);
+                                setIsDealer('teaDealer');
+                              } else {
+                                setFieldValue('dealerName', e.label);
+                                setIsDealer('teaDealer');
+                              }
+                            }}
+                          />
+                        </View>
+                        {/* <Text
+                            type="error"
+                            visible={errors.dealerName}
+                            style={styles.errorText}>
+                            {touched.dealerName && errors.dealerName}
+                          </Text> */}
+
                         <Text style={styles.label}>Date</Text>
                         <View style={styles.panSectionStyle}>
                           <TouchableOpacity
@@ -287,7 +418,13 @@ export default function FoodAndSnacksEdit(props) {
                           }}>
                           <View style={{width: '50%'}}>
                             <Text style={styles.label}>
-                              {isType === 'food' ? 'Food Name' : 'Snacks Name'}
+                              {isType === 'food'
+                                ? 'Food Name'
+                                : isType === 'snacks'
+                                ? 'Snacks Name'
+                                : isType === 'tea'
+                                ? 'Tea Name'
+                                : ''}
                             </Text>
                             {/* <View style={styles.SectionStyle}>
                               <TextInput
@@ -312,7 +449,11 @@ export default function FoodAndSnacksEdit(props) {
                                 data={
                                   isType === 'food'
                                     ? foodCategoryData
-                                    : snacksCategoryData
+                                    : isType === 'snacks'
+                                    ? snacksCategoryData
+                                    : isType === 'tea'
+                                    ? teaCategoryData
+                                    : null
                                 }
                                 search
                                 maxHeight={500}

@@ -25,22 +25,33 @@ function CreateFoodAndSnacks() {
   const [openModel, setOpenModel] = useState(false);
   const [categoryName, setCategoryName] = useState('');
   const [categoryNameData, setCategoryNameData] = useState([]);
-  const [isFood, setIsFood] = useState();
+  const [isTitle, setIsTitle] = useState();
+  const [isDealer, setIsDealer] = useState();
+
+  const isFocused = useIsFocused();
 
   const staticData = [{categoryName: 'Create New Category'}];
 
   const concatData = staticData.concat(categoryNameData);
 
-  const foodCategoryData = concatData
-    .filter(item => item.isFood === true)
+  // Food datas
+  const foodDealerCategoryData = concatData
+    .filter(item => item.isDealer === 'foodDealer')
     .map(item => ({
       label: item?.categoryName,
       value: item?.categoryName,
       item: item,
     }));
 
-  const snacksCategoryData = concatData
-    .filter(item => item.isFood === false)
+  foodDealerCategoryData.unshift({
+    label: 'Create New Dealer',
+    value: 'Create New Dealer',
+    item: null,
+    bold: true,
+  });
+
+  const foodCategoryData = concatData
+    .filter(item => item.isTitle === 'food')
     .map(item => ({
       label: item?.categoryName,
       value: item?.categoryName,
@@ -48,15 +59,70 @@ function CreateFoodAndSnacks() {
     }));
 
   foodCategoryData.unshift({
-    label: 'Create New Category',
-    value: 'Create New Category',
+    label: 'Create New Food Name',
+    value: 'Create New Food Name',
     item: null,
     bold: true,
   });
 
+  // Snacks Datas
+  const snacksDealerCategoryData = concatData
+    .filter(item => item.isDealer === 'snacksDealer')
+    .map(item => ({
+      label: item?.categoryName,
+      value: item?.categoryName,
+      item: item,
+    }));
+
+  snacksDealerCategoryData.unshift({
+    label: 'Create New Dealer',
+    value: 'Create New Dealer',
+    item: null,
+    bold: true,
+  });
+
+  const snacksCategoryData = concatData
+    .filter(item => item.isTitle === 'snacks')
+    .map(item => ({
+      label: item?.categoryName,
+      value: item?.categoryName,
+      item: item,
+    }));
+
   snacksCategoryData.unshift({
-    label: 'Create New Category',
-    value: 'Create New Category',
+    label: 'Create New Snacks Name',
+    value: 'Create New Snacks Name',
+    item: null,
+    bold: true,
+  });
+
+  // Tea Datas
+  const teaDealerCategoryData = concatData
+    .filter(item => item.isDealer === 'teaDealer')
+    .map(item => ({
+      label: item?.categoryName,
+      value: item?.categoryName,
+      item: item,
+    }));
+
+  teaDealerCategoryData.unshift({
+    label: 'Create New dealer',
+    value: 'Create New dealer',
+    item: null,
+    bold: true,
+  });
+
+  const teaCategoryData = concatData
+    .filter(item => item.isTitle === 'tea')
+    .map(item => ({
+      label: item?.categoryName,
+      value: item?.categoryName,
+      item: item,
+    }));
+
+  teaCategoryData.unshift({
+    label: 'Create New Name',
+    value: 'Create New Name',
     item: null,
     bold: true,
   });
@@ -86,15 +152,25 @@ function CreateFoodAndSnacks() {
     snacksName: yup.string().required('Required'),
     snacksCount: yup.string().required('Required'),
     snacksAmount: yup.string().required('Required'),
+    dealerName: yup.string().required('Required'),
   });
   const foodValidate = yup.object().shape({
     foodName: yup.string().required('Required'),
     foodCount: yup.string().required('Required'),
     foodAmount: yup.string().required('Required'),
+    dealerName: yup.string().required('Required'),
+  });
+
+  const teaValidate = yup.object().shape({
+    teaName: yup.string().required('Required'),
+    teaCount: yup.string().required('Required'),
+    teaAmount: yup.string().required('Required'),
+    dealerName: yup.string().required('Required'),
   });
 
   const snacksFormikRef = useRef(null);
   const foodFormikRef = useRef(null);
+  const teaFormikRef = useRef(null);
 
   function getMonthName(monthNumber) {
     const months = [
@@ -132,17 +208,21 @@ function CreateFoodAndSnacks() {
     setIsLoading(true);
     const userId = await AsyncStorage.getItem('userId');
     Api.post('/api/v1/foodandsnacks/create', {
+      isDealer: values.dealerName,
       name: values.foodName,
       count: values.foodCount,
       amountPerProduct: values.foodAmount,
       userId: userId,
       month: month,
       year: yearString,
-      isFood: true,
+      isTitle: isTitle,
+      isDealer: values.dealerName,
     }).then(res => {
       setIsLoading(false);
       if (res?.status === 201) {
         alert('Food Created');
+        setIsTitle();
+        setIsDealer();
         resetForm({values: ''});
         Keyboard.dismiss();
       }
@@ -159,10 +239,13 @@ function CreateFoodAndSnacks() {
       userId: userId,
       month: month,
       year: yearString,
-      isFood: false,
+      isTitle: isTitle,
+      isDealer: values.dealerName,
     }).then(res => {
       setIsLoading(false);
       if (res?.status === 201) {
+        setIsTitle();
+        setIsDealer();
         alert('Snacks Created');
         resetForm({values: ''});
         Keyboard.dismiss();
@@ -170,13 +253,38 @@ function CreateFoodAndSnacks() {
     });
   };
 
-  const isFocused = useIsFocused();
+  const submitTea = async (values, {resetForm}) => {
+    setIsLoading(true);
+    const userId = await AsyncStorage.getItem('userId');
+    Api.post('/api/v1/foodandsnacks/create', {
+      name: values.teaName,
+      count: values.teaCount,
+      amountPerProduct: values.teaAmount,
+      userId: userId,
+      month: month,
+      year: yearString,
+      isTitle: isTitle,
+      isDealer: values.dealerName,
+    }).then(res => {
+      setIsLoading(false);
+      if (res?.status === 201) {
+        setIsTitle();
+        setIsDealer();
+        alert('Tea Created');
+        resetForm({values: ''});
+        Keyboard.dismiss();
+      }
+    });
+  };
 
   const submitFoodAndSnacksCategory = () => {
     Api.post('/api/v1/foodandsnacks/category/name', {
       categoryName: categoryName,
-      isFood: isFood,
+      isTitle: isTitle,
+      isDealer: isDealer,
     }).then(res => {
+      setIsTitle();
+      setIsDealer();
       getFoodAndSnacksCategoryName();
       alert(res?.data?.message);
       setOpenModel(false);
@@ -199,6 +307,7 @@ function CreateFoodAndSnacks() {
       if (userRole === 'super_admin' || dataAccess[0]?.foodAndSnacksCreate) {
         snacksFormikRef.current.resetForm();
         foodFormikRef.current.resetForm();
+        teaFormikRef.current.resetForm();
       }
     };
   }, [isFocused]);
@@ -233,11 +342,12 @@ function CreateFoodAndSnacks() {
             <ScrollView
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}>
-              <View style={{flex: 1, marginBottom: 50}}>
+              <View style={{flex: 1, paddingBottom: 20}}>
                 <Formik
                   validateOnBlur={false}
                   innerRef={foodFormikRef}
                   initialValues={{
+                    dealerName: '',
                     foodName: '',
                     foodCount: '',
                     foodAmount: '',
@@ -262,100 +372,161 @@ function CreateFoodAndSnacks() {
                           <View style={styles.headLabel}>
                             <Text style={styles.headText}>Food</Text>
                           </View>
-                          <View
-                            style={{
-                              flexDirection: 'row',
-                              width: '100%',
-                            }}>
-                            <View style={{width: '50%'}}>
-                              <Text style={styles.label}>Food Name</Text>
-                              <View style={styles.pickerSelectView}>
-                                <Dropdown
-                                  style={styles.button1}
-                                  dropdownPosition="vertical"
-                                  placeholderStyle={styles.placeholderStyle1}
-                                  selectedTextStyle={styles.selectedTextStyle1}
-                                  itemTextStyle={styles.styleText}
-                                  inputSearchStyle={styles.inputSearchStyle}
-                                  containerStyle={styles.containerStyle}
-                                  iconStyle={styles.iconStyle1}
-                                  data={
-                                    foodCategoryData ? foodCategoryData : null
-                                  }
-                                  search
-                                  maxHeight={500}
-                                  labelField="label"
-                                  valueField="value"
-                                  placeholder="Select Food"
-                                  searchPlaceholder="Search..."
-                                  value={values.foodName}
-                                  renderItem={renderDropdownItem}
-                                  onChange={e => {
-                                    if (e.value === 'Create New Category') {
-                                      setOpenModel(true);
-                                      setIsFood(true);
-                                    } else {
-                                      setFieldValue('foodName', e.label);
-                                      setIsFood(true);
+                          <View>
+                            <View
+                              style={{
+                                flexDirection: 'row',
+                              }}>
+                              <View style={{width: '50%'}}>
+                                <Text style={[styles.label, {paddingTop: 10}]}>
+                                  Dealer
+                                </Text>
+                                <View style={styles.pickerSelectView}>
+                                  <Dropdown
+                                    style={styles.button1}
+                                    dropdownPosition="vertical"
+                                    placeholderStyle={styles.placeholderStyle1}
+                                    selectedTextStyle={
+                                      styles.selectedTextStyle1
                                     }
-                                  }}
-                                />
+                                    itemTextStyle={styles.styleText}
+                                    inputSearchStyle={styles.inputSearchStyle}
+                                    containerStyle={styles.containerStyle}
+                                    iconStyle={styles.iconStyle1}
+                                    data={
+                                      foodDealerCategoryData
+                                        ? foodDealerCategoryData
+                                        : null
+                                    }
+                                    search
+                                    maxHeight={500}
+                                    labelField="label"
+                                    valueField="value"
+                                    placeholder="Select Dealer"
+                                    searchPlaceholder="Search..."
+                                    value={values.dealerName}
+                                    renderItem={renderDropdownItem}
+                                    onChange={e => {
+                                      setIsTitle();
+                                      if (e.value === 'Create New Dealer') {
+                                        setOpenModel(true);
+                                        setIsDealer('foodDealer');
+                                      } else {
+                                        setFieldValue('dealerName', e.label);
+                                        setIsDealer('foodDealer');
+                                      }
+                                    }}
+                                  />
+                                </View>
+                                <Text
+                                  type="error"
+                                  visible={errors.dealerName}
+                                  style={styles.errorText}>
+                                  {touched.dealerName && errors.dealerName}
+                                </Text>
                               </View>
-                              <Text
-                                type="error"
-                                visible={errors.foodName}
-                                style={styles.errorText}>
-                                {touched.foodName && errors.foodName}
-                              </Text>
+
+                              <View style={{width: '50%'}}>
+                                <Text style={[styles.label, {paddingTop: 10}]}>
+                                  Food Name
+                                </Text>
+                                <View style={styles.pickerSelectView}>
+                                  <Dropdown
+                                    style={styles.button1}
+                                    dropdownPosition="vertical"
+                                    placeholderStyle={styles.placeholderStyle1}
+                                    selectedTextStyle={
+                                      styles.selectedTextStyle1
+                                    }
+                                    itemTextStyle={styles.styleText}
+                                    inputSearchStyle={styles.inputSearchStyle}
+                                    containerStyle={styles.containerStyle}
+                                    iconStyle={styles.iconStyle1}
+                                    data={
+                                      foodCategoryData ? foodCategoryData : null
+                                    }
+                                    search
+                                    maxHeight={500}
+                                    labelField="label"
+                                    valueField="value"
+                                    placeholder="Select Food"
+                                    searchPlaceholder="Search..."
+                                    value={values.foodName}
+                                    renderItem={renderDropdownItem}
+                                    onChange={e => {
+                                      setIsDealer();
+                                      if (e.value === 'Create New Food Name') {
+                                        setOpenModel(true);
+                                        setIsTitle('food');
+                                      } else {
+                                        setFieldValue('foodName', e.label);
+                                        setIsTitle('food');
+                                      }
+                                    }}
+                                  />
+                                </View>
+                                <Text
+                                  type="error"
+                                  visible={errors.foodName}
+                                  style={styles.errorText}>
+                                  {touched.foodName && errors.foodName}
+                                </Text>
+                              </View>
                             </View>
 
-                            <View style={{width: '25%'}}>
-                              <Text style={styles.label}>Count</Text>
-                              <View style={styles.SectionStyleCount}>
-                                <TextInput
-                                  name="foodCount"
-                                  onChangeText={handleChange('foodCount')}
-                                  onBlur={handleBlur('foodCount')}
-                                  value={values.foodCount}
-                                  style={styles.countInputStyle}
-                                  placeholder="Count"
-                                  keyboardType="numeric"
-                                />
+                            <View
+                              style={{
+                                flexDirection: 'row',
+                                width: '100%',
+                              }}>
+                              <View style={{width: '50%'}}>
+                                <Text style={styles.label}>Count</Text>
+                                <View style={styles.SectionStyleCount}>
+                                  <TextInput
+                                    name="foodCount"
+                                    onChangeText={handleChange('foodCount')}
+                                    onBlur={handleBlur('foodCount')}
+                                    value={values.foodCount}
+                                    style={styles.countInputStyle}
+                                    placeholder="Count"
+                                    keyboardType="numeric"
+                                  />
+                                </View>
+                                <Text
+                                  type="error"
+                                  visible={errors.foodCount}
+                                  style={styles.errorText}>
+                                  {touched.foodCount && errors.foodCount}
+                                </Text>
                               </View>
-                              <Text
-                                type="error"
-                                visible={errors.foodCount}
-                                style={styles.errorText}>
-                                {touched.foodCount && errors.foodCount}
-                              </Text>
-                            </View>
 
-                            <View style={{width: '25%'}}>
-                              <Text style={styles.label}>Amount</Text>
-                              <View style={styles.SectionStyleAmt}>
-                                <TextInput
-                                  name="foodAmount"
-                                  onChangeText={text => {
-                                    // Remove commas and dots from the input
-                                    const cleanedText = text.replace(
-                                      /[,\.]/g,
-                                      '',
-                                    );
-                                    handleChange('foodAmount')(cleanedText);
-                                  }}
-                                  onBlur={handleBlur('foodAmount')}
-                                  value={values.foodAmount}
-                                  style={styles.countInputStyle}
-                                  placeholder="Amt"
-                                  keyboardType="numeric"
-                                />
+                              <View style={{width: '50%'}}>
+                                <Text style={styles.label}>Amount</Text>
+                                <View style={styles.SectionStyleAmt}>
+                                  <TextInput
+                                    name="foodAmount"
+                                    onChangeText={text => {
+                                      // Remove commas and dots from the input
+                                      const cleanedText = text.replace(
+                                        /[,\.]/g,
+                                        '',
+                                      );
+                                      handleChange('foodAmount')(cleanedText);
+                                    }}
+                                    onBlur={handleBlur('foodAmount')}
+                                    value={values.foodAmount}
+                                    style={styles.countInputStyle}
+                                    placeholder="Amount"
+                                    keyboardType="numeric"
+                                  />
+                                </View>
+                                <Text
+                                  type="error"
+                                  visible={errors.foodAmount}
+                                  style={styles.errorText}>
+                                  {touched.foodAmount && errors.foodAmount}
+                                </Text>
                               </View>
-                              <Text
-                                type="error"
-                                visible={errors.foodAmount}
-                                style={styles.errorText}>
-                                {touched.foodAmount && errors.foodAmount}
-                              </Text>
                             </View>
                           </View>
                           <View style={styles.createSectionStyle}>
@@ -382,6 +553,7 @@ function CreateFoodAndSnacks() {
                     snacksName: '',
                     snacksCount: '',
                     snacksAmount: '',
+                    dealerName: '',
                   }}
                   onSubmit={(values, {resetForm}) =>
                     submitSnacks(values, {resetForm})
@@ -403,102 +575,165 @@ function CreateFoodAndSnacks() {
                           <View style={styles.headLabel}>
                             <Text style={styles.headText}>Snacks</Text>
                           </View>
-                          <View
-                            style={{
-                              flexDirection: 'row',
-                              width: '100%',
-                            }}>
-                            <View style={{width: '50%'}}>
-                              <Text style={styles.label}>Snacks Name</Text>
-                              <View style={styles.pickerSelectView}>
-                                <Dropdown
-                                  style={styles.button1}
-                                  dropdownPosition="vertical"
-                                  placeholderStyle={styles.placeholderStyle1}
-                                  selectedTextStyle={styles.selectedTextStyle1}
-                                  itemTextStyle={styles.styleText}
-                                  inputSearchStyle={styles.inputSearchStyle}
-                                  containerStyle={styles.containerStyle}
-                                  iconStyle={styles.iconStyle1}
-                                  data={
-                                    snacksCategoryData
-                                      ? snacksCategoryData
-                                      : null
-                                  }
-                                  search
-                                  maxHeight={500}
-                                  labelField="label"
-                                  valueField="value"
-                                  placeholder="Select Snacks"
-                                  searchPlaceholder="Search..."
-                                  value={values.snacksName}
-                                  renderItem={renderDropdownItem}
-                                  onChange={e => {
-                                    if (e.value === 'Create New Category') {
-                                      setOpenModel(true);
-                                      setIsFood(false);
-                                    } else {
-                                      setFieldValue('snacksName', e.label);
-                                      setIsFood(false);
+                          <View>
+                            <View
+                              style={{
+                                flexDirection: 'row',
+                              }}>
+                              <View style={{width: '50%'}}>
+                                <Text style={[styles.label, {paddingTop: 10}]}>
+                                  Dealer
+                                </Text>
+                                <View style={styles.pickerSelectView}>
+                                  <Dropdown
+                                    style={styles.button1}
+                                    dropdownPosition="vertical"
+                                    placeholderStyle={styles.placeholderStyle1}
+                                    selectedTextStyle={
+                                      styles.selectedTextStyle1
                                     }
-                                  }}
-                                />
+                                    itemTextStyle={styles.styleText}
+                                    inputSearchStyle={styles.inputSearchStyle}
+                                    containerStyle={styles.containerStyle}
+                                    iconStyle={styles.iconStyle1}
+                                    data={
+                                      snacksDealerCategoryData
+                                        ? snacksDealerCategoryData
+                                        : null
+                                    }
+                                    search
+                                    maxHeight={500}
+                                    labelField="label"
+                                    valueField="value"
+                                    placeholder="Select Dealer"
+                                    searchPlaceholder="Search..."
+                                    value={values.dealerName}
+                                    renderItem={renderDropdownItem}
+                                    onChange={e => {
+                                      setIsTitle();
+                                      if (e.value === 'Create New Dealer') {
+                                        setOpenModel(true);
+                                        setIsDealer('snacksDealer');
+                                      } else {
+                                        setFieldValue('dealerName', e.label);
+                                        setIsDealer('snacksDealer');
+                                      }
+                                    }}
+                                  />
+                                </View>
+                                <Text
+                                  type="error"
+                                  visible={errors.dealerName}
+                                  style={styles.errorText}>
+                                  {touched.dealerName && errors.dealerName}
+                                </Text>
                               </View>
-                              <Text
-                                type="error"
-                                visible={errors.snacksName}
-                                style={styles.errorText}>
-                                {touched.snacksName && errors.snacksName}
-                              </Text>
+
+                              <View style={{width: '50%'}}>
+                                <Text style={[styles.label, {paddingTop: 10}]}>
+                                  Snacks Name
+                                </Text>
+                                <View style={styles.pickerSelectView}>
+                                  <Dropdown
+                                    style={styles.button1}
+                                    dropdownPosition="vertical"
+                                    placeholderStyle={styles.placeholderStyle1}
+                                    selectedTextStyle={
+                                      styles.selectedTextStyle1
+                                    }
+                                    itemTextStyle={styles.styleText}
+                                    inputSearchStyle={styles.inputSearchStyle}
+                                    containerStyle={styles.containerStyle}
+                                    iconStyle={styles.iconStyle1}
+                                    data={
+                                      snacksCategoryData
+                                        ? snacksCategoryData
+                                        : null
+                                    }
+                                    search
+                                    maxHeight={500}
+                                    labelField="label"
+                                    valueField="value"
+                                    placeholder="Select Snacks"
+                                    searchPlaceholder="Search..."
+                                    value={values.snacksName}
+                                    renderItem={renderDropdownItem}
+                                    onChange={e => {
+                                      setIsDealer();
+                                      if (
+                                        e.value === 'Create New Snacks Name'
+                                      ) {
+                                        setOpenModel(true);
+                                        setIsTitle('snacks');
+                                      } else {
+                                        setFieldValue('snacksName', e.label);
+                                        setIsTitle('snacks');
+                                      }
+                                    }}
+                                  />
+                                </View>
+                                <Text
+                                  type="error"
+                                  visible={errors.snacksName}
+                                  style={styles.errorText}>
+                                  {touched.snacksName && errors.snacksName}
+                                </Text>
+                              </View>
                             </View>
 
-                            <View style={{width: '25%'}}>
-                              <Text style={styles.label}>Count</Text>
-                              <View style={styles.SectionStyleCount}>
-                                <TextInput
-                                  name="snacksCount"
-                                  onChangeText={handleChange('snacksCount')}
-                                  onBlur={handleBlur('snacksCount')}
-                                  value={values.snacksCount}
-                                  style={styles.countInputStyle}
-                                  placeholder="Count"
-                                  keyboardType="numeric"
-                                />
+                            <View
+                              style={{
+                                flexDirection: 'row',
+                                width: '100%',
+                              }}>
+                              <View style={{width: '50%'}}>
+                                <Text style={styles.label}>Count</Text>
+                                <View style={styles.SectionStyleCount}>
+                                  <TextInput
+                                    name="snacksCount"
+                                    onChangeText={handleChange('snacksCount')}
+                                    onBlur={handleBlur('snacksCount')}
+                                    value={values.snacksCount}
+                                    style={styles.countInputStyle}
+                                    placeholder="Count"
+                                    keyboardType="numeric"
+                                  />
+                                </View>
+                                <Text
+                                  type="error"
+                                  visible={errors.snacksCount}
+                                  style={styles.errorText}>
+                                  {touched.snacksCount && errors.snacksCount}
+                                </Text>
                               </View>
-                              <Text
-                                type="error"
-                                visible={errors.snacksCount}
-                                style={styles.errorText}>
-                                {touched.snacksCount && errors.snacksCount}
-                              </Text>
-                            </View>
 
-                            <View style={{width: '25%'}}>
-                              <Text style={styles.label}>Amount</Text>
-                              <View style={styles.SectionStyleAmt}>
-                                <TextInput
-                                  name="snacksAmount"
-                                  onChangeText={text => {
-                                    // Remove commas and dots from the input
-                                    const cleanedText = text.replace(
-                                      /[,\.]/g,
-                                      '',
-                                    );
-                                    handleChange('snacksAmount')(cleanedText);
-                                  }}
-                                  onBlur={handleBlur('snacksAmount')}
-                                  value={values.snacksAmount}
-                                  style={styles.countInputStyle}
-                                  placeholder="Amt"
-                                  keyboardType="numeric"
-                                />
+                              <View style={{width: '50%'}}>
+                                <Text style={styles.label}>Amount</Text>
+                                <View style={styles.SectionStyleAmt}>
+                                  <TextInput
+                                    name="snacksAmount"
+                                    onChangeText={text => {
+                                      // Remove commas and dots from the input
+                                      const cleanedText = text.replace(
+                                        /[,\.]/g,
+                                        '',
+                                      );
+                                      handleChange('snacksAmount')(cleanedText);
+                                    }}
+                                    onBlur={handleBlur('snacksAmount')}
+                                    value={values.snacksAmount}
+                                    style={styles.countInputStyle}
+                                    placeholder="Amount"
+                                    keyboardType="numeric"
+                                  />
+                                </View>
+                                <Text
+                                  type="error"
+                                  visible={errors.snacksAmount}
+                                  style={styles.errorText}>
+                                  {touched.snacksAmount && errors.snacksAmount}
+                                </Text>
                               </View>
-                              <Text
-                                type="error"
-                                visible={errors.snacksAmount}
-                                style={styles.errorText}>
-                                {touched.snacksAmount && errors.snacksAmount}
-                              </Text>
                             </View>
                           </View>
                           <View style={styles.createSectionStyle}>
@@ -507,6 +742,209 @@ function CreateFoodAndSnacks() {
                               onPress={handleSubmit}>
                               <Text style={styles.createButtonText}>
                                 Save Snacks
+                              </Text>
+                            </TouchableOpacity>
+                          </View>
+                        </View>
+                      </KeyboardAvoidingView>
+                    </View>
+                  )}
+                </Formik>
+              </View>
+
+              <View style={{flex: 1, paddingTop: 20}}>
+                <Formik
+                  validateOnBlur={false}
+                  innerRef={teaFormikRef}
+                  initialValues={{
+                    dealerName: '',
+                    teaName: '',
+                    teaCount: '',
+                    teaAmount: '',
+                  }}
+                  onSubmit={(values, {resetForm}) =>
+                    submitTea(values, {resetForm})
+                  }
+                  validationSchema={teaValidate}>
+                  {({
+                    handleChange,
+                    handleBlur,
+                    handleSubmit,
+                    values,
+                    errors,
+                    isValid,
+                    setFieldValue,
+                    touched,
+                  }) => (
+                    <View style={{flex: 1}}>
+                      <KeyboardAvoidingView enabled>
+                        <View>
+                          <View style={styles.headLabel}>
+                            <Text style={styles.headText}>Tea</Text>
+                          </View>
+                          <View>
+                            <View
+                              style={{
+                                flexDirection: 'row',
+                              }}>
+                              <View style={{width: '50%'}}>
+                                <Text style={[styles.label, {paddingTop: 10}]}>
+                                  Dealer
+                                </Text>
+                                <View style={styles.pickerSelectView}>
+                                  <Dropdown
+                                    style={styles.button1}
+                                    dropdownPosition="vertical"
+                                    placeholderStyle={styles.placeholderStyle1}
+                                    selectedTextStyle={
+                                      styles.selectedTextStyle1
+                                    }
+                                    itemTextStyle={styles.styleText}
+                                    inputSearchStyle={styles.inputSearchStyle}
+                                    containerStyle={styles.containerStyle1}
+                                    iconStyle={styles.iconStyle1}
+                                    data={
+                                      teaDealerCategoryData
+                                        ? teaDealerCategoryData
+                                        : null
+                                    }
+                                    search
+                                    maxHeight={500}
+                                    labelField="label"
+                                    valueField="value"
+                                    placeholder="Select Dealer"
+                                    searchPlaceholder="Search..."
+                                    value={values.dealerName}
+                                    renderItem={renderDropdownItem}
+                                    onChange={e => {
+                                      setIsTitle();
+                                      if (e.value === 'Create New dealer') {
+                                        setOpenModel(true);
+                                        setIsDealer('teaDealer');
+                                      } else {
+                                        setFieldValue('dealerName', e.label);
+                                        setIsDealer('teaDealer');
+                                      }
+                                    }}
+                                  />
+                                </View>
+                                <Text
+                                  type="error"
+                                  visible={errors.dealerName}
+                                  style={styles.errorText}>
+                                  {touched.dealerName && errors.dealerName}
+                                </Text>
+                              </View>
+
+                              <View style={{width: '50%'}}>
+                                <Text style={[styles.label, {paddingTop: 10}]}>
+                                  Tea Name
+                                </Text>
+                                <View style={styles.pickerSelectView}>
+                                  <Dropdown
+                                    style={styles.button1}
+                                    dropdownPosition="vertical"
+                                    placeholderStyle={styles.placeholderStyle1}
+                                    selectedTextStyle={
+                                      styles.selectedTextStyle1
+                                    }
+                                    itemTextStyle={styles.styleText}
+                                    inputSearchStyle={styles.inputSearchStyle}
+                                    containerStyle={styles.containerStyle1}
+                                    iconStyle={styles.iconStyle1}
+                                    data={
+                                      teaCategoryData ? teaCategoryData : null
+                                    }
+                                    search
+                                    maxHeight={500}
+                                    labelField="label"
+                                    valueField="value"
+                                    placeholder="Select Tea"
+                                    searchPlaceholder="Search..."
+                                    value={values.teaName}
+                                    renderItem={renderDropdownItem}
+                                    onChange={e => {
+                                      setIsDealer();
+                                      if (e.value === 'Create New Name') {
+                                        setOpenModel(true);
+                                        setIsTitle('tea');
+                                      } else {
+                                        setFieldValue('teaName', e.label);
+                                        setIsTitle('tea');
+                                      }
+                                    }}
+                                  />
+                                </View>
+                                <Text
+                                  type="error"
+                                  visible={errors.teaName}
+                                  style={styles.errorText}>
+                                  {touched.teaName && errors.teaName}
+                                </Text>
+                              </View>
+                            </View>
+
+                            <View
+                              style={{
+                                flexDirection: 'row',
+                                width: '100%',
+                              }}>
+                              <View style={{width: '50%'}}>
+                                <Text style={styles.label}>Count</Text>
+                                <View style={styles.SectionStyleCount}>
+                                  <TextInput
+                                    name="teaCount"
+                                    onChangeText={handleChange('teaCount')}
+                                    onBlur={handleBlur('teaCount')}
+                                    value={values.teaCount}
+                                    style={styles.countInputStyle}
+                                    placeholder="Count"
+                                    keyboardType="numeric"
+                                  />
+                                </View>
+                                <Text
+                                  type="error"
+                                  visible={errors.teaCount}
+                                  style={styles.errorText}>
+                                  {touched.teaCount && errors.teaCount}
+                                </Text>
+                              </View>
+
+                              <View style={{width: '50%'}}>
+                                <Text style={styles.label}>Amount</Text>
+                                <View style={styles.SectionStyleAmt}>
+                                  <TextInput
+                                    name="teaAmount"
+                                    onChangeText={text => {
+                                      // Remove commas and dots from the input
+                                      const cleanedText = text.replace(
+                                        /[,\.]/g,
+                                        '',
+                                      );
+                                      handleChange('teaAmount')(cleanedText);
+                                    }}
+                                    onBlur={handleBlur('teaAmount')}
+                                    value={values.teaAmount}
+                                    style={styles.countInputStyle}
+                                    placeholder="Amount"
+                                    keyboardType="numeric"
+                                  />
+                                </View>
+                                <Text
+                                  type="error"
+                                  visible={errors.teaAmount}
+                                  style={styles.errorText}>
+                                  {touched.teaAmount && errors.teaAmount}
+                                </Text>
+                              </View>
+                            </View>
+                          </View>
+                          <View style={styles.createSectionStyle}>
+                            <TouchableOpacity
+                              style={styles.createButton}
+                              onPress={handleSubmit}>
+                              <Text style={styles.createButtonText}>
+                                Save Tea
                               </Text>
                             </TouchableOpacity>
                           </View>
@@ -585,19 +1023,18 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     fontSize: 15,
     color: '#0D59A9',
-    paddingTop: 10,
   },
   headLabel: {
     backgroundColor: '#0D59A9',
-    height: 45,
+    height: 30,
     width: '100%',
     justifyContent: 'center',
     paddingLeft: 10,
   },
   headText: {
     color: '#fff',
-    fontWeight: 'bold',
-    fontSize: 18,
+    fontWeight: '700',
+    fontSize: 14,
   },
   SectionStyle: {
     width: '90%',
@@ -606,7 +1043,7 @@ const styles = StyleSheet.create({
     width: '90%',
   },
   SectionStyleAmt: {
-    width: '100%',
+    width: '90%',
   },
   nameInputStyle: {
     borderRadius: 5,
@@ -620,7 +1057,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     borderWidth: 1,
     width: '100%',
-    height: 45,
+    height: 35,
     padding: 10,
     flexDirection: 'row',
   },
@@ -634,7 +1071,7 @@ const styles = StyleSheet.create({
   createButton: {
     backgroundColor: '#0D59A9',
     width: '50%',
-    height: 40,
+    height: 35,
     borderRadius: 5,
     display: 'flex',
     justifyContent: 'center',
@@ -655,7 +1092,7 @@ const styles = StyleSheet.create({
     width: '90%',
     borderRadius: 5,
     borderWidth: 1,
-    height: 45,
+    height: 35,
   },
   button1: {
     borderRadius: 5,
@@ -669,7 +1106,7 @@ const styles = StyleSheet.create({
     color: 'gray',
   },
   selectedTextStyle1: {
-    fontSize: 14,
+    fontSize: 12,
     color: 'black',
   },
   iconStyle1: {
@@ -682,6 +1119,14 @@ const styles = StyleSheet.create({
     borderColor: 'black',
     borderRadius: 5,
     width: 250,
+  },
+  containerStyle1: {
+    borderWidth: 0.5,
+    borderColor: 'black',
+    borderRadius: 5,
+    width: 250,
+    top: -200,
+    height: 800,
   },
   styleText: {fontSize: 15},
   inputSearchStyle: {

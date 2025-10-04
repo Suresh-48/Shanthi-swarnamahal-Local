@@ -321,7 +321,7 @@ export default function EmployeeAttendanceRewards(props) {
                 width: '100%',
                 padding: 20,
                 paddingBottom: 0,
-                height: '65%',
+                height: '80%',
               }}>
               <ScrollView
                 keyboardShouldPersistTaps="handled"

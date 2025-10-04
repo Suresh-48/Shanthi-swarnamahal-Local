@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import {
   StyleSheet,
   KeyboardAvoidingView,
@@ -45,12 +45,15 @@ export default function EmployeeGeneral(props) {
   const [imagePreview, setImagePreview] = useState('');
   const [relievingDatePickerVisibility, setRelievingDatePickerVisibility] =
     useState(false);
-  const [userRole, setUserRole] = useState('');
   const [alertModalOpen, setAlertModalOpen] = useState(false);
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [openModal, setOpenModal] = useState(false);
   const [downloadImg, setDownloadImg] = useState('');
+  const [userRole, setUserRole] = useState(props?.route?.params?.userRole);
+  const [dataAccess, setDataAccess] = useState(
+    props?.route?.params?.dataAccess,
+  );
 
   const checkPermission = async () => {
     if (Platform === 'ios') {
@@ -311,8 +314,6 @@ export default function EmployeeGeneral(props) {
         .then(res => {
           const data = res.data.editUser;
           updateEmployeeForAttendance(data);
-          setIsLoading(false);
-          alert('Updated Successfully!!');
         })
         .catch(error => {
           setIsLoading(false);
@@ -341,601 +342,625 @@ export default function EmployeeGeneral(props) {
       )
       .then(response => {
         setIsLoading(false);
+        props.navigation.navigate('employee_list', {
+          index: props?.route?.params?.index,
+          empId: props?.route?.params?.employeeDetails?.id,
+        });
         if (response.status === 200) {
           alert(response?.data?.message);
           //  props.navigation.navigate('employee_list');
         } else {
           alert(response.data.message);
         }
+      })
+      .catch(error => {
+        console.log('error', error);
+        alert('Updated Succesfully!!');
+        setIsLoading(false);
+        props.navigation.navigate('employee_list', {
+          index: props?.route?.params?.index,
+          empId: props?.route?.params?.employeeDetails?.id,
+        });
       });
   };
 
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const userRole = await AsyncStorage.getItem('role');
-        setUserRole(userRole);
-      } catch (error) {
-        console.error(error);
-      }
-    }
-    fetchData();
-  }, []);
-
   return (
     <View style={styles.mainView}>
-      <Formik
-        initialValues={{
-          name: employeeDetails.name,
-          employeeId: employeeDetails.empId,
-          email: employeeDetails.email,
-          gender: employeeDetails.gender,
-          phoneNumber: employeeDetails.phone,
-          alterNativeNumber: employeeDetails.alterNativeNumber,
-          jobTitle: employeeDetails.jobTitle,
-          department: employeeDetails.department,
-          address: employeeDetails.address,
-          image: imageUrl ? null : '',
-          aadhar: employeeDetails.aadharCard,
-          panCard: employeeDetails.panCard,
-          salary: employeeDetails.salaryAmount,
-          amount: employeeDetails.cashAmount,
-          pf: employeeDetails.pf,
-          bikeDetails: employeeDetails.bikeDetails,
-          remarks: employeeDetails.remarks,
-          status: employeeDetails.status,
-          joiningDate: employeeDetails.joiningDate,
-          relievingDate: employeeDetails.relievingDate,
-        }}
-        validationSchema={errorHandlingSchema}
-        onSubmit={values => {
-          submit(values);
-        }}>
-        {({
-          handleChange,
-          handleBlur,
-          handleSubmit,
-          values,
-          errors,
-          isValid,
-          setFieldValue,
-          touched,
-        }) => (
-          <View style={{flex: 1, justifyContent: 'center'}}>
-            {isLoading ? (
-              <ActivityIndicator size={38} color={'#0D59A9'} />
-            ) : (
-              <ScrollView
-                keyboardShouldPersistTaps="handled"
-                showsVerticalScrollIndicator={false}>
-                <View style={styles.topStyle}>
-                  <KeyboardAvoidingView enabled>
-                    <Text style={styles.label}>Name</Text>
-                    <View style={styles.SectionStyle}>
-                      <TextInput
-                        style={styles.inputStyle}
-                        placeholder="Name"
-                        name="name"
-                        onChangeText={handleChange('name')}
-                        onBlur={handleBlur('name')}
-                        value={values.name}
-                      />
-                    </View>
-                    <HelperText
-                      type="error"
-                      visible={errors.name}
-                      style={styles.errorText}>
-                      {touched.name && errors.name}
-                    </HelperText>
-
-                    <Text style={styles.label}>Employee ID</Text>
-                    <View style={styles.SectionStyle}>
-                      <TextInput
-                        style={styles.inputStyleDis}
-                        placeholder="Employee ID"
-                        name="employeeId"
-                        onChangeText={handleChange('employeeId')}
-                        onBlur={handleBlur('employeeId')}
-                        value={values.employeeId}
-                        editable={false}
-                      />
-                    </View>
-                    <HelperText
-                      type="error"
-                      visible={errors.employeeId}
-                      style={styles.errorText}>
-                      {touched.employeeId && errors.employeeId}
-                    </HelperText>
-
-                    <Text style={styles.label}>Email</Text>
-                    <View style={styles.SectionStyle}>
-                      <TextInput
-                        style={styles.inputStyle}
-                        placeholder="Email"
-                        name="email"
-                        onChangeText={handleChange('email')}
-                        onBlur={handleBlur('email')}
-                        value={values.email}
-                        autoCapitalize="none"
-                      />
-                    </View>
-                    <HelperText
-                      type="error"
-                      visible={errors.email}
-                      style={styles.errorText}>
-                      {touched.email && errors.email}
-                    </HelperText>
-
-                    <Text style={styles.label}>Gender</Text>
-                    <View style={styles.pickerSelectView}>
-                      <RNPickerSelect
-                        placeholder={{
-                          label: 'Male',
-                          value: 'Male',
-                        }}
-                        style={{placeholder: {color: 'black'}}}
-                        items={[{label: 'Female', value: 'Female'}]}
-                        onValueChange={(itemValue, itemIndex) => {
-                          setFieldValue('gender', itemValue);
-                        }}
-                        name="gender"
-                        value={values.gender}
-                        useNativeAndroidPickerStyle={true}
-                      />
-                    </View>
-                    <HelperText
-                      type="error"
-                      visible={errors.gender}
-                      style={styles.errorText}>
-                      {touched.gender && errors.gender}
-                    </HelperText>
-                    <Text style={styles.label}>Phone Number</Text>
-                    <View style={styles.SectionStyle}>
-                      <TextInput
-                        style={styles.inputStyle}
-                        placeholder="Phone Number"
-                        name="phoneNumber"
-                        onChangeText={text => {
-                          // Remove commas and dots from the input
-                          const cleanedText = text.replace(/[,\.]/g, '');
-                          handleChange('phoneNumber')(cleanedText);
-                        }}
-                        onBlur={handleBlur('phoneNumber')}
-                        value={values.phoneNumber}
-                        keyboardType="numeric"
-                        maxLength={10}
-                      />
-                    </View>
-                    <HelperText
-                      type="error"
-                      visible={errors.phoneNumber}
-                      style={styles.errorText}>
-                      {touched.phoneNumber && errors.phoneNumber}
-                    </HelperText>
-
-                    <Text style={styles.label}>Alternative Phone Number</Text>
-                    <View style={styles.SectionStyle}>
-                      <TextInput
-                        style={styles.inputStyle}
-                        placeholder="Alternative Phone Number"
-                        name="alterNativeNumber"
-                        onChangeText={text => {
-                          // Remove commas and dots from the input
-                          const cleanedText = text.replace(/[,\.]/g, '');
-                          handleChange('alterNativeNumber')(cleanedText);
-                        }}
-                        onBlur={handleBlur('alterNativeNumber')}
-                        value={values.alterNativeNumber}
-                        keyboardType="numeric"
-                        maxLength={10}
-                      />
-                    </View>
-                    <HelperText
-                      type="error"
-                      visible={errors.alterNativeNumber}
-                      style={styles.errorText}>
-                      {touched.alterNativeNumber && errors.alterNativeNumber}
-                    </HelperText>
-
-                    <Text style={styles.label}>Job Title</Text>
-                    <View style={styles.SectionStyle}>
-                      <TextInput
-                        style={styles.inputStyle}
-                        placeholder="Job Title"
-                        name="jobTitle"
-                        onChangeText={handleChange('jobTitle')}
-                        onBlur={handleBlur('jobTitle')}
-                        value={values.jobTitle}
-                      />
-                    </View>
-                    <HelperText
-                      type="error"
-                      visible={errors.jobTitle}
-                      style={styles.errorText}>
-                      {touched.jobTitle && errors.jobTitle}
-                    </HelperText>
-
-                    <Text style={styles.label}>Department</Text>
-                    <View style={styles.SectionStyle}>
-                      <TextInput
-                        style={styles.inputStyle}
-                        placeholder="Department"
-                        name="department"
-                        onChangeText={handleChange('department')}
-                        onBlur={handleBlur('department')}
-                        value={values.department}
-                      />
-                    </View>
-                    <HelperText
-                      type="error"
-                      visible={errors.department}
-                      style={styles.errorText}>
-                      {touched.department && errors.department}
-                    </HelperText>
-
-                    <Text style={styles.addressLabel}>Address</Text>
-                    <View style={styles.SectionStyle}>
-                      <Input
-                        name="address"
-                        onChangeText={handleChange('address')}
-                        onBlur={handleBlur('address')}
-                        value={values.address}
-                        mode="outlined"
-                        multiline
-                        numberOfLines={5}
-                        underlineColor="transparent"
-                        style={styles.addressTextInput}
-                        placeholder="Address"
-                        placeholderTextColor="gray"
-                        theme={{
-                          roundness: 5,
-                          colors: 'black',
-                        }}
-                      />
-                    </View>
-                    <HelperText
-                      type="error"
-                      visible={errors.address}
-                      style={styles.errorText}>
-                      {touched.address && errors.address}
-                    </HelperText>
-
-                    <Text style={styles.label}>Upload Image</Text>
-                    <View style={styles.uploadImage}>
-                      {imageUrl === '' ? (
-                        <TouchableOpacity
-                          name="image"
-                          onPress={() => {
-                            setLaunchModalOpen(true);
-                          }}
-                          style={styles.eventImage}>
-                          <Icon name="cloud-upload" size={40} color="#0D59A9" />
-                          <Text name="image" style={styles.eventImageText}>
-                            Upload Image
-                          </Text>
-                        </TouchableOpacity>
-                      ) : (
-                        <View style={styles.alignWidth}>
-                          <TouchableOpacity
-                            onPress={() => {
-                              setOpenModal(imagePreview ? false : true);
-                              setDownloadImg(imageUrl);
-                            }}>
-                            <Image
-                              source={
-                                imagePreview ? imagePreview : {uri: imageUrl}
-                              }
-                              style={styles.uploadImageStyle}
-                            />
-                          </TouchableOpacity>
-                          <View style={styles.imageView}>
-                            <TouchableOpacity
-                              style={styles.uploadButton}
-                              onPress={() => setLaunchModalOpen(true)}>
-                              <Text style={styles.imageUpload}>
-                                Upload Image
-                              </Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                              style={styles.removeButton}
-                              onPress={() => {
-                                setImageUrl('');
-                              }}>
-                              <Text style={styles.imageUpload}>
-                                Remove Image
-                              </Text>
-                            </TouchableOpacity>
-                          </View>
-                        </View>
-                      )}
-                    </View>
-                    {imageUrl === '' ? (
+      {userRole === 'super_admin' || dataAccess[0]?.empEdit ? (
+        <Formik
+          initialValues={{
+            name: employeeDetails.name,
+            employeeId: employeeDetails.empId,
+            email: employeeDetails.email,
+            gender: employeeDetails.gender,
+            phoneNumber: employeeDetails.phone,
+            alterNativeNumber: employeeDetails.alterNativeNumber,
+            jobTitle: employeeDetails.jobTitle,
+            department: employeeDetails.department,
+            address: employeeDetails.address,
+            image: imageUrl ? null : '',
+            aadhar: employeeDetails.aadharCard,
+            panCard: employeeDetails.panCard,
+            salary: employeeDetails.salaryAmount,
+            amount: employeeDetails.cashAmount,
+            pf: employeeDetails.pf,
+            bikeDetails: employeeDetails.bikeDetails,
+            remarks: employeeDetails.remarks,
+            status: employeeDetails.status,
+            joiningDate: employeeDetails.joiningDate,
+            relievingDate: employeeDetails.relievingDate,
+          }}
+          validationSchema={errorHandlingSchema}
+          onSubmit={values => {
+            submit(values);
+          }}>
+          {({
+            handleChange,
+            handleBlur,
+            handleSubmit,
+            values,
+            errors,
+            isValid,
+            setFieldValue,
+            touched,
+          }) => (
+            <View style={{flex: 1, justifyContent: 'center'}}>
+              {isLoading ? (
+                <ActivityIndicator size={38} color={'#0D59A9'} />
+              ) : (
+                <ScrollView
+                  keyboardShouldPersistTaps="handled"
+                  showsVerticalScrollIndicator={false}>
+                  <View style={styles.topStyle}>
+                    <KeyboardAvoidingView enabled>
+                      <Text style={styles.label}>Name</Text>
+                      <View style={styles.SectionStyle}>
+                        <TextInput
+                          style={styles.inputStyle}
+                          placeholder="Name"
+                          name="name"
+                          onChangeText={handleChange('name')}
+                          onBlur={handleBlur('name')}
+                          value={values.name}
+                        />
+                      </View>
                       <HelperText
                         type="error"
-                        visible={errors.image}
+                        visible={errors.name}
                         style={styles.errorText}>
-                        {touched.image && errors.image}
+                        {touched.name && errors.name}
                       </HelperText>
-                    ) : null}
 
-                    <Text style={styles.label}>Aadhar Card</Text>
-                    <View style={styles.SectionStyle}>
-                      <TextInput
-                        name="aadhar"
-                        onChangeText={text => {
-                          // Remove commas and dots from the input
-                          const cleanedText = text.replace(/[,\.]/g, '');
-                          handleChange('aadhar')(cleanedText);
-                        }}
-                        onBlur={handleBlur('aadhar')}
-                        value={values.aadhar}
-                        style={styles.inputStyle}
-                        placeholder="Aadhar Card Number"
-                        maxLength={12}
-                        keyboardType="numeric"
-                      />
-                    </View>
-                    <HelperText
-                      type="error"
-                      visible={errors.aadhar}
-                      style={styles.errorText}>
-                      {touched.aadhar && errors.aadhar}
-                    </HelperText>
-
-                    <Text style={styles.label}>Pan Card</Text>
-                    <View style={styles.SectionStyle}>
-                      <TextInput
-                        name="panCard"
-                        onChangeText={handleChange('panCard')}
-                        onBlur={handleBlur('panCard')}
-                        value={values.panCard}
-                        style={styles.inputStyle}
-                        placeholder="Pan Card"
-                        maxLength={10}
-                      />
-                    </View>
-                    <HelperText
-                      type="error"
-                      visible={errors.panCard}
-                      style={styles.errorText}>
-                      {touched.panCard && errors.panCard}
-                    </HelperText>
-
-                    <Text style={styles.label}>Cash</Text>
-                    <View style={styles.SectionStyle}>
-                      <TextInput
-                        name="salary"
-                        onChangeText={text => {
-                          // Remove commas and dots from the input
-                          const cleanedText = text.replace(/[,\.]/g, '');
-                          handleChange('salary')(cleanedText);
-                        }}
-                        onBlur={handleBlur('salary')}
-                        value={values.salary}
-                        mode="outlined"
-                        numberOfLines={5}
-                        underlineColor="transparent"
-                        style={styles.inputStyle}
-                        placeholder="Enter Salary"
-                        keyboardType="numeric"
-                      />
-                    </View>
-                    <HelperText
-                      type="error"
-                      visible={errors.salary}
-                      style={styles.errorText}>
-                      {touched.salary && errors.salary}
-                    </HelperText>
-
-                    <Text style={styles.label}>Amount (Bank Salary)</Text>
-                    <View style={styles.SectionStyle}>
-                      <TextInput
-                        name="amount"
-                        onChangeText={text => {
-                          // Remove commas and dots from the input
-                          const cleanedText = text.replace(/[,\.]/g, '');
-                          handleChange('amount')(cleanedText);
-                        }}
-                        onBlur={handleBlur('amount')}
-                        value={values.amount}
-                        mode="outlined"
-                        underlineColor="transparent"
-                        style={styles.inputStyle}
-                        placeholder="Enter Amount"
-                        placeholderTextColor="gray"
-                        keyboardType="numeric"
-                      />
-                    </View>
-                    <HelperText
-                      type="error"
-                      visible={errors.amount}
-                      style={styles.errorText}>
-                      {touched.amount && errors.amount}
-                    </HelperText>
-
-                    <Text style={styles.label}>PF</Text>
-                    <View style={styles.SectionStyle}>
-                      <TextInput
-                        name="pf"
-                        onChangeText={handleChange('pf')}
-                        onBlur={handleBlur('pf')}
-                        value={values.pf}
-                        style={styles.inputStyle}
-                        placeholder="Enter PF"
-                        maxLength={10}
-                      />
-                    </View>
-                    <HelperText
-                      type="error"
-                      visible={errors.pf}
-                      style={styles.errorText}>
-                      {touched.pf && errors.pf}
-                    </HelperText>
-
-                    <Text style={styles.label}>Bike Details</Text>
-                    <View style={styles.SectionStyle}>
-                      <TextInput
-                        name="bikeDetails"
-                        onChangeText={handleChange('bikeDetails')}
-                        onBlur={handleBlur('bikeDetails')}
-                        value={values.bikeDetails}
-                        style={styles.inputStyle}
-                        placeholder="Enter Bike Details"
-                        maxLength={10}
-                      />
-                    </View>
-                    <HelperText
-                      type="error"
-                      visible={errors.bikeDetails}
-                      style={styles.errorText}>
-                      {touched.bikeDetails && errors.bikeDetails}
-                    </HelperText>
-
-                    <Text style={styles.label}>Status</Text>
-                    <View style={styles.pickerSelectView}>
-                      <RNPickerSelect
-                        placeholder={{
-                          label: 'Active',
-                          value: true,
-                        }}
-                        style={{placeholder: {color: 'black'}}}
-                        items={[{label: 'In-Active', value: false}]}
-                        onValueChange={(itemValue, itemIndex) => {
-                          setFieldValue('status', itemValue);
-                        }}
-                        name="status"
-                        value={values.status}
-                        useNativeAndroidPickerStyle={true}
-                      />
-                    </View>
-                    <HelperText
-                      type="error"
-                      visible={errors.status}
-                      style={styles.errorText}>
-                      {touched.status && errors.status}
-                    </HelperText>
-
-                    <Text style={styles.label}>Joining Date</Text>
-                    <View style={styles.panSectionStyle}>
-                      <TouchableOpacity
-                        style={styles.dateInputStyle}
-                        onPress={showDatePicker}>
-                        <Icon name="calendar" size={22} color="#0D59A9" />
-                        <Text
-                          style={
-                            !joiningDate
-                              ? {paddingLeft: 10, color: 'black', fontSize: 15}
-                              : {
-                                  paddingLeft: 10,
-                                  color: 'black',
-                                  fontSize: 15,
-                                }
-                          }>
-                          {` ${
-                            joiningDate
-                              ? moment(joiningDate).format('DD MMM YYYY')
-                              : employeeDetails.joiningDate
-                              ? moment(employeeDetails.joiningDate).format(
-                                  'DD MMM YYYY',
-                                )
-                              : 'Select Joining date'
-                          }`}
-                        </Text>
-                        <DateTimePickerModal
-                          isVisible={isDatePickerVisible}
-                          mode="date"
-                          onConfirm={handleDateConfirm}
-                          onCancel={hideDatePicker}
-                          value={values.joiningDate}
-                          maximumDate={new Date()}
-                          minimumDate={
-                            userRole === 'super_admin' ? null : new Date()
-                          }
+                      <Text style={styles.label}>Employee ID</Text>
+                      <View style={styles.SectionStyle}>
+                        <TextInput
+                          style={styles.inputStyleDis}
+                          placeholder="Employee ID"
+                          name="employeeId"
+                          onChangeText={handleChange('employeeId')}
+                          onBlur={handleBlur('employeeId')}
+                          value={values.employeeId}
+                          editable={false}
                         />
-                      </TouchableOpacity>
-                    </View>
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.employeeId}
+                        style={styles.errorText}>
+                        {touched.employeeId && errors.employeeId}
+                      </HelperText>
 
-                    <Text style={styles.label}>Resigned Date</Text>
-                    <View style={styles.resignSectionStyle}>
-                      <TouchableOpacity
-                        style={styles.dateInputStyle}
-                        onPress={showRelieveDatePicker}>
-                        <Icon name="calendar" size={22} color="#0D59A9" />
-                        <Text
-                          style={
-                            !relievingDate
-                              ? {paddingLeft: 10, color: 'black', fontSize: 15}
-                              : {
-                                  paddingLeft: 10,
-                                  color: 'black',
-                                  fontSize: 15,
-                                }
-                          }>
-                          {` ${
-                            relievingDate
-                              ? moment(relievingDate).format('DD MMM YYYY')
-                              : employeeDetails.relievingDate
-                              ? moment(employeeDetails.relievingDate).format(
-                                  'DD MMM YYYY',
-                                )
-                              : 'Select Resigned date'
-                          }`}
-                        </Text>
-                        <DateTimePickerModal
-                          isVisible={relievingDatePickerVisibility}
-                          mode="date"
-                          onConfirm={ReliveDateConfirm}
-                          onCancel={hideReliveDatePicker}
-                          value={values.relievingDate}
-                          minimumDate={
-                            userRole === 'super_admin' ? null : new Date()
-                          }
+                      <Text style={styles.label}>Email</Text>
+                      <View style={styles.SectionStyle}>
+                        <TextInput
+                          style={styles.inputStyle}
+                          placeholder="Email"
+                          name="email"
+                          onChangeText={handleChange('email')}
+                          onBlur={handleBlur('email')}
+                          value={values.email}
+                          autoCapitalize="none"
                         />
-                      </TouchableOpacity>
-                    </View>
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.email}
+                        style={styles.errorText}>
+                        {touched.email && errors.email}
+                      </HelperText>
 
-                    <Text style={styles.label}>Remarks</Text>
-                    <View style={styles.SectionStyle}>
-                      <Input
-                        name="remarks"
-                        onChangeText={handleChange('remarks')}
-                        onBlur={handleBlur('remarks')}
-                        value={values.remarks}
-                        mode="outlined"
-                        multiline
-                        numberOfLines={5}
-                        underlineColor="transparent"
-                        style={styles.addressTextInput}
-                        placeholder="Remarks"
-                        placeholderTextColor="gray"
-                        theme={{
-                          roundness: 5,
-                          colors: 'black',
-                        }}
-                      />
-                    </View>
-                    <HelperText
-                      type="error"
-                      visible={errors.remarks}
-                      style={styles.errorText}>
-                      {touched.remarks && errors.remarks}
-                    </HelperText>
-                    <View style={styles.createSectionStyle}>
-                      <TouchableOpacity
-                        style={styles.createButton}
-                        onPress={handleSubmit}>
-                        <Text style={styles.createButtonText}>
-                          Save Changes
-                        </Text>
-                      </TouchableOpacity>
-                    </View>
-                  </KeyboardAvoidingView>
-                </View>
-              </ScrollView>
-            )}
-          </View>
-        )}
-      </Formik>
+                      <Text style={styles.label}>Gender</Text>
+                      <View style={styles.pickerSelectView}>
+                        <RNPickerSelect
+                          placeholder={{
+                            label: 'Male',
+                            value: 'Male',
+                          }}
+                          style={{placeholder: {color: 'black'}}}
+                          items={[{label: 'Female', value: 'Female'}]}
+                          onValueChange={(itemValue, itemIndex) => {
+                            setFieldValue('gender', itemValue);
+                          }}
+                          name="gender"
+                          value={values.gender}
+                          useNativeAndroidPickerStyle={true}
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.gender}
+                        style={styles.errorText}>
+                        {touched.gender && errors.gender}
+                      </HelperText>
+                      <Text style={styles.label}>Phone Number</Text>
+                      <View style={styles.SectionStyle}>
+                        <TextInput
+                          style={styles.inputStyle}
+                          placeholder="Phone Number"
+                          name="phoneNumber"
+                          onChangeText={text => {
+                            // Remove commas and dots from the input
+                            const cleanedText = text.replace(/[,\.]/g, '');
+                            handleChange('phoneNumber')(cleanedText);
+                          }}
+                          onBlur={handleBlur('phoneNumber')}
+                          value={values.phoneNumber}
+                          keyboardType="numeric"
+                          maxLength={10}
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.phoneNumber}
+                        style={styles.errorText}>
+                        {touched.phoneNumber && errors.phoneNumber}
+                      </HelperText>
+
+                      <Text style={styles.label}>Alternative Phone Number</Text>
+                      <View style={styles.SectionStyle}>
+                        <TextInput
+                          style={styles.inputStyle}
+                          placeholder="Alternative Phone Number"
+                          name="alterNativeNumber"
+                          onChangeText={text => {
+                            // Remove commas and dots from the input
+                            const cleanedText = text.replace(/[,\.]/g, '');
+                            handleChange('alterNativeNumber')(cleanedText);
+                          }}
+                          onBlur={handleBlur('alterNativeNumber')}
+                          value={values.alterNativeNumber}
+                          keyboardType="numeric"
+                          maxLength={10}
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.alterNativeNumber}
+                        style={styles.errorText}>
+                        {touched.alterNativeNumber && errors.alterNativeNumber}
+                      </HelperText>
+
+                      <Text style={styles.label}>Job Title</Text>
+                      <View style={styles.SectionStyle}>
+                        <TextInput
+                          style={styles.inputStyle}
+                          placeholder="Job Title"
+                          name="jobTitle"
+                          onChangeText={handleChange('jobTitle')}
+                          onBlur={handleBlur('jobTitle')}
+                          value={values.jobTitle}
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.jobTitle}
+                        style={styles.errorText}>
+                        {touched.jobTitle && errors.jobTitle}
+                      </HelperText>
+
+                      <Text style={styles.label}>Department</Text>
+                      <View style={styles.SectionStyle}>
+                        <TextInput
+                          style={styles.inputStyle}
+                          placeholder="Department"
+                          name="department"
+                          onChangeText={handleChange('department')}
+                          onBlur={handleBlur('department')}
+                          value={values.department}
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.department}
+                        style={styles.errorText}>
+                        {touched.department && errors.department}
+                      </HelperText>
+
+                      <Text style={styles.addressLabel}>Address</Text>
+                      <View style={styles.SectionStyle}>
+                        <Input
+                          name="address"
+                          onChangeText={handleChange('address')}
+                          onBlur={handleBlur('address')}
+                          value={values.address}
+                          mode="outlined"
+                          multiline
+                          numberOfLines={5}
+                          underlineColor="transparent"
+                          style={styles.addressTextInput}
+                          placeholder="Address"
+                          placeholderTextColor="gray"
+                          theme={{
+                            roundness: 5,
+                            colors: 'black',
+                          }}
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.address}
+                        style={styles.errorText}>
+                        {touched.address && errors.address}
+                      </HelperText>
+
+                      <Text style={styles.label}>Upload Image</Text>
+                      <View style={styles.uploadImage}>
+                        {imageUrl === '' ? (
+                          <TouchableOpacity
+                            name="image"
+                            onPress={() => {
+                              setLaunchModalOpen(true);
+                            }}
+                            style={styles.eventImage}>
+                            <Icon
+                              name="cloud-upload"
+                              size={40}
+                              color="#0D59A9"
+                            />
+                            <Text name="image" style={styles.eventImageText}>
+                              Upload Image
+                            </Text>
+                          </TouchableOpacity>
+                        ) : (
+                          <View style={styles.alignWidth}>
+                            <TouchableOpacity
+                              onPress={() => {
+                                setOpenModal(imagePreview ? false : true);
+                                setDownloadImg(imageUrl);
+                              }}>
+                              <Image
+                                source={
+                                  imagePreview ? imagePreview : {uri: imageUrl}
+                                }
+                                style={styles.uploadImageStyle}
+                              />
+                            </TouchableOpacity>
+                            <View style={styles.imageView}>
+                              <TouchableOpacity
+                                style={styles.uploadButton}
+                                onPress={() => setLaunchModalOpen(true)}>
+                                <Text style={styles.imageUpload}>
+                                  Upload Image
+                                </Text>
+                              </TouchableOpacity>
+                              <TouchableOpacity
+                                style={styles.removeButton}
+                                onPress={() => {
+                                  setImageUrl('');
+                                }}>
+                                <Text style={styles.imageUpload}>
+                                  Remove Image
+                                </Text>
+                              </TouchableOpacity>
+                            </View>
+                          </View>
+                        )}
+                      </View>
+                      {imageUrl === '' ? (
+                        <HelperText
+                          type="error"
+                          visible={errors.image}
+                          style={styles.errorText}>
+                          {touched.image && errors.image}
+                        </HelperText>
+                      ) : null}
+
+                      <Text style={styles.label}>Aadhar Card</Text>
+                      <View style={styles.SectionStyle}>
+                        <TextInput
+                          name="aadhar"
+                          onChangeText={text => {
+                            // Remove commas and dots from the input
+                            const cleanedText = text.replace(/[,\.]/g, '');
+                            handleChange('aadhar')(cleanedText);
+                          }}
+                          onBlur={handleBlur('aadhar')}
+                          value={values.aadhar}
+                          style={styles.inputStyle}
+                          placeholder="Aadhar Card Number"
+                          maxLength={12}
+                          keyboardType="numeric"
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.aadhar}
+                        style={styles.errorText}>
+                        {touched.aadhar && errors.aadhar}
+                      </HelperText>
+
+                      <Text style={styles.label}>Pan Card</Text>
+                      <View style={styles.SectionStyle}>
+                        <TextInput
+                          name="panCard"
+                          onChangeText={handleChange('panCard')}
+                          onBlur={handleBlur('panCard')}
+                          value={values.panCard}
+                          style={styles.inputStyle}
+                          placeholder="Pan Card"
+                          maxLength={10}
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.panCard}
+                        style={styles.errorText}>
+                        {touched.panCard && errors.panCard}
+                      </HelperText>
+
+                      <Text style={styles.label}>Cash</Text>
+                      <View style={styles.SectionStyle}>
+                        <TextInput
+                          name="salary"
+                          onChangeText={text => {
+                            // Remove commas and dots from the input
+                            const cleanedText = text.replace(/[,\.]/g, '');
+                            handleChange('salary')(cleanedText);
+                          }}
+                          onBlur={handleBlur('salary')}
+                          value={values.salary}
+                          mode="outlined"
+                          numberOfLines={5}
+                          underlineColor="transparent"
+                          style={styles.inputStyle}
+                          placeholder="Enter Salary"
+                          keyboardType="numeric"
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.salary}
+                        style={styles.errorText}>
+                        {touched.salary && errors.salary}
+                      </HelperText>
+
+                      <Text style={styles.label}>Amount (Bank Salary)</Text>
+                      <View style={styles.SectionStyle}>
+                        <TextInput
+                          name="amount"
+                          onChangeText={text => {
+                            // Remove commas and dots from the input
+                            const cleanedText = text.replace(/[,\.]/g, '');
+                            handleChange('amount')(cleanedText);
+                          }}
+                          onBlur={handleBlur('amount')}
+                          value={values.amount}
+                          mode="outlined"
+                          underlineColor="transparent"
+                          style={styles.inputStyle}
+                          placeholder="Enter Amount"
+                          placeholderTextColor="gray"
+                          keyboardType="numeric"
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.amount}
+                        style={styles.errorText}>
+                        {touched.amount && errors.amount}
+                      </HelperText>
+
+                      <Text style={styles.label}>PF</Text>
+                      <View style={styles.SectionStyle}>
+                        <TextInput
+                          name="pf"
+                          onChangeText={handleChange('pf')}
+                          onBlur={handleBlur('pf')}
+                          value={values.pf}
+                          style={styles.inputStyle}
+                          placeholder="Enter PF"
+                          maxLength={10}
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.pf}
+                        style={styles.errorText}>
+                        {touched.pf && errors.pf}
+                      </HelperText>
+
+                      <Text style={styles.label}>Bike Details</Text>
+                      <View style={styles.SectionStyle}>
+                        <TextInput
+                          name="bikeDetails"
+                          onChangeText={handleChange('bikeDetails')}
+                          onBlur={handleBlur('bikeDetails')}
+                          value={values.bikeDetails}
+                          style={styles.inputStyle}
+                          placeholder="Enter Bike Details"
+                          maxLength={10}
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.bikeDetails}
+                        style={styles.errorText}>
+                        {touched.bikeDetails && errors.bikeDetails}
+                      </HelperText>
+
+                      <Text style={styles.label}>Status</Text>
+                      <View style={styles.pickerSelectView}>
+                        <RNPickerSelect
+                          placeholder={{
+                            label: 'Active',
+                            value: true,
+                          }}
+                          style={{placeholder: {color: 'black'}}}
+                          items={[{label: 'In-Active', value: false}]}
+                          onValueChange={(itemValue, itemIndex) => {
+                            setFieldValue('status', itemValue);
+                          }}
+                          name="status"
+                          value={values.status}
+                          useNativeAndroidPickerStyle={true}
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.status}
+                        style={styles.errorText}>
+                        {touched.status && errors.status}
+                      </HelperText>
+
+                      <Text style={styles.label}>Joining Date</Text>
+                      <View style={styles.panSectionStyle}>
+                        <TouchableOpacity
+                          style={styles.dateInputStyle}
+                          onPress={showDatePicker}>
+                          <Icon name="calendar" size={22} color="#0D59A9" />
+                          <Text
+                            style={
+                              !joiningDate
+                                ? {
+                                    paddingLeft: 10,
+                                    color: 'black',
+                                    fontSize: 15,
+                                  }
+                                : {
+                                    paddingLeft: 10,
+                                    color: 'black',
+                                    fontSize: 15,
+                                  }
+                            }>
+                            {` ${
+                              joiningDate
+                                ? moment(joiningDate).format('DD MMM YYYY')
+                                : employeeDetails.joiningDate
+                                ? moment(employeeDetails.joiningDate).format(
+                                    'DD MMM YYYY',
+                                  )
+                                : 'Select Joining date'
+                            }`}
+                          </Text>
+                          <DateTimePickerModal
+                            isVisible={isDatePickerVisible}
+                            mode="date"
+                            onConfirm={handleDateConfirm}
+                            onCancel={hideDatePicker}
+                            value={values.joiningDate}
+                            maximumDate={new Date()}
+                            minimumDate={
+                              userRole === 'super_admin' ? null : new Date()
+                            }
+                          />
+                        </TouchableOpacity>
+                      </View>
+
+                      <Text style={styles.label}>Resigned Date</Text>
+                      <View style={styles.resignSectionStyle}>
+                        <TouchableOpacity
+                          style={styles.dateInputStyle}
+                          onPress={showRelieveDatePicker}>
+                          <Icon name="calendar" size={22} color="#0D59A9" />
+                          <Text
+                            style={
+                              !relievingDate
+                                ? {
+                                    paddingLeft: 10,
+                                    color: 'black',
+                                    fontSize: 15,
+                                  }
+                                : {
+                                    paddingLeft: 10,
+                                    color: 'black',
+                                    fontSize: 15,
+                                  }
+                            }>
+                            {` ${
+                              relievingDate
+                                ? moment(relievingDate).format('DD MMM YYYY')
+                                : employeeDetails.relievingDate
+                                ? moment(employeeDetails.relievingDate).format(
+                                    'DD MMM YYYY',
+                                  )
+                                : 'Select Resigned date'
+                            }`}
+                          </Text>
+                          <DateTimePickerModal
+                            isVisible={relievingDatePickerVisibility}
+                            mode="date"
+                            onConfirm={ReliveDateConfirm}
+                            onCancel={hideReliveDatePicker}
+                            value={values.relievingDate}
+                            minimumDate={
+                              userRole === 'super_admin' ? null : new Date()
+                            }
+                          />
+                        </TouchableOpacity>
+                      </View>
+
+                      <Text style={styles.label}>Remarks</Text>
+                      <View style={styles.SectionStyle}>
+                        <Input
+                          name="remarks"
+                          onChangeText={handleChange('remarks')}
+                          onBlur={handleBlur('remarks')}
+                          value={values.remarks}
+                          mode="outlined"
+                          multiline
+                          numberOfLines={5}
+                          underlineColor="transparent"
+                          style={styles.addressTextInput}
+                          placeholder="Remarks"
+                          placeholderTextColor="gray"
+                          theme={{
+                            roundness: 5,
+                            colors: 'black',
+                          }}
+                        />
+                      </View>
+                      <HelperText
+                        type="error"
+                        visible={errors.remarks}
+                        style={styles.errorText}>
+                        {touched.remarks && errors.remarks}
+                      </HelperText>
+                      <View style={styles.createSectionStyle}>
+                        <TouchableOpacity
+                          style={styles.createButton}
+                          onPress={handleSubmit}>
+                          <Text style={styles.createButtonText}>
+                            Save Changes
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+                    </KeyboardAvoidingView>
+                  </View>
+                </ScrollView>
+              )}
+            </View>
+          )}
+        </Formik>
+      ) : (
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}>
+          <Text>No Permission!</Text>
+        </View>
+      )}
 
       <Modal animationType="slide" transparent={true} visible={alertModalOpen}>
         <View style={styles.centeredViewAudio}>

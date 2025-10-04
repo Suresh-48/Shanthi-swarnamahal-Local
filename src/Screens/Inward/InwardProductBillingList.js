@@ -5,7 +5,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   FlatList,
-  Image,
   TextInput,
   ActivityIndicator,
   RefreshControl,
@@ -78,6 +77,7 @@ export default function InwardProductBillingList(props) {
   let productBilling = productBillingData?.map(list => {
     return {key: list?.productId?.productName, value: list};
   });
+
   return (
     <View style={styles.mainBody}>
       {isLoading ? (
@@ -340,4 +340,29 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   technicianCardTouchable: {flex: 1, borderRadius: 10},
+  modalViewAudio: {
+    width: 300,
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
+  },
 });

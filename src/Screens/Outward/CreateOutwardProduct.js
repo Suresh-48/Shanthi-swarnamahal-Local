@@ -342,9 +342,10 @@ function CreateOutwardProduct(props) {
               limit: 10,
             },
           }).then(res => {
-            props.navigation.navigate('product_outward_list');
+            props.navigation.navigate('product_outward_list', {
+              isCreated: true,
+            });
           });
-         
         }
       });
     }

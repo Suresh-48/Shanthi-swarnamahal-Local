@@ -159,7 +159,10 @@ export default function EditInwardProduct(props) {
     }).then(res => {
       setIsLoading(false);
       alert(res.data.message);
-      props.navigation.navigate('product_inward_list');
+      props.navigation.navigate('inward_tab_root', {
+        index: props?.route?.params?.index,
+        proId: props?.route?.params?.product?.id,
+      });
     });
   };
 

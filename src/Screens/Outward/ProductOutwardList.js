@@ -23,22 +23,14 @@ function ProductOutwardList(props) {
   const [searchValue, setSearchValue] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [loadMore, setLoadMore] = useState(false);
-  const [limit, setLimit] = useState(10);
   const [userRole, setUserRole] = useState('');
   const [dataAccess, setDataAccess] = useState('');
-  const [productLength, setProductLength] = useState('');
 
   const isFocused = useIsFocused();
 
   const getInwardProductData = () => {
-    Api.get('/api/v1/outward/product/list', {
-      params: {
-        limit: limit,
-      },
-    }).then(res => {
+    Api.get('/api/v1/outward/product/list').then(res => {
       const employeeData = res?.data?.data;
-      setProductLength(res?.data?.userLength);
       setEmployeeData(employeeData);
       setIsLoading(false);
       setEmpData(employeeData);
@@ -53,41 +45,6 @@ function ProductOutwardList(props) {
       return itemData.indexOf(textData) > -1;
     });
     setEmployeeData(newData);
-  };
-
-  //load more
-  const renderLoader = () => {
-    return (
-      <View style={{alignItems: 'center', marginVertical: 15}}>
-        {employeeData?.length < 10
-          ? null
-          : loadMore === true && (
-              <ActivityIndicator size={38} color={'#0D59A9'} />
-            )}
-      </View>
-    );
-  };
-
-  const getLoader = () => {
-    if (!searchValue) {
-      if (productLength === employeeData.length) {
-        setLoadMore(false);
-      } else {
-        setLimit(prevLimit => prevLimit + 10);
-        setLoadMore(true);
-        Api.get('/api/v1/outward/product/list', {
-          params: {
-            limit: limit,
-          },
-        }).then(res => {
-          const employeeData = res?.data?.data;
-          setEmployeeData(employeeData);
-          setIsLoading(false);
-          setEmpData(employeeData);
-          setRefreshing(false);
-        });
-      }
-    }
   };
 
   useEffect(() => {
@@ -112,9 +69,6 @@ function ProductOutwardList(props) {
     if (isFocused) {
       getInwardProductData();
     }
-    return () => {
-      setIsLoading(true);
-    };
   }, [isFocused]);
 
   return (
@@ -127,7 +81,9 @@ function ProductOutwardList(props) {
             {userRole === 'super_admin' || dataAccess[0]?.outwardCreate ? (
               <View style={styles.editSectionStyle}>
                 <TouchableOpacity
-                  onPress={() => props.navigation.navigate('create_outward_product')}
+                  onPress={() =>
+                    props.navigation.navigate('create_outward_product')
+                  }
                   style={styles.editButton}>
                   <Text style={styles.createButtonText}>Create</Text>
                 </TouchableOpacity>
@@ -161,9 +117,7 @@ function ProductOutwardList(props) {
               {employeeData?.length > 0 ? (
                 <FlatList
                   data={employeeData}
-                  keyExtractor={(item, index) => {
-                    index.toString();
-                  }}
+                  keyExtractor={item => item.id}
                   refreshControl={
                     <RefreshControl
                       refreshing={refreshing}
@@ -180,10 +134,13 @@ function ProductOutwardList(props) {
                           <TouchableOpacity
                             style={styles.technicianCardTouchable}
                             onPress={() => {
-                              props.navigation.navigate('outward_product_report', {
-                                state: item?.item,
-                                quantity: item?.item,
-                              });
+                              props.navigation.navigate(
+                                'outward_product_report',
+                                {
+                                  state: item?.item,
+                                  quantity: item?.item,
+                                },
+                              );
                             }}>
                             <View style={styles.cardRight}>
                               <View style={styles.imageStyle}>
@@ -220,7 +177,11 @@ function ProductOutwardList(props) {
                                       }}>
                                       Opening
                                     </Text>
-                                    <Text style={{}}>{item?.item?.dayOpeningBalance ? item?.item?.dayOpeningBalance : "-"}</Text>
+                                    <Text style={{}}>
+                                      {item?.item?.dayOpeningBalance
+                                        ? item?.item?.dayOpeningBalance
+                                        : '-'}
+                                    </Text>
                                   </View>
                                   <View style={styles.verticleLine}></View>
 
@@ -231,9 +192,13 @@ function ProductOutwardList(props) {
                                         fontWeight: 'bold',
                                         paddingBottom: 5,
                                       }}>
-                                      Out 
+                                      Out
                                     </Text>
-                                    <Text style={{}}>{item?.item?.dayOutProduct ? item?.item?.dayOutProduct : "-"}</Text>
+                                    <Text style={{}}>
+                                      {item?.item?.dayOutProduct
+                                        ? item?.item?.dayOutProduct
+                                        : '-'}
+                                    </Text>
                                   </View>
 
                                   <View style={styles.verticleLine}></View>
@@ -247,9 +212,13 @@ function ProductOutwardList(props) {
                                       }}>
                                       Closing
                                     </Text>
-                                    <Text style={{}}>{item.item.dayClosingBalance ? 
-                                    item.item.dayClosingBalance : 
-                                    item?.item?.dayOpeningBalance ? item?.item?.dayOpeningBalance :"-" }</Text>
+                                    <Text style={{}}>
+                                      {item.item.dayClosingBalance
+                                        ? item.item.dayClosingBalance
+                                        : item?.item?.dayOpeningBalance
+                                        ? item?.item?.dayOpeningBalance
+                                        : '-'}
+                                    </Text>
                                   </View>
                                 </View>
                               </View>
@@ -259,8 +228,6 @@ function ProductOutwardList(props) {
                       </View>
                     );
                   }}
-                  ListFooterComponent={renderLoader}
-                  onEndReached={getLoader}
                   onEndReachedThreshold={1}
                 />
               ) : (
@@ -322,6 +289,7 @@ const styles = StyleSheet.create({
     marginLeft: 0,
     marginRight: 0,
     marginTop: 15,
+    height: 90,
   },
   cardContent: {
     width: '100%',

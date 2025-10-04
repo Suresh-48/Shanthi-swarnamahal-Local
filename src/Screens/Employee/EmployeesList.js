@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   StyleSheet,
   Text,
@@ -13,23 +13,25 @@ import {
 } from 'react-native';
 import {Card} from 'react-native-paper';
 import Api from '../../Api';
-import {useIsFocused} from '@react-navigation/native';
+import {CommonActions, useIsFocused} from '@react-navigation/native';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export default function EmployeeList({navigation}) {
+export default function EmployeeList({navigation, route}) {
+  const flatListRef = useRef(null);
+
   const [employeeData, setEmployeeData] = useState([]);
   const [empData, setEmpData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [loadMore, setLoadMore] = useState(false);
-  const [limit, setLimit] = useState(10);
   const [userRole, setUserRole] = useState('');
   const [dataAccess, setDataAccess] = useState('');
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [deleteId, setDeleteId] = useState('');
-  const [userDataLength, setUserDataLength] = useState('');
+  const [blinkedIndex, setBlinkedIndex] = useState(null);
+  const [findIndex, setFindIndex] = useState();
+  const [findId, setFindId] = useState();
 
   const isFocused = useIsFocused();
 
@@ -38,17 +40,18 @@ export default function EmployeeList({navigation}) {
     Api.get(`api/v1/user/employee/list`, {
       params: {
         role: userRole,
-        limit: limit,
       },
     }).then(res => {
       const employeeData = res?.data?.userData;
-      const userDataLength = res?.data?.userLength;
-      setUserDataLength(userDataLength);
-      setEmployeeData(employeeData);
-      setEmpData(employeeData);
+      // Sort the employeeData array alphabetically based on the 'name' property
+      const sortedEmployeeData = employeeData.sort((a, b) =>
+        a.name.localeCompare(b.name),
+      );
+      setEmployeeData(sortedEmployeeData);
+      setEmpData(sortedEmployeeData);
       setIsLoading(false);
       setRefreshing(false);
-      setLoadMore(false);
+      setSearchValue('');
     });
   };
 
@@ -61,48 +64,6 @@ export default function EmployeeList({navigation}) {
       return itemData.indexOf(textData) > -1;
     });
     setEmployeeData(newData);
-  };
-
-  //load more
-  const renderLoader = () => {
-    return (
-      <View style={{alignItems: 'center', marginVertical: 15}}>
-        {employeeData?.length < 10
-          ? null
-          : loadMore === true && (
-              <ActivityIndicator size={38} color={'#0D59A9'} />
-            )}
-      </View>
-    );
-  };
-
-  const getLoader = () => {
-    if (!searchValue) {
-      if (userDataLength === employeeData.length) {
-        setLoadMore(false);
-      } else {
-        setLimit(prevLimit => prevLimit + 10);
-        setLoadMore(true);
-        Api.get(`api/v1/user/employee/list`, {
-          params: {
-            role: userRole,
-            limit: limit,
-          },
-        })
-          .then(res => {
-            const employeeData = res?.data?.userData;
-            setEmployeeData(employeeData);
-            setEmpData(employeeData);
-            setIsLoading(false);
-            setRefreshing(false);
-            setLoadMore(false);
-          })
-          .catch(error => {
-            console.error(error);
-            setLoadMore(false);
-          });
-      }
-    }
   };
 
   const deleteUser = () => {
@@ -132,15 +93,70 @@ export default function EmployeeList({navigation}) {
         console.error(error);
       }
     }
-    fetchData();
+    getEmployeeData();
 
     if (isFocused) {
+      if (findIndex === route?.params?.index) {
+        setIsLoading(true);
+      }
+      fetchData();
+      setSearchValue('');
       getEmployeeData();
     }
-    return () => {
-      setIsLoading(true);
-    };
   }, [isFocused]);
+
+    useEffect(() => {
+      async function handleData() {
+        try {
+          const trackIndex = route?.params?.index;
+          const indexToBlink = employeeData.findIndex(
+            item => item.id === route?.params?.empId,
+          );
+          if (trackIndex !== undefined) {
+            const totalDuration = 6000; // 6 seconds
+            const blinkDuration = totalDuration / 5; // 5 blinks
+
+            // Blink the data 5 times
+            for (let i = 0; i < 6; i++) {
+              // Set the index to trigger the blink effect
+
+              setBlinkedIndex(indexToBlink);
+              // Wait for 500 milliseconds (adjust the duration as needed)
+              await new Promise(resolve => setTimeout(resolve, blinkDuration));
+
+              // Reset the index to stop the blink effect
+              setBlinkedIndex(null);
+
+              // Wait for another 600 milliseconds before the next blink
+              await new Promise(resolve => setTimeout(resolve, 600));
+            }
+          }
+        } catch (err) {
+          console.log('err', err);
+        }
+      }
+
+      if (isFocused) {
+        if (findIndex === route?.params?.index) {
+          handleData();
+        }
+      }
+    }, [isFocused, route]);
+
+  const isPermission =
+    userRole === 'super_admin' ||
+    dataAccess[0]?.empView ||
+    dataAccess[0]?.empCreate ||
+    dataAccess[0]?.empEdit ||
+    dataAccess[0]?.empDelete ||
+    dataAccess[0]?.empBankDetailsView ||
+    dataAccess[0]?.empBankDetailsCreate ||
+    dataAccess[0]?.empBankDetailsEdit ||
+    dataAccess[0]?.empAttachmentsView ||
+    dataAccess[0]?.empAttachmentsCreate ||
+    dataAccess[0]?.empAttachmentsDelete
+      ? true
+      : false;
 
   return (
     <View style={styles.mainView}>
@@ -148,10 +164,7 @@ export default function EmployeeList({navigation}) {
         <ActivityIndicator size={38} color={'#0D59A9'} />
       ) : (
         <View style={styles.bottomStyle}>
-          {userRole === 'super_admin' ||
-          dataAccess[0]?.empCreate ||
-          dataAccess[0]?.empView ||
-          dataAccess[0].empDelete ? (
+          {isPermission ? (
             <View style={styles.topMain}>
               {userRole === 'super_admin' || dataAccess[0]?.empCreate ? (
                 <View style={styles.editSectionStyle}>
@@ -163,9 +176,7 @@ export default function EmployeeList({navigation}) {
                 </View>
               ) : null}
 
-              {userRole === 'super_admin' ||
-              dataAccess[0]?.empView ||
-              dataAccess[0].empDelete ? (
+              {isPermission ? (
                 <View style={styles.topSec}>
                   <IconUser name="search" size={18} color={'#0D59A9'} />
                   <TextInput
@@ -182,17 +193,13 @@ export default function EmployeeList({navigation}) {
             </View>
           ) : null}
 
-          {userRole === 'super_admin' ||
-          dataAccess[0]?.empView ||
-          dataAccess[0]?.empEdit ||
-          dataAccess[0]?.empDelete ? (
+          {isPermission ? (
             <View style={styles.containerView}>
               {employeeData?.length > 0 ? (
                 <FlatList
+                  ref={flatListRef}
                   data={employeeData}
-                  keyExtractor={(item, index) => {
-                    index.toString();
-                  }}
+                  keyExtractor={item => item.id}
                   refreshControl={
                     <RefreshControl
                       refreshing={refreshing}
@@ -202,19 +209,52 @@ export default function EmployeeList({navigation}) {
                       }}
                     />
                   }
+                  onLayout={() => {
+                    if (route?.params) {
+                      const findIndex = employeeData.findIndex(item =>
+                        findId
+                          ? findId === route?.params?.empId
+                            ? item.id === route?.params?.empId
+                            : item.id === findId
+                          : 0,
+                      );
+                      const index = findIndex < 0 ? 0 : findIndex;
+                      if (flatListRef.current && index !== undefined) {
+                        flatListRef.current.scrollToIndex({
+                          index,
+                          animated: true,
+                        });
+                      } else {
+                        console.log(
+                          'FlatListRef is null or index is undefined.',
+                        );
+                      }
+                    }
+                  }}
+                  getItemLayout={(data, index) => ({
+                    length: 90,
+                    offset: 90 * index,
+                    index,
+                  })}
                   renderItem={item => {
+                    const isBlinking = item.index === blinkedIndex;
                     return (
                       <View style={styles.cardContent}>
                         <Card style={styles.technicianCard} elevation={3}>
                           <TouchableOpacity
-                            style={styles.technicianCardTouchable}
+                            style={[
+                              styles.technicianCardTouchable,
+                              isBlinking && {backgroundColor: '#0D59A9'},
+                            ]}
                             onPress={() => {
-                              if (
-                                userRole === 'super_admin' ||
-                                dataAccess[0].empEdit
-                              ) {
+                              if (isPermission) {
+                                setFindIndex(item.index);
+                                setFindId(item.item.id);
                                 navigation.navigate('edit_employee_tab_root', {
                                   employeeDetails: item?.item,
+                                  index: item.index,
+                                  dataAccess: dataAccess,
+                                  userRole: userRole,
                                 });
                               }
                             }}
@@ -240,12 +280,18 @@ export default function EmployeeList({navigation}) {
 
                             <View style={styles.cardRight}>
                               <Text
-                                style={styles.technicianDetails}
+                                style={[
+                                  styles.technicianDetails,
+                                  isBlinking && {color: '#fff'},
+                                ]}
                                 numberOfLines={1}>
                                 {item?.item?.name}
                               </Text>
                               <Text
-                                style={styles.technicianDetails}
+                                style={[
+                                  styles.technicianDetails,
+                                  isBlinking && {color: '#fff'},
+                                ]}
                                 numberOfLines={1}>
                                 {item?.item?.phone}
                               </Text>
@@ -255,8 +301,6 @@ export default function EmployeeList({navigation}) {
                       </View>
                     );
                   }}
-                  ListFooterComponent={renderLoader}
-                  onEndReached={getLoader}
                   onEndReachedThreshold={1}
                 />
               ) : (
@@ -364,9 +408,9 @@ const styles = StyleSheet.create({
   },
   technicianCardTouchable: {flex: 1, flexDirection: 'row', borderRadius: 10},
   cardImage: {
-    width: '50%',
-    height: '92%',
-    borderRadius: 10,
+    width: '45%',
+    height: '100%',
+    borderRadius: 5,
     marginHorizontal: 5,
   },
   cardRight: {

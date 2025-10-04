@@ -233,7 +233,8 @@ export default function CreateEmployee(props) {
           resetForm({values: ''});
           createEmployeeForAttendance(data);
         } else {
-          alert(res?.data?.message);
+          alert('User Phone Number Already Exist!!');
+          setOpenCreateModal(false);
         }
       });
     }

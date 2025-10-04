@@ -25,7 +25,6 @@ import CustomDrawer from './CustomDrawer';
 import EditAttendance from './Screens/Attendance/EditAttendance/EditAttendance';
 import EmployeePermission from './Screens/Attendance/EditAttendance/EmployeePermission';
 import EmployeeLeave from './Screens/Attendance/EditAttendance/EmployeeLeave';
-import Settings from './Screens/Settings/Index';
 import HomeScreen from './Screens/HomeScreen/Index';
 import CreateInwardProduct from './Screens/Inward/CreateInwardProduct.js';
 import CreateInwardProductBilling from './Screens/Inward/CreateInwardProductBilling.js';
@@ -79,10 +78,9 @@ import FaceRegistration from './Screens/faceApi/Registration';
 import WipeData from './Screens/WipeData/wipeData';
 import EmployeeIndividualReport from './Screens/AttendanceReports/EmpyIndiualAttanceRprt';
 import EmployeeAttendanceRewards from './Screens/AttendanceReports/EmpAttendanRewards';
-import HoardingsHeader from './Screens/HoardingsScreen/HoardingsHeader';
+import HoardingsCreate from './Screens/HoardingsScreen/HoardingsCreate.js';
 import HoardingsBill from './Screens/HoardingsScreen/HoardingsBill';
 import HoardingsList from './Screens/HoardingsScreen/HoardingsList';
-import SpecificHoardingsList from './Screens/HoardingsScreen/SpecificHoardingsList';
 import EditHoardingsBill from './Screens/HoardingsScreen/EditHoardingsBill';
 import PaymentReport from './Screens/Inward/PaymentReport';
 import ServicesList from './Screens/Services/ServicesList';
@@ -107,6 +105,10 @@ import FoodAndSnacksEdit from './Screens/FoodAndSnacks/FoodAndSnacksEdit';
 import TodaySocialMediaList from './Screens/SocialMedia/TodaySocialMediaList';
 import OverallSocialMediaList from './Screens/SocialMedia/OverallSocialMediaList';
 import AdminEdit from './Screens/Admin/AdminEdit.js';
+import DealersHoardingDetails from './Screens/HoardingsScreen/DealersHoardingDetails.js';
+import HoardingsHeader from './Screens/HoardingsScreen/HoardingsHeader.js';
+import OG_CALC from './Screens/OG_CALCULATOR/OG_CALC.js';
+import TeaList from './Screens/FoodAndSnacks/TeaList.js';
 
 const Drawer = createDrawerNavigator();
 
@@ -119,7 +121,7 @@ function FoodAndSnacksTabRoot(props) {
     <Tab.Navigator
       initialRouteName="create_foodandsnacks"
       screenOptions={{
-        tabBarLabelStyle: {fontSize: 12, fontWeight: 'bold'},
+        tabBarLabelStyle: {fontSize: 10, fontWeight: 'bold'},
         tabBarStyle: {backgroundColor: '#0D59A9'},
         tabBarActiveTintColor: '#fff',
         tabBarIndicatorStyle: {
@@ -143,9 +145,16 @@ function FoodAndSnacksTabRoot(props) {
       <Tab.Screen
         name="snacks_list"
         options={{
-          title: 'Snacks List',
+          title: 'Snack List',
         }}>
         {() => <SnacksList {...props} />}
+      </Tab.Screen>
+      <Tab.Screen
+        name="tea_list"
+        options={{
+          title: 'Tea List',
+        }}>
+        {() => <TeaList {...props} />}
       </Tab.Screen>
     </Tab.Navigator>
   );
@@ -154,7 +163,7 @@ function FoodAndSnacksTabRoot(props) {
 function HoardingsScreenTabRoot(props) {
   return (
     <Tab.Navigator
-      initialRouteName="status_open"
+      initialRouteName="hoardings_header"
       screenOptions={{
         tabBarLabelStyle: {fontSize: 12, fontWeight: 'bold'},
         tabBarStyle: {backgroundColor: '#0D59A9'},
@@ -164,7 +173,7 @@ function HoardingsScreenTabRoot(props) {
         },
       }}>
       <Tab.Screen
-        name="hoardings_headerName"
+        name="hoardings_header"
         options={{
           title: 'Header',
         }}>
@@ -1361,6 +1370,37 @@ function DrawerRoot(props) {
           component={WipeData}
         />
       ) : null}
+
+      {userRole === 'super_admin' ||
+      permissionData[0]?.OGcalcMain ||
+      dataAccess[0]?.OGcalcMain ? (
+        <Drawer.Screen
+          name="og_calculator"
+          options={{
+            title: 'Old Gold Calculator',
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+            drawerLabel: 'OG Calculator',
+            drawerIcon: ({color}) => (
+              <View style={styles.iconWidth}>
+                <IconSettings name="calculator" size={30} color={color} />
+              </View>
+            ),
+            headerRight: color => (
+              <TouchableOpacity
+                style={{marginRight: 20}}
+                onPress={() => {
+                  props.navigation.navigate('home_screen');
+                }}>
+                <IconSettings name="home" size={23} color={'#fff'} />
+              </TouchableOpacity>
+            ),
+          }}
+          component={OG_CALC}
+        />
+      ) : null}
     </Drawer.Navigator>
   );
 }
@@ -1812,18 +1852,6 @@ function Routes(props) {
           component={SpecificExpensesList}
         />
         <Stack.Screen
-          name="specific_hoardings_bill_screen"
-          options={{
-            title: 'Hoardings',
-            headerShown: true,
-            headerStyle: {
-              backgroundColor: '#0D59A9',
-            },
-            headerTintColor: '#fff',
-          }}
-          component={SpecificHoardingsList}
-        />
-        <Stack.Screen
           name="edit_hoardings_bill"
           options={{
             title: 'Edit Hoardings',
@@ -1990,6 +2018,30 @@ function Routes(props) {
             headerTintColor: '#fff',
           }}
           component={AdminEdit}
+        />
+        <Stack.Screen
+          name="dealers_hoarding_list"
+          options={{
+            title: 'Dealers Hoarding History',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={DealersHoardingDetails}
+        />
+        <Stack.Screen
+          name="hoardings_create"
+          options={{
+            title: 'Create Hoarding',
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: '#0D59A9',
+            },
+            headerTintColor: '#fff',
+          }}
+          component={HoardingsCreate}
         />
       </Stack.Navigator>
     </NavigationContainer>

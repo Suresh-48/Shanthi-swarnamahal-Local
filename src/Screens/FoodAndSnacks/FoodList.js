@@ -67,12 +67,15 @@ function FoodList(props) {
     {label: 'December', value: 'December'},
   ];
 
- const getYear = new Date().getFullYear();
- const pastYearsCount = 20;
- const yearsData = Array.from(new Array(20 + pastYearsCount), (val, index) => ({
-   label: (getYear - pastYearsCount + index).toString(),
-   value: (getYear - pastYearsCount + index).toString(),
- }));
+  const getYear = new Date().getFullYear();
+  const pastYearsCount = 20;
+  const yearsData = Array.from(
+    new Array(20 + pastYearsCount),
+    (val, index) => ({
+      label: (getYear - pastYearsCount + index).toString(),
+      value: (getYear - pastYearsCount + index).toString(),
+    }),
+  );
 
   function getMonthName(monthNumber) {
     const months = [
@@ -110,7 +113,7 @@ function FoodList(props) {
     setIsLoading(true);
     Api.get('/api/v1/foodandsnacks/list', {
       params: {
-        isFood: true,
+        isTitle: 'food',
         month: selectedMonth ? selectedMonth : month,
         year: selectedYear ? selectedYear : yearString,
       },
@@ -130,7 +133,7 @@ function FoodList(props) {
       totalAmount: valueOfTotal,
       payingAmount: payingAmount,
       remarks: selectedRemarks ? selectedRemarks : amountDetails?.remarks,
-      isFood: true,
+      isTitle: 'food',
       month: selectedMonth ? selectedMonth : month,
       year: selectedYear ? selectedYear : yearString,
     }).then(res => {
@@ -150,7 +153,7 @@ function FoodList(props) {
     setIsLoading(true);
     Api.get('/api/v1/foodandsnacks/get/amount', {
       params: {
-        isFood: true,
+        isTitle: 'food',
         month: selectedMonth ? selectedMonth : month,
         year: selectedYear ? selectedYear : year,
       },
@@ -169,16 +172,21 @@ function FoodList(props) {
     });
   };
 
-  const header = ['Name', 'Count', 'Amount', 'Date', 'Edit', 'Del'];
+  const header = ['Food Name', 'Dealer', 'Count', 'Amt', 'Date', 'Edit', 'Del'];
 
   const noReportContent = [['No Reports To Display...!']];
 
   let foodData = data?.map(list => {
     return [
       list?.name,
+      list?.isDealer,
       list?.count,
       list?.amount,
-      moment(list?.date).format('DD MMM YYYY'),
+      <View style={{alignItems: 'center', justifyContent: 'center'}}>
+        <Text style={{fontSize: 9}}>
+          {moment(list?.date).format('DD MMM YYYY')}
+        </Text>
+      </View>,
       <View>
         {userRole === 'super_admin' || dataAccess[0]?.foodAndSnacksEdit ? (
           <TouchableOpacity
@@ -365,7 +373,7 @@ function FoodList(props) {
                       data={header}
                       style={{backgroundColor: '#0D59A9'}}
                       height={24}
-                      flexArr={[1.5, 0.5, 0.8, 1, 0.5, 0.5]}
+                      flexArr={[1.3, 1.3, 0.5, 0.5, 0.8, 0.5, 0.5]}
                       textStyle={{
                         textAlign: 'center',
                         fontSize: 10,
@@ -398,7 +406,7 @@ function FoodList(props) {
                           }
                           flexArr={
                             foodData?.length > 0
-                              ? [1.5, 0.5, 0.8, 1, 0.5, 0.5]
+                              ? [1.3, 1.3, 0.5, 0.5, 0.8, 0.5, 0.5]
                               : [1]
                           }
                           textStyle={{

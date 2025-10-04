@@ -70,6 +70,7 @@ export default function App(props) {
       }
     } catch (error) {
       console.error('Error...', error);
+      alert('Please check your internet connection or Reload again!!');
     }
   };
 
@@ -87,6 +88,7 @@ export default function App(props) {
         BackHandler.exitApp();
       }
     } catch (error) {
+      fetchData();
       console.log('Biometrics failed');
     }
   };

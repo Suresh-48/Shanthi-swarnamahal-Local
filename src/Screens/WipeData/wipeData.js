@@ -37,6 +37,8 @@ export default function WipeData() {
   const data = [
     {label: 'Attendance', value: '0'},
     {label: 'Expenses', value: '1'},
+    {label: 'Inward', value: '2'},
+    {label: 'Outward', value: '3'},
   ];
 
   const errorHandlingSchema = yup.object().shape({
@@ -56,20 +58,20 @@ export default function WipeData() {
     'Type',
   ];
   const expenseHeader = ['S.No', 'Module Name', 'Expenses', 'Date', 'Amount'];
-  // const inwardHeader = [
-  //   'S.No',
-  //   'Module Name',
-  //   'Product Name',
-  //   'Total Qty',
-  //   'Total Amt',
-  // ];
-  // const outwardHeader = [
-  //   'S.No',
-  //   'Module Name',
-  //   'Category',
-  //   'Product Name',
-  //   'Date',
-  // ];
+  const inwardHeader = [
+    'S.No',
+    'Module Name',
+    'Product Name',
+    'Total Qty',
+    'Total Amt',
+  ];
+  const outwardHeader = [
+    'S.No',
+    'Module Name',
+    'Category',
+    'Product Name',
+    'Date',
+  ];
 
   useEffect(() => {
     if (selectedModule == 0) {
@@ -105,38 +107,38 @@ export default function WipeData() {
       });
       setModuleDataResult(expenseData);
     }
-    // else if (selectedModule == 2) {
-    //   let inwardData = moduleData?.map((list, index) => {
-    //     const dateObject = new Date(list?.createdAt);
-    //     return [
-    //       index + 1,
-    //       selectedModuleName,
-    //       list?.productData && list.productData[0]?.name
-    //         ? list.productData[0].name
-    //         : null,
-    //       list?.productData && list.productData[0]?.totalQty
-    //         ? list.productData[0].totalQty
-    //         : null,
-    //       list?.productData && list.productData[0]?.totalCost
-    //         ? list.productData[0].totalCost
-    //         : null,
-    //     ];
-    //   });
-    //   setModuleDataResult(inwardData);
-    // } else if (selectedModule == 3) {
-    //   let outwardData = moduleData?.map((list, index) => {
-    //     const dateObject = new Date(list?.createdAt);
-    //     const formattedDate = moment(dateObject).format('DD MMM YYYY');
-    //     return [
-    //       index + 1,
-    //       selectedModuleName,
-    //       list?.productId?.categoryName,
-    //       list?.productId?.productName,
-    //       list?.date,
-    //     ];
-    //   });
-    //   setModuleDataResult(outwardData);
-    // }
+    else if (selectedModule == 2) {
+      let inwardData = moduleData?.map((list, index) => {
+        const dateObject = new Date(list?.createdAt);
+        return [
+          index + 1,
+          selectedModuleName,
+          list?.inwardProductBillingId?.dealerName
+            ? list?.inwardProductBillingId?.dealerName
+            : null,
+            list?.inwardProductBillingId?.productData[0]?.totalQty
+            ? list?.inwardProductBillingId?.productData[0]?.totalQty
+            : null,
+          list?.productData && list?.productData[0]?.totalCost
+            ? list?.productData[0]?.totalCost
+            : list?.totalAmount,
+        ];
+      });
+      setModuleDataResult(inwardData);
+    } else if (selectedModule == 3) {
+      let outwardData = moduleData?.map((list, index) => {
+        const dateObject = new Date(list?.createdAt);
+        const formattedDate = moment(dateObject).format('DD MMM YYYY');
+        return [
+          index + 1,
+          selectedModuleName,
+          list?.productId?.categoryName,
+          list?.productId?.productName,
+          list?.date,
+        ];
+      });
+      setModuleDataResult(outwardData);
+    }
   }, [selectedModule, moduleData]);
 
   let header;
@@ -145,13 +147,13 @@ export default function WipeData() {
   } else if (selectedModule == 1) {
     header = expenseHeader;
   }
-  //  else if (selectedModule == 2) {
-  //   header = inwardHeader;
-  // } else if (selectedModule == 3) {
-  //   header = outwardHeader;
-  // }
+   else if (selectedModule == 2) {
+    header = inwardHeader;
+  } else if (selectedModule == 3) {
+    header = outwardHeader;
+  }
   else {
-    header = attendanceHeader; // Default to attendanceHeader if selectedModule is not 0, 1, 2, or 3
+    header = attendanceHeader;
   }
 
   const noReportContent = [['No Reports To Display...!']];
@@ -162,6 +164,7 @@ export default function WipeData() {
 
   const handleModuleChange = value => {
     setSelectedModule(value.value);
+    setSelectedModuleName(value.label);
   };
   const handleOverallFromDateConfirm = date => {
     setSelectedOverallFromDate(date);
@@ -253,7 +256,6 @@ export default function WipeData() {
                   <View style={styles.filterMain}>
                     <View
                       style={{
-                        padding: 5,
                         paddingLeft: 0,
                         paddingRight: 0,
                         paddingBottom: 0,
@@ -391,44 +393,44 @@ export default function WipeData() {
                       </HelperText>
                     </View>
                   </View>
-                  <View
-                    style={{
-                      alignItems: 'flex-end',
-                      paddingRight: 20,
-                    }}>
-                    <TouchableOpacity
-                      onPress={() => searchData()}
-                      style={{
-                        height: 40,
-                        width: 120,
-                        backgroundColor:
-                          selectedOverallFromDate &&
-                          selectedOverallToDate &&
-                          selectedModule
-                            ? '#0D59A9'
-                            : 'gray',
-                        borderRadius: 5,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                      disabled={
-                        selectedOverallFromDate &&
-                        selectedOverallToDate &&
-                        selectedModule
-                          ? false
-                          : true
-                      }>
-                      <Text style={styles.applyText}>Search</Text>
-                    </TouchableOpacity>
-                  </View>
-                  <View style={{justifyContent: 'center', padding: 10}}>
-                    {moduleDataResult?.length > 0 ? (
-                      <Text
-                        style={{color: 'red', fontSize: 13, paddingLeft: 10}}>
-                        {responseMessage} : {moduleDataResult.length}
-                      </Text>
-                    ) : null}
-                  </View>
+                  
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 20 }}>
+  {/* Left side - Response Message */}
+  <View style={{ justifyContent: 'center' }}>
+    {moduleDataResult?.length > 0 ? (
+      <Text style={{ color: 'red', fontSize: 13, paddingLeft: 10 }}>
+        {responseMessage} : {moduleDataResult.length}
+      </Text>
+    ) : null}
+  </View>
+
+  {/* Right side - Search Button */}
+  <TouchableOpacity
+    onPress={() => searchData()}
+    style={{
+      height: 40,
+      width: 120,
+      backgroundColor:
+        selectedOverallFromDate &&
+        selectedOverallToDate &&
+        selectedModule
+          ? '#0D59A9'
+          : 'gray',
+      borderRadius: 5,
+      alignItems: 'center',
+      justifyContent: 'center',
+    }}
+    disabled={
+      selectedOverallFromDate &&
+      selectedOverallToDate &&
+      selectedModule
+        ? false
+        : true
+    }>
+    <Text style={styles.applyText}>Search</Text>
+  </TouchableOpacity>
+</View>
+
                 </View>
                 <View style={styles.container}>
                   <ScrollView
@@ -589,7 +591,7 @@ const styles = StyleSheet.create({
     height: '56%',
     width: '100%',
     padding: 20,
-    paddingTop: 0,
+    paddingTop: 35,
     paddingBottom: 10,
   },
   modalViewAudio: {

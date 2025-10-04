@@ -1,443 +1,543 @@
-import {Formik} from 'formik';
-import moment from 'moment';
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  ScrollView,
   StyleSheet,
   Text,
-  ScrollView,
-  KeyboardAvoidingView,
-  TouchableOpacity,
   TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import {View} from 'react-native';
-import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import Icon from 'react-native-vector-icons/FontAwesome';
-import {Appbar, TextInput as Input, HelperText} from 'react-native-paper';
-import * as yup from 'yup';
+import {TextInput as Input, HelperText, Modal} from 'react-native-paper';
+import {Formik} from 'formik';
+import * as Yup from 'yup';
 import Api from '../../Api';
-import {Dropdown} from 'react-native-element-dropdown';
 
 function EditHoardingsBill(props) {
-  const [getDetails, setGetDetails] = useState(props?.route?.params);
-  const [fromDatePickerVisibility, setFromDatePickerVisibility] =
-    useState(false);
-  const [fromDate, setFromDate] = useState(
-    moment(props?.route?.params?.fromDate).format('DD MMM YYYY'),
+  const [hoardingData, setHoardingData] = useState(props?.route?.params?.list);
+  const [dealerName, setDealerName] = useState(
+    props?.route?.params?.dealerName,
   );
-  const [toDatePickerVisibility, setToDatePickerVisibility] = useState(false);
-  const [toDate, setToDate] = useState(
-    moment(props?.route?.params?.toDate).format('DD MMM YYYY'),
+  const [isLoading, setIsLoading] = useState(false);
+  const [flexWidth, setFlexWidth] = useState(
+    props?.route?.params?.list?.flexWidth,
   );
-  // const [dealerData, setDealerData] = useState([]);
+  const [flexHeight, setFlexHeight] = useState(
+    props?.route?.params?.list?.flexHeight,
+  );
+  const [rateValue, setRateValue] = useState(
+    props?.route?.params?.list?.rate_sqft,
+  );
 
-  const amt = getDetails?.amount?.toString();
+  const [contractPeriodValue, setContractPeriodValue] = useState(0);
+  const [openModal, setOpenModal] = useState(false);
 
-  const validation = yup.object().shape({
-    fromDate: yup.string().required('From Date is required'),
-    toDate: yup.string().required('To Date is required'),
-    dealer: yup
-      .string()
-      .typeError('Dealer is required')
-      .required('Dealer is required'),
-    headerName: yup
-      .string()
-      .typeError('Header Name is required')
-      .required('Header Name is required'),
-    name: yup.string().required('Name is required'),
-    // size: yup.string().required('Size is required'),
-    amount: yup.string().required('Amount is required'),
+  const widthValue = parseFloat(flexWidth);
+  const heightValue = parseFloat(flexHeight);
+
+  const totalFlexValue = widthValue * heightValue;
+
+  const convertRate = parseFloat(rateValue);
+  const totalRate = convertRate * totalFlexValue;
+
+  const validateSchema = Yup.object().shape({
+    place: Yup.string().required('Place is required'),
+    size: Yup.object().shape({
+      flexWidth: Yup.string()
+        .required('Width is required')
+        .min(0, 'Width must be greater than or equal to 0'),
+      flexHeight: Yup.string()
+        .required('Height is required')
+        .min(0, 'Height must be greater than or equal to 0'),
+    }),
+    rate_sqft: Yup.string()
+      .typeError('Enter valid number')
+      .required('Rate is Required'),
+    phoneNumber: Yup.string()
+      .nullable()
+      .min(10, 'Enter Valid Phone Number')
+      .max(10, 'Enter Valid Phone Number'),
   });
 
-  // From Date
-  const hideFromDatePicker = () => {
-    setFromDatePickerVisibility(false);
-  };
-
-  const showFromDatePicker = () => {
-    setFromDatePickerVisibility(true);
-  };
-
-  const FromDateConfirm = date => {
-    const convertDate = moment(date).format('DD MMM YYYY');
-    setFromDate(convertDate);
-    hideFromDatePicker();
-  };
-
-  // To Date
-  const hideToDatePicker = () => {
-    setToDatePickerVisibility(false);
-  };
-
-  const showToDatePicker = () => {
-    setToDatePickerVisibility(true);
-  };
-
-  const ToDateConfirm = date => {
-    const convertDate = moment(date).format('DD MMM YYYY');
-    setToDate(convertDate);
-    hideToDatePicker();
-  };
-
-  const updateDetails = values => {
-    const id = getDetails?.id;
-    Api.put(`/api/v1/hoardings/bill/${id}`, {
-      headerId: getDetails?.headerId?._id,
-      dealer: values.dealer,
-      name: values?.name,
-      fromDate: values?.fromDate,
-      toDate: values?.toDate,
-      amount: values?.amount,
-      remarks: values?.remarks,
-      size: values?.size,
-      units: values?.units,
+  const submit = values => {
+    const isConvert = parseInt(isData?.value);
+    setIsLoading(true);
+    Api.put(`/api/v1/hoardings/update/dealers/hoarding/${hoardingData?.id}`, {
+      headerId: hoardingData?.headerId?._id,
+      dealerId: hoardingData?.dealerId,
+      place: values.place,
+      flexWidth: values.size.flexWidth,
+      flexHeight: values.size.flexHeight,
+      rate_sqft: values.rate_sqft,
+      propertyOwnerName: values.propertyOwnerName,
+      phoneNumber: values.phoneNumber,
+      remarks: values.remarks,
+      totalRate: totalRate,
+      contractPeriod: isConvert,
     }).then(res => {
-      alert('Update');
-      props.navigation.navigate('specific_hoardings_bill_screen');
+      setIsLoading(false);
+      if (res?.status === 200) {
+        alert('Updated Successfully!');
+        props.navigation.navigate('hoardings_screen', {
+          isDealerId: hoardingData?.dealerId,
+          isHeaderId: hoardingData?.headerId?._id,
+          isDealerName: values.dealerName,
+        });
+      }
     });
   };
 
-  // const getAllMasterData = () => {
-  //   Api.get('/api/v1/master/').then(res => {
-  //     const data = res?.data?.data;
-  //     const hoardingDealer = data.filter(
-  //       item => item.category === 'Hoarding Dealer',
-  //     );
-  //     setDealerData(hoardingDealer);
-  //   });
-  // };
+  const increamentCounter = () => {
+    setContractPeriodValue(contractPeriodValue + 1);
+  };
 
-  // const dealearsList = dealerData?.map(item => ({
-  //   label: item.agencyName,
-  //   value: item.agencyName,
-  // }));
+  const decrementCounter = () => {
+    if (contractPeriodValue !== 0) {
+      setContractPeriodValue(contractPeriodValue - 1);
+    }
+  };
 
-  // useEffect(() => {
-  //   getAllMasterData();
-  // }, []);
+  const isContract = [
+    {label: '0 months', value: '0'},
+    {label: '2 months', value: '2'},
+    {label: '3 months', value: '3'},
+    {label: '4 months', value: '4'},
+    {label: '6 months', value: '6'},
+    {label: '9 months', value: '9'},
+    {label: '1 Year', value: '12'},
+    {label: '1.5 Years', value: '18'},
+    {label: '2 Years', value: '24'},
+    {label: '2.5 Years', value: '30'},
+    {label: '3 Years', value: '36'},
+  ];
+  const isData = isContract[contractPeriodValue];
+
+  const isDataConvert = isData?.value ? parseInt(isData?.value) : 0;
+
+  const add = isDataConvert + hoardingData?.contractPeriod;
+
+  const convString = add.toString();
 
   return (
-    <View style={styles.mainDiv}>
-      <View style={{flex: 1}}>
-        <View style={styles.secDiv}>
-          <View>
+    <View style={styles.mainView}>
+      {isLoading ? (
+        <ActivityIndicator size={38} color={'#0D59A9'} />
+      ) : (
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}>
+          <KeyboardAvoidingView enabled>
             <Formik
-              // validateOnChange={false}
-              validateOnBlur={false}
+              enableReinitialize={true}
               initialValues={{
-                fromDate: fromDate,
-                toDate: toDate,
-                headerName: getDetails?.headerId?.hoardingsHeaderName,
-                dealer: getDetails.dealer,
-                name: getDetails?.name,
-                size: getDetails?.size,
-                amount: amt,
-                remarks: getDetails?.remarks,
-                units: getDetails?.units,
+                dealer: dealerName ? dealerName : '',
+                header: hoardingData?.headerId?.hoardingsHeaderName
+                  ? hoardingData?.headerId?.hoardingsHeaderName
+                  : '',
+                place: hoardingData?.place ? hoardingData?.place : '',
+                size: {
+                  flexWidth: hoardingData?.flexWidth
+                    ? hoardingData?.flexWidth
+                    : '',
+                  flexHeight: hoardingData?.flexHeight
+                    ? hoardingData?.flexHeight
+                    : '',
+                },
+                rate_sqft: hoardingData?.rate_sqft
+                  ? hoardingData?.rate_sqft
+                  : '',
+                propertyOwnerName: hoardingData?.propertyOwnerName
+                  ? hoardingData?.propertyOwnerName
+                  : '',
+                phoneNumber: hoardingData?.phoneNumber
+                  ? hoardingData?.phoneNumber
+                  : '',
+                remarks: hoardingData?.remarks ? hoardingData?.remarks : '',
+                contractPeriod: hoardingData?.contractPeriodName
+                  ? hoardingData?.contractPeriodName
+                  : '',
               }}
-              validationSchema={validation}
-              onSubmit={values => updateDetails(values)}>
+              validationSchema={validateSchema}
+              onSubmit={values => submit(values)}>
               {({
                 handleChange,
-                handleBlur,
                 handleSubmit,
-                values,
                 errors,
-                isValid,
-                setFieldValue,
                 touched,
+                handleBlur,
+                values,
               }) => (
-                <View style={{height: '100%'}}>
-                  <View style={{height: '85%', padding: 20, paddingBottom: 0}}>
-                    <ScrollView
-                      keyboardShouldPersistTaps="handled"
-                      showsVerticalScrollIndicator={false}>
-                      <KeyboardAvoidingView enabled>
-                        <View>
-                          <View
-                            style={{
-                              flexDirection: 'row',
-                              justifyContent: 'space-between',
-                            }}>
-                            <View style={{width: '47%'}}>
-                              <Text style={styles.label}>From Date</Text>
-                              <TouchableOpacity
-                                style={styles.dateInputStyle}
-                                onPress={showFromDatePicker}>
-                                <Icon
-                                  name="calendar"
-                                  size={18}
-                                  color="#0D59A9"
-                                />
-                                <Text
-                                  style={
-                                    !fromDate
-                                      ? {
-                                          paddingLeft: 10,
-                                          color: 'gray',
-                                          fontSize: 12,
-                                        }
-                                      : {
-                                          paddingLeft: 10,
-                                          color: 'black',
-                                          fontSize: 12,
-                                        }
-                                  }>
-                                  {` ${
-                                    fromDate
-                                      ? moment(fromDate).format('DD MMM YYYY')
-                                      : 'Select From date'
-                                  }`}
-                                </Text>
-                                <DateTimePickerModal
-                                  isVisible={fromDatePickerVisibility}
-                                  mode="date"
-                                  onConfirm={FromDateConfirm}
-                                  onCancel={hideFromDatePicker}
-                                  value={(values.fromDate = fromDate)}
-                                  // maximumDate={Date.now()}
-                                />
-                              </TouchableOpacity>
-                              <HelperText
-                                type="error"
-                                visible={errors.fromDate}
-                                style={styles.errorText}>
-                                {!fromDate
-                                  ? touched.fromDate && errors.fromDate
-                                  : null}
-                              </HelperText>
-                            </View>
-                            <View style={{width: '47%'}}>
-                              <Text style={styles.label}>To Date</Text>
-                              <TouchableOpacity
-                                style={styles.dateInputStyle}
-                                onPress={showToDatePicker}>
-                                <Icon
-                                  name="calendar"
-                                  size={18}
-                                  color="#0D59A9"
-                                />
-                                <Text
-                                  style={
-                                    !toDate
-                                      ? {
-                                          paddingLeft: 10,
-                                          color: 'gray',
-                                          fontSize: 12,
-                                        }
-                                      : {
-                                          paddingLeft: 10,
-                                          color: 'black',
-                                          fontSize: 12,
-                                        }
-                                  }>
-                                  {` ${
-                                    toDate
-                                      ? moment(toDate).format('DD MMM YYYY')
-                                      : 'Select To date'
-                                  }`}
-                                </Text>
-                                <DateTimePickerModal
-                                  isVisible={toDatePickerVisibility}
-                                  mode="date"
-                                  onConfirm={ToDateConfirm}
-                                  onCancel={hideToDatePicker}
-                                  value={(values.toDate = toDate)}
-                                  // maximumDate={Date.now()}
-                                />
-                              </TouchableOpacity>
-                              <HelperText
-                                type="error"
-                                visible={errors.toDate}
-                                style={styles.errorText}>
-                                {!toDate
-                                  ? touched.toDate && errors.toDate
-                                  : null}
-                              </HelperText>
-                            </View>
-                          </View>
+                <View>
+                  <View style={styles.sectionView}>
+                    <Text style={styles.label}>Dealer</Text>
+                    <View style={styles.pickerSelectView}>
+                      <TextInput
+                        editable={false}
+                        style={[
+                          styles.inputStyle,
+                          {backgroundColor: '#dddddd'},
+                        ]}
+                        placeholder="Dealer"
+                        name="dealer"
+                        onChangeText={handleChange('dealer')}
+                        onBlur={handleBlur('dealer')}
+                        value={values.dealer}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.dealer}
+                      style={styles.errorText}>
+                      {touched.dealer && errors.dealer}
+                    </HelperText>
 
-                          <Text style={styles.label}>Dealer</Text>
-                          {/* <View style={styles.pickerSelectView}>
-                            <Dropdown
-                              style={styles.button1}
-                              dropdownPosition="vertical"
-                              placeholderStyle={styles.placeholderStyle1}
-                              selectedTextStyle={styles.selectedTextStyle1}
-                              itemTextStyle={styles.styleText}
-                              inputSearchStyle={styles.inputSearchStyle}
-                              containerStyle={styles.containerStyle}
-                              iconStyle={styles.iconStyle1}
-                              data={dealearsList ? dealearsList : null}
-                              search
-                              maxHeight={300}
-                              labelField="label"
-                              valueField="value"
-                              placeholder="Select Dealer"
-                              searchPlaceholder="Search..."
-                              value={values.dealer}
-                              onChange={value => {
-                                setFieldValue('dealer', value.value);
-                              }}
-                            />
-                          </View> */}
-                          <View style={styles.SectionStyle}>
-                            <TextInput
-                              style={styles.inputStyleDis}
-                              placeholder="Enter Header Name"
-                              name="dealer"
-                              onChangeText={handleChange('dealer')}
-                              onBlur={handleBlur('dealer')}
-                              value={values.dealer}
-                              editable={false}
-                            />
-                          </View>
-                          <HelperText
-                            type="error"
-                            visible={errors.dealer}
-                            style={styles.errorText}>
-                            {touched.dealer && errors.dealer}
-                          </HelperText>
+                    <Text style={styles.label}>Header</Text>
+                    <View style={styles.pickerSelectView}>
+                      <TextInput
+                        editable={false}
+                        style={[
+                          styles.inputStyle,
+                          {backgroundColor: '#dddddd'},
+                        ]}
+                        placeholder="Header"
+                        name="header"
+                        onChangeText={handleChange('header')}
+                        onBlur={handleBlur('header')}
+                        value={values.header}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.header}
+                      style={styles.errorText}>
+                      {touched.header && errors.header}
+                    </HelperText>
 
-                          <Text style={styles.label}>Header Name</Text>
-                          <View style={styles.SectionStyle}>
-                            <TextInput
-                              style={styles.inputStyleDis}
-                              placeholder="Enter Header Name"
-                              name="headerName"
-                              onChangeText={handleChange('headerName')}
-                              onBlur={handleBlur('headerName')}
-                              value={values.headerName}
-                              editable={false}
-                            />
-                          </View>
-                          <HelperText
-                            type="error"
-                            visible={errors.headerName}
-                            style={styles.errorText}>
-                            {touched.headerName && errors.headerName}
-                          </HelperText>
+                    <Text style={styles.label}>Place</Text>
+                    <View style={styles.pickerSelectView}>
+                      <TextInput
+                        style={styles.inputStyle}
+                        placeholder="Enter Place Name"
+                        name="place"
+                        onChangeText={handleChange('place')}
+                        onBlur={handleBlur('place')}
+                        value={values.place}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.place}
+                      style={styles.errorText}>
+                      {touched.place && errors.place}
+                    </HelperText>
 
-                          <Text style={styles.label}>Name</Text>
-                          <View style={styles.SectionStyle}>
-                            <TextInput
-                              style={styles.inputStyle}
-                              placeholder="Enter Name"
-                              name="name"
-                              onChangeText={handleChange('name')}
-                              onBlur={handleBlur('name')}
-                              value={values.name}
-                            />
-                          </View>
-                          <HelperText
-                            type="error"
-                            visible={errors.name}
-                            style={styles.errorText}>
-                            {touched.name && errors.name}
-                          </HelperText>
+                    <Text style={styles.label}>size</Text>
+                    <View style={styles.sizeCal}>
+                      <TextInput
+                        style={styles.sizeTextInp}
+                        placeholder="width"
+                        keyboardType="numeric"
+                        name="size.flexWidth"
+                        onChangeText={e => {
+                          handleChange('size.flexWidth')(e);
+                          setFlexWidth(e);
+                        }}
+                        onBlur={handleBlur('size.flexWidth')}
+                        value={values.size.flexWidth.toString()}
+                      />
+                      <View style={styles.calcDir}>
+                        <Text style={styles.symbol}>x</Text>
+                      </View>
+                      <TextInput
+                        style={styles.sizeTextInp}
+                        placeholder="height"
+                        keyboardType="numeric"
+                        name="size.flexHeight"
+                        onChangeText={e => {
+                          handleChange('size.flexHeight')(e);
+                          setFlexHeight(e);
+                        }}
+                        onBlur={handleBlur('size.flexHeight')}
+                        value={values.size.flexHeight.toString()}
+                      />
+                      <View style={styles.calcDir}>
+                        <Text style={styles.symbol}>=</Text>
+                      </View>
+                      <TextInput
+                        value={totalFlexValue ? totalFlexValue.toString() : '-'}
+                        editable={false}
+                        style={styles.sizeTextInpDis}
+                      />
+                      <View style={styles.sqft}>
+                        <Text style={styles.sq}>sq.ft</Text>
+                      </View>
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={
+                        touched.size &&
+                        (touched.size.flexWidth || touched.size.flexHeight) &&
+                        (errors.size?.flexWidth || errors.size?.flexHeight)
+                      }
+                      style={styles.errorText}>
+                      {touched.size &&
+                        (errors.size?.flexWidth || errors.size?.flexHeight)}
+                    </HelperText>
 
-                          <Text style={styles.label}>Amount</Text>
-                          <View style={styles.SectionStyle}>
-                            <TextInput
-                              style={styles.inputStyle}
-                              placeholder="Enter Amount"
-                              name="amount"
-                              onChangeText={text => {
-                                // Remove commas and dots from the input
-                                const cleanedText = text.replace(/[,\.]/g, '');
-                                handleChange('amount')(cleanedText);
-                              }}
-                              onBlur={handleBlur('amount')}
-                              value={values.amount}
-                              keyboardType="numeric"
-                            />
-                          </View>
-                          <HelperText
-                            type="error"
-                            visible={errors.amount}
-                            style={styles.errorText}>
-                            {touched.amount && errors.amount}
-                          </HelperText>
+                    <Text style={styles.label}>Rate/sq.ft</Text>
+                    <View style={styles.pickerSelectView}>
+                      <TextInput
+                        style={styles.inputStyle}
+                        placeholder="Enter Rate per sq.ft"
+                        name="rate_sqft"
+                        keyboardType="numeric"
+                        onChangeText={e => {
+                          handleChange('rate_sqft')(e);
+                          setRateValue(e);
+                        }}
+                        onBlur={handleBlur('rate_sqft')}
+                        value={values.rate_sqft.toString()}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.rate_sqft}
+                      style={styles.errorText}>
+                      {touched.rate_sqft && errors.rate_sqft}
+                    </HelperText>
 
-                          <Text style={styles.label}>Size</Text>
-                          <View style={styles.SectionStyle}>
-                            <TextInput
-                              style={styles.inputStyle}
-                              placeholder="Enter Size"
-                              name="size"
-                              onChangeText={handleChange('size')}
-                              onBlur={handleBlur('size')}
-                              value={values.size}
-                              keyboardType="numeric"
-                            />
-                          </View>
-                          <HelperText
-                            type="error"
-                            visible={errors.size}
-                            style={styles.errorText}>
-                            {touched.size && errors.size}
-                          </HelperText>
+                    <Text style={styles.label}>Total Amount</Text>
+                    <View style={styles.pickerSelectView}>
+                      <TextInput
+                        style={styles.inputStyleDis}
+                        placeholder="Total Amount"
+                        name="totalAmount"
+                        value={totalRate ? totalRate.toString() : '-'}
+                        editable={false}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.totalAmount}
+                      style={styles.errorText}>
+                      {touched.totalAmount && errors.totalAmount}
+                    </HelperText>
 
-                          <Text style={styles.label}>Units</Text>
-                          <View style={styles.SectionStyle}>
-                            <TextInput
-                              style={styles.inputStyle}
-                              placeholder="Enter Units"
-                              name="units"
-                              onChangeText={handleChange('units')}
-                              onBlur={handleBlur('units')}
-                              value={values.units}
-                            />
-                          </View>
-                          <HelperText
-                            type="error"
-                            visible={errors.units}
-                            style={styles.errorText}>
-                            {touched.units && errors.units}
-                          </HelperText>
-
-                          <Text style={styles.label}>Remarks</Text>
-                          <View style={styles.SectionStyle}>
-                            <Input
-                              name="remarks"
-                              onChangeText={handleChange('remarks')}
-                              onBlur={handleBlur('remarks')}
-                              value={values.remarks}
-                              mode="outlined"
-                              multiline
-                              numberOfLines={5}
-                              underlineColor="transparent"
-                              style={styles.addressTextInput}
-                              placeholder="Remarks"
-                              placeholderTextColor="gray"
-                              theme={{
-                                roundness: 5,
-                                colors: 'black',
-                              }}
-                            />
-                          </View>
-                          <HelperText
-                            type="error"
-                            visible={errors.remarks}
-                            style={styles.errorText}>
-                            {touched.remarks && errors.remarks}
-                          </HelperText>
+                    <View style={{flexDirection: 'row', width: '100%'}}>
+                      <View style={{width: '45%'}}>
+                        <Text style={styles.label}>Contracting Period</Text>
+                        <View style={styles.pickerSelectView}>
+                          <TextInput
+                            style={styles.inputStyleDis}
+                            placeholder="Contracting Period"
+                            name="totalAmount"
+                            value={values.contractPeriod}
+                            editable={false}
+                          />
                         </View>
-                      </KeyboardAvoidingView>
-                    </ScrollView>
+                        <HelperText
+                          type="error"
+                          visible={errors.contractPeriod}
+                          style={styles.errorText}>
+                          {touched.contractPeriod && errors.contractPeriod}
+                        </HelperText>
+                      </View>
+                      <View
+                        style={{
+                          width: '55%',
+                          flexDirection: 'row',
+                          justifyContent: 'space-evenly',
+                          alignItems: 'center',
+                          padding: 10,
+                        }}>
+                        <View style={{backgroundColor: '#fff', width: '33%'}}>
+                          <TouchableOpacity
+                            style={styles.btn}
+                            onPress={() =>
+                              decrementCounter(contractPeriodValue)
+                            }>
+                            <Text style={{fontSize: 20}}> - </Text>
+                          </TouchableOpacity>
+                        </View>
+                        <View
+                          style={{
+                            width: '33%',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                          }}>
+                          <Text style={{fontSize: 12}}>
+                            {isData?.value === '0' ? '0' : isData?.label}
+                          </Text>
+                        </View>
+                        <View style={{backgroundColor: '#fff', width: '33%'}}>
+                          <TouchableOpacity
+                            style={styles.btn}
+                            onPress={() => {
+                              if (contractPeriodValue <= 9) {
+                                increamentCounter(contractPeriodValue);
+                              } else {
+                                alert('Maximum 3 Years');
+                              }
+                            }}>
+                            <Text style={{fontSize: 20}}> + </Text>
+                          </TouchableOpacity>
+                        </View>
+                      </View>
+                    </View>
+
+                    <Text style={styles.label}>Property Owner Name</Text>
+                    <View style={styles.pickerSelectView}>
+                      <TextInput
+                        style={styles.inputStyle}
+                        placeholder="Enter property owner name"
+                        name="propertyOwnerName"
+                        onChangeText={handleChange('propertyOwnerName')}
+                        onBlur={handleBlur('propertyOwnerName')}
+                        value={values.propertyOwnerName}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.propertyOwnerName}
+                      style={styles.errorText}>
+                      {touched.propertyOwnerName && errors.propertyOwnerName}
+                    </HelperText>
+
+                    <Text style={styles.label}>Phone Number</Text>
+                    <View style={styles.pickerSelectView}>
+                      <TextInput
+                        style={styles.inputStyle}
+                        placeholder="Enter Phone Number"
+                        name="phoneNumber"
+                        keyboardType="numeric"
+                        maxLength={10}
+                        onChangeText={handleChange('phoneNumber')}
+                        onBlur={handleBlur('phoneNumber')}
+                        value={values?.phoneNumber.toString()}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.phoneNumber}
+                      style={styles.errorText}>
+                      {touched.phoneNumber && errors.phoneNumber}
+                    </HelperText>
+
+                    <Text style={styles.label}>Remarks</Text>
+                    <View style={styles.SectionStyle}>
+                      <Input
+                        name="remarks"
+                        onChangeText={handleChange('remarks')}
+                        onBlur={handleBlur('remarks')}
+                        value={values.remarks}
+                        mode="outlined"
+                        multiline
+                        numberOfLines={5}
+                        underlineColor="transparent"
+                        style={styles.addressTextInput}
+                        placeholder="Remarks"
+                        placeholderTextColor="gray"
+                        theme={{
+                          roundness: 5,
+                          colors: 'black',
+                        }}
+                      />
+                    </View>
+                    <HelperText
+                      type="error"
+                      visible={errors.remarks}
+                      style={styles.errorText}>
+                      {touched.remarks && errors.remarks}
+                    </HelperText>
+
+                    <View>
+                      <TouchableOpacity
+                        style={styles.createButton}
+                        onPress={() => {
+                          contractPeriodValue > 0
+                            ? setOpenModal(true)
+                            : handleSubmit();
+                        }}>
+                        <Text style={styles.createButtonText}>
+                          Save Changes
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
                   </View>
-                  <View style={styles.createSectionStyle}>
-                    <TouchableOpacity
-                      style={styles.createButton}
-                      onPress={handleSubmit}>
-                      <Text style={styles.createButtonText}>Save Changes</Text>
-                    </TouchableOpacity>
-                  </View>
+                  <Modal
+                    animationType="slide"
+                    transparent={true}
+                    visible={openModal}
+                    onRequestClose={() => {
+                      setOpenModal(false);
+                    }}>
+                    <View style={styles.centeredViewAudio}>
+                      <View style={styles.modalViewAudio}>
+                        <View>
+                          <Text style={{padding: 10, fontSize: 16}}>
+                            Your Existing contract period is{' '}
+                            <Text style={{fontWeight: 'bold'}}>
+                              {hoardingData?.contractPeriodName}
+                            </Text>{' '}
+                          </Text>
+                          <Text style={{fontSize: 16}}>
+                            Currently Added contract period is{' '}
+                            <Text style={{fontWeight: 'bold'}}>
+                              {' '}
+                              {isData?.label}{' '}
+                            </Text>
+                          </Text>
+                          <Text style={{padding: 10, fontSize: 16}}>
+                            Totally ={' '}
+                            <Text style={{fontWeight: 'bold'}}>
+                              {convString} months
+                            </Text>
+                          </Text>
+                        </View>
+                        <View style={{flexDirection: 'row'}}>
+                          <TouchableOpacity
+                            style={{
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              width: 100,
+                              height: 40,
+                              borderRadius: 5,
+                              backgroundColor: 'gray',
+                              margin: 5,
+                            }}
+                            onPress={() => {
+                              setOpenModal(false);
+                            }}>
+                            <Text style={{color: '#fff', fontWeight: 'bold'}}>
+                              Cancel
+                            </Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            style={{
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              width: 100,
+                              height: 40,
+                              borderRadius: 5,
+                              backgroundColor: '#D22B2B',
+                              margin: 5,
+                            }}
+                            onPress={handleSubmit}>
+                            <Text style={{color: '#fff', fontWeight: 'bold'}}>
+                              Ok
+                            </Text>
+                          </TouchableOpacity>
+                        </View>
+                      </View>
+                    </View>
+                  </Modal>
                 </View>
               )}
             </Formik>
-          </View>
-        </View>
-      </View>
+          </KeyboardAvoidingView>
+        </ScrollView>
+      )}
     </View>
   );
 }
@@ -445,8 +545,23 @@ function EditHoardingsBill(props) {
 export default EditHoardingsBill;
 
 const styles = StyleSheet.create({
-  mainDiv: {flex: 1, backgroundColor: '#fff'},
-  secDiv: {flex: 1},
+  mainView: {
+    flex: 1,
+    backgroundColor: '#fff',
+    justifyContent: 'center',
+  },
+  sectionView: {padding: 20},
+  errorText: {
+    fontSize: 12,
+    color: 'red',
+    paddingTop: 0,
+    paddingBottom: 5,
+    paddingLeft: 0,
+  },
+  SectionStyle: {
+    width: '100%',
+    paddingBottom: 0,
+  },
   pickerSelectView: {
     width: '100%',
     borderRadius: 5,
@@ -457,41 +572,72 @@ const styles = StyleSheet.create({
     height: 45,
     marginTop: 2,
   },
-  dropdown: {
-    height: 45,
-    borderColor: 'black',
-    borderWidth: 1,
-    borderRadius: 5,
-    padding: 10,
-    width: '100%',
-  },
-  placeholderStyle: {
-    fontSize: 14,
-    color: 'gray',
-  },
-  selectedTextStyle: {
-    fontSize: 16,
-  },
-  inputSearchStyle: {
-    height: 40,
-    fontSize: 16,
-  },
   label: {
     fontWeight: '500',
     fontSize: 15,
     color: '#0D59A9',
   },
-  SectionStyle: {
-    width: '100%',
-    paddingTop: 3,
-  },
   inputStyle: {
     borderRadius: 5,
-    borderWidth: 1,
     width: '100%',
     height: 45,
     padding: 10,
     flexDirection: 'row',
+    color: 'black',
+  },
+  sizeCal: {
+    flexDirection: 'row',
+  },
+  sizeTextInp: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '20%',
+    height: 45,
+    padding: 10,
+    flexDirection: 'row',
+    color: 'black',
+  },
+  sizeTextInpDis: {
+    borderRadius: 5,
+    borderWidth: 1,
+    width: '25%',
+    height: 45,
+    padding: 10,
+    flexDirection: 'row',
+    color: 'black',
+    backgroundColor: '#dddddd',
+  },
+  calcDir: {
+    height: 45,
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: '10%',
+  },
+  symbol: {
+    fontWeight: 'bold',
+  },
+  sq: {
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
+  sqft: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingLeft: 5,
+  },
+  createButton: {
+    backgroundColor: '#0D59A9',
+    width: '100%',
+    height: 45,
+    borderRadius: 5,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 20,
+  },
+  createButtonText: {
+    color: '#fff',
+    fontWeight: 'bold',
   },
   inputStyleDis: {
     borderRadius: 5,
@@ -503,69 +649,38 @@ const styles = StyleSheet.create({
     backgroundColor: '#dddddd',
     color: 'black',
   },
-  errorText: {
-    fontSize: 12,
-    color: 'red',
-    paddingTop: 0,
-    paddingBottom: 5,
-    paddingLeft: 0,
-  },
-  dateInputStyle: {
-    borderRadius: 5,
-    borderWidth: 1,
-    width: '100%',
-    height: 40,
-    padding: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  createSectionStyle: {
-    height: '15%',
-    width: '100%',
+  btn: {
+    backgroundColor: 'white',
+    borderRadius: 10,
+    height: 45,
+    width: 55,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingLeft: 20,
-    paddingRight: 20,
-    backgroundColor: '#dddddd',
+    elevation: 8,
   },
-  createButton: {
-    backgroundColor: '#0D59A9',
-    width: '100%',
-    height: 40,
-    borderRadius: 5,
-    display: 'flex',
-    justifyContent: 'center',
+  modalViewAudio: {
+    width: 400,
+    height: 300,
+    backgroundColor: 'white',
+    borderRadius: 20,
     alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
   },
-  createButtonText: {
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 15,
-  },
-  button1: {
-    borderRadius: 5,
-    paddingLeft: 10,
-    color: 'black',
-    width: '100%',
-    height: '100%',
-  },
-  placeholderStyle1: {
-    fontSize: 14,
-    color: '#A6A6A6',
-  },
-  selectedTextStyle1: {
-    fontSize: 14,
-    color: 'black',
-  },
-  iconStyle1: {
-    width: 20,
-    height: 20,
-    marginRight: 15,
-  },
-  styleText: {fontSize: 15},
-  containerStyle: {
-    borderWidth: 0.5,
-    borderColor: 'black',
-    borderRadius: 5,
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
   },
 });

@@ -36,6 +36,7 @@ const EditInwardProductBillingDetails = props => {
   const [userRole, setUserRole] = useState('');
   const [updatedData, setUpdatedData] = useState([]);
   const [btnDisable, setBtnDisable] = useState(false);
+  const [newDateEdit, setNewDateEdit] = useState('');
 
   //Date
   const showDatePicker = () => {
@@ -49,6 +50,7 @@ const EditInwardProductBillingDetails = props => {
   const handleDateConfirm = date => {
     setSelectedDate(date);
     hideDatePicker();
+    setNewDateEdit(date);
   };
 
   const isFocused = useIsFocused();
@@ -145,7 +147,19 @@ const EditInwardProductBillingDetails = props => {
           onChangeText={text => {
             // Remove commas and dots from the input
             const cleanedText = text.replace(/[,\.]/g, '');
-            handleDamageQty(cleanedText, item.id);
+
+            const getData = data.filter(list => list.id === item.id);
+            const convertTotalQtyInt = parseInt(getData[0].totalQty);
+            const convertCleanedTextQtyInt = parseInt(cleanedText);
+            const rowId = getData[0].id;
+            if (
+              cleanedText === '' ||
+              convertCleanedTextQtyInt <= convertTotalQtyInt
+            ) {
+              handleDamageQty(cleanedText, item.id);
+            } else {
+              alert('Damage is Greater than Quantity!');
+            }
           }}
           value={item.damageQty}
           placeholder="Damage"
@@ -400,7 +414,7 @@ const EditInwardProductBillingDetails = props => {
       <KeyboardAvoidingView enabled>
         <View
           style={{
-            height: '58%',
+            height: userRole === 'super_admin' ? '71%' : '78%',
             alignItems: 'center',
           }}>
           <View style={styles.editSectionStyle}>
@@ -455,147 +469,189 @@ const EditInwardProductBillingDetails = props => {
             </Table>
           </View>
         </View>
-        <View style={{height: '42%', backgroundColor: '#dddddd'}}>
-          <View
-            style={{
-              height: '20%',
-              backgroundColor: '#fff',
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              elevation: 2,
-            }}>
-            <Text>Total Amount </Text>
-            <Text style={{fontWeight: 'bold'}}>
-              : {finalAmount === 'NaN' ? '-' : finalAmount}
-            </Text>
-          </View>
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-around',
-              paddingTop: 10,
-            }}>
-            <View style={{flexDirection: 'row'}}>
-              <Text style={{color: 'green'}}>Paid Amount </Text>
-              <Text style={{fontWeight: 'bold'}}>
-                :{' '}
-                {amountStatus?.billAmount === 'NaN'
-                  ? 0
-                  : amountStatus?.billAmount}
-              </Text>
+        <View
+          style={{
+            height: userRole === 'super_admin' ? '29%' : '32%',
+            backgroundColor: '#dddddd',
+          }}>
+          <ScrollView contentContainerStyle={{flexGrow: 1}}>
+            <View
+              style={{
+                height: userRole === 'super_admin' ? '10%' : '10%',
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                elevation: 2,
+                backgroundColor: '#fff',
+                borderTopWidth: 0.5,
+              }}>
+              <Text style={{fontWeight: 'bold'}}>Total Amount </Text>
+              <Text>: {finalAmount === 'NaN' ? '-' : finalAmount}</Text>
             </View>
-            <View style={{flexDirection: 'row'}}>
-              <Text style={{color: 'red'}}>Balance Amount </Text>
-              <Text style={{fontWeight: 'bold'}}>
-                :{' '}
-                {newlyAddedAmount
-                  ? newlyAddedAmount
-                  : amountStatus?.balanceAmount === 'NaN'
-                  ? finalAmount
-                  : amountStatus?.balanceAmount}
-              </Text>
-            </View>
-          </View>
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-around',
-              paddingTop: 10,
-            }}>
-            <View style={{width: '45%'}}>
-              <Text style={styles.label}> Bill Amount</Text>
-              <TextInput
-                style={styles.textInputBoxStyleDis}
-                placeholder="Enter Amount"
-                name="amount"
-                onChangeText={text => {
-                  // Remove commas and dots from the input
-                  const cleanedText = text.replace(/[,\.]/g, '');
-                  setBillAmt(cleanedText);
-                  if (text === '') {
-                    setrtgsPayment(false);
-                    setCashPayment(false);
-                  }
-                }}
-                value={billAmt}
-                keyboardType="numeric"
-              />
-            </View>
-            <View>
-              <Text style={styles.label}>Bill Date</Text>
-              <View style={styles.SectionStyle}>
-                <TouchableOpacity
-                  style={styles.inputStyle}
-                  onPress={showDatePicker}>
-                  <IconCalendar name="calendar" size={22} color="#0D59A9" />
-                  <Text
+            {userRole === 'super_admin' ? (
+              <View style={{height: '65%'}}>
+                <View
+                  style={{
+                    flexDirection: 'column',
+                    justifyContent: 'space-around',
+                    alignItems: 'center',
+                    height: '50%',
+                  }}>
+                  <View
                     style={{
-                      paddingLeft: 10,
-                      color: 'black',
-                      fontSize: 15,
+                      height: '21%',
+                      flexDirection: 'row',
+                      justifyContent: 'space-around',
+                      width: '100%',
                     }}>
-                    {` ${
-                      selectedDate
-                        ? moment(selectedDate).format('DD MMM YYYY')
-                        : moment(Date.now()).format('DD MMM YYYY')
-                    }`}
-                  </Text>
-                  <DateTimePickerModal
-                    isVisible={isDatePickerVisible}
-                    mode="date"
-                    onConfirm={handleDateConfirm}
-                    onCancel={hideDatePicker}
-                    maximumDate={Date.now()}
-                    minimumDate={userRole === 'super_admin' ? null : Date.now()}
-                  />
-                </TouchableOpacity>
+                    <View style={{flexDirection: 'row'}}>
+                      <Text style={{color: 'green', fontWeight: 'bold'}}>
+                        Paid Amount{' '}
+                      </Text>
+                      <Text>
+                        :{' '}
+                        {amountStatus?.billAmount === 'NaN'
+                          ? 0
+                          : amountStatus?.billAmount}
+                      </Text>
+                    </View>
+                    <View style={{flexDirection: 'row'}}>
+                      <Text style={{color: 'red', fontWeight: 'bold'}}>
+                        Balance Amount{' '}
+                      </Text>
+                      <Text>
+                        :{' '}
+                        {newlyAddedAmount
+                          ? newlyAddedAmount
+                          : amountStatus?.balanceAmount === 'NaN'
+                          ? finalAmount
+                          : amountStatus?.balanceAmount}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-around',
+                      height: '29%',
+                      width: '100%',
+                    }}>
+                    <View style={{width: '40%'}}>
+                      <Text style={styles.label}> Bill Amount</Text>
+                      <TextInput
+                        style={styles.textInputBoxStyleDis}
+                        placeholder="Enter Amount"
+                        name="amount"
+                        onChangeText={text => {
+                          // Remove commas and dots from the input
+                          const cleanedText = text.replace(/[,\.]/g, '');
+                          setBillAmt(cleanedText);
+                          if (text === '') {
+                            setrtgsPayment(false);
+                            setCashPayment(false);
+                          }
+                        }}
+                        value={billAmt}
+                        keyboardType="numeric"
+                      />
+                    </View>
+                    <View>
+                      <Text style={styles.label}>Bill Date</Text>
+                      <View style={styles.SectionStyle}>
+                        <TouchableOpacity
+                          style={styles.inputStyle}
+                          onPress={showDatePicker}>
+                          <IconCalendar
+                            name="calendar"
+                            size={22}
+                            color="#0D59A9"
+                          />
+                          <Text
+                            style={{
+                              paddingLeft: 10,
+                              color: 'black',
+                              fontSize: 15,
+                            }}>
+                            {` ${
+                              selectedDate
+                                ? moment(selectedDate).format('DD MMM YYYY')
+                                : moment(Date.now()).format('DD MMM YYYY')
+                            }`}
+                          </Text>
+                          <DateTimePickerModal
+                            isVisible={isDatePickerVisible}
+                            mode="date"
+                            onConfirm={handleDateConfirm}
+                            onCancel={hideDatePicker}
+                            maximumDate={Date.now()}
+                            minimumDate={
+                              userRole === 'super_admin' ? null : Date.now()
+                            }
+                          />
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  </View>
+                </View>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-evenly',
+                    height: '50%',
+                    paddingTop: 25,
+                    // backgroundColor: 'red',
+                  }}>
+                  <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                    <Text>RTGS Payment</Text>
+                    <Checkbox
+                      status={rtgsPayment ? 'checked' : 'unchecked'}
+                      color={'green'}
+                      onPress={() => {
+                        setrtgsPayment(!rtgsPayment);
+                        setCashPayment(rtgsPayment ? true : false);
+                      }}
+                      disabled={billAmt ? false : true}
+                    />
+                  </View>
+                  <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                    <Text>Cash Payment</Text>
+                    <Checkbox
+                      status={cashPayment ? 'checked' : 'unchecked'}
+                      color={'green'}
+                      onPress={() => {
+                        setCashPayment(!cashPayment);
+                        setrtgsPayment(cashPayment ? true : false);
+                      }}
+                      disabled={billAmt ? false : true}
+                    />
+                  </View>
+                </View>
               </View>
+            ) : null}
+
+            <View
+              style={{
+                width: '100%',
+                alignItems: 'center',
+                height: userRole === 'super_admin' ? '25%' : '80%',
+              }}>
+              <TouchableOpacity
+                style={[
+                  newDateEdit || billAmt || btnDisable
+                    ? styles.createButton
+                    : styles.createButton1,
+                  {
+                    marginTop: userRole === 'super_admin' ? 0 : 20,
+                    marginBottom: userRole === 'super_admin' ? 20 : 30,
+                  },
+                ]}
+                onPress={submitForm}
+                disabled={newDateEdit || billAmt || btnDisable ? false : true}>
+                <Text style={styles.createButtonText}>Save Changes</Text>
+              </TouchableOpacity>
             </View>
-          </View>
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-evenly',
-              paddingTop: 15,
-            }}>
-            <View style={{flexDirection: 'row', alignItems: 'center'}}>
-              <Text>RTGS Payment</Text>
-              <Checkbox
-                status={rtgsPayment ? 'checked' : 'unchecked'}
-                color={'green'}
-                onPress={() => {
-                  setrtgsPayment(!rtgsPayment);
-                  setCashPayment(rtgsPayment ? true : false);
-                }}
-                disabled={billAmt ? false : true}
-              />
-            </View>
-            <View style={{flexDirection: 'row', alignItems: 'center'}}>
-              <Text>Cash Payment</Text>
-              <Checkbox
-                status={cashPayment ? 'checked' : 'unchecked'}
-                color={'green'}
-                onPress={() => {
-                  setCashPayment(!cashPayment);
-                  setrtgsPayment(cashPayment ? true : false);
-                }}
-                disabled={billAmt ? false : true}
-              />
-            </View>
-          </View>
-          <View style={{width: '100%', alignItems: 'center', marginTop: 10}}>
-            <TouchableOpacity
-              style={
-                billAmt || btnDisable
-                  ? styles.createButton
-                  : styles.createButton1
-              }
-              onPress={submitForm}
-              disabled={billAmt || btnDisable ? false : true}>
-              <Text style={styles.createButtonText}>Save Changes</Text>
-            </TouchableOpacity>
-          </View>
+          </ScrollView>
         </View>
       </KeyboardAvoidingView>
     </View>
@@ -611,8 +667,6 @@ const styles = StyleSheet.create({
   },
   label: {
     fontWeight: 'bold',
-    marginBottom: 5,
-    marginTop: 10,
   },
   editSectionStyle: {
     flexDirection: 'row',
@@ -648,7 +702,6 @@ const styles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 10,
   },
   createButton1: {
     backgroundColor: 'gray',
@@ -658,7 +711,6 @@ const styles = StyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 10,
   },
   createButtonText: {
     color: 'white',

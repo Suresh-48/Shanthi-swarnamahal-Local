@@ -7,9 +7,9 @@ import axios from 'axios';
 // const API_URL = 'https://shanthi-backend.onrender.com/';
 // const API_URL = 'https://shanthidb.onrender.com/';
 // const API_URL = 'https://shanthi-node.el.r.appspot.com/';
-// const API_URL = 'https://4921-103-98-63-47.ngrok-free.app/';
+// const API_URL = 'https://f99f-103-98-63-52.ngrok-free.app/';
 // const API_URL = 'https://g547bsk2f8.execute-api.ap-south-1.amazonaws.com/dev/'
-const API_URL = 'https://ssm-backend.el.r.appspot.com/';
+const API_URL = 'https://9f9c41a4eadd.ngrok-free.app/';
 export default axios.create({
   baseURL: API_URL,
 });

@@ -34,6 +34,18 @@ export default function EmployeeAttachment(props) {
   const [launchModalOpen, setLaunchModalOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
+  const [userRole, setUserRole] = useState(props?.route?.params?.userRole);
+  const [dataAccess, setDataAccess] = useState(
+    props?.route?.params?.dataAccess,
+  );
+
+  const isPermission =
+    userRole === 'super_admin' ||
+    dataAccess[0]?.empAttachmentsCreate ||
+    dataAccess[0].empAttachmentsDelete
+      ? true
+      : false;
+
   const checkPermission = async () => {
     if (Platform === 'ios') {
       downloadImage();
@@ -214,71 +226,119 @@ export default function EmployeeAttachment(props) {
 
   return (
     <View style={styles.mainBody}>
-      {isLoading ? (
-        <View style={{flex: 1, justifyContent: 'center'}}>
-          <ActivityIndicator size={38} color={'#0D59A9'} />
-        </View>
-      ) : (
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={() => {
-                setRefreshing(true);
-                getKycDocument();
-              }}
-              colors={['#0D59A9']}
-              progressBackgroundColor="#fff"
-            />
-          }
-          style={{height: '90%', flex: 1, marginTop: 10}}>
-          {attchtmentData?.length > 0 ? (
-            attchtmentData?.map(list => (
-              <>
-                <View style={styles.imageCard}>
-                  <TouchableOpacity
-                    onPress={() => {
-                      setOpenModal(true);
-                      setImagePreview(list.imageUrl);
-                    }}>
-                    <Image
-                      source={{uri: list.imageUrl}}
-                      style={styles.imageView}
-                    />
-                  </TouchableOpacity>
-                </View>
-                <View style={styles.imageNameAndRemoveButton}>
-                  <Text name="image" style={styles.imageNameText}>
-                    {list.name}
-                  </Text>
-                  <TouchableOpacity
-                    style={styles.removeButton}
-                    onPress={() => {
-                      setOpenDeleteModal(true);
-                      setDeleteId(list.id);
-                    }}>
-                    <Text style={styles.removeButtonText}>Remove</Text>
-                  </TouchableOpacity>
-                </View>
-              </>
-            ))
-          ) : (
-            <View style={styles.noItem}>
-              <Text style={styles.noText}>No Items To Display...!</Text>
+      {userRole === 'super_admin' ||
+      dataAccess[0]?.empAttachmentsView ||
+      dataAccess[0]?.empAttachmentsCreate ||
+      dataAccess[0].empAttachmentsDelete ? (
+        isLoading ? (
+          <View style={{flex: 1, justifyContent: 'center'}}>
+            <ActivityIndicator size={38} color={'#0D59A9'} />
+          </View>
+        ) : (
+          <View style={{flex: 1}}>
+            <View style={{height: '90%', flex: 1, marginTop: 10}}>
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+                refreshControl={
+                  <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={() => {
+                      setRefreshing(true);
+                      getKycDocument();
+                    }}
+                    colors={['#0D59A9']}
+                    progressBackgroundColor="#fff"
+                  />
+                }>
+                {attchtmentData?.length > 0 ? (
+                  attchtmentData?.map(list => (
+                    <>
+                      <View style={styles.imageCard}>
+                        <TouchableOpacity
+                          onPress={() => {
+                            setOpenModal(true);
+                            setImagePreview(list.imageUrl);
+                          }}>
+                          <Image
+                            source={{uri: list.imageUrl}}
+                            style={styles.imageView}
+                          />
+                        </TouchableOpacity>
+                      </View>
+                      <View style={styles.imageNameAndRemoveButton}>
+                        <Text name="image" style={styles.imageNameText}>
+                          {list.name}
+                        </Text>
+                        <TouchableOpacity
+                          disabled={
+                            userRole === 'super_admin' ||
+                            dataAccess[0]?.empAttachmentsDelete
+                              ? false
+                              : true
+                          }
+                          style={[
+                            styles.removeButton,
+                            {
+                              backgroundColor:
+                                userRole === 'super_admin' ||
+                                dataAccess[0]?.empAttachmentsDelete
+                                  ? '#D22B2B'
+                                  : 'gray',
+                            },
+                          ]}
+                          onPress={() => {
+                            setOpenDeleteModal(true);
+                            setDeleteId(list.id);
+                          }}>
+                          <Text style={styles.removeButtonText}>Remove</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </>
+                  ))
+                ) : (
+                  <View style={styles.noItem}>
+                    <Text style={styles.noText}>No Items To Display...!</Text>
+                  </View>
+                )}
+              </ScrollView>
             </View>
-          )}
-        </ScrollView>
+            <View style={styles.sectionStyle}>
+              <TouchableOpacity
+                disabled={
+                  userRole === 'super_admin' ||
+                  dataAccess[0]?.empAttachmentsCreate
+                    ? false
+                    : true
+                }
+                style={[
+                  styles.buttonStyle,
+                  {
+                    backgroundColor:
+                      userRole === 'super_admin' ||
+                      dataAccess[0]?.empAttachmentsCreate
+                        ? '#0D59A9'
+                        : 'gray',
+                  },
+                ]}
+                activeOpacity={0.5}
+                onPress={() => setLaunchModalOpen()}>
+                <Text style={styles.buttonTextStyle}>Upload Documents</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )
+      ) : (
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}>
+          <Text>No Permission!</Text>
+        </View>
       )}
-      <View style={styles.sectionStyle}>
-        <TouchableOpacity
-          style={styles.buttonStyle}
-          activeOpacity={0.5}
-          onPress={() => setLaunchModalOpen()}>
-          <Text style={styles.buttonTextStyle}>Upload Documents</Text>
-        </TouchableOpacity>
-      </View>
+
       <Modal
         animationType="fade"
         transparent={true}
@@ -311,7 +371,6 @@ export default function EmployeeAttachment(props) {
           </View>
         </View>
       </Modal>
-
       <Modal animationType="slide" transparent={true} visible={openDeleteModal}>
         <View style={styles.centeredViewAudio}>
           <View style={styles.modalViewAudio}>
@@ -356,7 +415,6 @@ export default function EmployeeAttachment(props) {
           </View>
         </View>
       </Modal>
-
       <Modal
         animationType="slide"
         transparent={true}

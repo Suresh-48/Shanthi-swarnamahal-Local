@@ -38,7 +38,7 @@ function HallMarkList(props) {
 
   const isFocused = useIsFocused();
 
-  const header = ['Hall Mark Center', 'Item', 'Type', 'Edit', 'Del'];
+  const header = ['Hall Mark Center', 'Item', 'Type', 'PCS', 'Edit', 'Del'];
 
   const noReportContent = [['No Records To Display...!']];
 
@@ -83,6 +83,7 @@ function HallMarkList(props) {
       item?.hallMarkCenter,
       item?.itemName,
       item?.type,
+      item?.pcs,
       <View>
         {userRole === 'super_admin' || dataAccess[0]?.hallMarkEdit ? (
           <TouchableOpacity
@@ -364,7 +365,7 @@ function HallMarkList(props) {
                     data={header}
                     style={{backgroundColor: '#0D59A9'}}
                     height={30}
-                    flexArr={[2, 1, 0.8, 0.5, 0.5]}
+                    flexArr={[1.5, 1, 0.8, 0.4, 0.4, 0.4]}
                     textStyle={{
                       textAlign: 'center',
                       fontSize: 10,
@@ -397,7 +398,9 @@ function HallMarkList(props) {
                           headerData?.length > 0 ? headerData : noReportContent
                         }
                         flexArr={
-                          headerData?.length > 0 ? [2, 1, 0.8, 0.5, 0.5] : [1]
+                          headerData?.length > 0
+                            ? [1.5, 1, 0.8, 0.4, 0.4, 0.4]
+                            : [1]
                         }
                         textStyle={{
                           textAlign: 'center',

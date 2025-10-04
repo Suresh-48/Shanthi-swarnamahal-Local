@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, {useState, useEffect, useRef} from 'react';
 import {
   View,
   Text,
@@ -16,8 +16,11 @@ import Api from '../../Api';
 import {useIsFocused} from '@react-navigation/native';
 import IconUser from 'react-native-vector-icons/FontAwesome5';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {Modal} from 'react-native';
 
-export default function InwardProductList({navigation}) {
+export default function InwardProductList({navigation, route}) {
+  const flatListRef = useRef(null);
+
   const [productData, setProductData] = useState([]);
   const [inwardProductData, setInwardProductData] = useState([]);
   const [searchValue, setSearchValue] = useState('');
@@ -25,15 +28,22 @@ export default function InwardProductList({navigation}) {
   const [refreshing, setRefreshing] = useState(false);
   const [dataAccess, setDataAccess] = useState('');
   const [userRole, setUserRole] = useState('');
+  const [blinkedIndex, setBlinkedIndex] = useState(null);
+  const [findIndex, setFindIndex] = useState();
+  const [findId, setFindId] = useState();
+  const [openDeleteModal, setOpenDeleteModal] = useState(false);
+  const [deleteId, setDeleteId] = useState();
 
   const isFocused = useIsFocused();
 
   const getInwardProductList = () => {
     Api.get('/api/v1/inward/product/list').then(res => {
-      setProductData(res.data.data);
-      setInwardProductData(res.data.data);
+      const productData = res.data.data;
+      setProductData(productData);
+      setInwardProductData(productData);
       setIsLoading(false);
       setRefreshing(false);
+      setSearchValue('');
     });
   };
 
@@ -47,9 +57,27 @@ export default function InwardProductList({navigation}) {
     setProductData(newData);
   };
 
-  let productListData = productData?.map(list => {
-    return {key: list?.productId?.productName, value: list?.productId};
-  });
+  const deleteProduct = () => {
+    Api.delete(`/api/v1/inward/product/delete/product/${deleteId}`)
+      .then(res => {
+        if (res?.status === 201) {
+          alert('Deleted Successfully!');
+          setOpenDeleteModal(false);
+          getInwardProductList();
+        }
+      })
+      .catch(error => {
+        if (error.response && error.response.status >= 400) {
+          let errorMessage;
+          const errorRequest = error.response.request;
+          if (errorRequest && errorRequest.response) {
+            errorMessage = JSON.parse(errorRequest.response).message;
+            setOpenDeleteModal(false);
+            alert(errorMessage);
+          }
+        }
+      });
+  };
 
   useEffect(() => {
     async function fetchData() {
@@ -68,14 +96,57 @@ export default function InwardProductList({navigation}) {
         console.error(error);
       }
     }
-    fetchData();
+    getInwardProductList();
+
     if (isFocused) {
+      if (findIndex === route?.params?.index) {
+        setIsLoading(true);
+      }
+      fetchData();
+      setSearchValue('');
       getInwardProductList();
     }
-    return () => {
-      setIsLoading(true);
-    };
+    // return () => {
+    //   setIsLoading(true);
+    // };
   }, [isFocused]);
+
+  useEffect(() => {
+    async function handleData() {
+      try {
+        const trackIndex = route?.params?.index;
+        const indexToBlink = productData.findIndex(
+          item => item.id === route?.params?.proId,
+        );
+        if (trackIndex !== undefined) {
+          const totalDuration = 6000; // 6 seconds
+          const blinkDuration = totalDuration / 5; // 5 blinks
+
+          // Blink the data 5 times
+          for (let i = 0; i < 6; i++) {
+            // Set the index to trigger the blink effect
+
+            setBlinkedIndex(indexToBlink);
+            // Wait for 500 milliseconds (adjust the duration as needed)
+            await new Promise(resolve => setTimeout(resolve, blinkDuration));
+
+            // Reset the index to stop the blink effect
+            setBlinkedIndex(null);
+
+            // Wait for another 600 milliseconds before the next blink
+            await new Promise(resolve => setTimeout(resolve, 600));
+          }
+        }
+      } catch (err) {
+        console.log('err', err);
+      }
+    }
+    if (isFocused) {
+      if (findIndex === route?.params?.index) {
+        handleData();
+      }
+    }
+  }, [isFocused, route]);
   return (
     <View style={styles.mainBody}>
       {isLoading ? (
@@ -114,93 +185,124 @@ export default function InwardProductList({navigation}) {
           dataAccess[0]?.inwardView ||
           dataAccess[0]?.inwardEdit ||
           dataAccess[0]?.inwardDelete ? (
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={styles.scrollStyle}
-              refreshControl={
-                <RefreshControl
-                  refreshing={refreshing}
-                  onRefresh={() => {
-                    setRefreshing(true);
-                    getInwardProductList();
-                  }}
-                  colors={['#0D59A9']}
-                  progressBackgroundColor="#fff"
-                />
-              }>
+            <View style={{flex: 1}}>
               <View style={styles.ContainerExplore}>
                 <KeyboardAvoidingView enabled>
                   {productData?.length > 0 ? (
                     <FlatList
+                      refreshControl={
+                        <RefreshControl
+                          refreshing={refreshing}
+                          onRefresh={() => {
+                            setRefreshing(true);
+                            getInwardProductList();
+                          }}
+                          colors={['#0D59A9']}
+                          progressBackgroundColor="#fff"
+                        />
+                      }
+                      ref={flatListRef}
                       data={productData}
-                      renderItem={({item}) => (
-                        <View style={styles.cardAlign}>
-                          <TouchableOpacity
-                            onPress={() => {
-                              if (
-                                userRole === 'super_admin' ||
-                                dataAccess[0]?.inwardEdit
-                              ) {
-                                navigation.navigate('edit_inward_product', {
-                                  product: item,
-                                });
-                              }
-                            }}
-                            style={{
-                              width: '100%',
-                              height: '100%',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              alignContent: 'center',
-                              borderRadius: 5,
-                            }}>
-                            <View
+                      keyExtractor={item => item.id}
+                      onLayout={() => {
+                        if (route?.params) {
+                          const findIndex = productData.findIndex(item =>
+                            findId
+                              ? findId === route?.params?.proId
+                                ? item.id === route?.params?.proId
+                                : item.id === findId
+                              : 0,
+                          );
+                          const index = findIndex < 0 ? 0 : findIndex;
+                          if (flatListRef.current && index !== undefined) {
+                            flatListRef.current.scrollToIndex({
+                              index,
+                              animated: true,
+                            });
+                          } else {
+                            console.log(
+                              'FlatListRef is null or index is undefined.',
+                            );
+                          }
+                        }
+                      }}
+                      getItemLayout={(data, index) => ({
+                        length: 110,
+                        offset: 110 * index,
+                        index,
+                      })}
+                      renderItem={item => {
+                        const isBlinking = item.index === blinkedIndex;
+                        return (
+                          <View style={styles.cardAlign}>
+                            <TouchableOpacity
+                              onPress={() => {
+                                if (
+                                  userRole === 'super_admin' ||
+                                  dataAccess[0]?.inwardEdit
+                                ) {
+                                  setFindIndex(item.index);
+                                  setFindId(item.item.id);
+                                  navigation.navigate('edit_inward_product', {
+                                    product: item?.item,
+                                    index: item.index,
+                                  });
+                                }
+                              }}
+                              pre
+                              onLongPress={() => {
+                                setOpenDeleteModal(true);
+                                setDeleteId(item?.item?.id);
+                              }}
                               style={{
                                 width: '100%',
                                 height: '100%',
-                                padding: 5,
-                                flexDirection: 'row',
-                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                alignContent: 'center',
+                                borderRadius: 5,
+                                backgroundColor: isBlinking
+                                  ? '#0D59A9'
+                                  : '#fff',
                               }}>
-                              <View style={{width: '50%'}}>
-                                <Image
-                                  source={
-                                    item?.imageUrl[0]
-                                      ? {uri: item?.imageUrl[0]}
-                                      : require('../../Images/NoImg.png')
-                                  }
-                                  style={styles.imageView}
-                                />
-                              </View>
                               <View
                                 style={{
-                                  width: '50%',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
+                                  width: '100%',
+                                  height: '100%',
+                                  padding: 5,
+                                  flexDirection: 'row',
+                                  justifyContent: 'space-between',
                                 }}>
-                                <Text style={styles.CardText}>
-                                  {item?.productName}
-                                </Text>
+                                <View style={{width: '50%'}}>
+                                  <Image
+                                    source={
+                                      item?.item?.imageUrl[0]
+                                        ? {uri: item?.item?.imageUrl[0]}
+                                        : require('../../Images/NoImg.png')
+                                    }
+                                    style={styles.imageView}
+                                  />
+                                </View>
+                                <View
+                                  style={{
+                                    width: '50%',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                  }}>
+                                  <Text
+                                    style={[
+                                      styles.CardText,
+                                      isBlinking && {color: '#fff'},
+                                    ]}>
+                                    {item?.item?.productName}
+                                  </Text>
+                                </View>
                               </View>
-                            </View>
-                            {/* <Image
-                              source={{uri: item?.imageUrl[0]}}
-                              style={styles.imageView}
-                            />
-
-                            <View
-                              style={{
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                              }}>
-                              <Text style={styles.CardText}>
-                                {item?.productName}
-                              </Text>
-                            </View> */}
-                          </TouchableOpacity>
-                        </View>
-                      )}
+                            </TouchableOpacity>
+                          </View>
+                        );
+                      }}
+                      onEndReachedThreshold={1}
                     />
                   ) : (
                     <View style={styles.noContentView}>
@@ -211,7 +313,7 @@ export default function InwardProductList({navigation}) {
                   )}
                 </KeyboardAvoidingView>
               </View>
-            </ScrollView>
+            </View>
           ) : (
             <View
               style={{
@@ -224,6 +326,49 @@ export default function InwardProductList({navigation}) {
           )}
         </View>
       )}
+      <Modal animationType="fade" transparent={true} visible={openDeleteModal}>
+        <View style={styles.centeredViewAudio}>
+          <View style={styles.modalViewAudio}>
+            <Text style={{color: 'black', fontSize: 18, fontWeight: 'bold'}}>
+              Are you sure want to Delete ?
+            </Text>
+            <View style={{flexDirection: 'row'}}>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: 'gray',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginRight: 10,
+                }}
+                onPress={() => {
+                  setOpenDeleteModal(false);
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{
+                  width: 80,
+                  height: 40,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: '#D22B2B',
+                  borderRadius: 10,
+                  margin: 30,
+                  marginLeft: 10,
+                }}
+                onPress={() => {
+                  deleteProduct();
+                }}>
+                <Text style={{color: '#fff', fontWeight: 'bold'}}>Delete</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -248,10 +393,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     width: '100%',
     marginBottom: 10,
-  },
-  scrollStyle: {
-    justifyContent: 'center',
-    alignContent: 'center',
   },
   CardText: {
     color: 'black',
@@ -318,5 +459,30 @@ const styles = StyleSheet.create({
   textStyle: {
     width: '90%',
     paddingLeft: 15,
+  },
+  modalViewAudio: {
+    width: 300,
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
   },
 });

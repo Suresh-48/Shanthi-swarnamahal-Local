@@ -31,6 +31,12 @@ function UsersCreate({navigation}) {
   const [empCreate, setEmpCreate] = useState(false);
   const [empEdit, setEmpEdit] = useState(false);
   const [empDelete, setEmpDelete] = useState(false);
+  const [empBankDetailsView, setEmpBankDetailsView] = useState(false);
+  const [empBankDetailsCreate, setEmpBankDetailsCreate] = useState(false);
+  const [empBankDetailsEdit, setEmpBankDetailsEdit] = useState(false);
+  const [empAttachmentsView, setEmpAttachmentsView] = useState(false);
+  const [empAttachmentsCreate, setEmpAttachmentsCreate] = useState(false);
+  const [empAttachmentsDelete, setEmpAttachmentsDelete] = useState(false);
   const [empReportView, setEmpReportView] = useState(false);
   const [empReportCreate, setEmpReportCreate] = useState(false);
   const [empReportEdit, setEmpReportEdit] = useState(false);
@@ -99,6 +105,7 @@ function UsersCreate({navigation}) {
   const [foodAndSnacksDelete, setFoodAndSnacksDelete] = useState(false);
   const [wipeDataPermission, setWipeDataPermission] = useState(false);
   const [rewardsPermission, setRewardsPermission] = useState(false);
+  const [OGcalcMain, setOGcalcMain] = useState(false);
   // const [CRM, setCRM] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -149,6 +156,12 @@ function UsersCreate({navigation}) {
       empCreate: empCreate,
       empEdit: empEdit,
       empDelete: empDelete,
+      empBankDetailsView: empBankDetailsView,
+      empBankDetailsCreate: empBankDetailsCreate,
+      empBankDetailsEdit: empBankDetailsEdit,
+      empAttachmentsView: empAttachmentsView,
+      empAttachmentsCreate: empAttachmentsCreate,
+      empAttachmentsDelete: empAttachmentsDelete,
       empReportView: empReportView,
       empReportCreate: empReportCreate,
       empReportEdit: empReportEdit,
@@ -217,6 +230,7 @@ function UsersCreate({navigation}) {
       foodAndSnacksDelete: foodAndSnacksDelete,
       wipeDataPermission: wipeDataPermission,
       rewardsPermission: rewardsPermission,
+      OGcalcMain: OGcalcMain,
       // CRM: CRM,
     }).then(res => {
       setIsLoading(false);
@@ -439,6 +453,7 @@ function UsersCreate({navigation}) {
                       style={{
                         flexDirection: 'row',
                         justifyContent: 'space-evenly',
+                        paddingBottom: 10,
                       }}>
                       <View>
                         <Text>View</Text>
@@ -483,6 +498,138 @@ function UsersCreate({navigation}) {
                             setEmpDelete(!empDelete);
                           }}
                         />
+                      </View>
+                    </View>
+                    <View style={{flexDirection: 'column'}}>
+                      <View>
+                        <Text
+                          style={{
+                            fontWeight: 'bold',
+                            marginLeft: 30,
+                          }}>
+                          i.) Employee Bank Details
+                        </Text>
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            justifyContent: 'space-evenly',
+                            marginTop: 10,
+                            paddingBottom: 10,
+                          }}>
+                          <View
+                            style={{
+                              alignItems: 'center',
+                            }}>
+                            <Text>View</Text>
+                            <Checkbox
+                              disabled={empMain ? false : true}
+                              status={
+                                empBankDetailsView ? 'checked' : 'unchecked'
+                              }
+                              color={'#0D59A9'}
+                              onPress={() => {
+                                setEmpBankDetailsView(!empBankDetailsView);
+                              }}
+                            />
+                          </View>
+                          <View
+                            style={{
+                              alignItems: 'center',
+                            }}>
+                            <Text>Create</Text>
+                            <Checkbox
+                              disabled={empMain ? false : true}
+                              status={
+                                empBankDetailsCreate ? 'checked' : 'unchecked'
+                              }
+                              color={'#0D59A9'}
+                              onPress={() => {
+                                setEmpBankDetailsCreate(!empBankDetailsCreate);
+                              }}
+                            />
+                          </View>
+                          <View
+                            style={{
+                              alignItems: 'center',
+                            }}>
+                            <Text>Edit</Text>
+                            <Checkbox
+                              disabled={empMain ? false : true}
+                              status={
+                                empBankDetailsEdit ? 'checked' : 'unchecked'
+                              }
+                              color={'#0D59A9'}
+                              onPress={() => {
+                                setEmpBankDetailsEdit(!empBankDetailsEdit);
+                              }}
+                            />
+                          </View>
+                        </View>
+                      </View>
+
+                      <View>
+                        <Text
+                          style={{
+                            fontWeight: 'bold',
+                            marginLeft: 30,
+                          }}>
+                          ii.) Employee Attachments
+                        </Text>
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            justifyContent: 'space-evenly',
+                            marginTop: 10,
+                          }}>
+                          <View
+                            style={{
+                              alignItems: 'center',
+                            }}>
+                            <Text>View</Text>
+                            <Checkbox
+                              disabled={empMain ? false : true}
+                              status={
+                                empAttachmentsView ? 'checked' : 'unchecked'
+                              }
+                              color={'#0D59A9'}
+                              onPress={() => {
+                                setEmpAttachmentsView(!empAttachmentsView);
+                              }}
+                            />
+                          </View>
+                          <View
+                            style={{
+                              alignItems: 'center',
+                            }}>
+                            <Text>Create</Text>
+                            <Checkbox
+                              disabled={empMain ? false : true}
+                              status={
+                                empAttachmentsCreate ? 'checked' : 'unchecked'
+                              }
+                              color={'#0D59A9'}
+                              onPress={() => {
+                                setEmpAttachmentsCreate(!empAttachmentsCreate);
+                              }}
+                            />
+                          </View>
+                          <View
+                            style={{
+                              alignItems: 'center',
+                            }}>
+                            <Text>Delete</Text>
+                            <Checkbox
+                              disabled={empMain ? false : true}
+                              status={
+                                empAttachmentsDelete ? 'checked' : 'unchecked'
+                              }
+                              color={'#0D59A9'}
+                              onPress={() => {
+                                setEmpAttachmentsDelete(!empAttachmentsDelete);
+                              }}
+                            />
+                          </View>
+                        </View>
                       </View>
                     </View>
                   </View>
@@ -1494,8 +1641,28 @@ function UsersCreate({navigation}) {
                       />
                     </View>
                   </View>
-                  
+
+                  <View style={styles.checkBoxAlign}>
+                    <View
+                      style={{
+                        paddingBottom: 10,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                      }}>
+                      <Text style={{fontWeight: 'bold', paddingBottom: 5}}>
+                        OG Calculator
+                      </Text>
+                      <Checkbox
+                        status={OGcalcMain ? 'checked' : 'unchecked'}
+                        color={'green'}
+                        onPress={() => {
+                          setOGcalcMain(!OGcalcMain);
+                        }}
+                      />
+                    </View>
+                  </View>
                 </View>
+
                 <View style={styles.createSectionStyle}>
                   <TouchableOpacity
                     style={styles.createButton}

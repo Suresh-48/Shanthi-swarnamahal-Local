@@ -1,113 +1,35 @@
 import React, {useEffect, useState} from 'react';
 import {
   FlatList,
-  RefreshControl,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
-  Modal,
   ActivityIndicator,
-  ScrollView,
+  TextInput,
 } from 'react-native';
-import IconUser from 'react-native-vector-icons/FontAwesome';
-import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
 import {useIsFocused} from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Api from '../../Api';
+import {Card} from 'react-native-paper';
+import IconUser from 'react-native-vector-icons/FontAwesome5';
 
 function HoardingsList(props) {
-  const [searchValue, setSearchValue] = useState('');
-  const [refreshing, setRefreshing] = useState(false);
-  const [data, setData] = useState([]);
-  const [filterData, setFilterData] = useState([]);
-  const [openDeleteModal, setOpenDeleteModal] = useState(false);
-  const [getDetails, setGetDetails] = useState('');
-  const [isLoading, setIsLoading] = useState(true);
-  const [userRole, setUserRole] = useState('');
   const [dataAccess, setDataAccess] = useState('');
+  const [userRole, setUserRole] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [agencyData, setAgencyData] = useState([]);
+  const [filterData, setFilterData] = useState([]);
+  const [searchValue, setSearchValue] = useState();
 
   const isFocused = useIsFocused();
-
-  const header = ['Header', 'Amount', 'Actions'];
-
-  const noReportContent = [['No Reports To Display...!']];
-
-  const getHoardingsBilldetails = () => {
-    Api.get('/api/v1/hoardings/bill').then(res => {
-      const data = res?.data?.getDetails;
-      setData(data);
-      setFilterData(data);
-      setRefreshing(false);
-      setIsLoading(false);
-    });
-  };
-
-  const searchFilterFunction = text => {
-    const newData = filterData.filter(item => {
-      const itemData = `${item?.hoardingsHeaderName.toUpperCase()}`;
-      const textData = text.toUpperCase();
-
-      return itemData.indexOf(textData) > -1;
-    });
-    setData(newData);
-  };
-
-  const deleteBill = () => {
-    const id = getDetails?.id;
-    Api.delete(`/api/v1/hoardings/bill/${id}`).then(res => {
-      getHoardingsBilldetails();
-      alert('Deleted Successfully');
-    });
-  };
-
-  const getOverallFilterdate = () => {
-    Api.get('/api/v1/hoardings/filter', {
-      params: {
-        fromDate: selectedOverallFromDate,
-        toDate: selectedOverallToDate,
-      },
-    }).then(res => {
-      const data = res?.data?.filter;
-      setData(data);
-    });
-  };
-
-  let headerData = data?.map((list, index) => {
-    return [
-      list?.hoardingsHeaderName,
-      list?.totalAmount,
-      <View
-        style={{
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}>
-        <Text
-          onPress={() =>
-            props.navigation.navigate('specific_hoardings_bill_screen', {
-              state: list,
-            })
-          }
-          style={{
-            textDecorationLine: 'underline',
-            color: 'blue',
-            fontSize: 13,
-          }}>
-          View
-        </Text>
-      </View>,
-    ];
-  });
 
   useEffect(() => {
     async function fetchData() {
       try {
         const value = await AsyncStorage.getItem('dataAccess');
         if (value !== null) {
-          // The value previously saved in AsyncStorage as a string
           const dataAccess = JSON.parse(value);
-          // Do something with the retrieved dataAccess object
           setDataAccess(dataAccess);
         }
 
@@ -119,202 +41,171 @@ function HoardingsList(props) {
     }
     fetchData();
     if (isFocused) {
-      getHoardingsBilldetails();
-    }
-    return () => {
       setIsLoading(true);
-    };
+      getAllMasterData();
+    }
   }, [isFocused]);
 
+  const getAllMasterData = () => {
+    setIsLoading(true);
+    Api.get('/api/v1/master/').then(res => {
+      const data = res?.data?.data;
+      const hoardingDealer = data.filter(
+        item => item.category === 'Hoarding Dealer',
+      );
+      setAgencyData(hoardingDealer);
+      setFilterData(hoardingDealer);
+      setIsLoading(false);
+    });
+  };
+
+  const searchFilterFunction = text => {
+    const searchText = text.toUpperCase();
+    const newData = filterData.filter(item => {
+      const itemDealerName = item?.agencyName?.toUpperCase() || '';
+      return itemDealerName.includes(searchText);
+    });
+    setAgencyData(newData);
+  };
+
   return (
-    <View style={styles.mainDiv}>
+    <View style={styles.mainView}>
       {userRole === 'super_admin' ||
       dataAccess[0]?.hoardingsView ||
       dataAccess[0]?.hoardingsEdit ||
       dataAccess[0]?.hoardingsDelete ? (
-        <View style={{flex: 1}}>
-          {isLoading ? (
-            <View style={{flex: 1, justifyContent: 'center'}}>
-              <ActivityIndicator size={38} color={'#0D59A9'} />
+        isLoading ? (
+          <ActivityIndicator size={38} color={'#0D59A9'} />
+        ) : (
+          <View style={styles.secView}>
+            <View style={styles.topSec}>
+              <IconUser name="search" size={18} color={'#0D59A9'} />
+              <TextInput
+                placeholder="Search By Dealer Name..."
+                onChangeText={values => {
+                  searchFilterFunction(values);
+                  setSearchValue(values);
+                }}
+                value={searchValue}
+                style={styles.textStyle}
+              />
             </View>
-          ) : (
-            <View style={styles.secDiv}>
-              <View style={{padding: 20, paddingBottom: 20}}>
-                <View style={styles.topSec}>
-                  <IconUser name="search" size={18} color={'#0D59A9'} />
-                  <TextInput
-                    placeholder="Search By Header Name"
-                    style={styles.textStyle}
-                    onChangeText={values => {
-                      searchFilterFunction(values);
-                      setSearchValue(values);
-                    }}
-                    value={searchValue}
-                  />
+            <View style={styles.ContainerExplore}>
+              {agencyData?.length > 0 ? (
+                <FlatList
+                  showsVerticalScrollIndicator={false}
+                  data={agencyData}
+                  keyExtractor={index => index.toString()}
+                  renderItem={({item}) => {
+                    return (
+                      <Card style={styles.technicianCard} key={item.id}>
+                        <TouchableOpacity
+                          onPress={() => {
+                            props.navigation.navigate('dealers_hoarding_list', {
+                              state: item?.id,
+                            });
+                          }}
+                          style={styles.technicianCardTouchable}>
+                          <View style={styles.mainContent}>
+                            <View style={styles.contentBottom}>
+                              <Text style={styles.contentText}>
+                                Dealer Name
+                              </Text>
+                              <Text style={styles.contentText}>
+                                Phone Number
+                              </Text>
+                            </View>
+                            <View style={{padding: 5}}>
+                              <Text style={styles.colonStyle}> :</Text>
+                              <Text style={styles.colonStyle}> :</Text>
+                            </View>
+                            <View style={styles.contentBottom}>
+                              <Text style={styles.contentBottomOne}>
+                                {item?.agencyName}
+                              </Text>
+                              <Text style={styles.contentBottomOne}>
+                                {item?.phoneNum}
+                              </Text>
+                             
+                            </View>
+                          </View>
+                        </TouchableOpacity>
+                      </Card>
+                    );
+                  }}
+                />
+              ) : (
+                <View style={styles.noContentView}>
+                  <Text style={styles.noContentText}>
+                    No Records to Display..!
+                  </Text>
                 </View>
-              </View>
-
-              <View style={styles.containerView}>
-                <Table
-                  borderStyle={{
-                    borderWidth: 1,
-                    borderColor: 'black',
-                  }}>
-                  <Row
-                    data={header}
-                    style={{backgroundColor: '#0D59A9'}}
-                    height={40}
-                    flexArr={[2.5, 1, 1]}
-                    textStyle={{
-                      textAlign: 'center',
-                      fontSize: 11,
-                      color: '#fff',
-                      fontWeight: 'bold',
-                    }}
-                  />
-                  <ScrollView
-                    keyboardShouldPersistTaps="handled"
-                    refreshControl={
-                      <RefreshControl
-                        refreshing={refreshing}
-                        onRefresh={() => {
-                          setRefreshing(true);
-                          getHoardingsBilldetails();
-                        }}
-                        colors={['#0D59A9']}
-                        progressBackgroundColor="#fff"
-                      />
-                    }
-                    showsVerticalScrollIndicator={false}>
-                    <TableWrapper
-                      borderStyle={{borderWidth: 1}}
-                      style={{
-                        flexDirection: 'row',
-                      }}>
-                      <Rows
-                        data={
-                          headerData?.length > 0 ? headerData : noReportContent
-                        }
-                        flexArr={headerData?.length > 0 ? [2.5, 1, 1] : [1]}
-                        textStyle={{
-                          textAlign: 'center',
-                          fontSize: 11,
-                          height: 30,
-                          textAlignVertical: 'center',
-                        }}
-                      />
-                    </TableWrapper>
-                  </ScrollView>
-                </Table>
-              </View>
+              )}
             </View>
-          )}
-          <Modal
-            animationType="slide"
-            transparent={true}
-            visible={openDeleteModal}>
-            <View style={styles.centeredViewAudio}>
-              <View style={styles.modalViewAudio}>
-                <Text
-                  style={{color: 'black', fontSize: 18, fontWeight: 'bold'}}>
-                  Are you sure want to Delete ?
-                </Text>
-                <View style={{flexDirection: 'row'}}>
-                  <TouchableOpacity
-                    style={{
-                      width: 80,
-                      height: 40,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      backgroundColor: 'gray',
-                      borderRadius: 10,
-                      margin: 30,
-                      marginRight: 10,
-                    }}
-                    onPress={() => {
-                      setOpenDeleteModal(false);
-                    }}>
-                    <Text style={{color: '#fff', fontWeight: 'bold'}}>
-                      Cancel
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={{
-                      width: 80,
-                      height: 40,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      backgroundColor: '#D22B2B',
-                      borderRadius: 10,
-                      margin: 30,
-                      marginLeft: 10,
-                    }}
-                    onPress={() => {
-                      setOpenDeleteModal(false);
-                      deleteBill();
-                    }}>
-                    <Text style={{color: '#fff', fontWeight: 'bold'}}>
-                      Delete
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </View>
-          </Modal>
+          </View>
+        )
+      ) : (
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}>
+          <Text>No Permission!</Text>
         </View>
-      ) : null}
+      )}
     </View>
   );
 }
 
 export default HoardingsList;
-
 const styles = StyleSheet.create({
-  mainDiv: {flex: 1, backgroundColor: '#fff'},
-  secDiv: {flex: 1},
+  mainView: {
+    flex: 1,
+    justifyContent: 'center',
+    backgroundColor: '#efe9f7',
+  },
+  secView: {
+    flex: 1,
+  },
+  technicianCard: {
+    width: '100%',
+    borderRadius: 10,
+    margin: 5,
+    marginLeft: 0,
+    marginRight: 0,
+    marginTop: 2,
+    paddingLeft: 10,
+  },
+  technicianCardTouchable: {flex: 1, borderRadius: 10},
+  contentBottom: {padding: 5, flexDirection: 'column'},
+  contentBottomOne: {color: 'black', padding: 5},
+  contentText: {color: 'black', fontWeight: 'bold', padding: 5},
+  mainContent: {flexDirection: 'row'},
+  colonStyle: {padding: 5, fontWeight: 'bold', paddingLeft: 0},
+  ContainerExplore: {flex: 1, padding: 20},
+  noContentText: {fontSize: 16},
+  noContentView: {
+    height: 500,
+    width: '100%',
+    alignItems: 'center',
+    alignSelf: 'center',
+    justifyContent: 'center',
+  },
   topSec: {
     backgroundColor: 'white',
-    width: '100%',
+    width: '90%',
     height: 45,
     borderRadius: 5,
     elevation: 8,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingLeft: 10,
+    paddingLeft: 15,
+    margin: 20,
+    marginBottom: 0,
   },
   textStyle: {
     width: '90%',
     paddingLeft: 15,
-  },
-  containerView: {
-    padding: 20,
-    paddingTop: 0,
-    height: '79%',
-    paddingBottom: 0,
-  },
-  modalViewAudio: {
-    width: 300,
-    // height: 200,
-    backgroundColor: 'white',
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
-    backgroundColor: '#dfe0e2',
-    padding: 30,
-  },
-  centeredViewAudio: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'gray',
-    opacity: 0.9,
   },
 });
