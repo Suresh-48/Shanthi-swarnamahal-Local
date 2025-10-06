@@ -1,0 +1,323 @@
+import React, {useEffect, useState} from 'react';
+import {
+  RefreshControl,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+  Modal,
+  ActivityIndicator,
+  ScrollView,
+} from 'react-native';
+import IconUser from 'react-native-vector-icons/FontAwesome';
+import {Table, Row, Rows, TableWrapper} from 'react-native-table-component';
+import {useIsFocused} from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import Api from '../../Api';
+
+function ExpensesList(props) {
+  const [searchValue, setSearchValue] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
+  const [data, setData] = useState([]);
+  const [filterData, setFilterData] = useState([]);
+  const [openDeleteModal, setOpenDeleteModal] = useState(false);
+  const [getDetails, setGetDetails] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
+  const [userRole, setUserRole] = useState('');
+  const [dataAccess, setDataAccess] = useState('');
+
+  const isFocused = useIsFocused();
+
+  const header = ['Header', 'Amount', 'Actions'];
+
+  const noReportContent = [['No Reports To Display...!']];
+
+  const getExpenseBilldetails = () => {
+    Api.get('/api/v1/expenses/bill').then(res => {
+      const data = res?.data?.getDetails;
+      setData(data);
+      setFilterData(data);
+      setRefreshing(false);
+      setIsLoading(false);
+    });
+  };
+
+  const searchFilterFunction = text => {
+    const newData = filterData.filter(item => {
+      const itemData = `${item?.expensesHeaderName.toUpperCase()}`;
+      const textData = text.toUpperCase();
+
+      return itemData.indexOf(textData) > -1;
+    });
+    setData(newData);
+  };
+
+  const deleteBill = () => {
+    const id = getDetails?.id;
+    Api.delete(`/api/v1/expenses/bill/${id}`).then(res => {
+      getExpenseBilldetails();
+      alert('Deleted Successfully');
+    });
+  };
+
+  let headerData = data?.map((list, index) => {
+    return [
+      list?.expensesHeaderName,
+      list?.totalAmount,
+      <View
+        style={{
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}>
+        <Text
+          onPress={() =>
+            props.navigation.navigate('specific_expenses_screen', {
+              state: list,
+            })
+          }
+          style={{
+            textDecorationLine: 'underline',
+            color: 'blue',
+            fontSize: 13,
+          }}>
+          View
+        </Text>
+      </View>,
+    ];
+  });
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const value = await AsyncStorage.getItem('dataAccess');
+        if (value !== null) {
+          // The value previously saved in AsyncStorage as a string
+          const dataAccess = JSON.parse(value);
+          // Do something with the retrieved dataAccess object
+          setDataAccess(dataAccess);
+        }
+
+        const userRole = await AsyncStorage.getItem('role');
+        setUserRole(userRole);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    fetchData();
+    if (isFocused) {
+      getExpenseBilldetails();
+    }
+    return () => {
+      setIsLoading(true);
+    };
+  }, [isFocused]);
+
+  return (
+    <View style={styles.mainDiv}>
+      <View style={{flex: 1}}>
+        {isLoading ? (
+          <View style={{flex: 1, justifyContent: 'center'}}>
+            <ActivityIndicator size={38} color={'#0D59A9'} />
+          </View>
+        ) : (
+          <View style={styles.secDiv}>
+            {userRole === 'super_admin' ||
+            dataAccess[0]?.expensesView ||
+            dataAccess[0]?.expensesEdit ||
+            dataAccess[0]?.expensesDelete ? (
+              <View style={{padding: 20, paddingBottom: 20}}>
+                <View style={styles.topSec}>
+                  <IconUser name="search" size={18} color={'#0D59A9'} />
+                  <TextInput
+                    placeholder="Search By Header Name"
+                    style={styles.textStyle}
+                    onChangeText={values => {
+                      searchFilterFunction(values);
+                      setSearchValue(values);
+                    }}
+                    value={searchValue}
+                  />
+                </View>
+              </View>
+            ) : null}
+            {userRole === 'super_admin' ||
+            dataAccess[0]?.expensesView ||
+            dataAccess[0]?.expensesEdit ||
+            dataAccess[0]?.expensesDelete ? (
+              <View style={styles.containerView}>
+                <Table
+                  borderStyle={{
+                    borderWidth: 1,
+                    borderColor: 'black',
+                  }}>
+                  <Row
+                    data={header}
+                    style={{backgroundColor: '#0D59A9'}}
+                    height={40}
+                    flexArr={[1, 1.5, 0.7, 1, 0.5, 0.6]}
+                    textStyle={{
+                      textAlign: 'center',
+                      fontSize: 11,
+                      color: '#fff',
+                      fontWeight: 'bold',
+                    }}
+                  />
+                  <ScrollView
+                    keyboardShouldPersistTaps="handled"
+                    refreshControl={
+                      <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={() => {
+                          setRefreshing(true);
+                          getExpenseBilldetails();
+                        }}
+                        colors={['#0D59A9']}
+                        progressBackgroundColor="#fff"
+                      />
+                    }
+                    showsVerticalScrollIndicator={false}>
+                    <TableWrapper
+                      borderStyle={{borderWidth: 1}}
+                      style={{
+                        flexDirection: 'row',
+                      }}>
+                      <Rows
+                        data={
+                          headerData?.length > 0 ? headerData : noReportContent
+                        }
+                        flexArr={
+                          headerData?.length > 0
+                            ? [1, 1.5, 0.7, 1, 0.5, 0.6]
+                            : [1]
+                        }
+                        textStyle={{
+                          textAlign: 'center',
+                          fontSize: 11,
+                          height: 30,
+                          textAlignVertical: 'center',
+                        }}
+                      />
+                    </TableWrapper>
+                  </ScrollView>
+                </Table>
+              </View>
+            ) : (
+              <View
+                style={{
+                  flex: 1,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}>
+                <Text>No Permission!</Text>
+              </View>
+            )}
+          </View>
+        )}
+        <Modal
+          animationType="slide"
+          transparent={true}
+          visible={openDeleteModal}>
+          <View style={styles.centeredViewAudio}>
+            <View style={styles.modalViewAudio}>
+              <Text style={{color: 'black', fontSize: 18, fontWeight: 'bold'}}>
+                Are you sure want to Delete ?
+              </Text>
+              <View style={{flexDirection: 'row'}}>
+                <TouchableOpacity
+                  style={{
+                    width: 80,
+                    height: 40,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: 'gray',
+                    borderRadius: 10,
+                    margin: 30,
+                    marginRight: 10,
+                  }}
+                  onPress={() => {
+                    setOpenDeleteModal(false);
+                  }}>
+                  <Text style={{color: '#fff', fontWeight: 'bold'}}>
+                    Cancel
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={{
+                    width: 80,
+                    height: 40,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: '#D22B2B',
+                    borderRadius: 10,
+                    margin: 30,
+                    marginLeft: 10,
+                  }}
+                  onPress={() => {
+                    setOpenDeleteModal(false);
+                    deleteBill();
+                  }}>
+                  <Text style={{color: '#fff', fontWeight: 'bold'}}>
+                    Delete
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
+      </View>
+    </View>
+  );
+}
+
+export default ExpensesList;
+
+const styles = StyleSheet.create({
+  mainDiv: {flex: 1, backgroundColor: '#fff'},
+  secDiv: {flex: 1},
+  topSec: {
+    backgroundColor: 'white',
+    width: '100%',
+    height: 45,
+    borderRadius: 5,
+    elevation: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: 10,
+  },
+  textStyle: {
+    width: '90%',
+    paddingLeft: 15,
+  },
+  containerView: {
+    padding: 20,
+    paddingTop: 0,
+    height: '79%',
+    paddingBottom: 0,
+  },
+  modalViewAudio: {
+    width: 300,
+    // height: 200,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    backgroundColor: '#dfe0e2',
+    padding: 30,
+  },
+  centeredViewAudio: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'gray',
+    opacity: 0.9,
+  },
+});
