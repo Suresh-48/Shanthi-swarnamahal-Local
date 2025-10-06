@@ -25,14 +25,8 @@ import io.invertase.firebase.messaging.ReactNativeFirebaseMessagingPackage;
 import com.reactnativecommunity.picker.RNCPickerPackage;
 // react-native-audio-recorder-player
 import com.dooboolab.audiorecorderplayer.RNAudioRecorderPlayerPackage;
-// react-native-biometrics
-import com.rnbiometrics.ReactNativeBiometricsPackage;
-// react-native-file-viewer
-import com.vinzscam.reactnativefileviewer.RNFileViewerPackage;
 // react-native-gesture-handler
 import com.swmansion.gesturehandler.RNGestureHandlerPackage;
-// react-native-html-to-pdf
-import com.christopherdro.htmltopdf.RNHTMLtoPDFPackage;
 // react-native-image-picker
 import com.imagepicker.ImagePickerPackage;
 // react-native-pager-view
@@ -103,10 +97,7 @@ public class PackageList {
       new ReactNativeFirebaseMessagingPackage(),
       new RNCPickerPackage(),
       new RNAudioRecorderPlayerPackage(),
-      new ReactNativeBiometricsPackage(),
-      new RNFileViewerPackage(),
       new RNGestureHandlerPackage(),
-      new RNHTMLtoPDFPackage(),
       new ImagePickerPackage(),
       new PagerViewPackage(),
       new ReactNativePushNotificationPackage(),
